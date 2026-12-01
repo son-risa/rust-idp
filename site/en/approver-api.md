@@ -126,7 +126,7 @@ A user can register several devices; a new request is sent to each of them. rust
 
 ### DELETE /ciba/fcm-tokens
 
-Removes the device's token. Call it when the user signs out of the app. Otherwise the user's requests keep going to the device after sign-out.
+Removes the device's token. Call it when the user signs out of the app, before discarding (revoking) the access token: this endpoint authenticates with that token, so it cannot be called afterwards. Otherwise the user's requests keep going to the device after sign-out.
 
 ```json
 { "token": "<FCM registration token>" }

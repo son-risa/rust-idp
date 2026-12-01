@@ -1040,6 +1040,9 @@ mod tests {
             // 登録はあるが scope を許されていない client。
             (PLAIN_APP, "openid ciba:approve"),
         ];
+        crate::fcm::save_token(p.docs.as_deref().unwrap(), ACCOUNT, "rp-device", "ios")
+            .await
+            .unwrap();
         for (client, scope) in refused {
             let who = || token_with(&p, ACCOUNT, client, scope);
             let case = format!("{client} / {scope}");
@@ -1097,6 +1100,7 @@ mod tests {
             ciba.get(&id).await.unwrap().unwrap().status,
             CibaStatus::Pending
         );
+        assert_eq!(device_tokens(&p, ACCOUNT).await, ["rp-device"]);
 
         // Authorization が在れば、値が壊れていても cookie の道には落ちない（宛先の利用者の sid を持っていても）。
         for bad in ["Basic cnA6cnA=", "Bearer", "bogus"] {
@@ -1237,6 +1241,109 @@ mod tests {
             delete_fcm_as(&p, app_of(&p, ACCOUNT).await.0, "my-phone").await,
             StatusCode::SERVICE_UNAVAILABLE
         );
+    }
+
+    /// 端末の置き場を読み書きできないときは 500。消せていないのに 204 を返して、アプリに消えたと思わせない。
+    #[tokio::test]
+    async fn deleting_an_fcm_token_fails_when_the_device_store_is_down() {
+        let p = Arc::new(
+            Provider::new("https://idp.example")
+                .with_document_store(Arc::new(crate::document_store::FailingDocs::only(
+                    "fcmDevices",
+                )))
+                .with_client(app_client(APPROVER, Some("ciba:approve"))),
+        );
+        assert_eq!(
+            delete_fcm_as(&p, app_of(&p, ACCOUNT).await.0, "my-phone").await,
+            StatusCode::INTERNAL_SERVER_ERROR
+        );
+    }
+
+    /// DPoP に束縛した token の DPoP の header。proof の htm は `htm`、htu は口の URL。
+    async fn dpop_bound_as(p: &Provider, key: &SigningKey, htm: &str) -> HeaderMap {
+        let pt = key.verifying_key().to_sec1_point(false);
+        let jkt = crate::es256::jwk_thumbprint_p256(
+            &crate::es256::b64url_encode(pt.x().unwrap()),
+            &crate::es256::b64url_encode(pt.y().unwrap()),
+        );
+        let token = format!("at-dpop-{htm}");
+        p.store
+            .save_access_token(crate::model::AccessToken {
+                token: token.clone(),
+                client_id: APPROVER.into(),
+                account_id: ACCOUNT.into(),
+                scope: "openid ciba:approve".into(),
+                jkt: Some(jkt),
+                aud: None,
+                acr: None,
+                auth_time: None,
+                authorization_details: None,
+                mandate_consumed: false,
+            })
+            .await
+            .unwrap();
+        let mut claims = crate::dpop_verifier_contract::claims(
+            htm,
+            &format!("{}/ciba/fcm-tokens", p.issuer),
+            now_secs() as i64,
+        );
+        claims["ath"] = crate::dpop::ath(&token).into();
+        let mut h = HeaderMap::new();
+        h.insert(
+            header::AUTHORIZATION,
+            format!("DPoP {token}").parse().unwrap(),
+        );
+        h.insert(
+            "dpop",
+            crate::dpop_verifier_contract::proof(key, &claims)
+                .parse()
+                .unwrap(),
+        );
+        h
+    }
+
+    async fn register_fcm_as(p: &Arc<Provider>, headers: HeaderMap, token: &str) -> StatusCode {
+        fcm_token_register(
+            State(p.clone()),
+            headers,
+            Json(FcmTokenReq {
+                token: token.into(),
+                platform: None,
+            }),
+        )
+        .await
+        .status()
+    }
+
+    /// DPoP の proof は、口の method で作ったものだけを受ける。登録（POST）の proof で消せず、
+    /// 消す（DELETE）の proof で登録できない。
+    #[tokio::test]
+    async fn fcm_token_endpoints_take_only_a_proof_made_for_their_method() {
+        let owner = SigningKey::generate();
+        let (p, _ciba, _id) = seeded(&owner).await;
+        let key = SigningKey::generate();
+
+        assert_eq!(
+            register_fcm_as(&p, dpop_bound_as(&p, &key, "DELETE").await, "my-phone").await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert!(device_tokens(&p, ACCOUNT).await.is_empty());
+        assert_eq!(
+            register_fcm_as(&p, dpop_bound_as(&p, &key, "POST").await, "my-phone").await,
+            StatusCode::NO_CONTENT
+        );
+        assert_eq!(device_tokens(&p, ACCOUNT).await, ["my-phone"]);
+
+        assert_eq!(
+            delete_fcm_as(&p, dpop_bound_as(&p, &key, "POST").await, "my-phone").await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(device_tokens(&p, ACCOUNT).await, ["my-phone"]);
+        assert_eq!(
+            delete_fcm_as(&p, dpop_bound_as(&p, &key, "DELETE").await, "my-phone").await,
+            StatusCode::NO_CONTENT
+        );
+        assert!(device_tokens(&p, ACCOUNT).await.is_empty());
     }
 
     /// 一覧は、各求めの期限までの残りの秒数を `expires_in` で返す。
