@@ -42,6 +42,8 @@ pub(super) async fn ciba_pending_list(
         .list_pending(&at.account_id)
         .await
         .unwrap_or_default();
+    // 残りは秒で返す。アプリは端末の時計でなく受け取った時刻から数えるので、時計がずれていても残りを取り違えない。
+    let now = now_secs();
     let items: Vec<serde_json::Value> = pending
         .iter()
         .map(|r| {
@@ -57,6 +59,7 @@ pub(super) async fn ciba_pending_list(
                 "scope": r.scope,
                 "binding_message": r.binding_message,
                 "authorization_details": ad,
+                "expires_in": r.expires_at.saturating_sub(now),
             })
         })
         .collect();
@@ -1090,6 +1093,23 @@ mod tests {
             reject_as(&p, &id, app_of(&p, ACCOUNT).await).await,
             StatusCode::NO_CONTENT
         );
+    }
+
+    /// 一覧は、各求めの期限までの残りの秒数を `expires_in` で返す。
+    #[tokio::test]
+    async fn pending_list_tells_seconds_left() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        ciba.set_expires_at(&id, now_secs() + 100);
+        let r = ciba_pending_list(State(p.clone()), app_of(&p, ACCOUNT).await.0).await;
+        assert_eq!(r.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(r.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let items: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(items[0]["auth_req_id"], id.as_str());
+        let left = items[0]["expires_in"].as_u64().unwrap();
+        assert!((99..=100).contains(&left), "{left}");
     }
 
     /// Firestore が文書 ID として断る形の auth_req_id は、引かずに 404 にする（引けば 400 が 500 になる）。

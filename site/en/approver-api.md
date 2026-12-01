@@ -97,16 +97,19 @@ Returns the pending requests addressed to the token's user, as a JSON array. Exp
     "client_id": "example-rp",
     "scope": "openid",
     "binding_message": "Pay 100",
-    "authorization_details": [{ "type": "payment_initiation", "…": "…" }]
+    "authorization_details": [{ "type": "payment_initiation", "…": "…" }],
+    "expires_in": 287
   }
 ]
 ```
 
 `authorization_details` is the RAR content of the request as JSON, or `null`. Show it, or `binding_message` when it is `null`, so the user sees exactly what they approve.
 
+`expires_in` is the number of seconds left before the request expires (requests last 300 seconds). Count it from when you received the response, not from the device's clock, so a wrong clock does not change how long is left.
+
 ### GET /ciba/history
 
-Returns up to 50 resolved requests of the token's user, newest first. Each entry has the fields above plus `outcome` (`approved`, `denied` or `expired`) and `resolved_at` (seconds since the epoch).
+Returns up to 50 resolved requests of the token's user, newest first. Each entry has the fields above except `expires_in`, plus `outcome` (`approved`, `denied` or `expired`) and `resolved_at` (seconds since the epoch).
 
 ### POST /ciba/fcm-tokens
 
