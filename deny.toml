@@ -5,9 +5,11 @@
 version = 2
 # RustSec advisory DB の CVE をすべて検知する。修正版の無いものを除外するときは、理由を書いてここに足す。
 ignore = [
-    # 暗号化 cookie（PrivateCookieJar。axum-extra の cookie-private）も fork も使わない。直った cookie 0.18.3 は
-    # 2026-11-23 16:45 JST 公開で 3 日のクールダウン中。2026-11-26 16:45 JST 以降に上げてここから消す。
-    { id = "RUSTSEC-2026-0594", reason = "暗号化 cookie も fork も使わない。cookie 0.18.3 がクールダウンを抜ける 2026-11-26 に上げる" },
+    # curve25519-dalek 5.0.0 の AVX-512 の backend だけの誤り。その backend は --cfg curve25519_dalek_backend="avx512"
+    # か target_feature=+avx512ifma,+avx512vl（target-cpu=native を含む）で組んだときだけ入り、rust-idp はどちらも
+    # 使わない（Dockerfile・CI に RUSTFLAGS も target-cpu も無い）。直った 5.1.0 は 2026-11-29 15:38 JST 公開で
+    # 3 日のクールダウン中。2026-12-02 15:38 JST 以降に上げてここから消す。
+    { id = "RUSTSEC-2026-0620", reason = "AVX-512 の backend で組んでいない。curve25519-dalek 5.1.0 がクールダウンを抜ける 2026-12-02 に上げる" },
 ]
 
 [bans]
