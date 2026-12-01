@@ -1095,11 +1095,12 @@ mod tests {
         );
     }
 
-    /// 一覧は、各求めの残りの秒数を `expires_in` で返す（作った直後は TTL の 300 秒以内で、0 より大きい）。
+    /// 一覧は、各求めの期限までの残りの秒数を `expires_in` で返す。
     #[tokio::test]
     async fn pending_list_tells_seconds_left() {
         let owner = SigningKey::generate();
-        let (p, _ciba, id) = seeded(&owner).await;
+        let (p, ciba, id) = seeded(&owner).await;
+        ciba.set_expires_at(&id, now_secs() + 100);
         let r = ciba_pending_list(State(p.clone()), app_of(&p, ACCOUNT).await.0).await;
         assert_eq!(r.status(), StatusCode::OK);
         let body = axum::body::to_bytes(r.into_body(), usize::MAX)
@@ -1108,7 +1109,7 @@ mod tests {
         let items: serde_json::Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(items[0]["auth_req_id"], id.as_str());
         let left = items[0]["expires_in"].as_u64().unwrap();
-        assert!((1..=300).contains(&left), "{left}");
+        assert!((99..=100).contains(&left), "{left}");
     }
 
     /// Firestore が文書 ID として断る形の auth_req_id は、引かずに 404 にする（引けば 400 が 500 になる）。

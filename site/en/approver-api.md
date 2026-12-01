@@ -109,7 +109,7 @@ Returns the pending requests addressed to the token's user, as a JSON array. Exp
 
 ### GET /ciba/history
 
-Returns up to 50 resolved requests of the token's user, newest first. Each entry has the fields above plus `outcome` (`approved`, `denied` or `expired`) and `resolved_at` (seconds since the epoch).
+Returns up to 50 resolved requests of the token's user, newest first. Each entry has the fields above except `expires_in`, plus `outcome` (`approved`, `denied` or `expired`) and `resolved_at` (seconds since the epoch).
 
 ### POST /ciba/fcm-tokens
 

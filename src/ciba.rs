@@ -433,6 +433,15 @@ pub struct MemoryCibaStore {
     history: std::sync::Mutex<Vec<CibaHistoryEntry>>,
 }
 
+// 使うのは gcp の試験（web::ciba）だけ。
+#[cfg(all(test, feature = "gcp"))]
+impl MemoryCibaStore {
+    /// 試験で、求めの期限を作った時刻からずらす。
+    pub fn set_expires_at(&self, id: &str, expires_at: u64) {
+        self.map.lock().unwrap().get_mut(id).unwrap().expires_at = expires_at;
+    }
+}
+
 #[async_trait]
 impl CibaStore for MemoryCibaStore {
     async fn create(

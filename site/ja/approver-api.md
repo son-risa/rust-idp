@@ -109,7 +109,7 @@ token の利用者に宛てた、待ちの要求を JSON の配列で返しま�
 
 ### GET /ciba/history
 
-token の利用者の、片付いた要求を新しい順に最大 50 件返します。各項目は、上の項目に `outcome`（`approved`・`denied`・`expired`）と `resolved_at`（epoch からの秒）を足したものです。
+token の利用者の、片付いた要求を新しい順に最大 50 件返します。各項目は、上の項目（`expires_in` を除く）に `outcome`（`approved`・`denied`・`expired`）と `resolved_at`（epoch からの秒）を足したものです。
 
 ### POST /ciba/fcm-tokens
 
