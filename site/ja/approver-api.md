@@ -97,12 +97,15 @@ token の利用者に宛てた、待ちの要求を JSON の配列で返しま�
     "client_id": "example-rp",
     "scope": "openid",
     "binding_message": "Pay 100",
-    "authorization_details": [{ "type": "payment_initiation", "…": "…" }]
+    "authorization_details": [{ "type": "payment_initiation", "…": "…" }],
+    "expires_in": 287
   }
 ]
 ```
 
 `authorization_details` は、要求の RAR の中身（JSON）か `null` です。これを利用者に見せます。`null` のときは `binding_message` を見せます。利用者が、何を承認するのかを正確に分かるようにするためです。
+
+`expires_in` は、要求の期限までの残りの秒数です（要求は 300 秒で切れます）。端末の時計ではなく、応答を受け取った時刻から数えてください。端末の時計がずれていても、残りを取り違えません。
 
 ### GET /ciba/history
 
