@@ -141,6 +141,25 @@ async fn trim(fs: &dyn DocumentStore, account_id: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// 利用者が端末から外れるとき（サインアウト）に、その token を消す。持ち主が `account_id` の
+/// ときだけ消し、ほかの人の token・知らない token はそのままにする。
+pub async fn delete_token(
+    fs: &dyn DocumentStore,
+    account_id: &str,
+    token: &str,
+) -> Result<(), String> {
+    delete_device_if_owned(fs, &device_id(token), account_id).await?;
+    let legacy = fs.get_doc(LEGACY, account_id).await?;
+    if legacy
+        .as_ref()
+        .and_then(|f| firestore::field_str(f, "token"))
+        == Some(token)
+    {
+        fs.delete_doc(LEGACY, account_id).await?;
+    }
+    Ok(())
+}
+
 /// アカウントを消すときに、その端末の token を全部消す。
 pub async fn delete_account_devices(
     fs: &dyn DocumentStore,
@@ -564,5 +583,47 @@ mod store_tests {
         assert!(tokens_of(&fs, "acct-a").await.is_empty());
         assert!(fs.get_doc(LEGACY, "acct-a").await.unwrap().is_none());
         assert_eq!(tokens_of(&fs, "acct-b").await, ["tok-b"]);
+    }
+
+    #[tokio::test]
+    async fn deleting_a_token_removes_only_that_device_of_the_account() {
+        let fs = MemoryDocumentStore::default();
+        save_token(&fs, "acct-a", "tok-phone", "ios").await.unwrap();
+        save_token(&fs, "acct-a", "tok-pad", "ios").await.unwrap();
+        delete_token(&fs, "acct-a", "tok-phone").await.unwrap();
+        assert_eq!(tokens_of(&fs, "acct-a").await, ["tok-pad"]);
+    }
+
+    #[tokio::test]
+    async fn deleting_a_token_spares_it_when_another_account_owns_it() {
+        let fs = MemoryDocumentStore::default();
+        save_token(&fs, "acct-b", "tok-x", "ios").await.unwrap();
+        fs.set_doc(
+            LEGACY,
+            "acct-b",
+            json!({ "token": firestore::s("tok-old") }),
+        )
+        .await
+        .unwrap();
+        delete_token(&fs, "acct-a", "tok-x").await.unwrap();
+        delete_token(&fs, "acct-a", "tok-old").await.unwrap();
+        assert_eq!(tokens_of(&fs, "acct-b").await, ["tok-x"]);
+        assert!(fs.get_doc(LEGACY, "acct-b").await.unwrap().is_some());
+    }
+
+    #[tokio::test]
+    async fn deleting_a_token_removes_the_accounts_legacy_doc_only_when_it_matches() {
+        let fs = MemoryDocumentStore::default();
+        fs.set_doc(
+            LEGACY,
+            "acct-a",
+            json!({ "token": firestore::s("tok-old") }),
+        )
+        .await
+        .unwrap();
+        delete_token(&fs, "acct-a", "tok-other").await.unwrap();
+        assert!(fs.get_doc(LEGACY, "acct-a").await.unwrap().is_some());
+        delete_token(&fs, "acct-a", "tok-old").await.unwrap();
+        assert!(fs.get_doc(LEGACY, "acct-a").await.unwrap().is_none());
     }
 }

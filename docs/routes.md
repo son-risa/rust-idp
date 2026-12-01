@@ -54,6 +54,7 @@ rust-idp が受ける HTTP の経路（method と path の組）の届け出。`
 | base | GET | `/ciba/pending` | アプリ | access token（`ciba:approve` の scope を持つもの） | はい | いいえ |
 | base | GET | `/ciba/history` | アプリ | access token（`ciba:approve` の scope を持つもの） | はい | いいえ |
 | base | POST | `/ciba/fcm-tokens` | アプリ | access token（`ciba:approve` の scope を持つもの） | はい | いいえ |
+| base | DELETE | `/ciba/fcm-tokens` | アプリ | access token（`ciba:approve` の scope を持つもの） | はい | いいえ |
 | base | POST | `/ciba/{auth_req_id}/passkey-options` | ブラウザ、アプリ | cookie（sid、自分の origin から）か access token。要求の宛先の利用者に限る | はい | いいえ |
 | base | POST | `/ciba/{auth_req_id}/approve` | ブラウザ、アプリ | passkey | はい | いいえ |
 | base | POST | `/ciba/{auth_req_id}/reject` | ブラウザ、アプリ | cookie（sid、自分の origin から）か access token。要求の宛先の利用者に限る | はい | いいえ |

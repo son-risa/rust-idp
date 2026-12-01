@@ -136,6 +136,35 @@ pub(super) async fn fcm_token_register(
     }
 }
 
+#[derive(serde::Deserialize)]
+pub(super) struct FcmTokenDeleteReq {
+    token: String,
+}
+
+/// サインアウトした端末の FCM token を外す（access token 認証）。その利用者の token のときだけ消す。
+/// 登録の有無を漏らさないよう、知らない token・他の利用者の token でも 204 を返す。
+pub(super) async fn fcm_token_delete(
+    State(p): State<Arc<Provider>>,
+    headers: HeaderMap,
+    Json(req): Json<FcmTokenDeleteReq>,
+) -> Response {
+    let at = match approver_token(&p, &headers, "DELETE", "/ciba/fcm-tokens").await {
+        Ok(at) => at,
+        Err(r) => return r,
+    };
+    let fs = match p.docs.as_deref() {
+        Some(f) => f,
+        None => return (StatusCode::SERVICE_UNAVAILABLE, "no firestore").into_response(),
+    };
+    match crate::fcm::delete_token(fs, &at.account_id, &req.token).await {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(e) => {
+            tracing::error!("fcm delete_token: {e}");
+            (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response()
+        }
+    }
+}
+
 const CIBA_GRANT: &str = "urn:openid:params:grant-type:ciba";
 
 /// バックチャネル認証要求（Consumption Device が叩く）。
@@ -1011,6 +1040,9 @@ mod tests {
             // 登録はあるが scope を許されていない client。
             (PLAIN_APP, "openid ciba:approve"),
         ];
+        crate::fcm::save_token(p.docs.as_deref().unwrap(), ACCOUNT, "rp-device", "ios")
+            .await
+            .unwrap();
         for (client, scope) in refused {
             let who = || token_with(&p, ACCOUNT, client, scope);
             let case = format!("{client} / {scope}");
@@ -1050,11 +1082,25 @@ mod tests {
                 StatusCode::FORBIDDEN,
                 "{case}"
             );
+            assert_eq!(
+                fcm_token_delete(
+                    State(p.clone()),
+                    who().await.0,
+                    Json(FcmTokenDeleteReq {
+                        token: "rp-device".into(),
+                    }),
+                )
+                .await
+                .status(),
+                StatusCode::FORBIDDEN,
+                "{case}"
+            );
         }
         assert_eq!(
             ciba.get(&id).await.unwrap().unwrap().status,
             CibaStatus::Pending
         );
+        assert_eq!(device_tokens(&p, ACCOUNT).await, ["rp-device"]);
 
         // Authorization が在れば、値が壊れていても cookie の道には落ちない（宛先の利用者の sid を持っていても）。
         for bad in ["Basic cnA6cnA=", "Bearer", "bogus"] {
@@ -1093,6 +1139,211 @@ mod tests {
             reject_as(&p, &id, app_of(&p, ACCOUNT).await).await,
             StatusCode::NO_CONTENT
         );
+    }
+
+    async fn device_tokens(p: &Provider, account: &str) -> Vec<String> {
+        let mut t: Vec<String> = p
+            .docs
+            .as_deref()
+            .unwrap()
+            .query_eq("fcmDevices", "accountId", account)
+            .await
+            .unwrap()
+            .iter()
+            .filter_map(|(_, f)| crate::firestore::field_str(f, "token").map(str::to_string))
+            .collect();
+        t.sort();
+        t
+    }
+
+    async fn delete_fcm_as(p: &Arc<Provider>, headers: HeaderMap, token: &str) -> StatusCode {
+        fcm_token_delete(
+            State(p.clone()),
+            headers,
+            Json(FcmTokenDeleteReq {
+                token: token.into(),
+            }),
+        )
+        .await
+        .status()
+    }
+
+    /// 消せるのは自分の token だけ。他の利用者の token・知らない token にも 204 を返し、有無を漏らさない。
+    #[tokio::test]
+    async fn deleting_an_fcm_token_removes_only_the_callers_own() {
+        let owner = SigningKey::generate();
+        let (p, _ciba, _id) = seeded(&owner).await;
+        let fs = p.docs.as_deref().unwrap();
+        crate::fcm::save_token(fs, ACCOUNT, "my-phone", "ios")
+            .await
+            .unwrap();
+        crate::fcm::save_token(fs, ACCOUNT, "my-pad", "ios")
+            .await
+            .unwrap();
+        crate::fcm::save_token(fs, "acct-2", "their-phone", "ios")
+            .await
+            .unwrap();
+
+        let me = || async { app_of(&p, ACCOUNT).await.0 };
+        assert_eq!(
+            delete_fcm_as(&p, me().await, "my-phone").await,
+            StatusCode::NO_CONTENT
+        );
+        assert_eq!(device_tokens(&p, ACCOUNT).await, ["my-pad"]);
+
+        assert_eq!(
+            delete_fcm_as(&p, me().await, "their-phone").await,
+            StatusCode::NO_CONTENT
+        );
+        assert_eq!(device_tokens(&p, "acct-2").await, ["their-phone"]);
+
+        assert_eq!(
+            delete_fcm_as(&p, me().await, "never-registered").await,
+            StatusCode::NO_CONTENT
+        );
+        assert_eq!(device_tokens(&p, ACCOUNT).await, ["my-pad"]);
+    }
+
+    /// access token の無い求めは、登録の口と同じく 401 で断り、何も消さない。
+    #[tokio::test]
+    async fn deleting_an_fcm_token_needs_an_access_token() {
+        let owner = SigningKey::generate();
+        let (p, _ciba, _id) = seeded(&owner).await;
+        crate::fcm::save_token(p.docs.as_deref().unwrap(), ACCOUNT, "my-phone", "ios")
+            .await
+            .unwrap();
+        let register = fcm_token_register(
+            State(p.clone()),
+            HeaderMap::new(),
+            Json(FcmTokenReq {
+                token: "my-phone".into(),
+                platform: None,
+            }),
+        )
+        .await
+        .status();
+        assert_eq!(register, StatusCode::UNAUTHORIZED);
+        assert_eq!(
+            delete_fcm_as(&p, HeaderMap::new(), "my-phone").await,
+            register
+        );
+        assert_eq!(device_tokens(&p, ACCOUNT).await, ["my-phone"]);
+    }
+
+    /// 文書の保存先が無い配備では、登録の口と同じく 503。
+    #[tokio::test]
+    async fn deleting_an_fcm_token_without_a_document_store_is_unavailable() {
+        let p = Arc::new(
+            Provider::new("https://idp.example")
+                .with_client(app_client(APPROVER, Some("ciba:approve"))),
+        );
+        assert_eq!(
+            delete_fcm_as(&p, app_of(&p, ACCOUNT).await.0, "my-phone").await,
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+    }
+
+    /// 端末の置き場を読み書きできないときは 500。消せていないのに 204 を返して、アプリに消えたと思わせない。
+    #[tokio::test]
+    async fn deleting_an_fcm_token_fails_when_the_device_store_is_down() {
+        let p = Arc::new(
+            Provider::new("https://idp.example")
+                .with_document_store(Arc::new(crate::document_store::FailingDocs::only(
+                    "fcmDevices",
+                )))
+                .with_client(app_client(APPROVER, Some("ciba:approve"))),
+        );
+        assert_eq!(
+            delete_fcm_as(&p, app_of(&p, ACCOUNT).await.0, "my-phone").await,
+            StatusCode::INTERNAL_SERVER_ERROR
+        );
+    }
+
+    /// DPoP に束縛した token の DPoP の header。proof の htm は `htm`、htu は口の URL。
+    async fn dpop_bound_as(p: &Provider, key: &SigningKey, htm: &str) -> HeaderMap {
+        let pt = key.verifying_key().to_sec1_point(false);
+        let jkt = crate::es256::jwk_thumbprint_p256(
+            &crate::es256::b64url_encode(pt.x().unwrap()),
+            &crate::es256::b64url_encode(pt.y().unwrap()),
+        );
+        let token = format!("at-dpop-{htm}");
+        p.store
+            .save_access_token(crate::model::AccessToken {
+                token: token.clone(),
+                client_id: APPROVER.into(),
+                account_id: ACCOUNT.into(),
+                scope: "openid ciba:approve".into(),
+                jkt: Some(jkt),
+                aud: None,
+                acr: None,
+                auth_time: None,
+                authorization_details: None,
+                mandate_consumed: false,
+            })
+            .await
+            .unwrap();
+        let mut claims = crate::dpop_verifier_contract::claims(
+            htm,
+            &format!("{}/ciba/fcm-tokens", p.issuer),
+            now_secs() as i64,
+        );
+        claims["ath"] = crate::dpop::ath(&token).into();
+        let mut h = HeaderMap::new();
+        h.insert(
+            header::AUTHORIZATION,
+            format!("DPoP {token}").parse().unwrap(),
+        );
+        h.insert(
+            "dpop",
+            crate::dpop_verifier_contract::proof(key, &claims)
+                .parse()
+                .unwrap(),
+        );
+        h
+    }
+
+    async fn register_fcm_as(p: &Arc<Provider>, headers: HeaderMap, token: &str) -> StatusCode {
+        fcm_token_register(
+            State(p.clone()),
+            headers,
+            Json(FcmTokenReq {
+                token: token.into(),
+                platform: None,
+            }),
+        )
+        .await
+        .status()
+    }
+
+    /// DPoP の proof は、口の method で作ったものだけを受ける。登録（POST）の proof で消せず、
+    /// 消す（DELETE）の proof で登録できない。
+    #[tokio::test]
+    async fn fcm_token_endpoints_take_only_a_proof_made_for_their_method() {
+        let owner = SigningKey::generate();
+        let (p, _ciba, _id) = seeded(&owner).await;
+        let key = SigningKey::generate();
+
+        assert_eq!(
+            register_fcm_as(&p, dpop_bound_as(&p, &key, "DELETE").await, "my-phone").await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert!(device_tokens(&p, ACCOUNT).await.is_empty());
+        assert_eq!(
+            register_fcm_as(&p, dpop_bound_as(&p, &key, "POST").await, "my-phone").await,
+            StatusCode::NO_CONTENT
+        );
+        assert_eq!(device_tokens(&p, ACCOUNT).await, ["my-phone"]);
+
+        assert_eq!(
+            delete_fcm_as(&p, dpop_bound_as(&p, &key, "POST").await, "my-phone").await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(device_tokens(&p, ACCOUNT).await, ["my-phone"]);
+        assert_eq!(
+            delete_fcm_as(&p, dpop_bound_as(&p, &key, "DELETE").await, "my-phone").await,
+            StatusCode::NO_CONTENT
+        );
+        assert!(device_tokens(&p, ACCOUNT).await.is_empty());
     }
 
     /// 一覧は、各求めの期限までの残りの秒数を `expires_in` で返す。

@@ -70,6 +70,7 @@ The per-request endpoints are built from the `auth_req_id`: `{i}/ciba/{auth_req_
 | GET | `/ciba/pending` | Access token with `ciba:approve` |
 | GET | `/ciba/history` | Access token with `ciba:approve` |
 | POST | `/ciba/fcm-tokens` | Access token with `ciba:approve` |
+| DELETE | `/ciba/fcm-tokens` | Access token with `ciba:approve` |
 | POST | `/ciba/{auth_req_id}/passkey-options` | Access token with `ciba:approve`, or the browser sign-in cookie. Only the user the request is addressed to |
 | POST | `/ciba/{auth_req_id}/approve` | A passkey assertion. No access token |
 | POST | `/ciba/{auth_req_id}/reject` | Access token with `ciba:approve`, or the browser sign-in cookie. Only the user the request is addressed to |
@@ -122,6 +123,16 @@ Registers the device's Firebase Cloud Messaging token, so rust-idp can notify th
 `platform` is optional and defaults to `ios`. Returns 204. Push notifications need the Firestore deployment.
 
 A user can register several devices; a new request is sent to each of them. rust-idp keeps the 10 most recently registered devices per user. A token belongs to the user who registered it last, so when a device switches users, the previous user's requests stop going to it. Tokens that FCM reports as no longer registered are removed.
+
+### DELETE /ciba/fcm-tokens
+
+Removes the device's token. Call it when the user signs out of the app, before discarding (revoking) the access token: this endpoint authenticates with that token, so it cannot be called afterwards. Otherwise the user's requests keep going to the device after sign-out.
+
+```json
+{ "token": "<FCM registration token>" }
+```
+
+Only a token registered by the token's user is removed. A token of another user, or one that was never registered, is left as it is. Every case returns 204, so the response does not tell whether the token was registered.
 
 ### POST /ciba/{auth_req_id}/passkey-options
 
