@@ -334,7 +334,10 @@ fn router_with_legacy_hosts(provider: Provider, legacy_hosts: &str) -> Router {
         .route("/ciba", get(ciba::ciba_pending))
         .route("/ciba/pending", get(ciba::ciba_pending_list))
         .route("/ciba/history", get(ciba::ciba_history))
-        .route("/ciba/fcm-tokens", post(ciba::fcm_token_register))
+        .route(
+            "/ciba/fcm-tokens",
+            post(ciba::fcm_token_register).delete(ciba::fcm_token_delete),
+        )
         .route(
             "/ciba/{auth_req_id}/passkey-options",
             post(ciba::ciba_approve_options),

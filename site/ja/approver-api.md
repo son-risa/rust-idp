@@ -70,6 +70,7 @@ discovery の文書（`{i}/.well-known/openid-configuration`）は、口のう�
 | GET | `/ciba/pending` | `ciba:approve` を持つ access token |
 | GET | `/ciba/history` | `ciba:approve` を持つ access token |
 | POST | `/ciba/fcm-tokens` | `ciba:approve` を持つ access token |
+| DELETE | `/ciba/fcm-tokens` | `ciba:approve` を持つ access token |
 | POST | `/ciba/{auth_req_id}/passkey-options` | `ciba:approve` を持つ access token か、ブラウザのログインの cookie。要求の宛先の利用者だけ |
 | POST | `/ciba/{auth_req_id}/approve` | パスキーの assertion。access token は使わない |
 | POST | `/ciba/{auth_req_id}/reject` | `ciba:approve` を持つ access token か、ブラウザのログインの cookie。要求の宛先の利用者だけ |
@@ -122,6 +123,16 @@ token の利用者の、片付いた要求を新しい順に最大 50 件返し�
 `platform` は省けます。省くと `ios` になります。204 を返します。push の通知は、Firestore で動かしているときだけ使えます。
 
 1 人の利用者は複数の端末を登録でき、新しい要求はそのすべてに届きます。rust-idp は、利用者ごとに新しく登録した順に 10 台までを残します。1 つの token の持ち主は、最後に登録した利用者です。そのため、端末で使う利用者を替えると、前の利用者の要求はその端末に届かなくなります。FCM が「もう登録されていない」と返した token は消します。
+
+### DELETE /ciba/fcm-tokens
+
+端末の token の登録を外します。利用者がアプリからサインアウトしたときに呼んでください。外さないと、サインアウトした後も、その利用者への要求がその端末に届きます。
+
+```json
+{ "token": "<FCM の登録 token>" }
+```
+
+消すのは、token の利用者が登録した token だけです。ほかの利用者の token や、登録の無い token を送っても何も消しません。どの場合も 204 を返します。登録が在ったかどうかは、応答からは分かりません。
 
 ### POST /ciba/{auth_req_id}/passkey-options
 
