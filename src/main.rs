@@ -45,7 +45,7 @@ async fn main() {
     let base_path = std::env::var("BASE_PATH").unwrap_or_default();
     let issuer = format!("{origin}{base_path}");
 
-    // demo-rp / mobile-rp / ciba-rp は Step5 の移行(migrate-static-clients)で
+    // demo-rp / ciba-rp は Step5 の移行(migrate-static-clients)で
     // Firestore(clients/)へ移り、resolve_client の静的Map→Firestoreフォールバック経由で
     // 解決される（static_app_clients は移行コマンド専用の定義源として gcp.rs に在る）。
     // このため Firestore が未配線のローカル実行(FIRESTORE_EMULATOR_HOST 未設定)では

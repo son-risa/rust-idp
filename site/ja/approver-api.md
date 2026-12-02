@@ -124,6 +124,14 @@ token の利用者の、片付いた要求を新しい順に最大 50 件返し�
 
 1 人の利用者は複数の端末を登録でき、新しい要求はそのすべてに届きます。rust-idp は、利用者ごとに新しく登録した順に 10 台までを残します。1 つの token の持ち主は、最後に登録した利用者です。そのため、端末で使う利用者を替えると、前の利用者の要求はその端末に届かなくなります。FCM が「もう登録されていない」と返した token は消します。
 
+通知は FCM と APNs の中継を通るので、依頼の中身は載せません。通知の表書きに入る要求の情報は client_id だけです（本文は「{client_id} からのログイン要求があります / Sign-in request from {client_id}」）。data は次の 2 つだけです。
+
+```json
+{ "type": "ciba_request", "auth_req_id": "4f1c…" }
+```
+
+scope・`binding_message`・`authorization_details` は載りません。アプリは通知を受けたら `GET /ciba/pending` を呼び、`auth_req_id` の一致する項目から中身を取って利用者に見せてください。
+
 ### DELETE /ciba/fcm-tokens
 
 端末の token の登録を外します。利用者がアプリからサインアウトしたときに、access token を捨てる（revoke する）前に呼んでください。この口は access token で認証するため、先に捨てると呼べません。外さないと、サインアウトした後も、その利用者への要求がその端末に届きます。

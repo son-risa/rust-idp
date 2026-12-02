@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // CIBA (Pattern B) で access token を取得する CLI ヘルパ。
-// fido2demo（指定 login_hint の端末）に承認プッシュが届く → Face ID 承認 → token。
+// 指定 login_hint の利用者の承認アプリ amate の承認の一覧に出る → Face ID 承認 → token。
 //
 //   node scripts/get-token-ciba.mjs [login_hint] [binding_message] [scope]
 //   標準出力: access_token のみ（capture 用）／進捗は標準エラーに出す
@@ -53,7 +53,7 @@ async function main() {
   const expiresIn = init.expires_in ?? 300;
   const interval = (init.interval ?? 2) * 1000;
   err(`[CIBA] auth_req_id=${authReqId} expires_in=${expiresIn}s`);
-  err(`[CIBA] fido2demo を確認して Face ID で承認してください（拒否で終了）...`);
+  err(`[CIBA] amate の承認の一覧に出た要求を Face ID で承認してください（拒否で終了）...`);
 
   // 2) /token を poll
   const deadline = Date.now() + expiresIn * 1000;

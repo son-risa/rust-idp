@@ -8,7 +8,7 @@ use super::*;
 // 引き換えの成否は問わない。サインインが error で終わったときは印を消す。
 pub(super) async fn demo_start(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Html<String> {
     let page = r##"<!doctype html><html lang="__LANG__"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>fido2demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>rust-idp</title>
 <style>:root{--indigo:#3f51b5;--indigo-d:#303f9f}
 body{font-family:Roboto,-apple-system,'Helvetica Neue',sans-serif;max-width:360px;margin:0 auto;padding:56px 24px;color:#1a1a1a;text-align:center}
 .fp{width:72px;height:72px;color:var(--indigo)}

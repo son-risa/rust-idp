@@ -98,7 +98,7 @@ pub(super) async fn issue_register_email(
         }
         false => {
             let token = crate::registration::create_email_challenge_from(fs, email, from).await?;
-            // RP のログインから来た人は Web で登録を済ませて RP に戻る。/r は iPhone で fido2demo アプリに取られる。
+            // RP のログインから来た人は Web で登録を済ませて RP に戻る。/r は iPhone で APPLE_APP_ID のアプリ（universal link）に取られる。
             let url = if from.uid.is_empty() {
                 format!("{}/r?t={}", p.origin(), token)
             } else {
@@ -1543,7 +1543,7 @@ mod invite_tests {
         assert_eq!(
             register_named(&p, &without, None).await,
             StatusCode::CREATED,
-            "fido2demo のように氏名を送らない登録は今までどおり"
+            "氏名を送らない登録（アプリからの登録など）は今までどおり"
         );
         assert!(
             !claims_of(&p, "plain@example.com")

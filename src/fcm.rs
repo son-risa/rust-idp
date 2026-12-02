@@ -204,30 +204,21 @@ async fn targets(
     Ok(out)
 }
 
-/// CIBA 承認要求の data メッセージを、そのアカウントの端末すべてへ送る。token 未登録なら no-op
+/// CIBA 承認要求の通知を、そのアカウントの端末すべてへ送る。token 未登録なら no-op
 /// （Web 承認に委ねる）。FCM が token を知らないと答えたら、その token を消す。
 /// Cloud Run の suspend を避けるため呼び出し側で .await すること。
+///
+/// FCM と APNs は中継で中身を見うるので、data には `type` と `auth_req_id` だけを載せる。
+/// scope・binding_message・authorization_details は載せず、アプリは通知を受けたら
+/// `GET /ciba/pending` で取り直す。
 #[cfg(feature = "gcp")]
 pub async fn send_ciba_request(
     fs: &Firestore,
     account_id: &str,
     client_id: &str,
-    scope: &str,
-    binding: &str,
     auth_req_id: &str,
-    authorization_details: Option<&str>,
 ) -> Result<(), String> {
-    // FCM data は string-only。authorization_details は JSON 文字列をそのまま渡す。
-    // 端末の側で jsonDecode してから構造化表示する（Mandate を端末で確認できる）。
-    let mut data = serde_json::Map::new();
-    data.insert("type".into(), json!("ciba_request"));
-    data.insert("auth_req_id".into(), json!(auth_req_id));
-    data.insert("client_name".into(), json!(client_id));
-    data.insert("scope".into(), json!(scope));
-    data.insert("binding_message".into(), json!(binding));
-    if let Some(ad) = authorization_details {
-        data.insert("authorization_details".into(), json!(ad));
-    }
+    let data = json!({ "type": "ciba_request", "auth_req_id": auth_req_id });
     let mut errors = Vec::new();
     for (col, id, token) in targets(fs, account_id).await? {
         let message = json!({
@@ -311,17 +302,9 @@ mod tests {
         // 別々の場所で同じ識別子(account_id)を渡し続けられているかを検証する
         // (かつて login_hint/email との取り違えでこのキーがズレていたクラスのバグを防ぐ)。
         save_token(&fs, "acct-123", "tok-abc", "ios").await.unwrap();
-        send_ciba_request(
-            &fs,
-            "acct-123",
-            "client-1",
-            "openid",
-            "承認してください",
-            "req-1",
-            None,
-        )
-        .await
-        .unwrap();
+        send_ciba_request(&fs, "acct-123", "client-1", "req-1")
+            .await
+            .unwrap();
 
         let sent = state.fcm_sent_messages();
         assert_eq!(
@@ -351,17 +334,9 @@ mod tests {
         // account_id ではなく email 等、違う識別子系列で呼ばれた場合を模す。
         // 現状の契約は「見つからなければ静かに no-op」であり、エラーにはならない
         // (呼び出し側のキー取り違えを検知する仕組みは無いことの記録でもある)。
-        send_ciba_request(
-            &fs,
-            "someone@example.com",
-            "client-1",
-            "openid",
-            "",
-            "req-2",
-            None,
-        )
-        .await
-        .unwrap();
+        send_ciba_request(&fs, "someone@example.com", "client-1", "req-2")
+            .await
+            .unwrap();
 
         assert!(
             state.fcm_sent_messages().is_empty(),
@@ -380,7 +355,7 @@ mod tests {
     }
 
     async fn send(fs: &Firestore, account_id: &str) -> Result<(), String> {
-        send_ciba_request(fs, account_id, "client-1", "openid", "", "req-1", None).await
+        send_ciba_request(fs, account_id, "client-1", "req-1").await
     }
 
     #[tokio::test]

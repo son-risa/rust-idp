@@ -1038,6 +1038,44 @@ async fn a_ciba_rp_cannot_ask_for_the_approve_scope() {
     assert_eq!(body_json(resp).await["error"], "invalid_scope");
 }
 
+/// push は FCM・APNs の中継を通るので、data には依頼の中身（scope・binding_message・
+/// authorization_details）を載せない。アプリは auth_req_id を受けて `/ciba/pending` で取り直す。
+#[cfg(feature = "gcp")]
+#[tokio::test]
+async fn ciba_push_data_carries_only_the_request_id() {
+    let (p, fake) = test_provider_and_fake().await;
+    let email = format!("probe-{}@example.com", uuid::Uuid::new_v4());
+    let (_key, _cred_id, account_id) = register_test_account(&p, &email).await;
+    crate::fcm::save_token(p.docs.as_deref().unwrap(), &account_id, "tok-phone", "ios")
+        .await
+        .unwrap();
+
+    let mut form = HashMap::new();
+    form.insert("client_id".to_string(), "test-ciba-rp".to_string());
+    form.insert("login_hint".to_string(), email);
+    form.insert("scope".to_string(), "openid profile".to_string());
+    form.insert("binding_message".to_string(), "pay 100 to shop".to_string());
+    form.insert(
+        "authorization_details".to_string(),
+        r#"[{"type":"payment","amount":"100"}]"#.to_string(),
+    );
+    let body =
+        body_json(ciba::backchannel_auth(State(p.clone()), HeaderMap::new(), Form(form)).await)
+            .await;
+    let auth_req_id = body["auth_req_id"].as_str().unwrap();
+
+    let sent = fake.fcm_sent_messages();
+    assert_eq!(sent.len(), 1);
+    assert_eq!(
+        sent[0]["message"]["data"],
+        json!({ "type": "ciba_request", "auth_req_id": auth_req_id }),
+        "push の data に依頼の中身が入っている"
+    );
+    let stored = p.ciba.get(auth_req_id).await.unwrap().unwrap();
+    assert_eq!(stored.binding_message, "pay 100 to shop");
+    assert!(stored.authorization_details.is_some());
+}
+
 #[tokio::test]
 async fn ciba_flow_uses_account_id_consistently() {
     let p = test_provider().await;

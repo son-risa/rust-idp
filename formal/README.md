@@ -68,14 +68,14 @@ formal/check-kani.sh # 手元で Kani の全ハーネスを一覧と照合
   = **原子的単回消費（P-SINGLEUSE）は“必要”**。外すと同一コードから2トークン（トークン要求のリプレイ）。
     単回性の役割は**コード再利用の阻止に特定**される（token_secrecy には影響しない）。
   = 段0「引換券は一度きり」の、**機械検証された必要十分**。
-- **public client 変種** `oauth_code_pkce_public.spthy`（demo-rp / mobile-rp 相当 = `none` + PKCE、クライアント認証なし）
+- **public client 変種** `oauth_code_pkce_public.spthy`（demo-rp 相当 = `none` + PKCE、クライアント認証なし）
   → 3 lemma すべて verified。**PKCE が唯一の防御**として機能。
 - **必要性の実験(PKCE)** `oauth_code_public_NEG_no_pkce.spthy`（public client から PKCE 検査を外す）
   → `token_secrecy` が **falsified（コード横取り攻撃トレース発見）**。
   = public client では **PKCE は“個別に必要”**。外すと攻撃者が横取りした code をそのまま交換しトークンを得る。
 - **まとめ（#1 の前提導出が完成、nuance まで機械検証）**:
   - **confidential client**（private_key_jwt = DCR/FAPI）: クライアント認証 と PKCE は**冗長な多層防御**（各々単独で攻撃を阻止）。
-  - **public client**（none = demo-rp / mobile-rp）: **PKCE が単独で必要**（外すと code 横取りが成立）。
+  - **public client**（none = demo-rp・DCR の public）: **PKCE が単独で必要**（外すと code 横取りが成立）。
   - **単回消費**（P-SINGLEUSE）は両者で必要。
 
 ## 表に出た前提 → rust-idp の担保（本層の成果物）
@@ -172,10 +172,10 @@ formal/check-kani.sh # 手元で Kani の全ハーネスを一覧と照合
 | ID | 前提（抽象） | rust-idp の担保 |
 |---|---|---|
 | P-BIND | ユーザ承認は**具体的 mandate に commit** し、AS は承認された mandate のみ発行 | binding_message + authorization_details を auth_req_id に紐付け表示・承認、token に approved mandate |
-| P-UREAD | **ユーザが binding_message を読む**（モデル外の人間前提） | UI で binding_message/mandate を提示（"見たものに commit" を前提） |
+| P-UREAD | **ユーザが binding_message を読む**（モデル外の人間前提） | UI で binding_message を提示（"見たものに commit" を前提）。amate は authorization_details（mandate）をまだ見せない。Web の /ciba も見せないので、mandate を見せる承認画面はいま無い（amate-apple で対応予定） |
 | P-MSINGLE | マンデート(auth_req_id) は**単回消費** | `mandate_consumed` CAS（/oauth/mandate/consume）+ CIBA store の単回 |
 | P-CAUTH | backchannel と poll で**クライアント認証** | ciba-rp Basic（live e2e で実機確認済） |
-| P-UAUTH | 承認は**ユーザ認証**（passkey） | fido2demo アプリで passkey 承認 |
+| P-UAUTH | 承認は**ユーザ認証**（passkey） | 承認アプリ（amate）・Web の /ciba で passkey 承認 |
 <!-- /premises -->
 
 - （反スパム） 無認証トリガの**レート制限**（担保: `ciba_rate`（**記号的検証の対象外**＝量的性質））
@@ -246,7 +246,7 @@ formal/check-kani.sh # 手元で Kani の全ハーネスを一覧と照合
 | ID | 前提（抽象） | rust-idp の担保 |
 |---|---|---|
 | P-OPKEY | OP 署名鍵は秘匿 | ES256 / Cloud KMS（鍵をプロセスに展開しない） |
-| P-AUD | RP は aud == 自分の client_id を検査 | OP 側: token に aud=client_id。RP 側(fido2demo/oidc): aud 検証 |
+| P-AUD | RP は aud == 自分の client_id を検査 | OP 側: token に aud=client_id。RP 側: 各 RP の責任。内蔵の demo-rp は token endpoint から直接受け取り、aud は見ていない |
 | P-NONCE | nonce 新鮮 + RP が一致検査 | OP: 認可要求の nonce を token へ。RP: nonce 検証 |
 | P-SIG | RP は OP の JWKS で署名検証 | discovery / JWKS 公開、RP が検証 |
 | P-ISS | iss（発行者）確認（IdP mix-up 防止） | token の iss=OP。RP は OP の鍵で検証（モデルは OP 鍵束縛で表現） |
@@ -338,7 +338,7 @@ mandate 束縛（すり替え無効化）が**重なって初めて** end-to-end
 ## モデル #8: 合成（public client 認可コード × redirect_uri 完全一致 × PKCE × #2 DPoP × ユーザ同意）
 
 `composition_public_pkce_dpop.spthy` — rust-idp の **public client**（`token_endpoint_auth_method="none"`、
-demo-rp / mobile-rp 型）の end-to-end。#6（confidential = private_key_jwt の合成）と対になる **public 版**。
+demo-rp 型）の end-to-end。#6（confidential = private_key_jwt の合成）と対になる **public 版**。
 クライアント認証が無い分、**何がその穴を埋めているか**を炙り出すのが主眼。
 
 ### ★ 形式検証が再び隠れた前提を炙り出した（#6 に続く2例目）

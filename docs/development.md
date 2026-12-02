@@ -32,7 +32,6 @@ PROPTEST_CASES=30000 cargo test fuzz_tests  # 重いファジング
 | client_id | 認証 | 用途 |
 |---|---|---|
 | `demo-rp` | public + PKCE + DPoP | 内蔵の試しの RP |
-| `mobile-rp` | public + PKCE + DPoP | モバイルアプリ（custom scheme の redirect） |
 | `ciba-rp` | client_secret_basic | CIBA の Consumption Device |
 | `fapi-1` / `fapi-2` | private_key_jwt + PAR + PKCE + DPoP | FAPI 2.0 の適合試験。env（`FAPI1_*`・`FAPI2_*`）を入れたときだけ登録する。staging だけ |
 | `dcr-*` | private_key_jwt など | DCR で登録した client（Firestore に保存） |

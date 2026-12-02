@@ -54,7 +54,7 @@ fn custom_endpoints(i: &str) -> serde_json::Value {
         "profile": format!("{i}/me/profile"),
         "fcm_token": format!("{i}/ciba/fcm-tokens"),
         "mandate_consume": format!("{i}/oauth/mandate/consume"),
-        // 承認インボックス（fido2demo）が自分宛の pending CIBA 依頼を取得する（access token 認証）。
+        // 承認アプリ（amate）が自分宛の pending CIBA 依頼を取得する（access token 認証）。
         "ciba_pending": format!("{i}/ciba/pending"),
         // 承認履歴（承認/拒否/期限切れ）。
         "ciba_history": format!("{i}/ciba/history"),
@@ -2254,7 +2254,7 @@ mod tests {
         assert!(empty.initiate_login_uri.is_none());
     }
 
-    /// discovery で発行する独自エンドポイント＝アプリ(fido2demo)が読むキー/パスの契約。
+    /// discovery で発行する独自エンドポイント＝承認アプリ(amate)が読むキー/パスの契約。
     /// route を改名したらここも一致させる（clean-cut 運用での divergence を検出する）。
     #[test]
     fn custom_endpoints_contract() {
