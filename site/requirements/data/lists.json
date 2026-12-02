@@ -6179,7 +6179,7 @@
    ],
    "fail": {
     "look": "黙って落ちる",
-    "what": "送れなくても結果を捨てて CIBA の応答を返す（Web の承認に任せる）。端末の token が無ければ何もしない（src/fcm.rs:53-56）。HTTP の client に時間の上限が無い。握りつぶす所: src/web/ciba.rs:255"
+    "what": "送れなくても結果を捨てて CIBA の応答を返す（Web の承認に任せる）。端末の token が無ければ何もしない（src/fcm.rs:53-56）。HTTP の client に時間の上限が無い。握りつぶす所: src/web/ciba.rs:366"
    },
    "exits": [
     {
@@ -7626,7 +7626,7 @@
    "system_name": "Firebase Cloud Messaging（FCM）",
    "object": "端末への通知の message",
    "verb": "送る",
-   "tool": "src/fcm.rs:44（send_ciba_request）← src/web/ciba.rs:255 ← POST /backchannel-authentication（src/web/mod.rs:261）",
+   "tool": "src/fcm.rs:215（send_ciba_request）← src/web/ciba.rs:367 ← POST /backchannel-authentication（src/web/mod.rs:333）",
    "gate": "A-019 で client 認証・login_hint の解決・速さの制限を通り、CIBA の要求を作れた時。宛先の端末の token が fcmTokens に在る時だけ。gcp の feature の binary だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に FCM の送信の役（firebase の messaging 相当）が要る見込み",
    "destination": "入らない（通知は利用者の端末へ届き、本体には残らない）。通知の表書きには client_id、data には type と auth_req_id だけが入る（scope・binding_message・authorization_details は入れず、アプリが GET /ciba/pending で取り直す）",

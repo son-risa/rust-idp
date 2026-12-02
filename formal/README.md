@@ -172,7 +172,7 @@ formal/check-kani.sh # 手元で Kani の全ハーネスを一覧と照合
 | ID | 前提（抽象） | rust-idp の担保 |
 |---|---|---|
 | P-BIND | ユーザ承認は**具体的 mandate に commit** し、AS は承認された mandate のみ発行 | binding_message + authorization_details を auth_req_id に紐付け表示・承認、token に approved mandate |
-| P-UREAD | **ユーザが binding_message を読む**（モデル外の人間前提） | UI で binding_message/mandate を提示（"見たものに commit" を前提） |
+| P-UREAD | **ユーザが binding_message を読む**（モデル外の人間前提） | UI で binding_message を提示（"見たものに commit" を前提）。amate は authorization_details（mandate）をまだ見せない。Web の /ciba も見せないので、mandate を見せる承認画面はいま無い（amate-apple で対応予定） |
 | P-MSINGLE | マンデート(auth_req_id) は**単回消費** | `mandate_consumed` CAS（/oauth/mandate/consume）+ CIBA store の単回 |
 | P-CAUTH | backchannel と poll で**クライアント認証** | ciba-rp Basic（live e2e で実機確認済） |
 | P-UAUTH | 承認は**ユーザ認証**（passkey） | 承認アプリ（amate）・Web の /ciba で passkey 承認 |
@@ -246,7 +246,7 @@ formal/check-kani.sh # 手元で Kani の全ハーネスを一覧と照合
 | ID | 前提（抽象） | rust-idp の担保 |
 |---|---|---|
 | P-OPKEY | OP 署名鍵は秘匿 | ES256 / Cloud KMS（鍵をプロセスに展開しない） |
-| P-AUD | RP は aud == 自分の client_id を検査 | OP 側: token に aud=client_id。RP 側: 各 RP が aud を検証（rust-idp の外） |
+| P-AUD | RP は aud == 自分の client_id を検査 | OP 側: token に aud=client_id。RP 側: 各 RP の責任。内蔵の demo-rp は token endpoint から直接受け取り、aud は見ていない |
 | P-NONCE | nonce 新鮮 + RP が一致検査 | OP: 認可要求の nonce を token へ。RP: nonce 検証 |
 | P-SIG | RP は OP の JWKS で署名検証 | discovery / JWKS 公開、RP が検証 |
 | P-ISS | iss（発行者）確認（IdP mix-up 防止） | token の iss=OP。RP は OP の鍵で検証（モデルは OP 鍵束縛で表現） |

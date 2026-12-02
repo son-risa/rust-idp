@@ -48,7 +48,7 @@ pub(super) async fn ciba_pending_list(
         .iter()
         .map(|r| {
             // authorization_details は JSON 配列文字列を保持しているので、解析して構造のまま返す。
-            // 解析失敗（または無し）なら null にしておき、承認アプリ（amate）は binding_message に fallback する。
+            // 解析失敗（または無し）なら null。承認アプリ（amate）はいま authorization_details を読まず、binding_message だけを見せる。
             let ad: Option<serde_json::Value> = r
                 .authorization_details
                 .as_deref()

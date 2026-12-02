@@ -693,8 +693,8 @@ async fn secret_hash_from_manager_verified(
 ///
 /// qm-rp は 2026-09-19 に廃止した。AmateQM(qm) は DCR で登録した client を使っており、
 /// 静的登録の qm-rp はどこからも参照されていなかった（portal の OIDC_CLIENT_ID が実体）。
-/// mobile-rp（承認アプリ fido2demo の登録）は 2026-12 に外した。承認アプリは amate に移り、
-/// amate は DCR で登録した client を使う。上の「3クライアント」は 2 つに読み替えること。
+/// mobile-rp（承認アプリ fido2demo の登録）は 2026-12 に移行コマンドの定義から外した。Firestore の行は
+/// `revoke-client mobile-rp` で消す。上の「3クライアント」は 2 つに読み替えること。
 ///
 /// ドライランは Firestore の現状（各client_idが既にあるか）だけ確認する。Secret Manager
 /// へは触れないため、Secret Manager の IAM 権限が無くても事前確認できる

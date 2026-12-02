@@ -89,7 +89,7 @@
     "id": "P-UREAD",
     "model": "ciba_rar.spthy",
     "premise": "**ユーザが binding_message を読む**（モデル外の人間前提）",
-    "assurance": "UI で binding_message/mandate を提示（\"見たものに commit\" を前提）",
+    "assurance": "UI で binding_message を提示（\"見たものに commit\" を前提）。amate は authorization_details（mandate）をまだ見せない。Web の /ciba も見せないので、mandate を見せる承認画面はいま無い（amate-apple で対応予定）",
     "outside": "人間の前提。モデルの外"
   },
   {
@@ -158,7 +158,7 @@
     "id": "P-AUD",
     "model": "id_token.spthy",
     "premise": "RP は aud == 自分の client_id を検査",
-    "assurance": "OP 側: token に aud=client_id。RP 側: 各 RP が aud を検証（rust-idp の外）",
+    "assurance": "OP 側: token に aud=client_id。RP 側: 各 RP の責任。内蔵の demo-rp は token endpoint から直接受け取り、aud は見ていない",
     "guard": ["src/grants.rs: issue_access_and_id"],
     "tests": ["grants::tests::id_token_names_the_issuer_the_client_and_the_request_nonce"]
   },
