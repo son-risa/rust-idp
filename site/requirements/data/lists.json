@@ -7629,7 +7629,7 @@
    "tool": "src/fcm.rs:44（send_ciba_request）← src/web/ciba.rs:255 ← POST /backchannel-authentication（src/web/mod.rs:261）",
    "gate": "A-019 で client 認証・login_hint の解決・速さの制限を通り、CIBA の要求を作れた時。宛先の端末の token が fcmTokens に在る時だけ。gcp の feature の binary だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に FCM の送信の役（firebase の messaging 相当）が要る見込み",
-   "destination": "入らない（通知は利用者の端末へ届き、本体には残らない）。通知の本文には client_id・scope・binding_message・authorization_details が入る",
+   "destination": "入らない（通知は利用者の端末へ届き、本体には残らない）。通知の表書きには client_id、data には type と auth_req_id だけが入る（scope・binding_message・authorization_details は入れず、アプリが GET /ciba/pending で取り直す）",
    "a_ops": [
     "A-019",
     "A-070"

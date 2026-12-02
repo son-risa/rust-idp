@@ -20,7 +20,7 @@ use sha2::{Digest, Sha256};
 /// DCR で発行するクライアントの認証プロファイル。管理者が mint 時に選び、IAT に固定する
 /// （RP がリクエストで選ぶものではない——弱いプロファイルへの自己ダウングレードを防ぐ）。
 ///
-/// 3種は既存の静的クライアントが実例そのもの: Public = demo-rp/mobile-rp、
+/// 3種は既存の静的クライアントが実例そのもの: Public = demo-rp、
 /// ConfidentialSecret = FAPI2厳格設定を満たせない外部RP向け、
 /// ConfidentialKey = 従来のDCR既定（private_key_jwt、FAPI2相当）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -313,7 +313,7 @@ pub fn validate_registration(
             })
         }
         ClientProfile::Public => {
-            // demo-rp/mobile-rp と同じ設定: token_endpoint_auth_method=none、DPoP束縛あり
+            // demo-rp と同じ設定: token_endpoint_auth_method=none、DPoP束縛あり
             // （publicクライアントはPKCEだけでは認可コード窃取に対する保護止まりなので、
             // アクセストークン自体もDPoPで送信者拘束する）。
             // PKCE は is_public() 経由で常時強制されるため require_pkce は不要。
@@ -641,7 +641,7 @@ mod tests {
         assert!(!out.client.require_par);
         assert!(
             out.client.dpop_bound,
-            "publicクライアントはdemo-rp/mobile-rpと同様DPoP束縛する"
+            "publicクライアントはdemo-rpと同様DPoP束縛する"
         );
         assert!(out.raw_client_secret.is_none());
     }

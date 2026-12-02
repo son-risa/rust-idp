@@ -694,10 +694,10 @@ mod tests {
     #[tokio::test]
     async fn refresh_does_not_carry_over_an_old_acr() {
         let p = provider();
-        let c = client("mobile-rp");
+        let c = client("public-app");
         let old = RefreshToken {
             acr: Some("urn:mace:incommon:iap:bronze".into()),
-            ..rt_bound("RT0", "mobile-rp", "openid offline_access", "KEY-A")
+            ..rt_bound("RT0", "public-app", "openid offline_access", "KEY-A")
         };
         p.store.save_refresh_token(old).await.unwrap();
         let r = RefreshTokenGrant
@@ -731,7 +731,7 @@ mod tests {
     #[tokio::test]
     async fn refresh_past_the_absolute_lifetime_is_refused() {
         let p = provider();
-        let c = client("mobile-rp");
+        let c = client("public-app");
         let limit = crate::store::REFRESH_ABSOLUTE_MAX_SECS;
         for (tok, age, ok) in [
             ("RT-young", limit - 3600, true),
@@ -739,7 +739,7 @@ mod tests {
         ] {
             let t = RefreshToken {
                 auth_time: Some(now() - age),
-                ..rt_bound(tok, "mobile-rp", "openid offline_access", "KEY-A")
+                ..rt_bound(tok, "public-app", "openid offline_access", "KEY-A")
             };
             p.store.save_refresh_token(t).await.unwrap();
             let r = RefreshTokenGrant
@@ -881,15 +881,15 @@ mod tests {
     #[tokio::test]
     async fn regression_stolen_refresh_token_cannot_rebind_to_attacker_key() {
         let p = provider();
-        // 本番 mobile-rp / demo-rp と同じ: public(none) かつ dpop_bound=true。
-        let mut c = client("mobile-rp");
+        // 本番の demo-rp と同じ: public(none) かつ dpop_bound=true。
+        let mut c = client("public-app");
         c.dpop_bound = true;
 
-        // 被害者の RT は発行時に被害者の鍵へ束縛済み（mobile-rp は dpop_bound ゆえ常に束縛）。
+        // 被害者の RT は発行時に被害者の鍵へ束縛済み（public-app は dpop_bound ゆえ常に束縛）。
         p.store
             .save_refresh_token(rt_bound(
                 "STOLEN_RT",
-                "mobile-rp",
+                "public-app",
                 "openid offline_access",
                 "VICTIM-KEY",
             ))
@@ -923,12 +923,12 @@ mod tests {
     #[tokio::test]
     async fn refresh_with_matching_dpop_key_succeeds_and_keeps_binding() {
         let p = provider();
-        let mut c = client("mobile-rp");
+        let mut c = client("public-app");
         c.dpop_bound = true;
         p.store
             .save_refresh_token(rt_bound(
                 "RT1",
-                "mobile-rp",
+                "public-app",
                 "openid offline_access",
                 "KEY-A",
             ))
@@ -970,9 +970,9 @@ mod tests {
     #[tokio::test]
     async fn refresh_unbound_for_public_client_rejected() {
         let p = provider();
-        let c = client("mobile-rp"); // public(none)
+        let c = client("public-app"); // public(none)
         p.store
-            .save_refresh_token(rt("RT1", "mobile-rp", "openid offline_access"))
+            .save_refresh_token(rt("RT1", "public-app", "openid offline_access"))
             .await
             .unwrap();
         let r = RefreshTokenGrant
@@ -1001,8 +1001,8 @@ mod tests {
     #[tokio::test]
     async fn contrast_auth_code_rejects_mismatched_dpop_jkt() {
         let p = provider();
-        let c = client("mobile-rp");
-        let mut code = base_code("C1", "mobile-rp");
+        let c = client("public-app");
+        let mut code = base_code("C1", "public-app");
         code.dpop_jkt = Some("VICTIM-KEY-THUMBPRINT".into());
         p.store.save_code(code).await.unwrap();
         let f = form(&[("code", "C1"), ("redirect_uri", "https://rp/cb")]);
@@ -1218,11 +1218,11 @@ mod tests {
     #[tokio::test]
     async fn refresh_reuse_detected_revokes_family() {
         let p = provider();
-        let c = client("mobile-rp");
+        let c = client("public-app");
         p.store
             .save_refresh_token(rt_bound(
                 "RT1",
-                "mobile-rp",
+                "public-app",
                 "openid offline_access",
                 "KEY-A",
             ))
@@ -1253,11 +1253,11 @@ mod tests {
     async fn refresh_reuse_revokes_family_any_length() {
         for n in 1..=6usize {
             let p = provider();
-            let c = client("mobile-rp");
+            let c = client("public-app");
             p.store
                 .save_refresh_token(rt_bound(
                     "RT0",
-                    "mobile-rp",
+                    "public-app",
                     "openid offline_access",
                     "KEY-A",
                 ))
@@ -1298,11 +1298,11 @@ mod tests {
     }
 
     async fn reuse_after_many_rotations_revokes_the_whole_family(p: Provider) {
-        let c = client("mobile-rp");
+        let c = client("public-app");
         p.store
             .save_refresh_token(rt_bound(
                 "RT0",
-                "mobile-rp",
+                "public-app",
                 "openid offline_access",
                 "KEY-A",
             ))
@@ -1899,11 +1899,11 @@ mod tests {
     #[tokio::test]
     async fn refresh_rotation_inherits_family() {
         let p = provider();
-        let c = client("mobile-rp");
+        let c = client("public-app");
         p.store
             .save_refresh_token(rt_bound(
                 "RT1",
-                "mobile-rp",
+                "public-app",
                 "openid offline_access",
                 "KEY-A",
             ))

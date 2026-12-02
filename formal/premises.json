@@ -112,7 +112,7 @@
     "id": "P-UAUTH",
     "model": "ciba_rar.spthy",
     "premise": "承認は**ユーザ認証**（passkey）",
-    "assurance": "fido2demo アプリで passkey 承認",
+    "assurance": "承認アプリ（amate）・Web の /ciba で passkey 承認",
     "guard": ["src/web/ciba.rs: ciba_approve"],
     "tests": ["web::ciba::tests::approval_needs_the_users_passkey"]
   },
@@ -158,7 +158,7 @@
     "id": "P-AUD",
     "model": "id_token.spthy",
     "premise": "RP は aud == 自分の client_id を検査",
-    "assurance": "OP 側: token に aud=client_id。RP 側(fido2demo/oidc): aud 検証",
+    "assurance": "OP 側: token に aud=client_id。RP 側: 各 RP が aud を検証（rust-idp の外）",
     "guard": ["src/grants.rs: issue_access_and_id"],
     "tests": ["grants::tests::id_token_names_the_issuer_the_client_and_the_request_nonce"]
   },

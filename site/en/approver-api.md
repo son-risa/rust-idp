@@ -124,6 +124,14 @@ Registers the device's Firebase Cloud Messaging token, so rust-idp can notify th
 
 A user can register several devices; a new request is sent to each of them. rust-idp keeps the 10 most recently registered devices per user. A token belongs to the user who registered it last, so when a device switches users, the previous user's requests stop going to it. Tokens that FCM reports as no longer registered are removed.
 
+A notification passes through the FCM and APNs relays, so it does not carry the content of the request. The only part of the request in its title and body is the client_id (the body reads "{client_id} からのログイン要求があります / Sign-in request from {client_id}"). Its data has only two keys:
+
+```json
+{ "type": "ciba_request", "auth_req_id": "4f1c…" }
+```
+
+The scope, `binding_message` and `authorization_details` are not included. When the app receives a notification, it calls `GET /ciba/pending` and shows the user the content of the entry with the matching `auth_req_id`.
+
 ### DELETE /ciba/fcm-tokens
 
 Removes the device's token. Call it when the user signs out of the app, before discarding (revoking) the access token: this endpoint authenticates with that token, so it cannot be called afterwards. Otherwise the user's requests keep going to the device after sign-out.

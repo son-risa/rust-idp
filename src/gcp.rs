@@ -301,7 +301,7 @@ async fn mint_iat(args: &[String]) {
     eprintln!("注意: 生トークンの表示は一度だけ。この出力は Cloud Logging に残ります。");
 }
 
-/// demo-rp/mobile-rp/ciba-rp の定義。Step5 完了により main() はこれを直接使わなく
+/// demo-rp/ciba-rp の定義。Step5 完了により main() はこれを直接使わなく
 /// なり（resolve_client の Firestore フォールバックで解決する）、migrate_static_clients_cmd
 /// 専用の定義源として残る（再移行・検証時にここを見れば「あるべき姿」がわかる）。
 /// ciba_rp_secret_hash は既にハッシュ済み（dcr::hash_token通過後）の
@@ -313,23 +313,6 @@ fn static_app_clients(issuer: &str, ciba_rp_secret_hash: String) -> Vec<Client> 
             client_id: "demo-rp".into(),
             redirect_uris: vec![format!("{issuer}/callback")],
             post_logout_redirect_uris: vec![format!("{issuer}/")],
-            initiate_login_uri: None,
-            token_endpoint_auth_method: "none".into(),
-            client_secret: None,
-            grant_types: vec!["authorization_code".into(), "refresh_token".into()],
-            dpop_bound: true,
-            jwks: vec![],
-            jwks_uri: None,
-            require_par: false,
-            require_pkce: false,
-            id_token_signed_response_alg: None,
-            scope: Some("ciba:approve".into()),
-        },
-        // Flutter ネイティブアプリ fido2demo（public + PKCE, custom scheme, DPoP）。
-        Client {
-            client_id: "mobile-rp".into(),
-            redirect_uris: vec!["jp.co.sonrisa.fido2demo://callback".into()],
-            post_logout_redirect_uris: vec!["jp.co.sonrisa.fido2demo://logout".into()],
             initiate_login_uri: None,
             token_endpoint_auth_method: "none".into(),
             client_secret: None,
@@ -697,7 +680,7 @@ async fn secret_hash_from_manager_verified(
     dcr::hash_token(&raw)
 }
 
-/// demo-rp/mobile-rp/ciba-rp を Firestore(clients/)へ一度きり移行する(Step5)。
+/// demo-rp/ciba-rp を Firestore(clients/)へ一度きり移行する(Step5)。
 /// main() は既にこれらの静的登録(.with_client)を持たず、resolve_client の Firestore
 /// フォールバックのみで解決する。**そのため、このコマンドを対象のFirestoreデータベースへ
 /// 実行し終える前に新しいバイナリをデプロイすると、そのデータベースを向いているサービスは
@@ -710,7 +693,8 @@ async fn secret_hash_from_manager_verified(
 ///
 /// qm-rp は 2026-09-19 に廃止した。AmateQM(qm) は DCR で登録した client を使っており、
 /// 静的登録の qm-rp はどこからも参照されていなかった（portal の OIDC_CLIENT_ID が実体）。
-/// これら4クライアントという記述は3クライアントに読み替えること。
+/// mobile-rp（承認アプリ fido2demo の登録）は 2026-12 に外した。承認アプリは amate に移り、
+/// amate は DCR で登録した client を使う。上の「3クライアント」は 2 つに読み替えること。
 ///
 /// ドライランは Firestore の現状（各client_idが既にあるか）だけ確認する。Secret Manager
 /// へは触れないため、Secret Manager の IAM 権限が無くても事前確認できる
@@ -732,7 +716,7 @@ async fn migrate_static_clients_cmd(args: &[String]) {
 
     if !apply {
         println!("[dry-run] project={}", fs.project());
-        for id in ["demo-rp", "mobile-rp", "ciba-rp"] {
+        for id in ["demo-rp", "ciba-rp"] {
             let status = if dcr_store::load_client(&fs, id).await.is_some() {
                 "既にFirestoreに存在（--apply はこの client_id をエラーにします）"
             } else {

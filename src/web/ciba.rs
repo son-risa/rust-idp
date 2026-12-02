@@ -48,7 +48,7 @@ pub(super) async fn ciba_pending_list(
         .iter()
         .map(|r| {
             // authorization_details は JSON 配列文字列を保持しているので、解析して構造のまま返す。
-            // 解析失敗（または無し）なら null にしておき、fido2demo は binding_message に fallback する。
+            // 解析失敗（または無し）なら null にしておき、承認アプリ（amate）は binding_message に fallback する。
             let ad: Option<serde_json::Value> = r
                 .authorization_details
                 .as_deref()
@@ -363,16 +363,9 @@ pub(super) async fn backchannel_auth(
             // fcm::save_token は at.account_id（UUID）で保存するため、宛先解決も account_id で行う。
             #[cfg(feature = "gcp")]
             if let Some(fcm) = &p.fcm {
-                let _ = crate::fcm::send_ciba_request(
-                    fcm,
-                    &account_id,
-                    &client.client_id,
-                    &scope,
-                    &binding,
-                    id.as_str(),
-                    authorization_details.as_deref(),
-                )
-                .await;
+                let _ =
+                    crate::fcm::send_ciba_request(fcm, &account_id, &client.client_id, id.as_str())
+                        .await;
             }
             (
                 [(header::CACHE_CONTROL, "no-store")],

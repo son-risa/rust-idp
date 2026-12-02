@@ -107,7 +107,7 @@ Firestore の `(default)`（本番）と `staging` は PITR（7 日）と削除�
 `ciba:approve`（CIBA の承認の口に入る token の scope）は、client の登録の `scope` に書かれた client しか求められない。DCR では付かない。既にある登録へは次で書く（他の項目は変えない。`--scope ""` で外す）。
 
 ```sh
-rust-idp set-client-scope --client mobile-rp --scope ciba:approve
+rust-idp set-client-scope --client <承認アプリの client_id> --scope ciba:approve
 rust-idp set-client-scope --client demo-rp --scope ciba:approve
 ```
 
