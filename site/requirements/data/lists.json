@@ -4194,6 +4194,59 @@
     "src/audit_log.rs:24"
    ],
    "children": []
+  },
+  {
+   "id": "A-073",
+   "obj": "端末の通知先（ciba/fcm-tokens）",
+   "type": "削除",
+   "verb": "",
+   "orig": "",
+   "via": "尋ねた人",
+   "mid": "",
+   "status": "",
+   "children": [
+    {
+     "kind": "API の道",
+     "name": "DELETE /ciba/fcm-tokens",
+     "route": {
+      "place": "base",
+      "method": "DELETE",
+      "path": "/ciba/fcm-tokens"
+     },
+     "auth": "access token",
+     "cond": "token の本人が登録した通知先だけを消す。ほかの人の token・知らない token にも 204 を返し、有無を漏らさない",
+     "at": [
+      "src/web/ciba.rs:146-166",
+      "src/fcm.rs:146-163"
+     ],
+     "why": "handler を読んだ",
+     "cells": [
+      "断",
+      "可",
+      "口無し",
+      "可",
+      "口無し",
+      "該当しない",
+      "該当しない",
+      "該当しない"
+     ],
+     "show": [],
+     "deny": "断る",
+     "showDeny": false,
+     "doubt": ""
+    }
+   ],
+   "cells": [
+    "断",
+    "可",
+    "口無し",
+    "可",
+    "口無し",
+    "該当しない",
+    "該当しない",
+    "該当しない"
+   ],
+   "deny": "断る"
   }
  ],
  "SCREENS": [
@@ -4930,6 +4983,13 @@
     "obj": "端末の通知先（ciba/fcm-tokens）",
     "verb": "",
     "type": "追加",
+    "why": "API だけ（RP・RS・端末のアプリが呼ぶ）"
+   },
+   {
+    "op": "A-073",
+    "obj": "端末の通知先（ciba/fcm-tokens）",
+    "verb": "",
+    "type": "削除",
     "why": "API だけ（RP・RS・端末のアプリが呼ぶ）"
    },
    {
@@ -6014,7 +6074,8 @@
     "A-068",
     "A-069",
     "A-070",
-    "A-072"
+    "A-072",
+    "A-073"
    ],
    "fail": {
     "look": "断",
@@ -6138,7 +6199,8 @@
     "A-068",
     "A-069",
     "A-070",
-    "A-072"
+    "A-072",
+    "A-073"
    ],
    "fail": {
     "look": "断",
@@ -6496,7 +6558,8 @@
     "A-068",
     "A-069",
     "A-070",
-    "A-072"
+    "A-072",
+    "A-073"
    ],
    "certainty": "確か"
   },
@@ -6697,7 +6760,8 @@
     "A-022",
     "A-023",
     "A-024",
-    "A-025"
+    "A-025",
+    "A-073"
    ],
    "certainty": "確か"
   },
@@ -7512,6 +7576,21 @@
    "certainty": "見込み"
   },
   {
+   "id": "XO-075",
+   "system": "X-03",
+   "system_name": "Firestore",
+   "object": "端末の通知先の文書（fcmTokens）",
+   "verb": "削除",
+   "tool": "src/fcm.rs:146（delete_token）← src/web/ciba.rs:159",
+   "gate": "本人の access token。持ち主が本人の文書だけを消す",
+   "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
+   "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
+   "a_ops": [
+    "A-073"
+   ],
+   "certainty": "確か"
+  },
+  {
    "id": "XO-063",
    "system": "X-03",
    "system_name": "Firestore",
@@ -7538,7 +7617,8 @@
     "A-024",
     "A-025",
     "A-039",
-    "A-041"
+    "A-041",
+    "A-073"
    ],
    "certainty": "見込み",
    "note": "DPoP の印は DPoP の証明が来た要求だけで、client_assertion の印は private_key_jwt の client だけ。"
@@ -8022,6 +8102,10 @@
   "A-072": [
    "X-04",
    "X-03"
+  ],
+  "A-073": [
+   "X-03",
+   "X-04"
   ]
  },
  "XO": {
@@ -9928,6 +10012,13 @@
     "fcmTokens",
     1
    ]
+  ],
+  "A-073": [
+   [
+    "D-015",
+    "fcmTokens",
+    1
+   ]
   ]
  },
  "DMOP": {
@@ -10217,7 +10308,8 @@
     "A-019",
     "A-022",
     "A-043",
-    "A-070"
+    "A-070",
+    "A-073"
    ],
    "m": [],
    "c": 0,

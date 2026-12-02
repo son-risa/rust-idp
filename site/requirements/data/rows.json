@@ -4194,6 +4194,59 @@
     "src/audit_log.rs:24"
    ],
    "children": []
+  },
+  {
+   "id": "A-073",
+   "obj": "端末の通知先（ciba/fcm-tokens）",
+   "type": "削除",
+   "verb": "",
+   "orig": "",
+   "via": "尋ねた人",
+   "mid": "",
+   "status": "",
+   "children": [
+    {
+     "kind": "API の道",
+     "name": "DELETE /ciba/fcm-tokens",
+     "route": {
+      "place": "base",
+      "method": "DELETE",
+      "path": "/ciba/fcm-tokens"
+     },
+     "auth": "access token",
+     "cond": "token の本人が登録した通知先だけを消す。ほかの人の token・知らない token にも 204 を返し、有無を漏らさない",
+     "at": [
+      "src/web/ciba.rs:146-166",
+      "src/fcm.rs:146-163"
+     ],
+     "why": "handler を読んだ",
+     "cells": [
+      "断",
+      "可",
+      "口無し",
+      "可",
+      "口無し",
+      "該当しない",
+      "該当しない",
+      "該当しない"
+     ],
+     "show": [],
+     "deny": "断る",
+     "showDeny": false,
+     "doubt": ""
+    }
+   ],
+   "cells": [
+    "断",
+    "可",
+    "口無し",
+    "可",
+    "口無し",
+    "該当しない",
+    "該当しない",
+    "該当しない"
+   ],
+   "deny": "断る"
   }
  ]
 }
