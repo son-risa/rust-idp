@@ -173,7 +173,8 @@
     "A-068",
     "A-069",
     "A-070",
-    "A-072"
+    "A-072",
+    "A-073"
    ],
    "fail": {
     "look": "断",
@@ -297,7 +298,8 @@
     "A-068",
     "A-069",
     "A-070",
-    "A-072"
+    "A-072",
+    "A-073"
    ],
    "fail": {
     "look": "断",
@@ -655,7 +657,8 @@
     "A-068",
     "A-069",
     "A-070",
-    "A-072"
+    "A-072",
+    "A-073"
    ],
    "certainty": "確か"
   },
@@ -856,7 +859,8 @@
     "A-022",
     "A-023",
     "A-024",
-    "A-025"
+    "A-025",
+    "A-073"
    ],
    "certainty": "確か"
   },
@@ -1671,6 +1675,21 @@
    "certainty": "見込み"
   },
   {
+   "id": "XO-075",
+   "system": "X-03",
+   "system_name": "Firestore",
+   "object": "端末の通知先の文書（fcmTokens）",
+   "verb": "削除",
+   "tool": "src/fcm.rs:146（delete_token）← src/web/ciba.rs:159",
+   "gate": "本人の access token。持ち主が本人の文書だけを消す",
+   "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
+   "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
+   "a_ops": [
+    "A-073"
+   ],
+   "certainty": "確か"
+  },
+  {
    "id": "XO-063",
    "system": "X-03",
    "system_name": "Firestore",
@@ -1697,7 +1716,8 @@
     "A-024",
     "A-025",
     "A-039",
-    "A-041"
+    "A-041",
+    "A-073"
    ],
    "certainty": "見込み",
    "note": "DPoP の印は DPoP の証明が来た要求だけで、client_assertion の印は private_key_jwt の client だけ。"
@@ -2181,6 +2201,10 @@
   "A-072": [
    "X-04",
    "X-03"
+  ],
+  "A-073": [
+   "X-03",
+   "X-04"
   ]
  },
  "XO": {

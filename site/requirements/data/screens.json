@@ -736,6 +736,13 @@
     "why": "API だけ（RP・RS・端末のアプリが呼ぶ）"
    },
    {
+    "op": "A-073",
+    "obj": "端末の通知先（ciba/fcm-tokens）",
+    "verb": "",
+    "type": "削除",
+    "why": "API だけ（RP・RS・端末のアプリが呼ぶ）"
+   },
+   {
     "op": "A-039",
     "obj": "招待（invites）",
     "verb": "",
