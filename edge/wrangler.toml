@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 workers_dev = false
 preview_urls = false
 routes = [
-  { pattern = "test.sonrisa.co.jp/*", zone_name = "sonrisa.co.jp" },
+  { pattern = "id-staging.amate.ai/*", zone_name = "amate.ai" },
 ]
 
 [vars]

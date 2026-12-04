@@ -31,7 +31,7 @@ REGION="${REGION:-asia-northeast1}"
 PROD_SERVICE="${PROD_SERVICE:-rust-idp}"
 STAGING_SERVICE="${STAGING_SERVICE:-rust-idp-staging}"
 PROD_URL="${PROD_URL:-https://id.amate.ai}"
-STAGING_URL="${STAGING_URL:-https://test.sonrisa.co.jp}"
+STAGING_URL="${STAGING_URL:-https://id-staging.amate.ai}"
 
 APPLY=0
 STAGING_IMAGE_OVERRIDE=""
