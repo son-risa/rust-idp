@@ -9,10 +9,14 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      # The requirements page is checked against the route list, so a route change rebuilds it.
+      - "docs/routes.md"
       - ".github/workflows/pages.yml"
   pull_request:
     paths:
       - "site/**"
+      # The requirements page is checked against the route list, so a route change rebuilds it.
+      - "docs/routes.md"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -35,6 +39,12 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      # Fails when docs/routes.md and the requirements data disagree (site/requirements/README.md).
+      - name: Check the requirements data
+        run: node site/requirements/check.ts
       - name: Install Zensical (pinned with hashes)
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
