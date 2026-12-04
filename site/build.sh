@@ -12,9 +12,11 @@ rm -rf public
 zensical build --strict -f mkdocs.en.yml
 zensical build --strict -f mkdocs.ja.yml
 # The requirements page is one self-contained HTML file built outside Zensical; copy it after both builds,
-# adding the requirement details (requirements/data/details.json) as one more view.
+# adding the requirement details (requirements/data/details.json) and the non-functional requirements
+# (requirements/data/nonfunctional.json) as two more views.
 mkdir -p public/requirements
 node requirements/details.ts --page requirements/index.html --out public/requirements/index.html
+node requirements/nonfunctional.ts --page public/requirements/index.html --out public/requirements/index.html
 # site.css keeps its name, and the host lets browsers cache it for hours; a content hash in the link makes a changed file load at once.
 python3 - <<'PY'
 import hashlib, pathlib
