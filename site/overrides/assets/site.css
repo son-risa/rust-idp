@@ -56,6 +56,8 @@ code, kbd, pre {
   margin: 0 1rem;
   padding-top: 0;
 }
+/* The theme's 0.4rem spacer and the main area's top margin already separate the hero from the header. */
+.rh-home .md-content__inner::before { display: none; }
 .rh-home .md-typeset {
   font-size: 0.8rem;
   line-height: 1.65;
@@ -69,7 +71,7 @@ code, kbd, pre {
 }
 
 .rh-hero {
-  padding: 2rem 0 2.4rem;
+  padding: 0 0 1.6rem;
   border-bottom: 1px solid var(--rh-line);
 }
 .rh-eyebrow {
@@ -147,11 +149,11 @@ code, kbd, pre {
 }
 .md-typeset ul.rh-status code { padding: 0; background: none; font-size: inherit; }
 @media (max-width: 40rem) {
-  .rh-hero { padding-top: 0.4rem; }
+  .rh-hero { padding-top: 0; }
 }
 
 .rh-section {
-  padding: 2.4rem 0 0.4rem;
+  padding: 1.6rem 0 0.4rem;
 }
 .rh-home .md-typeset .rh-section > h2 {
   margin: 0 0 1.2rem;
