@@ -229,30 +229,74 @@ fn fapi_client_from_env(client_id: &str, prefix: &str) -> Option<Client> {
     let x = std::env::var(format!("{prefix}_X")).ok()?;
     let y = std::env::var(format!("{prefix}_Y")).ok()?;
     let kid = std::env::var(format!("{prefix}_KID")).ok()?;
-    let callback = std::env::var("CONFORMANCE_FAPI_CALLBACK").unwrap_or_else(|_| {
+    Some(fapi_client(
+        client_id,
+        JwkPub { kid, x, y },
+        std::env::var("CONFORMANCE_FAPI_CALLBACK").ok(),
+    ))
+}
+
+/// env を直接読まない純粋関数にしているのは、試験で set_var（並行試験間で競合する）を使わずに済ませるため。
+/// 認定スイートは client2 で `<callback>?dummy1=lorem&dummy2=ipsum` を redirect_uri に使うので、
+/// その形も登録する（redirect_uri は完全一致で照合する）。
+fn fapi_client(client_id: &str, key: JwkPub, callback: Option<String>) -> Client {
+    let callback = callback.unwrap_or_else(|| {
         "https://www.certification.openid.net/test/a/rustop-fapi2/callback".into()
     });
-    Some(Client {
+    let with_query = format!("{callback}?dummy1=lorem&dummy2=ipsum");
+    Client {
         client_id: client_id.into(),
-        redirect_uris: vec![callback],
+        redirect_uris: vec![callback, with_query],
         post_logout_redirect_uris: vec![],
         initiate_login_uri: None,
         token_endpoint_auth_method: "private_key_jwt".into(),
         client_secret: None,
         grant_types: vec!["authorization_code".into(), "refresh_token".into()],
         dpop_bound: true,
-        jwks: vec![JwkPub { kid, x, y }],
+        jwks: vec![key],
         jwks_uri: None,
         require_par: true,
         require_pkce: true,
         id_token_signed_response_alg: None,
         scope: None,
-    })
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{checked_apple_app_ids, is_apple_app_id};
+    use super::{JwkPub, checked_apple_app_ids, fapi_client, is_apple_app_id};
+
+    fn key() -> JwkPub {
+        JwkPub {
+            kid: "k".into(),
+            x: "x".into(),
+            y: "y".into(),
+        }
+    }
+
+    #[test]
+    fn the_fapi_client_also_accepts_the_callback_with_dummy_query() {
+        let c = fapi_client("fapi-2", key(), None);
+        assert_eq!(
+            c.redirect_uris,
+            vec![
+                "https://www.certification.openid.net/test/a/rustop-fapi2/callback".to_string(),
+                "https://www.certification.openid.net/test/a/rustop-fapi2/callback?dummy1=lorem&dummy2=ipsum".to_string(),
+            ]
+        );
+    }
+
+    #[test]
+    fn an_overridden_fapi_callback_gets_the_same_two_forms() {
+        let c = fapi_client("fapi-1", key(), Some("https://example.test/cb".into()));
+        assert_eq!(
+            c.redirect_uris,
+            vec![
+                "https://example.test/cb".to_string(),
+                "https://example.test/cb?dummy1=lorem&dummy2=ipsum".to_string(),
+            ]
+        );
+    }
 
     #[test]
     fn a_malformed_app_id_is_reported() {
