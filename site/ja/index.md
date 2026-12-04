@@ -232,7 +232,7 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
         <tr><td>Tamarin</td><td>プロトコルのモデル 14 本。守りを 1 つ外した 20 本は破れることを確かめる</td><td>コードとモデルの一致</td></tr>
         <tr><td>Kani</td><td>ハーネス 9 本（バイト列の解析、PKCE の格下げ、redirect の完全一致など）</td><td>残りのコード</td></tr>
         <tr><td>試験と適合試験の道具</td><td>外から見える振る舞い</td><td>適合試験の道具を当てていない client の形</td></tr>
-        <tr><td>前提の台帳</td><td>前提 56 件。33 件は守る試験の名前を持ち、23 件は試験にできない理由を書く</td><td>試験にできない前提が、運用で成り立っているか</td></tr>
+        <tr><td>前提の一覧</td><td>前提 56 件。33 件は守る試験の名前を持ち、23 件は試験にできない理由を書く</td><td>試験にできない前提が、運用で成り立っているか</td></tr>
       </tbody>
     </table>
   </div>

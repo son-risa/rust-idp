@@ -15,7 +15,7 @@ rust-idp は、安全性の主張を「性質 Z は、攻撃者 X に対し、�
 
 ## 前提
 
-前提の台帳は 56 件。33 件は、守る試験の名前を持つ。23 件は試験にできず、その理由を書く（例：「token endpoint への通信路はサーバ認証の TLS」）。
+前提の一覧は 56 件。33 件は、守る試験の名前を持つ。23 件は試験にできず、その理由を書く（例：「token endpoint への通信路はサーバ認証の TLS」）。
 
 ## client の profile ごと
 
@@ -38,5 +38,5 @@ OpenID Foundation と FIDO Alliance の認定は取っていない。適合試�
 
 - [formal/expected.tsv](https://github.com/son-risa/rust-idp/blob/main/formal/expected.tsv)：モデルと lemma ごとの期待する結果
 - [formal/kani-harnesses.txt](https://github.com/son-risa/rust-idp/blob/main/formal/kani-harnesses.txt)：Kani のハーネス 9 本
-- [formal/premises.json](https://github.com/son-risa/rust-idp/blob/main/formal/premises.json)：前提の台帳
+- [formal/premises.json](https://github.com/son-risa/rust-idp/blob/main/formal/premises.json)：前提の一覧
 - [.github/workflows/formal.yml](https://github.com/son-risa/rust-idp/blob/main/.github/workflows/formal.yml)：CI の job

@@ -17,7 +17,7 @@
 
 ## 作り直し
 
-データを直したら、repo の根で次を順に流します。頁の台本 `kit/seven-lists/build.ts` は spec-qa の repo に在り、ここには置いていません。`<kit>` はその置き場です。
+データを直したら、repo の根で次を順に流します。頁の台本 `kit/seven-lists/build.ts` は非公開の repo に在り、ここには置いていません。`<kit>` はその置き場です。
 
 ```sh
 node site/requirements/assemble.ts

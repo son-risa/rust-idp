@@ -41,7 +41,7 @@ jobs:
         run: cargo test --locked --features gcp
       - name: Test（sqlite 付き）
         run: cargo test --locked --features sqlite
-      - name: 前提の台帳の試験が実在するか（cargo test の一覧と照合）
+      - name: 前提の一覧の試験が実在するか（cargo test の一覧と照合）
         run: formal/check-ledger-tests.sh
 
   # サイトの頁の後に変わったコードの一覧を Summary に出す（docs/development.md）。
