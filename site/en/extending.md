@@ -5,8 +5,8 @@ This page is for developers who want to adapt rust-idp to their own environment.
 ## Terms
 
 - **Extension point**: a place where you can plug in your own implementation. Most are traits. You plug them in with the `with_*` functions of `Provider`.
-- **Contract tests**: a set of tests for the promises of a trait. The same tests run against every implementation. They live in `src/*_contract.rs`. One macro call runs all of them against an implementation.
-- **No extension point yet**: the current code has no place to plug in. To add one, first decide its shape: the trait's functions and its promises.
+- **Contract tests**: a set of tests for the rules of a trait. The same tests run against every implementation. They live in `src/*_contract.rs`. One macro call runs all of them against an implementation.
+- **No extension point yet**: the current code has no place to plug in. To add one, first decide its shape: the trait's functions and its rules.
 
 ## Integration types
 
@@ -114,7 +114,7 @@ With PostgreSQL, check these points.
 
 ## Example 3: Connect a site that has its own user DB and uses Basic auth
 
-This example spans three axes. None of them has an extension point yet. For each one, this section gives a possible shape and examples of promises to decide first.
+This example spans three axes. None of them has an extension point yet. For each one, this section gives a possible shape and examples of rules to decide first.
 
 ### Verify with existing passwords, then move users to passkeys (how users are verified)
 
@@ -130,7 +130,7 @@ pub trait PasswordVerifier: Send + Sync {
 
 Add a password field to the sign-in page. After a successful check, lead the user to register a passkey.
 
-Examples of promises to decide first:
+Examples of rules to decide first:
 
 - Compare passwords in constant time (`subtle` is already a dependency).
 - Limit the number of failures. Count per user and per source IP.
@@ -152,7 +152,7 @@ pub trait AccountDirectory: Send + Sync {
 
 Today, sign-up, deactivation and token issuance read the `accounts` collection directly. Change those reads to go through the extension point.
 
-Examples of promises to decide first:
+Examples of rules to decide first:
 
 - Do not issue new tokens to a user who is disabled in the existing DB.
 - Keep the mapping from the existing DB's id to the id_token `sub` stable.
@@ -165,7 +165,7 @@ There are two shapes.
 - **forward-auth**: on every request, the reverse proxy asks rust-idp whether the session in the cookie is valid. If it is, the proxy passes the user's id to the site in a header. The site stops using Basic auth and reads that header. On the rust-idp side, add a route that checks the session and returns the header.
 - **OIDC RP**: add an OIDC RP library to the site and let rust-idp handle sign-in. rust-idp needs no change. The site needs larger changes.
 
-Examples of promises to decide first for forward-auth:
+Examples of rules to decide first for forward-auth:
 
 - The proxy overwrites the user id header on every request. It drops any header with the same name that comes from outside.
 - Only requests that went through the proxy reach the site.
@@ -175,11 +175,11 @@ Examples of promises to decide first for forward-auth:
 
 This flow assumes an AI writes the implementation.
 
-1. **Write the promise as a sentence.** A person decides it. Write it so that anyone can tell whether it was kept, for example "never write a password to the logs".
-2. **Turn it into tests.** Write at least one test per promise. At this point the tests fail.
+1. **Write the rule as a sentence.** A person decides it. Write it so that anyone can tell whether it was kept, for example "never write a password to the logs".
+2. **Turn it into tests.** Write at least one test per rule. At this point the tests fail.
 3. **Implement.** You are done when two things hold: the new tests pass, and every existing test still passes.
-4. **Break the code on purpose and check that the tests fail.** Delete a line that keeps the promise, or invert a condition. If the tests still pass, they have a gap. Fix the tests and break the code again.
-5. **For an extension point with contract tests, call the macro in one line.** The promises that the earlier implementations had to keep then apply to the new one in the same way.
+4. **Change the code on purpose and check that the tests fail.** Delete a line that keeps the rule, or invert a condition. If the tests still pass, they have a gap. Fix the tests and try again.
+5. **For an extension point with contract tests, call the macro in one line.** The rules that the earlier implementations had to keep then apply to the new one in the same way.
 
 ## Related pages
 
