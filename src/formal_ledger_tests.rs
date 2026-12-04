@@ -1,15 +1,15 @@
 //! `formal/premises.json`（Tamarin のモデルが表に出した前提 P-* → rust-idp の担保）が
 //! 実在するものだけを指していることを検める門。
 //!
-//! - README の前提の表は台帳から作る。`<!-- premises: {model} -->` と `<!-- /premises -->` の間が、台帳の
+//! - README の前提の表は前提の一覧から作る。`<!-- premises: {model} -->` と `<!-- /premises -->` の間が、前提の一覧の
 //!   その model の行から作った表とバイト一致する（README の文字を読み解かない）。作り直すときは
 //!   `UPDATE_PREMISE_TABLES=1 cargo test formal_ledger` で README の範囲を書き換える。
-//! - 台帳の ID は P-[A-Z][A-Z0-9]* の形で、(id, model) の組は重ならない
+//! - 前提の一覧の ID は P-[A-Z][A-Z0-9]* の形で、(id, model) の組は重ならない
 //! - 行が指すモデル（formal/*.spthy）と担保のコード（`fn`）が在る
 //! - 行が指す Kani ハーネスが formal/kani-harnesses.txt に在る（一覧と実際に走ったハーネスの照合は formal/check-kani.sh）
 //! - 各行は試験か Kani ハーネスを 1 つ以上持つか、持てない理由（outside）を書く
 //!
-//! 台帳の試験の名前が cargo test に実際に登録された試験と一致するかは、ここでなく
+//! 前提の一覧の試験の名前が cargo test に実際に登録された試験と一致するかは、ここでなく
 //! formal/check-ledger-tests.sh が `cargo test -- --list` と照らして見る（文字列の照合ではコメントや cfg で外した試験を見分けられない）。
 
 use serde::Deserialize;
@@ -51,7 +51,7 @@ fn read(rel: &str) -> String {
     std::fs::read_to_string(root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
 }
 
-fn ledger() -> Vec<Premise> {
+fn premises() -> Vec<Premise> {
     serde_json::from_str(&read("formal/premises.json")).expect("formal/premises.json が読めない")
 }
 
@@ -69,7 +69,7 @@ fn is_premise_id(id: &str) -> bool {
     })
 }
 
-/// 台帳から model ごとの前提の表（README の範囲の中身）を作る。行の順は台帳の順。
+/// 前提の一覧から model ごとの前提の表（README の範囲の中身）を作る。行の順は前提の一覧の順。
 fn premise_tables(rows: &[Premise]) -> Result<BTreeMap<String, String>, Vec<String>> {
     let mut tables: BTreeMap<String, String> = BTreeMap::new();
     let mut seen = BTreeSet::new();
@@ -103,7 +103,7 @@ fn premise_tables(rows: &[Premise]) -> Result<BTreeMap<String, String>, Vec<Stri
     }
 }
 
-/// README の各範囲の中身を作った表に差し替えた README を返す。範囲の欠け・重なり・閉じ忘れ・台帳に無い model の
+/// README の各範囲の中身を作った表に差し替えた README を返す。範囲の欠け・重なり・閉じ忘れ・前提の一覧に無い model の
 /// 範囲は誤り。
 fn readme_with_tables(
     readme: &str,
@@ -127,7 +127,7 @@ fn readme_with_tables(
         }
         match tables.get(model) {
             Some(t) => out.push_str(t),
-            None => errors.push(format!("台帳に行の無い model の範囲: {model}")),
+            None => errors.push(format!("前提の一覧に行の無い model の範囲: {model}")),
         }
         loop {
             match lines.next() {
@@ -181,11 +181,11 @@ fn guard_exists(guard: &str) -> Result<(), String> {
 }
 
 #[test]
-fn readme_premise_tables_are_generated_from_the_ledger() {
+fn readme_premise_tables_are_generated_from_the_premises() {
     if skipped_in_package() {
         return;
     }
-    let tables = premise_tables(&ledger()).unwrap_or_else(|e| panic!("{}", e.join("\n")));
+    let tables = premise_tables(&premises()).unwrap_or_else(|e| panic!("{}", e.join("\n")));
     let readme = read("formal/README.md");
     let expected =
         readme_with_tables(&readme, &tables).unwrap_or_else(|e| panic!("{}", e.join("\n")));
@@ -195,12 +195,12 @@ fn readme_premise_tables_are_generated_from_the_ledger() {
     }
     assert!(
         readme == expected,
-        "formal/README.md の前提の表が台帳から作った表と一致しない（UPDATE_PREMISE_TABLES=1 cargo test formal_ledger で作り直す）"
+        "formal/README.md の前提の表が前提の一覧から作った表と一致しない（UPDATE_PREMISE_TABLES=1 cargo test formal_ledger で作り直す）"
     );
 }
 
 #[test]
-fn every_ledger_row_points_at_things_that_exist() {
+fn every_premise_row_points_at_things_that_exist() {
     if skipped_in_package() {
         return;
     }
@@ -211,7 +211,7 @@ fn every_ledger_row_points_at_things_that_exist() {
         .map(String::from)
         .collect();
     let mut errors = Vec::new();
-    for p in ledger() {
+    for p in premises() {
         let row = format!("{} ({})", p.id, p.model);
         if p.premise.trim().is_empty() {
             errors.push(format!("{row}: premise が空"));

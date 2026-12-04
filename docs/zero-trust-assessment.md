@@ -1,6 +1,6 @@
-# Zero Trust 自己評価 ＋ 前提台帳（Phase0）
+# Zero Trust 自己評価 ＋ 前提の一覧（Phase0）
 
-rust-idp を Anthropic「[Zero Trust for AI Agents](https://claude.com/blog/zero-trust-for-ai-agents)」（2026-05, 全36ページ）の枠組みに突き合わせた**自己評価**と、rust-idp が安全のために前提としている **load-bearing な条件の台帳**。
+rust-idp を Anthropic「[Zero Trust for AI Agents](https://claude.com/blog/zero-trust-for-ai-agents)」（2026-05, 全36ページ）の枠組みに突き合わせた**自己評価**と、rust-idp が安全のために前提としている **load-bearing な条件の一覧**。
 
 二つの目的を1つにまとめる:
 1. **前提の明示**（本プロジェクトの本来ゴール）= rust-idp の安全性が「何が成り立てば」保証されるのかを表に出し、そこから**必要な運用要件を導出**する。
@@ -33,7 +33,7 @@ rust-idp を Anthropic「[Zero Trust for AI Agents](https://claude.com/blog/zero
 
 ---
 
-## 1. rust-idp の load-bearing 前提台帳（本評価の核心）
+## 1. rust-idp の load-bearing 前提の一覧（本評価の核心）
 
 「これが破れると安全性が崩れる」条件と、そこから**導出される運用要件**。各前提は、対応する Tamarin lemma の**成立前提**でもある（＝モデルが「この条件下で」と置いたもの）。
 
@@ -47,7 +47,7 @@ rust-idp を Anthropic「[Zero Trust for AI Agents](https://claude.com/blog/zero
 | **A6** | **試験面の本番排除**（`FAPI{1,2}_X/Y/KID` / `FIDO_CONFORMANCE_ENABLED`） | L4 | 試験用クライアント/エンドポイントが本番で有効化 | 試験用 client `fapi-1`・`fapi-2` は `FAPI{1,2}_X/Y/KID` を入れたときだけ登録される。本番からは 2026-11-25 に外し、staging にだけ残す（本番の `/authorize?client_id=fapi-1` が `invalid_client`）。`/fido/*` は `FIDO_CONFORMANCE_ENABLED` 未設定で 404 |
 | **A7** | **client_assertion exp 上限（3600s）＋ jti 単回** | L3＋L1 | 長命 assertion のリプレイ | **L3 `exp_in_window` で窓検査＋オーバーフロー安全を証明済**。jti 単回は A1 に依存 |
 
-> この台帳が「前提を明示し、必要な運用を導出する」という本来ゴールの中身。**proof は前提付き**であり、前提（A1–A7）は運用（L4）と仮定（L2）で支える、という構造を崩さないこと。
+> この一覧が「前提を明示し、必要な運用を導出する」という本来ゴールの中身。**proof は前提付き**であり、前提（A1–A7）は運用（L4）と仮定（L2）で支える、という構造を崩さないこと。
 
 ### 1.1 トークン/資格情報の寿命（実測 2026-06-09）
 
@@ -114,7 +114,7 @@ L7 の帯域・接続レートによる DoS はアプリ層の範囲外で、リ
 
 | フェーズ | rust-idp との関係 | 状態 |
 |---|---|---|
-| 1. Identify requirements | **本ドキュメント（前提台帳）がこれ** | 着手（本書） |
+| 1. Identify requirements | **本ドキュメント（前提の一覧）がこれ** | 着手（本書） |
 | 2. Manage supply chain | cargo-deny SHA ピン CI。AI-BOM/Scorecard/reachability 無 | 部分 |
 | 3. Define agent boundaries | rust-idp は agent でない。agent を縛る scoped 資格情報を**発行する側** | N/A（供給側） |
 | 4. Defend prompt injection | LLM 層。別スコープ | 管轄外 |

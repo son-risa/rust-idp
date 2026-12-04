@@ -15,7 +15,7 @@ The Tamarin results are compared with an expected table on every pull request th
 
 ## Premises
 
-The premise ledger has 56 entries. 33 name the test that guards them. 23 cannot be tested and say why, for example "TLS to the token endpoint authenticates the server".
+The premise list has 56 entries. 33 name the test that guards them. 23 cannot be tested and say why, for example "TLS to the token endpoint authenticates the server".
 
 ## By client profile
 
@@ -38,5 +38,5 @@ rust-idp has no certification from the OpenID Foundation or the FIDO Alliance. T
 
 - [formal/expected.tsv](https://github.com/son-risa/rust-idp/blob/main/formal/expected.tsv): the expected result for every model and lemma
 - [formal/kani-harnesses.txt](https://github.com/son-risa/rust-idp/blob/main/formal/kani-harnesses.txt): the 9 Kani harnesses
-- [formal/premises.json](https://github.com/son-risa/rust-idp/blob/main/formal/premises.json): the premise ledger
+- [formal/premises.json](https://github.com/son-risa/rust-idp/blob/main/formal/premises.json): the premise list
 - [.github/workflows/formal.yml](https://github.com/son-risa/rust-idp/blob/main/.github/workflows/formal.yml): the CI job

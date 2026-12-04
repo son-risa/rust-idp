@@ -232,7 +232,7 @@ description: rust-idp is an open-source OpenID Provider in Rust. It runs as a si
         <tr><td>Tamarin</td><td>14 protocol models; 20 variants with one defence removed must be falsified</td><td>Whether the code matches the models</td></tr>
         <tr><td>Kani</td><td>9 harnesses (byte parsing, PKCE downgrade, exact redirect match, and others)</td><td>The rest of the code</td></tr>
         <tr><td>Tests and conformance tools</td><td>Externally visible behaviour</td><td>Client shapes the conformance tools were not run against</td></tr>
-        <tr><td>Premise ledger</td><td>56 premises; 33 name a guarding test, 23 cannot be tested and say why</td><td>Whether the untestable premises hold in operation</td></tr>
+        <tr><td>Premise list</td><td>56 premises; 33 name a guarding test, 23 cannot be tested and say why</td><td>Whether the untestable premises hold in operation</td></tr>
       </tbody>
     </table>
   </div>

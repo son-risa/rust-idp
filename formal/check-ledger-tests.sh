@@ -33,5 +33,5 @@ if [ -n "$skipped" ]; then
   printf '%s\n' "$skipped" >&2
   status=1
 fi
-[ "$status" -eq 0 ] && echo "台帳の試験 $(wc -l <"$wanted" | tr -d ' ') 本が cargo test の一覧と一致"
+[ "$status" -eq 0 ] && echo "前提の一覧の試験 $(wc -l <"$wanted" | tr -d ' ') 本が cargo test の一覧と一致"
 exit "$status"
