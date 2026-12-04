@@ -1,0 +1,125 @@
+{
+  "about": "Pages of site/en and site/ja (one entry per page pair) and the code paths each page describes. scripts/doc-drift.py lists the commits to these paths made after the page was last updated. 'reviewed' is the commit up to which someone checked the page against the code and found nothing to fix (null when never). See docs/development.md.",
+  "pages": {
+    "index": {
+      "sources": [
+        "Cargo.toml",
+        "Dockerfile",
+        "examples/in_memory.rs",
+        "src/lib.rs",
+        "src/provider.rs",
+        "src/gcp.rs",
+        "src/web/login.rs",
+        "src/web/recover.rs",
+        "src/web/oidc.rs",
+        "src/web/ciba.rs",
+        "src/dcr.rs",
+        "docs/verification-map.md",
+        "docs/security-ladder.md",
+        "docs/zero-trust-assessment.md",
+        "formal/expected.tsv",
+        "formal/kani-harnesses.txt",
+        "formal/premises.json"
+      ],
+      "reviewed": null
+    },
+    "use-cases": {
+      "sources": [
+        "src/ciba.rs",
+        "src/dcr.rs",
+        "src/par.rs",
+        "src/dpop.rs",
+        "src/client_auth.rs",
+        "src/webauthn.rs",
+        "src/grants.rs",
+        "src/web/register.rs",
+        "src/web/oidc.rs"
+      ],
+      "reviewed": null
+    },
+    "get-started": {
+      "sources": [
+        "Cargo.toml",
+        "Dockerfile",
+        "examples/in_memory.rs",
+        "src/main.rs",
+        "src/lib.rs",
+        "src/provider.rs",
+        "src/gcp.rs",
+        "src/kms.rs",
+        "src/firestore_store.rs",
+        "src/document_store.rs"
+      ],
+      "reviewed": null
+    },
+    "extending": {
+      "sources": [
+        "Cargo.toml",
+        "src/provider.rs",
+        "src/lib.rs",
+        "src/main.rs",
+        "src/gcp.rs",
+        "src/sqlite.rs",
+        "src/document_store.rs",
+        "src/store.rs",
+        "src/nonce.rs",
+        "src/mailer.rs",
+        "src/jws.rs",
+        "src/client_auth.rs",
+        "src/webauthn.rs",
+        "src/fido",
+        "src/document_store_contract.rs",
+        "src/store_contract.rs",
+        "src/ciba_store_contract.rs",
+        "src/fido_store_contract.rs",
+        "src/jws_signer_contract.rs",
+        "src/mailer_contract.rs",
+        "src/grant_handler_contract.rs",
+        "src/authorization_check_contract.rs",
+        "src/response_mode_contract.rs",
+        "src/client_auth_contract.rs",
+        "src/dpop_verifier_contract.rs"
+      ],
+      "reviewed": null
+    },
+    "approver-api": {
+      "sources": [
+        "docs/routes.md",
+        "src/web/ciba.rs",
+        "src/web/mod.rs",
+        "src/web/oidc.rs",
+        "src/ciba.rs",
+        "src/fcm.rs",
+        "src/admin_command.rs",
+        "src/dcr.rs",
+        "src/provider.rs"
+      ],
+      "reviewed": null
+    },
+    "verification": {
+      "sources": [
+        "formal",
+        ".github/workflows/formal.yml",
+        "docs/verification-map.md"
+      ],
+      "reviewed": null
+    },
+    "design-docs": {
+      "sources": [
+        "docs/verification-map.md",
+        "docs/security-ladder.md",
+        "docs/zero-trust-assessment.md",
+        "docs/crypto-assumptions.md",
+        "docs/routes.md",
+        "formal/README.md",
+        "formal/premises.json"
+      ],
+      "reviewed": null
+    },
+    "requirements/rules": {
+      "sources": [],
+      "reason": "The rules for writing the requirement lists apply to any system and use EC-CUBE as the example. They do not describe rust-idp's code. The requirement list itself (site/requirements/) is checked by site/requirements/check.ts.",
+      "reviewed": null
+    }
+  }
+}

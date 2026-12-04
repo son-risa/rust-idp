@@ -27,6 +27,18 @@ cargo test --features gcp                   # 本番と同じ構成。全部の�
 PROPTEST_CASES=30000 cargo test fuzz_tests  # 重いファジング
 ```
 
+## サイトの文とコードのずれの一覧
+
+```sh
+python3 scripts/doc-drift.py
+```
+
+`site/doc-sources.json` に、サイトの頁（`site/en` と `site/ja` の同じ名前の md を 1 件）ごとに、その頁が説明しているコードの道を並べている。script は頁ごとに、en と ja のうち古い方の最後の commit と `reviewed` の新しい方を基準にし、その後に道を変えた commit を並べる。PR では CI の `doc-drift` の job が同じものを Summary に出す。
+
+- 一覧に出ても CI は止まらない。止まる（1 で終わる）のは、`doc-sources.json` に無い頁があるとき、実在しない道を指すとき、`reviewed` が commit として引けないとき。頁を足したら、同じ PR で `doc-sources.json` にも足す。
+- 一覧に出た頁は、並んだ commit を読んで、文が古くなっていれば en と ja の両方を直す。
+- 読んで、直す所が無ければ、その頁の `reviewed` を読んだ時点の commit の sha に進める。
+
 ## 静的な client
 
 | client_id | 認証 | 用途 |
