@@ -12,6 +12,7 @@
 - `data/steps.json`: 手順（TJ）
 - `data/config.json`: 権限の列・凡例・頁の文
 - `data/lists.json`: `assemble.ts` が上の 5 つからまとめたもの（手で直さない）
+- `data/details.json`: 要件詳細（RD）。7 覧の行を細かく分けた、守るべき振る舞いの文を英語（`en`）と日本語（`ja`）で持つ。`from` は 7 覧の行の id と `formal/premises.json` の前提の id（同じ id が別のモデルにも在るものは `P-SIG(webauthn)` の形）。7 覧の行を 1 つも指さない件は `no_row` に理由を書く（上限 1 件。増やすときは `check.ts` の `NO_ROW_MAX` も直す）。番号は使い回さない
 
 ## 作り直し
 
@@ -23,8 +24,8 @@ node site/requirements/check.ts
 node <kit>/build.ts --config site/requirements/data/config.json --lists site/requirements/data/lists.json --steps site/requirements/data/steps.json --out site/requirements
 ```
 
-`check.ts` は、`docs/routes.md` の経路が子の行にちょうど 1 回ずつ在ること、7 覧の id の結びがすべて実在すること、外部と表の結びが両向きで揃うことなどを確かめ、食い違えば 1 で終わります。経路を足したり消したりしたら、`data/rows.json` も同じ PR で直します。
+`check.ts` は、`docs/routes.md` の経路が子の行にちょうど 1 回ずつ在ること、7 覧の id の結びがすべて実在すること、外部と表の結びが両向きで揃うこと、要件詳細の id が重ならず英日の文が揃い `from` の行と前提が在ることなどを確かめ、食い違えば 1 で終わります。経路を足したり消したりしたら、`data/rows.json` も同じ PR で直します。
 
-紹介サイトへは、`site/build.sh` が Zensical の build の後に `index.html` を `site/public/requirements/index.html` へ写します。英語の nav の Requirements (Japanese) と日本語の nav の 要件一覧 がここを指します。
+紹介サイトへは、`site/build.sh` が Zensical の build の後に `index.html` を `site/public/requirements/index.html` へ写します。写すときに `details.ts` が要件詳細を「要件詳細」の切り替えとして足します（`index.html` そのものには入れません）。英語の nav の Requirements (Japanese) と日本語の nav の 要件一覧 がここを指します。
 
 頁には秘密・人の名前・メールアドレス・本番の client の id と名前を入れません。
