@@ -9,7 +9,7 @@ The page holds only rules that apply to any system. The examples use EC-CUBE (4.
 Terms used on this page:
 
 - **Script**: the program that builds and checks the lists.
-- **Promise**: a behaviour that a test commits to keep. Only systems with a mechanism for managing promises use them.
+- **Requirement details**: sentences that split a list row into the behaviours the product must keep. Each one has its own ID. Only systems that have requirement details use them.
 - **Red**: a test or check fails.
 - **Confirmed / inferred**: a link traced through the code is confirmed. A link guessed from names or types is inferred.
 
@@ -18,14 +18,14 @@ The Japanese terms in parentheses are the column and value names used in the Jap
 ## Rules for every list
 
 1. The counts in a list (rows, items) come from the script that builds it. Do not write them by hand in documents or pages.
-2. In a system that manages promises with a separate mechanism, do not put promise text or promise IDs in a list. They live only in that mechanism. Each list row gets one promise mark column, which the script fills from that mechanism.
-   - The mark is one of four values: yes (direct), yes (through the parent), no, not needed. "Yes (direct)" means a promise names this row. "Yes (through the parent)" means the linked table operation has a promise. "Not needed" means there is nothing to make a promise about. In the object × operation × permission table, a link that only matches words of the promise text does not count.
-   - A system without a mechanism for managing promises has no promise mark column.
+2. In a system that has requirement details, do not put their text or IDs in a list row. They live only with the requirement details. Each list row gets one requirement-details mark column, which the script fills from the requirement details.
+   - The mark is one of four values: yes (direct), yes (through the parent), no, not needed. "Yes (direct)" means a requirement detail names this row. "Yes (through the parent)" means the linked table operation has a requirement detail. "Not needed" means there is nothing to make a requirement detail about. In the object × operation × permission table, a link that only matches words of the requirement detail text does not count.
+   - A system without requirement details has no requirement-details mark column.
 3. Separate links by certainty. A chain traced through the code is "confirmed" (確か). A link guessed from names or types is "inferred" (見込み). On the page, an inferred link is shown as a dotted tag.
 4. Do not write expected questions and answers as a separate source of answers. One row of a list is the source of the answer. An LLM rewords it to fit how the question was asked. A test measures whether the answers stay on target.
    - "Trial questions" that point at list row IDs (questions to show people, questions for tests) may live in a file separate from the lists. Each answer is written as a row ID and the supporting file:line. Do not copy the row's content. The script checks that every row ID a question points at exists.
 5. Numbers used only for cross-checking (such as the number of links) stay inside the script. Do not show them on the page.
-6. The promise mark comes from two sources: promises whose tests call an entry point of the operation, and currently valid promises tied to a requirement that names a list row ID. Rows of the external object × operation list are read the same way. A promise that is no longer valid is removed from the mark.
+6. The requirement-details mark comes from the currently valid requirement details that name a list row ID. Rows of the external object × operation list are read the same way. A requirement detail that is no longer valid is removed from the mark.
 7. The tools for the rules that check a list is complete (table 20, settings 14, external 14, data 15) include four mutations as negative controls: a missing row (delete one), a duplicate (list it in two places), out of scope (a row outside the owner points at it), and an ambiguous citation (two files with the same name, so the reference cannot be resolved). Count that the mutations were applied before running. When the result is red, exit with code 1.
 8. Write "six lists" only for the six lists other than procedures. Write "seven lists" for the whole set.
 9. A list records the version it was built from (repository and commit SHA). When the source changes and the requirements change with it, rebuild the list and every copy made from it.
@@ -57,7 +57,7 @@ The Japanese terms in parentheses are the column and value names used in the Jap
 18. Write a gate that applies to every row (suspension, allow lists and so on) once, outside the table, and mark the rows it applies to. Name the rows it does not apply to.
 19. Find gaps by applying, per object, the six OAS (OpenAPI) patterns and the nine many-to-many patterns. Sort each result into: already listed, a new gap, missing from the table, or does not apply.
 20. Check that the table is complete in two ways. First, every entry point of the core (API routes, AI tools and so on) appears exactly once as a child, and every operation appears exactly once as a parent. Second, each allowed and each denied cell is linked to the core's authorization code (file:line) or to a test. List health checks, inbound receivers and pass-through routes outside the table.
-21. In a system that manages promises, put the promise mark on the parent row (common rule 2).
+21. In a system that has requirement details, put the requirement-details mark on the parent row (common rule 2).
 22. Put "from screens" on the parent row, with the IDs of the screens and menus that call the operation. Leave it empty for an operation no screen calls. The script builds this field from the screen list's "calls" and "destination". Do not write it by hand.
 23. Put "settings that apply" on the child row. List the settings whose effect target is ① entry point and that change whether this route is allowed or denied. A cell's value is the value with the setting at its default. Each tag carries the setting name, when it applies, before → after, confirmed / inferred, and the evidence. Do not show it on the parent row.
     - Judge table marks under the production configuration. Other settings take their default values.
@@ -96,7 +96,7 @@ How it differs from the table: the table has two axes (object × operation), so 
 How it differs from the table: the table has two axes (object × operation), so an empty cell is directly a gap candidate. The settings list is a sequence on one axis (settings). For each row, the location, scope and who changes it are nearly fixed (an environment setting belongs to the whole deployment and the operator; an admin-screen setting belongs to the organization's administrator). So gaps are found as "settings with no way to change them" and "overlaps whose precedence cannot be named".
 
 1. A row is one setting (one environment variable, one field in a configuration file, one setting in the database).
-2. A row has the fields: name, location, type, scope, who changes it, how to change it, default, where it is read, and effect. It also has: effect target (rule 15), where it applies (rules 16 and 17), external (rule 19) and parent. In a system that manages promises, it also has a promise field (common rule 2).
+2. A row has the fields: name, location, type, scope, who changes it, how to change it, default, where it is read, and effect. It also has: effect target (rule 15), where it applies (rules 16 and 17), external (rule 19) and parent. In a system that has requirement details, it also has a requirement-details field (common rule 2).
 3. The location is environment, configuration file or database. For a database setting, add where it comes from (admin-screen setting, feature flag, personal setting, a table object and so on).
 4. The scope is whole deployment, organization, sub-scope or individual. For a sub-scope, write how it combines with the organization's value (lower bound, upper bound, override, either is on).
 5. Who changes it is operator, organization administrator, the person themselves, or unchangeable. For a database setting, take it from the table's permissions (the parent row of the changing operation).
@@ -117,7 +117,7 @@ How it differs from the table: the table has two axes (object × operation), so 
     - Before writing ① entry point, check on the reading line whether it acts on the route side (the core's decision). A setting that only shows or hides a screen component while the route stays open is not ① entry point. Tag it "appearance only", and write the IDs of the routes that stay open under "where it applies".
 16. For a ① entry point setting, write under "where it applies" the IDs of the table routes (child rows) it narrows, with when it applies, before → after and evidence. On the table side, show the same link as "settings that apply" (table rule 23). For a ① entry point setting that narrows no route, write why.
 17. For a ② result setting, write in one sentence where it applies. Leave "where it applies" empty for ③ and ④. Link ③ through the external systems list's "setting that enables it".
-18. In a system that manages promises, do not write one promise per settings row. Cover each field (default, effect, precedence, who changes it) with a promise that walks every row. Check that such a promise turns red under a mutation that changes one row's default or reverses a precedence.
+18. In a system that has requirement details, do not write one requirement detail per settings row. Cover each field (default, effect, precedence, who changes it) with a requirement detail that walks every row. Check that the tests turn red when one row's default is changed or a precedence is reversed.
 19. In the "external" field, write the external systems the setting applies to, by their IDs in the external systems list.
 20. Put the "deployment shape" (OS, language and framework versions, how it runs, number of instances) in a settings row. Whether a vulnerability applies can depend on this row rather than on a route, so the requirements should be able to answer it. Its location is "deployment" (a fourth location added to rule 3's environment, configuration file and database, used only for this row). Its effect target is ④ foundation. Deployment procedures (migrations, canaries, how releases proceed) are not this row. They go on a branch of the requirements tree (the first item under "What stays outside the lists").
 
@@ -151,7 +151,7 @@ The external systems list has one row per system. So it cannot say what the core
 5. For the external gate, write whose token makes the call (organization key, the person's OAuth, a mechanism), the scopes requested, and the permissions needed on the external side.
 6. For the destination of results, write the core object the result goes into and its sharing scope there (the person only, participants, the organization and so on). If nothing goes in, write "not stored".
 7. A counterpart whose tools are decided at run time (an MCP server and so on) cannot have its objects listed. Give it one row and write only the core gate and the external gate.
-8. The checked items are the core gate, whose token, and the destination with its sharing scope. In a system that manages promises, these three become promises. The scopes of the external gate and the permissions on the external side cannot be checked without calling the external system. Include them as explanation and mark them "inferred".
+8. The checked items are the core gate, whose token, and the destination with its sharing scope. In a system that has requirement details, these three become requirement details. The scopes of the external gate and the permissions on the external side cannot be checked without calling the external system. Include them as explanation and mark them "inferred".
 9. The scope of this list is external parties (rows of the external systems list whose kind is "external party"). Infrastructure comes later.
 10. From each row of the external systems list, allow moving to the external object × operation list filtered to that party. From each external object × operation row, allow moving back to that external system row.
 
@@ -194,8 +194,8 @@ How it differs from the other lists: the other six hold parts (who can do which 
    - a named operation is neither allowed nor conditional for the step's "who" (or the relation column, when one is written)
    - a step for a who not split by relation (the deployment's operator, a mechanism and so on) names a setting that who does not change
    - a goal named as a prerequisite does not exist, a step ID appears twice, or kind, who, relation or check is not one of the fixed words
-10. Procedures are not made into promises. The check in rule 9 stops the build and reports when a procedure has gone stale.
-11. In a system that manages promises, put first in line for becoming promises the operations named by procedures whose promise mark is "no" or "unchecked".
+10. Procedures are not made into requirement details. The check in rule 9 stops the build and reports when a procedure has gone stale.
+11. In a system that has requirement details, put first in line for becoming requirement details the operations named by procedures whose requirement-details mark is "no" or "unchecked".
 12. When answering, answer only with procedures for goals that are written. For a goal that is not written, answer "this list has no procedure for it". Do not infer an order from the parts in the six lists. Even within a written goal, do not fill steps marked as not written from the six lists.
 13. Draw goal candidates from objects that have write operations in the object × operation × permission table, and add them one at a time.
 14. Keep procedure data in one file. The script builds the procedures tab of the page from it. Make any copy from that file.

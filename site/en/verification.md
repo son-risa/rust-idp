@@ -1,6 +1,6 @@
 # Verification
 
-rust-idp states each security claim as "promise Z holds against attacker X under premises Y", and checks it at the layer that can check it. This page says what each layer covers and, just as important, what it does not.
+rust-idp states each security claim as "property Z holds against attacker X under premises Y", and checks it at the layer that can check it. This page says what each layer covers and, just as important, what it does not.
 
 ## Layers
 

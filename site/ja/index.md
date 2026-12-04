@@ -56,7 +56,7 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
     </article>
     <article class="rh-card">
       <h3>AI と書き、機械で確かめる</h3>
-      <p>commit の多くは AI のコーディング支援と共著。それを信じてとは言わない。主張は「約束 Z は、攻撃者 X に対し、前提 Y の下で成り立つ」の形で書く。コードかモデルを触る PR ごとに Tamarin のモデルを回し、守りを 1 つ外した版は破れなければならない。</p>
+      <p>commit の多くは AI のコーディング支援と共著。それを信じてとは言わない。主張は「性質 Z は、攻撃者 X に対し、前提 Y の下で成り立つ」の形で書く。コードかモデルを触る PR ごとに Tamarin のモデルを回し、守りを 1 つ外した版は破れなければならない。</p>
       <p class="rh-gaveup"><span>諦めたこと</span>コードそのものの証明。モデルは手書きで、モデルとコードの一致は確かめていない。</p>
       <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/docs/security-ladder.md">docs/security-ladder.md</a></p>
     </article>

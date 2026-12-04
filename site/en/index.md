@@ -56,7 +56,7 @@ description: rust-idp is an open-source OpenID Provider in Rust. It runs as a si
     </article>
     <article class="rh-card">
       <h3>Written with AI, checked by machines</h3>
-      <p>Most commits are co-written with an AI coding agent. We do not ask you to trust that. Each claim is stated as "promise Z holds against attacker X under premises Y". Protocol models run in Tamarin on every pull request that touches the code or the models, and versions with one defence removed must break.</p>
+      <p>Most commits are co-written with an AI coding agent. We do not ask you to trust that. Each claim is stated as "property Z holds against attacker X under premises Y". Protocol models run in Tamarin on every pull request that touches the code or the models, and versions with one defence removed must fail.</p>
       <p class="rh-gaveup"><span>Gave up</span> proving the code itself. The models are written by hand, and the gap between model and code is not verified.</p>
       <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/docs/security-ladder.md">docs/security-ladder.md</a></p>
     </article>
