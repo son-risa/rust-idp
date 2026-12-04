@@ -9,7 +9,7 @@
 //   TOKEN=$(node scripts/get-token-ciba.mjs info@sonrisa.co.jp "projects API テスト用")
 //   curl -H "Authorization: Bearer $TOKEN" https://api.sonrisa.co.jp/projects
 
-const OP = process.env.OP_BASE || 'https://oidc.sonrisa.co.jp/oidc';
+const OP = process.env.OP_BASE || 'https://id-staging.amate.ai/oidc';
 const CLIENT = process.env.CIBA_CLIENT_ID || 'ciba-rp';
 const SECRET = process.env.CIBA_CLIENT_SECRET || 'ciba-rp-secret';
 const BASIC = 'Basic ' + Buffer.from(`${CLIENT}:${SECRET}`).toString('base64');

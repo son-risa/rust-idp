@@ -39,7 +39,7 @@ async fn main() {
         std::process::exit(2);
     }
 
-    // ORIGIN = スキーム+ホスト（例 https://oidc.sonrisa.co.jp）。
+    // ORIGIN = スキーム+ホスト（例 https://id.amate.ai）。
     // BASE_PATH = Hosting rewrite のパス接頭辞（例 /roidc）。issuer = ORIGIN + BASE_PATH。
     let origin = std::env::var("ORIGIN").unwrap_or_else(|_| "http://localhost:8080".into());
     let base_path = std::env::var("BASE_PATH").unwrap_or_default();

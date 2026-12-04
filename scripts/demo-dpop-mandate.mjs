@@ -15,7 +15,7 @@ import {
   randomUUID,
 } from 'node:crypto';
 
-const OP = process.env.OP || 'https://oidc.sonrisa.co.jp/oidc';
+const OP = process.env.OP || 'https://id-staging.amate.ai/oidc';
 const API = process.env.API || 'https://api.sonrisa.co.jp';
 const CLIENT = process.env.CIBA_RP_CLIENT || 'ciba-rp';
 // 本番シークレットはコミットしない（このリポジトリは公開）。env CIBA_RP_SECRET で渡す。
