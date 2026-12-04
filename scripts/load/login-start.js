@@ -16,7 +16,7 @@ import encoding from 'k6/encoding';
 const BASE = __ENV.BASE_URL;
 const PHASE = __ENV.PHASE || 'warm';
 const CLIENT_ID = 'demo-rp';
-const REDIRECT_URI = 'https://test.sonrisa.co.jp/oidc/callback';
+const REDIRECT_URI = 'https://id-staging.amate.ai/oidc/callback';
 // RFC 7636 の付録 B の値。code は偽物なので verifier が合う必要は無い。
 const CODE_CHALLENGE = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM';
 

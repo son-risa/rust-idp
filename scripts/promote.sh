@@ -31,7 +31,7 @@ REGION="${REGION:-asia-northeast1}"
 PROD_SERVICE="${PROD_SERVICE:-rust-idp}"
 STAGING_SERVICE="${STAGING_SERVICE:-rust-idp-staging}"
 PROD_URL="${PROD_URL:-https://id.amate.ai}"
-STAGING_URL="${STAGING_URL:-https://test.sonrisa.co.jp}"
+STAGING_URL="${STAGING_URL:-https://id-staging.amate.ai}"
 
 APPLY=0
 STAGING_IMAGE_OVERRIDE=""
@@ -67,7 +67,7 @@ if [[ "$prev_prod_image" == "$new_image" ]]; then
 fi
 
 domain_routes_to "${PROD_URL#https://}" "$PROD_SERVICE"
-domain_routes_to "${STAGING_URL#https://}" "$STAGING_SERVICE"
+public_host_routes_to "${STAGING_URL#https://}" "$STAGING_SERVICE"
 
 if (( APPLY == 0 )); then
   echo "[dry-run]"
