@@ -58,6 +58,8 @@ code, kbd, pre {
 }
 /* The theme's 0.4rem spacer and the main area's top margin already separate the hero from the header. */
 .rh-home .md-content__inner::before { display: none; }
+/* The theme's 1.5rem top margin on the main area is more than the home page needs under the header. */
+.md-main__inner:has(.rh-home) { margin-top: 0.8rem; }
 .rh-home .md-typeset {
   font-size: 0.8rem;
   line-height: 1.65;
@@ -100,7 +102,6 @@ code, kbd, pre {
   line-height: 1.15;
 }
 .rh-lead {
-  max-width: 38em;
   margin: 0 0 1.6rem;
   font-size: 0.95rem;
   color: var(--rh-muted);
@@ -200,6 +201,7 @@ code, kbd, pre {
   color: var(--rh-muted);
 }
 .rh-section > .rh-src { margin-top: 0.6rem; }
+.rh-section > .rh-grid + .rh-actions { margin-top: 1.2rem; }
 .md-typeset .rh-src a {
   margin-right: 0.6rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
