@@ -1,6 +1,6 @@
 // 7 覧のデータを確かめる。食い違いが 1 つでもあれば 1 で終わる。
 // node site/requirements/check.ts [--lists data/lists.json] [--steps data/steps.json] [--config data/config.json] [--routes docs/routes.md]
-//   [--details data/details.json] [--premises formal/premises.json]
+//   [--details data/details.json] [--premises formal/premises.json] [--nonfunctional data/nonfunctional.json]
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,7 @@ const { values } = parseArgs({
     routes: { type: "string", default: join(HERE, "../../docs/routes.md") },
     details: { type: "string", default: join(HERE, "data/details.json") },
     premises: { type: "string", default: join(HERE, "../../formal/premises.json") },
+    nonfunctional: { type: "string", default: join(HERE, "data/nonfunctional.json") },
   },
 });
 const read = (f: string): any => JSON.parse(readFileSync(f, "utf8"));
@@ -200,6 +201,55 @@ for (const d of RD) {
 }
 if (noRow > NO_ROW_MAX) fail(`要件詳細: 7 覧の行を指さない件が ${noRow} 件（上限 ${NO_ROW_MAX}）`);
 
+// 6. 非機能要件。結びは 7 覧の行・要件詳細・ほかの非機能要件の id。確かめ方の参照は repo の file か「workflow の file#job」で、
+// 試験（test）は試験を走らせる workflow の job だけを指す
+const ROOT = join(HERE, "../..");
+const NF: Json[] = read(values.nonfunctional!).NF;
+const NF_ID = /^NF-[1-9][0-9]*$/;
+const IPA_NO = /^[A-F]\.[1-9][0-9]*\.[1-9][0-9]*\.[1-9][0-9]*$/;
+const NF_KINDS = new Set(["level", "list", "assurance"]);
+const NF_HOWS = new Set(["ci", "test", "manual"]);
+const nfIds = unique("非機能要件", NF.map((n) => n.id));
+const nfTargets = new Set([...rows7, ...RD.map((d) => d.id), ...nfIds]);
+const refExists = (where: string, ref: string, how: string): void => {
+  const [path, job] = ref.split("#");
+  let text: string;
+  try {
+    text = readFileSync(join(ROOT, path!), "utf8");
+  } catch {
+    fail(`${where}: 確かめ方の ${path} が無い`);
+    return;
+  }
+  const workflow = path!.startsWith(".github/workflows/");
+  if (how === "test" && (!workflow || !job)) fail(`${where}: 試験の確かめ方は workflow の job を指す（${ref}）`);
+  if (job !== undefined) {
+    if (!workflow) fail(`${where}: #job は workflow の file にだけ付ける（${ref}）`);
+    else if (!text.split("\n").includes(`  ${job}:`)) fail(`${where}: ${path} に job ${job} が無い`);
+  }
+};
+for (const n of NF) {
+  const w = `非機能要件 ${n.id}`;
+  if (!NF_ID.test(n.id)) fail(`${w}: id の形が NF-<数> でない`);
+  if (!NF_KINDS.has(n.kind)) fail(`${w}: 種類 ${n.kind}`);
+  for (const lang of ["en", "ja"]) if (typeof n[lang] !== "string" || !n[lang].trim()) fail(`${w}: ${lang} の文が無い`);
+  if (!Array.isArray(n.ipa)) fail(`${w}: ipa が配列でない`);
+  else {
+    for (const no of n.ipa) if (!IPA_NO.test(no)) fail(`${w}: IPA の項番 ${no} の形が違う`);
+    if (new Set(n.ipa).size !== n.ipa.length) fail(`${w}: IPA の項番が重なる`);
+  }
+  if (!Array.isArray(n.verify) || n.verify.length === 0) fail(`${w}: 確かめ方が無い`);
+  for (const v of n.verify ?? []) {
+    if (!NF_HOWS.has(v.how)) fail(`${w}: 確かめ方の種類 ${v.how}`);
+    if (v.ref === undefined) {
+      if (v.how !== "manual") fail(`${w}: ${v.how} の確かめ方に ref が無い`);
+    } else refExists(w, v.ref, v.how);
+  }
+  for (const l of n.links ?? []) {
+    if (l === n.id) fail(`${w}: 自分を結ぶ`);
+    else mustHave(w, nfTargets, l, "結び");
+  }
+}
+
 if (errors.length) {
   for (const e of errors) process.stderr.write(`赤: ${e}\n`);
   process.stderr.write(`${errors.length} 件\n`);
@@ -208,3 +258,4 @@ if (errors.length) {
 process.stdout.write(
   `緑: 経路 ${listed.length}・操作 ${ops.size}・画面 ${screens.size}・設定 ${settings.size}・外部 ${systems.size}・外部の物×処理 ${xops.size}・表 ${tables.size}・手順 ${goals.size}・要件詳細 ${RD.length}\n`,
 );
+process.stdout.write(`緑: 非機能要件 ${NF.length}\n`);

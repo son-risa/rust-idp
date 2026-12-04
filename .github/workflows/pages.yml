@@ -13,7 +13,9 @@ on:
       - "docs/routes.md"
       # The requirement details name formal premises, so a premise change rechecks them.
       - "formal/premises.json"
-      - ".github/workflows/pages.yml"
+      # The non-functional requirements name docs and workflow jobs as the way each is checked.
+      - "docs/**"
+      - ".github/workflows/*.yml"
   pull_request:
     paths:
       - "site/**"
@@ -21,7 +23,9 @@ on:
       - "docs/routes.md"
       # The requirement details name formal premises, so a premise change rechecks them.
       - "formal/premises.json"
-      - ".github/workflows/pages.yml"
+      # The non-functional requirements name docs and workflow jobs as the way each is checked.
+      - "docs/**"
+      - ".github/workflows/*.yml"
   workflow_dispatch:
 
 permissions: {}

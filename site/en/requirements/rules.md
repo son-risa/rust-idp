@@ -1,6 +1,6 @@
 # Rules for the requirements list
 
-rust-idp's [requirements list](./) (the seven lists) was built with the rules on this page. The requirements list itself is in Japanese. This page is an English translation of the rules.
+rust-idp's [requirements list](./) (the seven lists and the non-functional requirements list) was built with the rules on this page. The requirements list itself is in Japanese. This page is an English translation of the rules.
 
 This page defines the seven requirement lists and the rules for writing them. The seven lists are: the object × operation × permission table, the screen list, the settings list, the external systems list, the external object × operation list, the data model list and the procedure list. The center is the object × operation × permission table. Five lists (screens through data model) link to the table by pointing at the IDs of its operations. Only the procedure list has an order. For each goal, it names who does what, in which order, by pointing at row IDs in the other six lists. The external object × operation list splits one row of the external systems list into objects and operations. It has the same shape as the object × operation × permission table.
 
@@ -217,3 +217,24 @@ This method was checked against the EC-CUBE 4.3.1 code.
 
 - Operations and deployment procedures (migrations, canaries, how releases proceed and so on) are not a new list. Add them as one branch of the requirements tree (a document that lays out requirements as branches), and link shell checks to that branch. The running deployment shape (OS, versions, how it runs, number of instances) is a settings row under settings rule 20. The branch holds deployment procedures; the row holds the deployment shape.
 - Rules that cut across all lists are not a new list. Keep them separately as cross-cutting rules.
+
+## Non-functional requirements list
+
+The requirements consist of the seven lists and the non-functional requirements list; rows of the seven lists are broken down into requirement details.
+
+The non-functional requirements list is a separate list that sits outside the rules of the seven lists (every list ties to the central table). It holds requirements that are not rows of the seven lists (speed, availability, recovery, specifications followed, the checks that back them and so on), and its entries need not tie to an operation in the table. Where an entry concerns rows of the seven lists or requirement details, its ties field names their ids. Each entry has these fields.
+
+1. id: of the form `NF-<number>`. Numbers are never reused.
+2. Kind: exactly one of these three.
+   - Level: a target value or a chosen degree (a time, ratio, count, period, or yes or no).
+   - List: a set of things to support or follow (specifications, languages, events watched, environments, documents and so on).
+   - Assurance: a check that shows a requirement is met (automated checks, verification, conformance tools, rehearsals and so on).
+3. Item numbers: the numbers of the items in the standard or template consulted. For rust-idp these are item numbers of the IPA Non-Functional Requirements Grade 2018 (for example `A.1.5.1`). An entry that answers several items lists them all.
+4. Target: a statement in English and Japanese. Where a value is not published (monitoring thresholds and the like), the statement says it is not public instead of giving the value.
+5. How it is checked: one or more of these three. The reference is a file in the repository, or a workflow file and job.
+   - CI check: a CI job checks it every time.
+   - Tests: the CI job that runs the tests checks it.
+   - By hand: a person checks it by following a procedure (a workflow run by hand, a documented procedure and so on).
+6. Tied to: the ids of the rows of the seven lists, requirement details and other non-functional requirements that the entry concerns.
+
+A script checks the ids, the English and Japanese statements, the form of the item numbers, that the files and jobs named as checks exist, and that the ties exist.
