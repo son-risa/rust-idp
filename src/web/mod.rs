@@ -630,8 +630,10 @@ fn apply_edge_headers(headers: &mut HeaderMap, secret: Option<&str>) {
     }
 }
 
-/// 全応答に HSTS を付ける。includeSubDomains は付けない（同じ親ドメインの他の host に効かせない）。
-/// HTML には、inline の script と style を壊さない範囲の CSP だけを付ける。
+/// 全応答に HSTS と nosniff を付ける。includeSubDomains は付けない（同じ親ドメインの他の host に効かせない）。
+/// HTML には、inline の script と style を壊さない範囲の CSP と、Permissions-Policy を付ける。
+/// Permissions-Policy は passkey を自分の origin の文書だけに許す。iOS アプリの passkey（AASA の webcredentials）と、
+/// RP が自分の頁で呼ぶ WebAuthn は、その文書の policy で決まるので、この見出しの影響を受けない。
 async fn security_headers(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
     let mut resp = next.run(req).await;
     let h = resp.headers_mut();
@@ -639,6 +641,12 @@ async fn security_headers(req: axum::extract::Request, next: axum::middleware::N
         h.insert(
             header::STRICT_TRANSPORT_SECURITY,
             header::HeaderValue::from_static("max-age=31536000"),
+        );
+    }
+    if !h.contains_key(header::X_CONTENT_TYPE_OPTIONS) {
+        h.insert(
+            header::X_CONTENT_TYPE_OPTIONS,
+            header::HeaderValue::from_static("nosniff"),
         );
     }
     let is_html = h
@@ -653,8 +661,19 @@ async fn security_headers(req: axum::extract::Request, next: axum::middleware::N
             ),
         );
     }
+    if is_html && !h.contains_key(PERMISSIONS_POLICY) {
+        h.insert(
+            PERMISSIONS_POLICY,
+            header::HeaderValue::from_static(
+                "publickey-credentials-get=(self), publickey-credentials-create=(self), \
+                 camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+            ),
+        );
+    }
     resp
 }
+
+const PERMISSIONS_POLICY: &str = "permissions-policy";
 
 /// 名前に `%` を含む cookie を、ハンドラが読む前に Cookie の見出しから落とす。
 /// CookieJar は名前も %-符号から戻して読む（cookie crate の percent-encode）。`__Host%2Dsid` は `__Host-` で始まらないので
@@ -1127,6 +1146,37 @@ mod browser_guard_tests {
             "max-age=31536000"
         );
         assert!(!json.headers().contains_key(header::CONTENT_SECURITY_POLICY));
+    }
+
+    #[tokio::test]
+    async fn every_response_gets_nosniff_and_html_gets_a_permissions_policy() {
+        let get = |path: &'static str| async move {
+            app()
+                .oneshot(
+                    axum::http::Request::get(path)
+                        .body(axum::body::Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap()
+        };
+        let html = get("/oidc/signup").await;
+        let json = get("/oidc/.well-known/openid-configuration").await;
+        for r in [&html, &json] {
+            assert_eq!(r.headers()[header::X_CONTENT_TYPE_OPTIONS], "nosniff");
+        }
+        let pp = html.headers()[PERMISSIONS_POLICY].to_str().unwrap();
+        for f in [
+            "publickey-credentials-get=(self)",
+            "publickey-credentials-create=(self)",
+            "camera=()",
+            "microphone=()",
+            "geolocation=()",
+            "payment=()",
+        ] {
+            assert!(pp.contains(f), "{pp}");
+        }
+        assert!(!json.headers().contains_key(PERMISSIONS_POLICY));
     }
 }
 
