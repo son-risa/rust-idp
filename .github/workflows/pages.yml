@@ -11,12 +11,16 @@ on:
       - "site/**"
       # The requirements page is checked against the route list, so a route change rebuilds it.
       - "docs/routes.md"
+      # The requirement details name formal premises, so a premise change rechecks them.
+      - "formal/premises.json"
       - ".github/workflows/pages.yml"
   pull_request:
     paths:
       - "site/**"
       # The requirements page is checked against the route list, so a route change rebuilds it.
       - "docs/routes.md"
+      # The requirement details name formal premises, so a premise change rechecks them.
+      - "formal/premises.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

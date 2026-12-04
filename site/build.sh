@@ -11,9 +11,10 @@ rm -rf public
 # English first: its build cleans site_dir, which would remove public/ja/.
 zensical build --strict -f mkdocs.en.yml
 zensical build --strict -f mkdocs.ja.yml
-# The requirements page is one self-contained HTML file built outside Zensical; copy it after both builds.
+# The requirements page is one self-contained HTML file built outside Zensical; copy it after both builds,
+# adding the requirement details (requirements/data/details.json) as one more view.
 mkdir -p public/requirements
-cp requirements/index.html public/requirements/index.html
+node requirements/details.ts --page requirements/index.html --out public/requirements/index.html
 # site.css keeps its name, and the host lets browsers cache it for hours; a content hash in the link makes a changed file load at once.
 python3 - <<'PY'
 import hashlib, pathlib

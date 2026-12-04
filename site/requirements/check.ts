@@ -1,5 +1,6 @@
 // 7 覧のデータを確かめる。食い違いが 1 つでもあれば 1 で終わる。
 // node site/requirements/check.ts [--lists data/lists.json] [--steps data/steps.json] [--config data/config.json] [--routes docs/routes.md]
+//   [--details data/details.json] [--premises formal/premises.json]
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,12 +15,16 @@ const { values } = parseArgs({
     steps: { type: "string", default: join(HERE, "data/steps.json") },
     config: { type: "string", default: join(HERE, "data/config.json") },
     routes: { type: "string", default: join(HERE, "../../docs/routes.md") },
+    details: { type: "string", default: join(HERE, "data/details.json") },
+    premises: { type: "string", default: join(HERE, "../../formal/premises.json") },
   },
 });
 const read = (f: string): any => JSON.parse(readFileSync(f, "utf8"));
 const L: Json = read(values.lists!);
 const TJ: Json[] = read(values.steps!);
 const CFG: Json = read(values.config!);
+const RD: Json[] = read(values.details!).RD;
+const PREMISES: Json[] = read(values.premises!);
 
 const errors: string[] = [];
 const fail = (msg: string): void => {
@@ -168,11 +173,38 @@ for (const g of TJ) {
   for (const s of g.steps) for (const [k, set] of Object.entries(known)) for (const id of s[k]) mustHave(s.id, set, id, k);
 }
 
+// 5. 要件詳細。from は 7 覧の行の id か、formal/premises.json の前提（P-X、同じ id が別のモデルにも在るものは P-X(モデル)）
+// 7 覧の行を 1 つも指さない件は、no_row に理由が要る。理由つきの件が増えたら赤にして、足してよいかを人が見る
+const NO_ROW_MAX = 1;
+const RD_ID = /^RD-[1-9][0-9]*$/;
+const rows7 = new Set([...ops, ...screens, ...settings, ...systems, ...xops, ...dids]);
+const premiseKeys = new Set(PREMISES.flatMap((p) => [p.id, `${p.id}(${p.model.replace(/\.spthy$/, "")})`]));
+unique("要件詳細", RD.map((d) => d.id));
+let noRow = 0;
+for (const d of RD) {
+  if (!RD_ID.test(d.id)) fail(`要件詳細 ${d.id}: id の形が RD-<数> でない`);
+  for (const lang of ["en", "ja"]) if (typeof d[lang] !== "string" || !d[lang].trim()) fail(`要件詳細 ${d.id}: ${lang} の文が無い`);
+  const from: string[] = d.from ?? [];
+  for (const f of from) {
+    if (f.startsWith("P-")) mustHave(`要件詳細 ${d.id}`, premiseKeys, f, "前提");
+    else mustHave(`要件詳細 ${d.id}`, rows7, f, "7 覧の行");
+  }
+  const hasRow = from.some((f) => rows7.has(f));
+  if (d.no_row === undefined) {
+    if (!hasRow) fail(`要件詳細 ${d.id}: 7 覧の行を指さず、no_row の理由も無い`);
+    continue;
+  }
+  noRow++;
+  if (hasRow) fail(`要件詳細 ${d.id}: 7 覧の行を指すのに no_row がある`);
+  for (const lang of ["en", "ja"]) if (typeof d.no_row[lang] !== "string" || !d.no_row[lang].trim()) fail(`要件詳細 ${d.id}: no_row の ${lang} が無い`);
+}
+if (noRow > NO_ROW_MAX) fail(`要件詳細: 7 覧の行を指さない件が ${noRow} 件（上限 ${NO_ROW_MAX}）`);
+
 if (errors.length) {
   for (const e of errors) process.stderr.write(`赤: ${e}\n`);
   process.stderr.write(`${errors.length} 件\n`);
   process.exit(1);
 }
 process.stdout.write(
-  `緑: 経路 ${listed.length}・操作 ${ops.size}・画面 ${screens.size}・設定 ${settings.size}・外部 ${systems.size}・外部の物×処理 ${xops.size}・表 ${tables.size}・手順 ${goals.size}\n`,
+  `緑: 経路 ${listed.length}・操作 ${ops.size}・画面 ${screens.size}・設定 ${settings.size}・外部 ${systems.size}・外部の物×処理 ${xops.size}・表 ${tables.size}・手順 ${goals.size}・要件詳細 ${RD.length}\n`,
 );
