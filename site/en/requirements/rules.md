@@ -230,7 +230,7 @@ The non-functional requirements list is a separate list that sits outside the ru
    - List: a set of things to support or follow (specifications, languages, events watched, environments, documents and so on).
    - Assurance: a check that shows a requirement is met (automated checks, verification, conformance tools, rehearsals and so on).
 3. Item numbers: the numbers of the items in the standard or template consulted. For rust-idp these are item numbers of the IPA Non-Functional Requirements Grade 2018 (for example `A.1.5.1`). An entry that answers several items lists them all.
-4. Target: a statement in English and Japanese. Where a value is not published (monitoring thresholds and the like), the statement says it is not public instead of giving the value.
+4. Target: a statement in English and Japanese. Where a value is not published (monitoring thresholds and the like), the statement says it is not public instead of giving the value. A level that could be read as a service guarantee (availability, recovery, response time and the like) says that it is a target, not a contractual guarantee.
 5. How it is checked: one or more of these three. The reference is a file in the repository, or a workflow file and job.
    - CI check: a CI job checks it every time.
    - Tests: the CI job that runs the tests checks it.
