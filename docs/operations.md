@@ -22,6 +22,7 @@ rust-idp を配備して動かすときの覚え書き。README を短い入口�
 | `PASSKEY_APPLE_APP_IDS` | AASA の `webcredentials` だけに足すアプリ（`<Team ID>.<Bundle ID>` のカンマ区切り）。passkey の RP ID は IdP の host なので、この IdP で passkey を使う iOS のアプリは、どれも `APPLE_APP_ID` かここに載せる。登録の画面の誘導と applinks には使わない。上の 4 つが無くても、ここに 1 つあれば AASA を出す。形が違えば起動しない |
 | `FAPI1_X/Y/KID` / `FAPI2_X/Y/KID` | FAPI2 conformance 静的クライアント `fapi-1`/`fapi-2` の公開鍵（**設定時のみ登録 = ON/OFF 切替**。staging にだけ入れ、本番には入れない） |
 | `CONFORMANCE_FAPI_CALLBACK` | FAPI conformance の redirect 上書き |
+| `EDGE_PROXY_SECRET` | 前に置いた Cloudflare の Worker（`edge/`）と共有する秘密（Secret Manager）。要求の `x-edge-secret` がこれと一致したときだけ、`x-edge-client-ip` を送り手の IP に使う。無ければ `x-edge-*` を見ない。staging は Secret Manager の `EDGE_PROXY_SECRET_STAGING` |
 | `LOG_PSEUDONYM_KEY` | ログ内 sub の擬似化キー |
 | `INVITE_CLIENT_IDS` | `/invites`・`/accounts/disable` を呼べる client_id（カンマ区切り） |
 | `INTROSPECTION_CLIENT_IDS` | ほかの client に出た access token も `/introspect`・`/oauth/mandate/consume` で引ける RS の client_id（カンマ区切り）。ここに無い client は自分に出た token しか引けない |

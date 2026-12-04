@@ -278,7 +278,13 @@ fn fido_conformance_enabled() -> bool {
 }
 
 pub fn router(provider: Provider) -> Router {
-    router_with_legacy_hosts(provider, &std::env::var("LEGACY_HOSTS").unwrap_or_default())
+    let edge_secret = std::env::var("EDGE_PROXY_SECRET")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(Arc::<str>::from);
+    router_with_legacy_hosts(provider, &std::env::var("LEGACY_HOSTS").unwrap_or_default()).layer(
+        axum::middleware::from_fn_with_state(edge_secret, trust_edge),
+    )
 }
 
 /// `legacy_hosts` は LEGACY_HOSTS の値（カンマ区切りのホスト名）。
@@ -593,6 +599,35 @@ async fn redirect_legacy_host(
     }
     let pq = req.uri().path_and_query().map_or("/", |pq| pq.as_str());
     Redirect::permanent(&format!("{}{pq}", l.origin)).into_response()
+}
+
+const EDGE_SECRET: &str = "x-edge-secret";
+const EDGE_CLIENT_IP: &str = "x-edge-client-ip";
+
+/// 前に置いた Cloudflare の Worker を通ると、Cloud Run が X-Forwarded-For の末尾に足す IP は Cloudflare のものになる。
+/// Worker は送り手の IP（CF-Connecting-IP）を `x-edge-client-ip` で渡し、共有の秘密を `x-edge-secret` で添える。
+async fn trust_edge(
+    State(secret): State<Option<Arc<str>>>,
+    mut req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    apply_edge_headers(req.headers_mut(), secret.as_deref());
+    next.run(req).await
+}
+
+/// 秘密（EDGE_PROXY_SECRET）が設定され、定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した送り手の IP に
+/// 置き換える。`x-edge-*` は送り手も書けるので、一致してもしなくても落とす。
+fn apply_edge_headers(headers: &mut HeaderMap, secret: Option<&str>) {
+    use subtle::ConstantTimeEq;
+    let trusted = match (secret, headers.get(EDGE_SECRET)) {
+        (Some(s), Some(v)) => bool::from(v.as_bytes().ct_eq(s.as_bytes())),
+        _ => false,
+    };
+    headers.remove(EDGE_SECRET);
+    let ip = headers.remove(EDGE_CLIENT_IP);
+    if trusted && let Some(ip) = ip {
+        headers.insert("x-forwarded-for", ip);
+    }
 }
 
 /// 全応答に HSTS を付ける。includeSubDomains は付けない（同じ親ドメインの他の host に効かせない）。
@@ -1114,6 +1149,79 @@ mod client_ip_tests {
         assert_eq!(ip(Some("198.51.100.7")), "198.51.100.7");
         assert_eq!(ip(Some("198.51.100.7, ")), "198.51.100.7");
         assert_eq!(ip(None), "unknown");
+    }
+}
+
+#[cfg(test)]
+mod edge_tests {
+    use super::*;
+
+    const SECRET: &str = "s3cr3t-for-tests";
+
+    /// Cloud Run が見た送り手（Cloudflare）は 198.51.100.7。Worker が渡す本当の送り手は 203.0.113.9。
+    fn ip_via_edge(sent: Option<&str>, configured: Option<&str>) -> String {
+        let mut h = HeaderMap::new();
+        h.insert(
+            "x-forwarded-for",
+            "192.0.2.1, 198.51.100.7".parse().unwrap(),
+        );
+        h.insert(EDGE_CLIENT_IP, "203.0.113.9".parse().unwrap());
+        if let Some(s) = sent {
+            h.insert(EDGE_SECRET, s.parse().unwrap());
+        }
+        apply_edge_headers(&mut h, configured);
+        assert!(!h.contains_key(EDGE_SECRET));
+        assert!(!h.contains_key(EDGE_CLIENT_IP));
+        client_ip(&h)
+    }
+
+    #[test]
+    fn a_matching_secret_gives_the_sender_from_the_edge() {
+        assert_eq!(ip_via_edge(Some(SECRET), Some(SECRET)), "203.0.113.9");
+    }
+
+    #[test]
+    fn a_wrong_or_missing_secret_keeps_the_sender_cloud_run_saw() {
+        for sent in [Some("wrong"), Some("s3cr3t-for-tests-"), Some(""), None] {
+            assert_eq!(ip_via_edge(sent, Some(SECRET)), "198.51.100.7", "{sent:?}");
+        }
+    }
+
+    /// EDGE_PROXY_SECRET が無ければ、何を送られても今までどおり。
+    #[test]
+    fn without_a_configured_secret_the_edge_headers_are_ignored() {
+        for sent in [Some(SECRET), Some(""), None] {
+            assert_eq!(ip_via_edge(sent, None), "198.51.100.7", "{sent:?}");
+        }
+    }
+
+    /// 層を通しても、秘密の見出しは手前で落ちる（ハンドラにも log にも届かない）。
+    #[tokio::test]
+    async fn the_layer_drops_the_edge_headers() {
+        use tower::ServiceExt;
+        let seen = Router::new()
+            .route(
+                "/",
+                get(|h: HeaderMap| async move {
+                    format!("{}|{}", h.contains_key(EDGE_SECRET), client_ip(&h))
+                }),
+            )
+            .layer(axum::middleware::from_fn_with_state(
+                Some(Arc::<str>::from(SECRET)),
+                trust_edge,
+            ));
+        let req = axum::http::Request::builder()
+            .uri("/")
+            .header("x-forwarded-for", "198.51.100.7")
+            .header(EDGE_CLIENT_IP, "203.0.113.9")
+            .header(EDGE_SECRET, SECRET)
+            .body(axum::body::Body::empty())
+            .unwrap();
+        let r = seen.oneshot(req).await.unwrap();
+        let body = axum::body::to_bytes(r.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        assert_eq!(&body[..], b"false|203.0.113.9");
     }
 }
 

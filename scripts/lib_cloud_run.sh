@@ -95,6 +95,36 @@ domain_routes_to() {  # $1=ドメイン $2=service: ドメインのマッピン�
   fi
 }
 
+edge_routes_to() {  # $1=ドメイン $2=service: edge/wrangler.toml の Worker がそのドメインを受け、そのサービスへ流すなら 0
+  local domain="$1" service="$2" upstream urls
+  upstream="$(python3 -c '
+import sys, tomllib
+c = tomllib.load(open(sys.argv[1], "rb"))
+if any(r.get("pattern") == sys.argv[2] + "/*" for r in c.get("routes", [])):
+    print(c["vars"]["UPSTREAM"])
+' "${SCRIPT_DIR}/../edge/wrangler.toml" "$domain")" || upstream=""
+  if [[ -z "$upstream" ]]; then
+    echo "ERROR: edge/wrangler.toml に ${domain} を受ける Worker がありません。" >&2
+    return 1
+  fi
+  urls="$(gcloud run services describe "$service" --region="$REGION" --project="$PROJECT" --format=json \
+    | jq -r '.metadata.annotations["run.googleapis.com/urls"] | fromjson | .[]')" || urls=""
+  if ! grep -qxF "$upstream" <<<"$urls"; then
+    echo "ERROR: ${domain} の Worker は ${service} でなく '${upstream}' へ流します。" >&2
+    return 1
+  fi
+}
+
+# Cloudflare の Worker を前に置いたドメインは、Cloud Run のドメインのマッピングを外してある（TLS 1.0・1.1 の迂回の道になるため）。
+# マッピングが無いか別の先なら、Worker の流す先で確かめる（Worker を通る間は、マッピングは要求の行き先を決めない）。
+public_host_routes_to() {  # $1=ドメイン $2=service
+  if domain_routes_to "$1" "$2" 2>/dev/null; then
+    return 0
+  fi
+  echo "  ${1}: ドメインのマッピングでは確かめられないので、edge/wrangler.toml の Worker で確かめる" >&2
+  edge_routes_to "$1" "$2"
+}
+
 smoke_test_url() {  # $1=base_url: 既知のエンドポイントを確認し、いずれか失敗すれば非0を返す
   local base_url="$1" path code failed=0
   for path in "/oidc/.well-known/openid-configuration" "/oidc/jwks"; do

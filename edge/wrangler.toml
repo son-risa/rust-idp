@@ -1,0 +1,13 @@
+# 配備: CLOUDFLARE_API_TOKEN を入れて、edge/ で `npx wrangler deploy`。
+# 秘密 EDGE_PROXY_SECRET は Secret Manager の EDGE_PROXY_SECRET_STAGING と同じ値を `wrangler secret put` で入れる。
+name = "rust-idp-edge-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "test.sonrisa.co.jp/*", zone_name = "sonrisa.co.jp" },
+]
+
+[vars]
+UPSTREAM = "https://rust-idp-staging-xtqxadsdjq-an.a.run.app"
