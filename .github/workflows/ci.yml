@@ -58,6 +58,13 @@ jobs:
         run: |
           set -o pipefail
           python3 scripts/doc-drift.py | tee -a "$GITHUB_STEP_SUMMARY"
+      # 要件の 7 覧は src の file と行を在処として指す。src を変える PR で、消えた file や縮んだ行を同じ PR で直す
+      # （site/requirements/README.md）。Pages の workflow は site の変更でしか走らないので、ここでも照らす。
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: 要件の 7 覧の照合（実装の在処を含む）
+        run: node site/requirements/check.ts
 
   # サプライチェーン監査: 既知 CVE / ライセンス / 重複 / 出所（deny.toml）。シークレット不使用。
   audit:
