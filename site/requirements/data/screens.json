@@ -7,7 +7,7 @@
    "name": "passkey でサインインする画面",
    "parent": null,
    "root": true,
-   "file": "src/web/login.rs:18-115",
+   "file": "src/web/login.rs:18-123",
    "direct": "RP がブラウザを /authorize へ送り（A-003）、/login/{uid} に着く",
    "ops": [
     "A-005",
@@ -21,7 +21,7 @@
    "surface": "ログインと登録（利用者のブラウザ）",
    "name": "別のブラウザで始めたサインインの案内",
    "parent": "SC-001",
-   "file": "src/web/login.rs:31-48",
+   "file": "src/web/login.rs:37-54",
    "show_when": [
     "interaction を始めた印（cookie）がこのブラウザに無いとき"
    ],
@@ -35,7 +35,7 @@
    "surface": "ログインと登録（利用者のブラウザ）",
    "name": "メールで登録する画面",
    "parent": "SC-001",
-   "file": "src/web/register.rs:24-56",
+   "file": "src/web/register.rs:24-64",
    "ops": [
     "A-026"
    ]
@@ -46,7 +46,7 @@
    "surface": "ログインと登録（利用者のブラウザ）",
    "name": "passkey を作り直す申し込みの画面",
    "parent": "SC-001",
-   "file": "src/web/recover.rs:88-111",
+   "file": "src/web/recover.rs:94-123",
    "ops": [
     "A-036"
    ]
@@ -58,7 +58,7 @@
    "name": "登録の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/register.rs:207-313",
+   "file": "src/web/register.rs:233-368",
    "direct": "確かめのメールのリンク（/signup/verify、アプリからは /r を経る）",
    "ops": [
     "A-027",
@@ -73,7 +73,7 @@
    "name": "招待の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/register.rs:551-597",
+   "file": "src/web/register.rs:666-727",
    "direct": "RP が招待（A-039）で受け取ったリンクを利用者に渡す",
    "ops": [
     "A-040",
@@ -88,7 +88,7 @@
    "name": "復旧の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/recover.rs:112-215",
+   "file": "src/web/recover.rs:124-234",
    "direct": "復旧のメールのリンク（/recover?t=…）",
    "ops": [
     "A-037",
@@ -110,9 +110,9 @@
    "dest": {
     "t": "移る",
     "what": "メールで登録する画面",
-    "at": "src/web/login.rs:81"
+    "at": "src/web/login.rs:88"
    },
-   "file": "src/web/login.rs:81"
+   "file": "src/web/login.rs:88"
   },
   {
    "id": "SC-009",
@@ -127,9 +127,9 @@
    "dest": {
     "t": "移る",
     "what": "復旧の申し込みの画面",
-    "at": "src/web/login.rs:82"
+    "at": "src/web/login.rs:89"
    },
-   "file": "src/web/login.rs:82"
+   "file": "src/web/login.rs:89"
   },
   {
    "id": "SC-010",
@@ -144,7 +144,7 @@
    "dest": {
     "t": "操作",
     "what": "登録済みの redirect_uri へ access_denied を返す",
-    "at": "src/web/login.rs:84"
+    "at": "src/web/login.rs:91"
    },
    "file": null
   },
@@ -155,7 +155,7 @@
    "name": "アカウントの画面（passkey と名前）",
    "parent": null,
    "root": true,
-   "file": "src/web/account.rs:94-292",
+   "file": "src/web/account.rs:102-300",
    "ops": [
     "A-030",
     "A-031",
@@ -183,9 +183,9 @@
    "dest": {
     "t": "移る",
     "what": "復旧の申し込みの画面",
-    "at": "src/web/account.rs:113"
+    "at": "src/web/account.rs:121"
    },
-   "file": "src/web/account.rs:113"
+   "file": "src/web/account.rs:121"
   },
   {
    "id": "SC-013",
@@ -198,9 +198,9 @@
    "dest": {
     "t": "画面の中だけ",
     "what": "client の入口（initiate_login_uri）へ移るだけで、本体に要求を出さない",
-    "at": "src/web/account.rs:165-172"
+    "at": "src/web/account.rs:173-180"
    },
-   "file": "src/web/account.rs:169"
+   "file": "src/web/account.rs:177"
   },
   {
    "id": "SC-014",
@@ -215,7 +215,7 @@
    "dest": {
     "t": "操作",
     "what": "セッションを消す（確かめの form）",
-    "at": "src/web/account.rs:184"
+    "at": "src/web/account.rs:192"
    },
    "file": null
   },
@@ -226,7 +226,7 @@
    "name": "CIBA の要求を承認する画面",
    "parent": null,
    "root": true,
-   "file": "src/web/ciba.rs:279-366",
+   "file": "src/web/ciba.rs:392-491",
    "ops": [
     "A-020",
     "A-023",
@@ -244,7 +244,7 @@
    "name": "管理画面の表紙",
    "parent": null,
    "root": true,
-   "file": "src/web/admin.rs:143-158",
+   "file": "src/web/admin.rs:188-203",
    "ops": [
     "A-048"
    ],
@@ -258,7 +258,7 @@
    "surface": "管理画面",
    "name": "利用者の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:162-215",
+   "file": "src/web/admin.rs:207-263",
    "ops": [
     "A-049"
    ]
@@ -269,7 +269,7 @@
    "surface": "管理画面",
    "name": "利用者の詳しい画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:217-371",
+   "file": "src/web/admin.rs:265-445",
    "ops": [
     "A-050",
     "A-041",
@@ -293,7 +293,7 @@
    "surface": "管理画面",
    "name": "client の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:604-635",
+   "file": "src/web/admin.rs:710-742",
    "ops": [
     "A-052"
    ]
@@ -304,7 +304,7 @@
    "surface": "管理画面",
    "name": "client の詳しい画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:637-747",
+   "file": "src/web/admin.rs:744-867",
    "ops": [
     "A-053",
     "A-054",
@@ -317,7 +317,7 @@
    "surface": "管理画面",
    "name": "IAT の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:888-961",
+   "file": "src/web/admin.rs:1037-1115",
    "ops": [
     "A-056",
     "A-058"
@@ -329,7 +329,7 @@
    "surface": "管理画面",
    "name": "IAT を発行する画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:985-1139",
+   "file": "src/web/admin.rs:1139-1309",
    "ops": [
     "A-057"
    ]
@@ -341,7 +341,7 @@
    "name": "発行した IAT を一度だけ見せる画面",
    "parent": "SC-016",
    "reach": "リンクで直接開く",
-   "file": "src/web/admin.rs:1141-1211",
+   "file": "src/web/admin.rs:1311-1394",
    "direct": "発行（A-057）の後に送られる。1 度見せたら消える",
    "ops": [
     "A-059"
@@ -353,7 +353,7 @@
    "surface": "管理画面",
    "name": "監査の記録",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:567-602",
+   "file": "src/web/admin.rs:673-708",
    "ops": [
     "A-051"
    ]
@@ -371,9 +371,9 @@
    "dest": {
     "t": "移る",
     "what": "管理画面の表紙",
-    "at": "src/web/admin.rs:82"
+    "at": "src/web/admin.rs:123"
    },
-   "file": "src/web/admin.rs:82"
+   "file": "src/web/admin.rs:123"
   },
   {
    "id": "SC-026",
@@ -388,9 +388,9 @@
    "dest": {
     "t": "移る",
     "what": "利用者の一覧",
-    "at": "src/web/admin.rs:83"
+    "at": "src/web/admin.rs:124"
    },
-   "file": "src/web/admin.rs:83"
+   "file": "src/web/admin.rs:124"
   },
   {
    "id": "SC-027",
@@ -405,9 +405,9 @@
    "dest": {
     "t": "移る",
     "what": "client の一覧",
-    "at": "src/web/admin.rs:84"
+    "at": "src/web/admin.rs:125"
    },
-   "file": "src/web/admin.rs:84"
+   "file": "src/web/admin.rs:125"
   },
   {
    "id": "SC-028",
@@ -422,9 +422,9 @@
    "dest": {
     "t": "移る",
     "what": "IAT の一覧",
-    "at": "src/web/admin.rs:85"
+    "at": "src/web/admin.rs:126"
    },
-   "file": "src/web/admin.rs:85"
+   "file": "src/web/admin.rs:126"
   },
   {
    "id": "SC-029",
@@ -439,9 +439,9 @@
    "dest": {
     "t": "移る",
     "what": "監査の記録",
-    "at": "src/web/admin.rs:86"
+    "at": "src/web/admin.rs:127"
    },
-   "file": "src/web/admin.rs:86"
+   "file": "src/web/admin.rs:127"
   },
   {
    "id": "SC-030",
@@ -456,9 +456,9 @@
    "dest": {
     "t": "操作",
     "what": "セッションを消す（確かめの form）",
-    "at": "src/web/admin.rs:81"
+    "at": "src/web/admin.rs:122"
    },
-   "file": "src/web/admin.rs:87"
+   "file": "src/web/admin.rs:128"
   },
   {
    "id": "SC-031",
@@ -473,9 +473,9 @@
    "dest": {
     "t": "移る",
     "what": "利用者の詳しい画面",
-    "at": "src/web/admin.rs:202"
+    "at": "src/web/admin.rs:249"
    },
-   "file": "src/web/admin.rs:202"
+   "file": "src/web/admin.rs:249"
   },
   {
    "id": "SC-032",
@@ -490,9 +490,9 @@
    "dest": {
     "t": "移る",
     "what": "client の詳しい画面",
-    "at": "src/web/admin.rs:623"
+    "at": "src/web/admin.rs:729"
    },
-   "file": "src/web/admin.rs:623"
+   "file": "src/web/admin.rs:729"
   },
   {
    "id": "SC-033",
@@ -507,9 +507,9 @@
    "dest": {
     "t": "移る",
     "what": "IAT を発行する画面",
-    "at": "src/web/admin.rs:933"
+    "at": "src/web/admin.rs:1083"
    },
-   "file": "src/web/admin.rs:933"
+   "file": "src/web/admin.rs:1083"
   },
   {
    "id": "SC-034",
@@ -577,7 +577,7 @@
    "name": "試しの RP の入口",
    "parent": null,
    "root": true,
-   "file": "src/web/pages.rs:9-58",
+   "file": "src/web/pages.rs:9-73",
    "ops": [
     "A-060"
    ]
@@ -589,7 +589,7 @@
    "name": "試しの RP の profile の画面",
    "parent": "SC-038",
    "reach": "リンクで直接開く",
-   "file": "src/web/pages.rs:60-250",
+   "file": "src/web/pages.rs:75-265",
    "direct": "認可の後に /callback へ送り返される",
    "ops": [
     "A-060",
@@ -633,7 +633,7 @@
    "dest": {
     "t": "操作",
     "what": "/end-session へ送る",
-    "at": "src/web/pages.rs:130-139"
+    "at": "src/web/pages.rs:145-154"
    },
    "file": null
   },
@@ -650,9 +650,9 @@
    "dest": {
     "t": "移る",
     "what": "試しの RP の入口（未ログインのとき）",
-    "at": "src/web/ciba.rs:290"
+    "at": "src/web/ciba.rs:407"
    },
-   "file": "src/web/ciba.rs:290"
+   "file": "src/web/ciba.rs:407"
   }
  ],
  "CHECK": {
