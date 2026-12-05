@@ -18,7 +18,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "Store::revoke_account。凍結・削除・passkey の削除・復旧で、accounts の accountId を鍵に accessTokens を引いて消す",
-     "at": "src/firestore_store.rs:479, 483"
+     "at": "src/firestore_store.rs:547, 551"
     },
     {
      "sym": "~>",
@@ -26,7 +26,7 @@
      "via": "clientId",
      "cf": "code",
      "why": "revoke で認証した client と clientId を突き合わせる",
-     "at": "src/web/oidc.rs:615"
+     "at": "src/web/oidc.rs:729"
     }
    ],
    "skip": [
@@ -58,7 +58,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/registration.rs:687"
+    "src/registration.rs:852"
    ]
   },
   {
@@ -77,7 +77,7 @@
      "via": "credentialId",
      "cf": "code",
      "why": "古い形の 1 本。credentials の id と突き合わせる",
-     "at": "src/registration.rs:438-439, 607"
+     "at": "src/registration.rs:438-439, 755"
     },
     {
      "sym": "~>",
@@ -98,8 +98,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/registration.rs:535",
-    "src/registration.rs:264-273"
+    "src/registration.rs:658",
+    "src/registration.rs:322-331"
    ]
   },
   {
@@ -118,7 +118,7 @@
      "via": "email",
      "cf": "code",
      "why": "accountId から email を引き、その email で accounts を引く",
-     "at": "src/registration.rs:795-804; src/web/login.rs:244, 254"
+     "at": "src/registration.rs:1003-1012; src/web/login.rs:283, 293"
     },
     {
      "sym": "~>",
@@ -126,7 +126,7 @@
      "via": "(docId) to (accountId)",
      "cf": "code",
      "why": "accounts の accountId で消す",
-     "at": "src/account_admin.rs:110"
+     "at": "src/account_admin.rs:176"
     }
    ],
    "skip": [],
@@ -154,7 +154,7 @@
      "via": "(minted_by) to (accountId)",
      "cf": "code",
      "why": "発行した管理者の accountId を書き、見る管理者と突き合わせて、発行した人にだけ見せる",
-     "at": "src/web/admin.rs:1121, 1162"
+     "at": "src/web/admin.rs:1291, 1343"
     }
    ],
    "skip": [
@@ -166,7 +166,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/web/admin.rs:1160"
+    "src/web/admin.rs:1339"
    ]
   },
   {
@@ -187,7 +187,7 @@
      "via": "(entries.account_id) to (accountId)",
      "cf": "code",
      "why": "accounts の accountId と突き合わせて管理者の印を出し、登録で管理者を止められなくする判定にも使う",
-     "at": "src/web/admin.rs:195; src/web/register.rs:519"
+     "at": "src/web/admin.rs:242; src/web/register.rs:630"
     }
    ],
    "skip": [
@@ -201,7 +201,7 @@
     "entries は Firestore の配列でなく JSON の文字列 1 つ"
    ],
    "at": [
-    "src/admin_store.rs:56-59"
+    "src/admin_store.rs:64-67"
    ]
   },
   {
@@ -242,7 +242,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "token で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）",
-     "at": "src/grants.rs:256, 163-169"
+     "at": "src/grants.rs:284, 170-176"
     },
     {
      "sym": "~>",
@@ -250,7 +250,7 @@
      "via": "clientId",
      "cf": "code",
      "why": "token で認証した client と突き合わせる",
-     "at": "src/grants.rs:183"
+     "at": "src/grants.rs:199"
     },
     {
      "sym": "~>",
@@ -258,7 +258,7 @@
      "via": "issuedAccessToken",
      "cf": "code",
      "why": "再利用のとき、この id で accessTokens を消す",
-     "at": "src/firestore_store.rs:253-254"
+     "at": "src/firestore_store.rs:286-287"
     },
     {
      "sym": "~>",
@@ -266,7 +266,7 @@
      "via": "issuedRefreshToken",
      "cf": "code",
      "why": "再利用のとき、この id から refreshTokens の系列を消す",
-     "at": "src/firestore_store.rs:258-259"
+     "at": "src/firestore_store.rs:291-292"
     }
    ],
    "skip": [
@@ -300,8 +300,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/ciba.rs:404",
-    "src/web/ciba.rs:35-41"
+    "src/ciba.rs:391",
+    "src/web/ciba.rs:71-77"
    ]
   },
   {
@@ -320,7 +320,7 @@
      "via": "(account) to (accountId)",
      "cf": "code",
      "why": "承認済みの要求で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）。未解決の要求を探して重複を除くときも accountId で引く",
-     "at": "src/grants.rs:517, 163-169; src/web/ciba.rs:216"
+     "at": "src/grants.rs:578, 170-176; src/web/ciba.rs:299"
     },
     {
      "sym": "~>",
@@ -328,7 +328,7 @@
      "via": "clientId",
      "cf": "code",
      "why": "poll した client と突き合わせる",
-     "at": "src/grants.rs:496"
+     "at": "src/grants.rs:553"
     }
    ],
    "skip": [],
@@ -357,7 +357,7 @@
     "欄は json 1 つ。中身は Client を JSON の文字列にしたもの（13 の鍵）"
    ],
    "at": [
-    "src/model.rs:17-45"
+    "src/model.rs:17-49"
    ]
   },
   {
@@ -376,7 +376,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "引いた passkey の accountId をアカウントと突き合わせる",
-     "at": "src/registration.rs:390, 369"
+     "at": "src/registration.rs:470, 442"
     }
    ],
    "skip": [
@@ -423,7 +423,7 @@
      "via": "email",
      "cf": "code",
      "why": "覗いた email で accounts を引く",
-     "at": "src/web/register.rs:186-187; src/registration.rs:397, 333"
+     "at": "src/web/register.rs:212-213; src/registration.rs:477, 395"
     },
     {
      "sym": "~>",
@@ -431,7 +431,7 @@
      "via": "uid",
      "cf": "code",
      "why": "uid で interactions を引いてログインを済ませる",
-     "at": "src/registration.rs:85; src/web/mod.rs:149"
+     "at": "src/registration.rs:94; src/web/mod.rs:149"
     }
    ],
    "skip": [
@@ -444,7 +444,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/web/mod.rs:166"
+    "src/web/mod.rs:195"
    ]
   },
   {
@@ -463,7 +463,7 @@
      "via": "(docId) to (accountId)",
      "cf": "code",
      "why": "アカウントを消すとき accounts の accountId で消し、push の宛先の token もその accountId で引く",
-     "at": "src/account_admin.rs:108; src/fcm.rs:35"
+     "at": "src/account_admin.rs:175; src/fcm.rs:35"
     }
    ],
    "skip": [
@@ -515,7 +515,7 @@
     "鍵の欄は kty で変わる（es256 は x・y、rs256・rs1 は n・e、ed25519 は pk）"
    ],
    "at": [
-    "src/fido/store.rs:121-133"
+    "src/fido/store.rs:130-142"
    ]
   },
   {
@@ -536,7 +536,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "accounts から引いたアカウントの accountId を書く",
-     "at": "src/web/login.rs:200, 151"
+     "at": "src/web/login.rs:236, 169"
     },
     {
      "sym": "~>",
@@ -544,7 +544,7 @@
      "via": "requestUri",
      "cf": "code",
      "why": "urn の接頭辞を外した値が parRequests の id",
-     "at": "src/web/oidc.rs:250, 343; src/par.rs:70-74"
+     "at": "src/web/oidc.rs:316, 430; src/par.rs:84-88"
     }
    ],
    "skip": [
@@ -591,7 +591,7 @@
      "via": "clientId",
      "cf": "code",
      "why": "authorize の client_id と突き合わせる",
-     "at": "src/web/oidc.rs:137-138"
+     "at": "src/web/oidc.rs:156-157"
     }
    ],
    "skip": [],
@@ -617,7 +617,7 @@
      "via": "(docId) to (accountId)",
      "cf": "code",
      "why": "アカウントを消すとき accounts の accountId で消し、/account で名前を読むときもその accountId で引く",
-     "at": "src/account_admin.rs:109; src/web/account.rs:161"
+     "at": "src/account_admin.rs:175; src/web/account.rs:169"
     }
    ],
    "skip": [
@@ -629,7 +629,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/registration.rs:870"
+    "src/registration.rs:1080"
    ]
   },
   {
@@ -667,7 +667,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "Store::revoke_account と、refresh で accounts を accountId で引いて凍結を見る所（呼ぶ所と、呼び先の ensure_account_active）",
-     "at": "src/firestore_store.rs:480, 483; src/grants.rs:380, 163-169"
+     "at": "src/firestore_store.rs:548, 551; src/grants.rs:417, 170-176"
     },
     {
      "sym": "~>",
@@ -675,7 +675,7 @@
      "via": "clientId",
      "cf": "code",
      "why": "refresh した client と突き合わせる",
-     "at": "src/grants.rs:331"
+     "at": "src/grants.rs:357"
     },
     {
      "sym": "~>",
@@ -683,7 +683,7 @@
      "via": "familyId",
      "cf": "code",
      "why": "系列の札を引く",
-     "at": "src/grants.rs:358; src/firestore_store.rs:414"
+     "at": "src/grants.rs:388; src/firestore_store.rs:414"
     },
     {
      "sym": "~>",
@@ -691,7 +691,7 @@
      "via": "replacedBy",
      "cf": "code",
      "why": "失効のとき replacedBy を辿る",
-     "at": "src/firestore_store.rs:89"
+     "at": "src/firestore_store.rs:98"
     }
    ],
    "skip": [
@@ -721,7 +721,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "Store::revoke_account。accounts の accountId で引いて消す",
-     "at": "src/firestore_store.rs:478, 483"
+     "at": "src/firestore_store.rs:546, 551"
     }
    ],
    "skip": [],
@@ -747,7 +747,7 @@
      "via": "email",
      "cf": "code",
      "why": "消費した challenge の email で accounts を引く",
-     "at": "src/web/login.rs:220, 254"
+     "at": "src/web/login.rs:257, 293"
     },
     {
      "sym": "~>",
@@ -755,7 +755,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "登録で、在るアカウントの accountId と突き合わせる",
-     "at": "src/registration.rs:514"
+     "at": "src/registration.rs:630"
     }
    ],
    "skip": [
@@ -786,8 +786,8 @@
     "DB に無い。本番は環境変数を置かないので空"
    ],
    "at": [
-    "src/provider.rs:193-199",
-    "src/main.rs:55-60"
+    "src/provider.rs:212-218",
+    "src/main.rs:64-69"
    ]
   }
  ],
@@ -2434,23 +2434,23 @@
   {
    "note": 1,
    "at": [
-    "src/document_store.rs:59",
-    "src/store.rs:187",
-    "src/ciba.rs:439",
-    "src/nonce.rs:43",
-    "src/fido/mod.rs:78"
+    "src/document_store.rs:102",
+    "src/store.rs:212",
+    "src/ciba.rs:431",
+    "src/nonce.rs:46",
+    "src/fido/mod.rs:82"
    ]
   },
   {
    "note": 4,
    "at": [
-    "src/registration.rs:870, 808, 861"
+    "src/registration.rs:1080, 1016, 1071"
    ]
   },
   {
    "note": 7,
    "at": [
-    "src/web/mod.rs:714, 764, 205",
+    "src/web/mod.rs:940, 989, 263",
     "src/web/admin.rs:15",
     "src/web/account.rs:38"
    ]
@@ -2458,37 +2458,37 @@
   {
    "note": 8,
    "at": [
-    "src/account_admin.rs:138",
-    "src/registration.rs:652, 760"
+    "src/account_admin.rs:199",
+    "src/registration.rs:814, 760"
    ]
   },
   {
    "note": 10,
    "at": [
-    "src/web/mod.rs:231",
-    "src/fido/mod.rs:75"
+    "src/web/mod.rs:297",
+    "src/fido/mod.rs:77"
    ]
   },
   {
    "note": 12,
    "at": [
-    "src/ciba.rs:17"
+    "src/ciba.rs:19"
    ]
   },
   {
    "note": 14,
    "at": [
-    "src/gcp.rs:25-121"
+    "src/gcp.rs:25-159"
    ]
   },
   {
    "note": 15,
    "at": [
-    "src/gcp.rs:629-648",
-    "src/registration.rs:453-485",
-    "src/ciba.rs:418-432",
-    "src/fcm.rs:34-39",
-    "src/audit_log.rs:24-37"
+    "src/gcp.rs:720-739",
+    "src/registration.rs:555-590",
+    "src/ciba.rs:410-424",
+    "src/fcm.rs:44-49",
+    "src/audit_log.rs:27-40"
    ]
   }
  ]
