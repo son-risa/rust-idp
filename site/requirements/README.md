@@ -27,6 +27,21 @@ node <kit>/build.ts --config site/requirements/data/config.json --lists site/req
 
 `check.ts` は、`docs/routes.md` の経路が子の行にちょうど 1 回ずつ在ること、7 覧の id の結びがすべて実在すること、外部と表の結びが両向きで揃うこと、要件詳細の id が重ならず英日の文が揃い `from` の行と前提が在ること、非機能要件の id・英日の文・IPA の項番の形・確かめ方の file と job・結びが在ることなどを確かめ、食い違えば 1 で終わります。経路を足したり消したりしたら、`data/rows.json` も同じ PR で直します。
 
+## 結びの穴
+
+`links.ts` は、7 覧の行から要件詳細・非機能要件・経路への結びを、要件詳細の `from` と非機能要件の `links` から毎回導き、覆いの穴を数えます。結びはどの file にも保存しません（両向きに書くとずれるため）。
+
+- 7 覧の一覧ごとに、要件詳細が直接指す行・結ぶ操作（物×処理×権限の行）に要件詳細がある行・確かめ方の有る非機能要件が指す行・どれも無い行（穴）
+- 7 覧に行の無い経路と、行はあるがその行に要件詳細の無い経路
+- 確かめ方の無い非機能要件と、確かめ方が手だけの非機能要件
+
+```sh
+node site/requirements/links.ts          # Markdown
+node site/requirements/links.ts --json   # 同じ中身を JSON で
+```
+
+いまは数えるだけで、穴があっても 0 で終わります。CI（Pages の build）は結果を job の summary に出します。赤にするかは件数を見てから決めます。
+
 紹介サイトへは、`site/build.sh` が Zensical の build の後に `index.html` を `site/public/requirements/index.html` へ写します。写すときに `details.ts` が要件詳細を「要件詳細」の、`nonfunctional.ts` が非機能要件リストを「非機能要件」の切り替えとして足します（`index.html` そのものには入れません）。英語の nav の Requirements (Japanese) と日本語の nav の 要件一覧 がここを指します。
 
 頁には秘密・人の名前・メールアドレス・本番の client の id と名前を入れません。
