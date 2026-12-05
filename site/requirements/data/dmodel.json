@@ -17,14 +17,16 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "firestore_store.rs:479,483（Store::revoke_account。凍結・削除・passkey の削除・復旧で、accounts の accountId を鍵に accessTokens を引いて消す）"
+     "why": "Store::revoke_account。凍結・削除・passkey の削除・復旧で、accounts の accountId を鍵に accessTokens を引いて消す",
+     "at": "src/firestore_store.rs:479, 483"
     },
     {
      "sym": "~>",
      "to": "clients|static_clients",
      "via": "clientId",
      "cf": "code",
-     "why": "web/oidc.rs:615（revoke で認証した client と clientId を突き合わせる）"
+     "why": "revoke で認証した client と clientId を突き合わせる",
+     "at": "src/web/oidc.rs:615"
     }
    ],
    "skip": [
@@ -48,13 +50,16 @@
    "ms": [],
    "rels": [],
    "skip": [
-    "文書 id（email）: 鍵の名に email を使うだけで、accounts を引かない（registration.rs:687）"
+    "文書 id（email）: 鍵の名に email を使うだけで、accounts を引かない"
    ],
    "src": [
     "accountLocks: [{email:string @pk, expiresAt:timestamp}]"
    ],
    "pg": [],
-   "gap": []
+   "gap": [],
+   "at": [
+    "src/registration.rs:687"
+   ]
   },
   {
    "id": "accounts",
@@ -71,25 +76,31 @@
      "to": "credentials",
      "via": "credentialId",
      "cf": "code",
-     "why": "registration.rs:438-439,607（古い形の 1 本。credentials の id と突き合わせる）"
+     "why": "古い形の 1 本。credentials の id と突き合わせる",
+     "at": "src/registration.rs:438-439, 607"
     },
     {
      "sym": "~>",
      "to": "credentials",
      "via": "recoveredWith",
      "cf": "code",
-     "why": "web/account.rs:23（復旧で足した passkey の id と突き合わせる）"
+     "why": "復旧で足した passkey の id と突き合わせる",
+     "at": "src/web/account.rs:23"
     }
    ],
    "skip": [
-    "email: 文書 id と同じ値を欄にも持つ（registration.rs:535 で credential_fields を写す）"
+    "email: 文書 id と同じ値を欄にも持つ（credential_fields を写す）"
    ],
    "src": [
     "accounts: [{email:string @pk, accountId:string @unique, disabled:bool, verified:bool, credentialsMigrated:bool, createdAt:timestamp, recoveredAt:timestamp?, recoveredWith:string?, credentialId:string, pubX:string, pubY:string, signCount:int, aaguid:string}]",
-    "// credentialId・pubX・pubY・signCount・aaguid は前の版が読む古い形の passkey 1 本（registration.rs:264-273）"
+    "// credentialId・pubX・pubY・signCount・aaguid は前の版が読む古い形の passkey 1 本"
    ],
    "pg": [],
-   "gap": []
+   "gap": [],
+   "at": [
+    "src/registration.rs:535",
+    "src/registration.rs:264-273"
+   ]
   },
   {
    "id": "accountsByUuid",
@@ -106,14 +117,16 @@
      "to": "accounts",
      "via": "email",
      "cf": "code",
-     "why": "registration.rs:795-804 と web/login.rs:244,254（accountId から email を引き、その email で accounts を引く）"
+     "why": "accountId から email を引き、その email で accounts を引く",
+     "at": "src/registration.rs:795-804; src/web/login.rs:244, 254"
     },
     {
      "sym": "~>",
      "to": "accounts",
      "via": "(docId) to (accountId)",
      "cf": "code",
-     "why": "account_admin.rs:110（accounts の accountId で消す）"
+     "why": "accounts の accountId で消す",
+     "at": "src/account_admin.rs:110"
     }
    ],
    "skip": [],
@@ -140,17 +153,21 @@
      "to": "accounts",
      "via": "(minted_by) to (accountId)",
      "cf": "code",
-     "why": "web/admin.rs:1121（発行した管理者の accountId を書く）、web/admin.rs:1162（見る管理者と突き合わせ、発行した人にだけ見せる）"
+     "why": "発行した管理者の accountId を書き、見る管理者と突き合わせて、発行した人にだけ見せる",
+     "at": "src/web/admin.rs:1121, 1162"
     }
    ],
    "skip": [
-    "raw_token: 生の IAT。hash を取れば dcrTokens の id になるが、ここでは引かない（web/admin.rs:1160）"
+    "raw_token: 生の IAT。hash を取れば dcrTokens の id になるが、ここでは引かない"
    ],
    "src": [
     "adminIatFlash: [{flash_id:string @pk, raw_token:string, expires_at:datetime(秒), minted_by:string}]"
    ],
    "pg": [],
-   "gap": []
+   "gap": [],
+   "at": [
+    "src/web/admin.rs:1160"
+   ]
   },
   {
    "id": "admins",
@@ -169,7 +186,8 @@
      "to": "accounts",
      "via": "(entries.account_id) to (accountId)",
      "cf": "code",
-     "why": "web/admin.rs:195（accounts の accountId と突き合わせて管理者の印を出す）、web/register.rs:519"
+     "why": "accounts の accountId と突き合わせて管理者の印を出し、登録で管理者を止められなくする判定にも使う",
+     "at": "src/web/admin.rs:195; src/web/register.rs:519"
     }
    ],
    "skip": [
@@ -180,7 +198,10 @@
    ],
    "pg": [],
    "gap": [
-    "entries は Firestore の配列でなく JSON の文字列 1 つ（admin_store.rs:56-59）"
+    "entries は Firestore の配列でなく JSON の文字列 1 つ"
+   ],
+   "at": [
+    "src/admin_store.rs:56-59"
    ]
   },
   {
@@ -220,28 +241,32 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "grants.rs:256→163-169（token で accounts を accountId で引き、凍結を見る）"
+     "why": "token で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）",
+     "at": "src/grants.rs:256, 163-169"
     },
     {
      "sym": "~>",
      "to": "clients|static_clients",
      "via": "clientId",
      "cf": "code",
-     "why": "grants.rs:183（token で認証した client と突き合わせる）"
+     "why": "token で認証した client と突き合わせる",
+     "at": "src/grants.rs:183"
     },
     {
      "sym": "~>",
      "to": "accessTokens",
      "via": "issuedAccessToken",
      "cf": "code",
-     "why": "firestore_store.rs:253-254（再利用のとき、この id で accessTokens を消す）"
+     "why": "再利用のとき、この id で accessTokens を消す",
+     "at": "src/firestore_store.rs:253-254"
     },
     {
      "sym": "~>",
      "to": "refreshTokens",
      "via": "issuedRefreshToken",
      "cf": "code",
-     "why": "firestore_store.rs:258-259（再利用のとき、この id から refreshTokens の系列を消す）"
+     "why": "再利用のとき、この id から refreshTokens の系列を消す",
+     "at": "src/firestore_store.rs:258-259"
     }
    ],
    "skip": [
@@ -265,15 +290,19 @@
    "ms": [],
    "rels": [],
    "skip": [
-    "文書 id: cibaRequests の auth_req_id を写す。要求は解決の後に消えるので引かない（ciba.rs:404）",
-    "account: 引く鍵は access token の accountId（web/ciba.rs:35-41）で、accounts を引かない",
+    "文書 id: cibaRequests の auth_req_id を写す。要求は解決の後に消えるので引かない",
+    "account: 引く鍵は access token の accountId で、accounts を引かない",
     "clientId: 一覧に出すだけで clients を引かない"
    ],
    "src": [
     "cibaHistory: [{auth_req_id:string @pk, account:string, clientId:string, scope:string, bindingMessage:string, outcome:\"approved\"|\"denied\"|\"expired\", resolvedAt:timestamp, expireAt:timestamp, authorizationDetails:string(JSON)?}]"
    ],
    "pg": [],
-   "gap": []
+   "gap": [],
+   "at": [
+    "src/ciba.rs:404",
+    "src/web/ciba.rs:35-41"
+   ]
   },
   {
    "id": "cibaRequests",
@@ -290,14 +319,16 @@
      "to": "accounts",
      "via": "(account) to (accountId)",
      "cf": "code",
-     "why": "grants.rs:517→163-169（承認済みの要求で accounts を accountId で引く）、web/ciba.rs:216"
+     "why": "承認済みの要求で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）。未解決の要求を探して重複を除くときも accountId で引く",
+     "at": "src/grants.rs:517, 163-169; src/web/ciba.rs:216"
     },
     {
      "sym": "~>",
      "to": "clients|static_clients",
      "via": "clientId",
      "cf": "code",
-     "why": "grants.rs:496（poll した client と突き合わせる）"
+     "why": "poll した client と突き合わせる",
+     "at": "src/grants.rs:496"
     }
    ],
    "skip": [],
@@ -323,7 +354,10 @@
    ],
    "pg": [],
    "gap": [
-    "欄は json 1 つ。中身は model.rs:17-45 の Client を JSON の文字列にしたもの（13 の鍵）"
+    "欄は json 1 つ。中身は Client を JSON の文字列にしたもの（13 の鍵）"
+   ],
+   "at": [
+    "src/model.rs:17-45"
    ]
   },
   {
@@ -341,7 +375,8 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "registration.rs:390（引いた passkey の accountId をアカウントと突き合わせる）、registration.rs:369"
+     "why": "引いた passkey の accountId をアカウントと突き合わせる",
+     "at": "src/registration.rs:390, 369"
     }
    ],
    "skip": [
@@ -387,25 +422,30 @@
      "to": "accounts",
      "via": "email",
      "cf": "code",
-     "why": "web/register.rs:186-187→registration.rs:397,333（覗いた email で accounts を引く）"
+     "why": "覗いた email で accounts を引く",
+     "at": "src/web/register.rs:186-187; src/registration.rs:397, 333"
     },
     {
      "sym": "~>",
      "to": "interactions",
      "via": "uid",
      "cf": "code",
-     "why": "registration.rs:85→web/mod.rs:149（uid で interactions を引いてログインを済ませる）"
+     "why": "uid で interactions を引いてログインを済ませる",
+     "at": "src/registration.rs:85; src/web/mod.rs:149"
     }
    ],
    "skip": [
-    "clientId: /account の URL に写すだけで、clients を引くのは次の要求（web/mod.rs:166）",
+    "clientId: /account の URL に写すだけで、clients を引くのは次の要求",
     "returnTo: 戻り先の URL。id でない"
    ],
    "src": [
     "emailChallenges: [{token:string @pk, email:string, expiresAt:timestamp, purpose:\"recovery\"?, returnTo:string?, uid:string?, clientId:string?}]"
    ],
    "pg": [],
-   "gap": []
+   "gap": [],
+   "at": [
+    "src/web/mod.rs:166"
+   ]
   },
   {
    "id": "fcmTokens",
@@ -422,7 +462,8 @@
      "to": "accounts",
      "via": "(docId) to (accountId)",
      "cf": "code",
-     "why": "account_admin.rs:108（accounts の accountId で消す）、fcm.rs:35"
+     "why": "アカウントを消すとき accounts の accountId で消し、push の宛先の token もその accountId で引く",
+     "at": "src/account_admin.rs:108; src/fcm.rs:35"
     }
    ],
    "skip": [
@@ -471,7 +512,10 @@
    ],
    "pg": [],
    "gap": [
-    "鍵の欄は kty で変わる（es256 は x・y、rs256・rs1 は n・e、ed25519 は pk。fido/store.rs:121-133）"
+    "鍵の欄は kty で変わる（es256 は x・y、rs256・rs1 は n・e、ed25519 は pk）"
+   ],
+   "at": [
+    "src/fido/store.rs:121-133"
    ]
   },
   {
@@ -491,14 +535,16 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "web/login.rs:200,151（accounts から引いたアカウントの accountId を書く）"
+     "why": "accounts から引いたアカウントの accountId を書く",
+     "at": "src/web/login.rs:200, 151"
     },
     {
      "sym": "~>",
      "to": "parRequests",
      "via": "requestUri",
      "cf": "code",
-     "why": "web/oidc.rs:250,343→par.rs:70-74（urn の接頭辞を外した値が parRequests の id）"
+     "why": "urn の接頭辞を外した値が parRequests の id",
+     "at": "src/web/oidc.rs:250, 343; src/par.rs:70-74"
     }
    ],
    "skip": [
@@ -544,7 +590,8 @@
      "to": "clients|static_clients",
      "via": "clientId",
      "cf": "code",
-     "why": "web/oidc.rs:137-138（authorize の client_id と突き合わせる）"
+     "why": "authorize の client_id と突き合わせる",
+     "at": "src/web/oidc.rs:137-138"
     }
    ],
    "skip": [],
@@ -569,17 +616,21 @@
      "to": "accounts",
      "via": "(docId) to (accountId)",
      "cf": "code",
-     "why": "account_admin.rs:109（accounts の accountId で消す）、web/account.rs:161"
+     "why": "アカウントを消すとき accounts の accountId で消し、/account で名前を読むときもその accountId で引く",
+     "at": "src/account_admin.rs:109; src/web/account.rs:161"
     }
    ],
    "skip": [
-    "email: 名は email だが中身は accountId（registration.rs:870 は引数をそのまま書き、呼び手は accountId を渡す）。読む所が無い"
+    "email: 名は email だが中身は accountId（引数をそのまま書き、呼び手は accountId を渡す）。読む所が無い"
    ],
    "src": [
     "profiles: [{accountId:string @pk, email:string, name:string?, nickname:string?, birthdate:string?, gender:string?, zoneinfo:string?, locale:string?}]"
    ],
    "pg": [],
-   "gap": []
+   "gap": [],
+   "at": [
+    "src/registration.rs:870"
+   ]
   },
   {
    "id": "refreshFamilyRevocations",
@@ -615,28 +666,32 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "firestore_store.rs:480,483（Store::revoke_account）、grants.rs:380→163-169"
+     "why": "Store::revoke_account と、refresh で accounts を accountId で引いて凍結を見る所（呼ぶ所と、呼び先の ensure_account_active）",
+     "at": "src/firestore_store.rs:480, 483; src/grants.rs:380, 163-169"
     },
     {
      "sym": "~>",
      "to": "clients|static_clients",
      "via": "clientId",
      "cf": "code",
-     "why": "grants.rs:331（refresh した client と突き合わせる）"
+     "why": "refresh した client と突き合わせる",
+     "at": "src/grants.rs:331"
     },
     {
      "sym": "~>",
      "to": "refreshFamilyRevocations",
      "via": "familyId",
      "cf": "code",
-     "why": "grants.rs:358→firestore_store.rs:414（系列の札を引く）"
+     "why": "系列の札を引く",
+     "at": "src/grants.rs:358; src/firestore_store.rs:414"
     },
     {
      "sym": "~>",
      "to": "refreshTokens",
      "via": "replacedBy",
      "cf": "code",
-     "why": "firestore_store.rs:89（失効のとき replacedBy を辿る）"
+     "why": "失効のとき replacedBy を辿る",
+     "at": "src/firestore_store.rs:89"
     }
    ],
    "skip": [
@@ -665,7 +720,8 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "firestore_store.rs:478,483（Store::revoke_account。accounts の accountId で引いて消す）"
+     "why": "Store::revoke_account。accounts の accountId で引いて消す",
+     "at": "src/firestore_store.rs:478, 483"
     }
    ],
    "skip": [],
@@ -690,14 +746,16 @@
      "to": "accounts",
      "via": "email",
      "cf": "code",
-     "why": "web/login.rs:220,254（消費した challenge の email で accounts を引く）"
+     "why": "消費した challenge の email で accounts を引く",
+     "at": "src/web/login.rs:220, 254"
     },
     {
      "sym": "~>",
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "registration.rs:514（登録で、在るアカウントの accountId と突き合わせる）"
+     "why": "登録で、在るアカウントの accountId と突き合わせる",
+     "at": "src/registration.rs:514"
     }
    ],
    "skip": [
@@ -721,11 +779,15 @@
    "rels": [],
    "skip": [],
    "src": [
-    "static_clients: 起動時に環境変数（FAPI1_*・FAPI2_*）から Provider.clients に積む Client。resolve_client が clients より先に見る（provider.rs:193-199、main.rs:55-60）"
+    "static_clients: 起動時に環境変数（FAPI1_*・FAPI2_*）から Provider.clients に積む Client。resolve_client が clients より先に見る"
    ],
    "pg": [],
    "gap": [
     "DB に無い。本番は環境変数を置かないので空"
+   ],
+   "at": [
+    "src/provider.rs:193-199",
+    "src/main.rs:55-60"
    ]
   }
  ],
@@ -2351,21 +2413,83 @@
   }
  ],
  "notes": [
-  "表の目録は Firestore に無いので、code が渡すコレクション名（const と文字列）を git grep で洗った 25 個を行にした。サブコレクションは無い。CLI（gcp.rs の管理コマンド）だけが触る表は無い。",
-  "メモリの中だけの代わり（gcp の feature 無しで build した binary とテスト用）は行にしていない。どれも同じコレクションの名と形をメモリに置く: MemoryDocumentStore（document_store.rs:59。DocumentStore の 14 操作）、MemoryStore（store.rs:187。interactions・sessions・コード・AT・RT・系列の札）、MemoryCibaStore（ciba.rs:439）、NonceStore::Memory（nonce.rs:43）、MemFidoStore（fido/mod.rs:78）。",
+  "表の目録は Firestore に無いので、code が渡すコレクション名（const と文字列）を git grep で洗った 25 個を行にした。サブコレクションは無い。CLI（gcp の管理コマンド）だけが触る表は無い。",
+  "メモリの中だけの代わり（gcp の feature 無しで build した binary とテスト用）は行にしていない。どれも同じコレクションの名と形をメモリに置く: MemoryDocumentStore（DocumentStore の 14 操作）、MemoryStore（interactions・sessions・コード・AT・RT・系列の札）、MemoryCibaStore、NonceStore::Memory、MemFidoStore。",
   "外の物 static_clients を D-026 として末尾に足した（abc 順の外）。FAPI 試験用に環境変数から積む client で、本番は空。clientId の参照は {clients|static_clients} と書いた。使う操作は見込み（m）に置いた。",
   "accounts の文書 id は email で、accountId は欄（@unique とみなした）。accountId を指す参照は via (..) to (accountId) で書いた。文書 id そのものが accountId の表（accountsByUuid・fcmTokens・profiles）は (docId) to (accountId) と書いた。",
-  "profiles の欄 email には accountId が入る（registration.rs:870 は引数 email をそのまま書き、呼び手はすべて accountId を渡す）。registration.rs:808,861 の注記「profiles/{email}」は古い。",
+  "profiles の欄 email には accountId が入る（引数 email をそのまま書き、呼び手はすべて accountId を渡す）。registration の注記「profiles/{email}」は古い。",
   "日時の整数はすべて秒で、ミリ秒の整数は無い。Firestore の timestamp 型は記法で timestamp と書き、ms には入れなかった。",
   "横断にした表: auditLog（監査）、admins（認可の名簿）、nonces（DPoP・client_assertion・JAR の jti の単回化）。OPDM には出さず、DMOP の o には直に触る操作を、c には前置きだけで届く操作の数を入れた。",
-  "共通の前置きとして数だけにしたもの: authenticate_client（web/mod.rs:714）が引く clients と nonces、authenticate_token（web/mod.rs:764）が引く accessTokens と nonces、session_account・check_admin（web/mod.rs:205、web/admin.rs:15）が引く sessions と admins、/account の me()（web/account.rs:38）が引く sessions。me() が引く accountsByUuid と accounts は画面の中身に使うので確かに入れた。",
-  "見込みは A-044 の credentials だけ: delete_passkeys → remove_all_credentials → remove_all_locked → delete_all_credentials と helper が 3 段になる（account_admin.rs:138、registration.rs:652、registration.rs:760）。",
+  "共通の前置きとして数だけにしたもの: authenticate_client が引く clients と nonces、authenticate_token が引く accessTokens と nonces、session_account・check_admin が引く sessions と admins、/account の me() が引く sessions。me() が引く accountsByUuid と accounts は画面の中身に使うので確かに入れた。",
+  "見込みは A-044 の credentials だけ: delete_passkeys → remove_all_credentials → remove_all_locked → delete_all_credentials と helper が 3 段になる。",
   "表に触らない操作: A-001・A-002・A-060〜A-063・A-066。A-047・A-048 は前置きだけ、A-045・A-046・A-051 は横断の表（admins・auditLog）だけなので OPDM に行が無い。",
-  "FIDO 試験の表（fidoChallenges・fidoCredentials）は FIDO_CONFORMANCE_ENABLED のときだけ経路が出る（web/mod.rs:231）。本番では使わない。Firestore の接続は本体と別に作るが、project は本体と同じ resolve_project で決める（fido/mod.rs:75）。",
+  "FIDO 試験の表（fidoChallenges・fidoCredentials）は FIDO_CONFORMANCE_ENABLED のときだけ経路が出る。本番では使わない。Firestore の接続は本体と別に作るが、project は本体と同じ resolve_project で決める。",
   "webauthnChallenges.uid は kind で中身が変わるので関係にしなかった。cibaHistory は監査の性格だが CIBA の操作だけが使うので横断にしなかった。",
-  "期限切れの文書の掃除は Firestore の TTL ポリシーを前提にしている（expiresAt・expireAt。ciba.rs:17）が、TTL の設定は repo に無いので pg は空。",
+  "期限切れの文書の掃除は Firestore の TTL ポリシーを前提にしている（expiresAt・expireAt）が、TTL の設定は repo に無いので pg は空。",
   "失敗の時だけ通る道（e）は、どの表でもその操作がほかの道でも触るので 0 にした（例: A-009 のコード再利用でのトークンの失効、A-034 の discard_credential）。",
-  "outside の署名鍵の ops は、鍵で署名する A-009 と、公開鍵を出す・検める A-002・A-014。鍵を書く操作は無い（起動時に読むだけ。gcp.rs:25-121）。CIBA_RP_SECRET は CLI だけが読むので ops は空。RESEND_API_KEY は外部システムの資格で業務の物でないので outside に入れていない。",
-  "A-067〜A-072（運用の道具だけの操作と内部のきっかけ）の記録する表は、データモデルの下請けの後に手で足した（src/gcp.rs:629-648、src/registration.rs:453-485、src/ciba.rs:418-432、src/fcm.rs:34-39、src/audit_log.rs:24-37）。"
+  "outside の署名鍵の ops は、鍵で署名する A-009 と、公開鍵を出す・検める A-002・A-014。鍵を書く操作は無い（起動時に読むだけ）。CIBA_RP_SECRET は CLI だけが読むので ops は空。RESEND_API_KEY は外部システムの資格で業務の物でないので outside に入れていない。",
+  "A-067〜A-072（運用の道具だけの操作と内部のきっかけ）の記録する表は、データモデルの下請けの後に手で足した。"
+ ],
+ "notes_at": [
+  {
+   "note": 1,
+   "at": [
+    "src/document_store.rs:59",
+    "src/store.rs:187",
+    "src/ciba.rs:439",
+    "src/nonce.rs:43",
+    "src/fido/mod.rs:78"
+   ]
+  },
+  {
+   "note": 4,
+   "at": [
+    "src/registration.rs:870, 808, 861"
+   ]
+  },
+  {
+   "note": 7,
+   "at": [
+    "src/web/mod.rs:714, 764, 205",
+    "src/web/admin.rs:15",
+    "src/web/account.rs:38"
+   ]
+  },
+  {
+   "note": 8,
+   "at": [
+    "src/account_admin.rs:138",
+    "src/registration.rs:652, 760"
+   ]
+  },
+  {
+   "note": 10,
+   "at": [
+    "src/web/mod.rs:231",
+    "src/fido/mod.rs:75"
+   ]
+  },
+  {
+   "note": 12,
+   "at": [
+    "src/ciba.rs:17"
+   ]
+  },
+  {
+   "note": 14,
+   "at": [
+    "src/gcp.rs:25-121"
+   ]
+  },
+  {
+   "note": 15,
+   "at": [
+    "src/gcp.rs:629-648",
+    "src/registration.rs:453-485",
+    "src/ciba.rs:418-432",
+    "src/fcm.rs:34-39",
+    "src/audit_log.rs:24-37"
+   ]
+  }
  ]
 }

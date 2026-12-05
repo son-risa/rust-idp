@@ -287,7 +287,7 @@ const walkPlaces = (x: unknown, where: string): void => {
     const w = typeof o.id === "string" ? `${where} ${o.id}` : where;
     for (const [k, v] of Object.entries(o)) {
       if (PLACE_KEYS.has(k)) for (const t of [v].flat()) if (typeof t === "string") placeCheck(`${w}.${k}`, t);
-      walkPlaces(v, w);
+      walkPlaces(v, `${w}.${k}`);
     }
   }
 };
