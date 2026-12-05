@@ -18,7 +18,7 @@
    "name": "env:APPLE_APP_ID",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "AASA の appID（Team ID と bundle id）を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。Cloud Run の上では、揃わなければ互換のため前からのアプリに落とす（src/gcp.rs:155-163）。",
+   "effect": "AASA の appID（Team ID と bundle id）を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
    "reader": "src/main.rs:181",
    "place": "環境",
    "scope": "配備全体",
@@ -31,7 +31,7 @@
    "name": "env:APP_ANDROID_PACKAGE",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "Android でアプリを開く intent の package を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。Cloud Run の上では、揃わなければ互換のため前からのアプリに落とす（src/gcp.rs:155-163）。",
+   "effect": "Android でアプリを開く intent の package を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
    "reader": "src/main.rs:180",
    "place": "環境",
    "scope": "配備全体",
@@ -44,7 +44,7 @@
    "name": "env:APP_NAME",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "登録の画面に出すアプリの名を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。Cloud Run の上では、揃わなければ互換のため前からのアプリに落とす（src/gcp.rs:155-163）。",
+   "effect": "登録の画面に出すアプリの名を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
    "reader": "src/main.rs:178",
    "place": "環境",
    "scope": "配備全体",
@@ -57,7 +57,7 @@
    "name": "env:APP_SCHEME",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "アプリを開く custom scheme を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。Cloud Run の上では、揃わなければ互換のため前からのアプリに落とす（src/gcp.rs:155-163）。",
+   "effect": "アプリを開く custom scheme を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
    "reader": "src/main.rs:179",
    "place": "環境",
    "scope": "配備全体",
@@ -205,7 +205,7 @@
    "kind": "core",
    "default": "\"http://{FIDO_RP_ID}\"",
    "effect": "/fido/* の WebAuthn 検証で期待する clientDataJSON の origin を変える。",
-   "reader": "src/fido/mod.rs:70",
+   "reader": "src/fido/mod.rs:73",
    "parent": null
   },
   {
@@ -322,7 +322,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "ES256 の署名を Cloud KMS の鍵で行う（無いか初期化に失敗すれば Secret Manager の鍵へ落ちる）。",
-   "reader": "src/gcp.rs:29",
+   "reader": "src/gcp.rs:30",
    "parent": null
   },
   {
@@ -335,7 +335,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "RS256 の署名を Cloud KMS の鍵で行う（無いか初期化に失敗すれば Secret Manager の鍵へ落ちる）。",
-   "reader": "src/gcp.rs:76",
+   "reader": "src/gcp.rs:80",
    "parent": null
   },
   {
@@ -439,7 +439,7 @@
    "kind": "infra",
    "default": "\"info\"（src/main.rs:15）",
    "effect": "ログの出す深さ（filter）を変える。",
-   "reader": "src/main.rs:14",
+   "reader": "src/main.rs:15",
    "parent": null
   },
   {
@@ -621,31 +621,31 @@
  "GN": {
   "ST-002": {
    "n": "env:APPLE_APP_ID",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
    "b": "404 → 200（4 つが揃うとき）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418; src/gcp.rs:155-163"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
   },
   "ST-003": {
    "n": "env:APP_ANDROID_PACKAGE",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
    "b": "404 → 200（4 つが揃うとき）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418; src/gcp.rs:155-163"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
   },
   "ST-004": {
    "n": "env:APP_NAME",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
    "b": "404 → 200（4 つが揃うとき）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418; src/gcp.rs:155-163"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
   },
   "ST-005": {
    "n": "env:APP_SCHEME",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
    "b": "404 → 200（4 つが揃うとき）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418; src/gcp.rs:155-163"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
   },
   "ST-015": {
    "n": "env:FIDO_CONFORMANCE_ENABLED",

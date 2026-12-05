@@ -449,7 +449,7 @@
      "rel": "自: その client に出た code・refresh token・CIBA の要求",
      "at": [
       "src/web/oidc.rs:509-557",
-      "src/grants.rs:214",
+      "src/grants.rs:185-187",
       "src/grants.rs:199-224",
       "src/grants.rs:357-358",
       "src/grants.rs:553-554"
@@ -1087,7 +1087,7 @@
      "at": [
       "src/web/ciba.rs:171-390",
       "src/web/ciba.rs:279-283",
-      "src/web/ciba.rs:237-240"
+      "src/web/ciba.rs:324-335"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2801,7 +2801,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:92-99",
-      "src/web/admin.rs:15-29"
+      "src/web/admin.rs:21-58"
      ],
      "why": "handler を読んだ",
      "cells": [

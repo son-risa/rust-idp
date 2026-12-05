@@ -58,7 +58,7 @@
    "name": "登録の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/register.rs:207-313",
+   "file": "src/web/register.rs:233-368",
    "direct": "確かめのメールのリンク（/signup/verify、アプリからは /r を経る）",
    "ops": [
     "A-027",
