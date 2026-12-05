@@ -28,11 +28,14 @@ const RD: Json[] = read(values.details!).RD;
 const NF: Json[] = read(values.nonfunctional!).NF;
 
 // 要件詳細が指す 7 覧の行（前提 P- は 7 覧の外なので数えない）
+// データモデルの行は表の名で数える。from・links はその id（D-xxx）でも指せるので、表の名に読み替える
+const tableOfDid = new Map<string, string>(L.DMR.map((t: Json) => [t.did, t.id]));
+const rowKey = (id: string): string => tableOfDid.get(id) ?? id;
 const detailsOf = new Map<string, string[]>();
 for (const d of RD) {
   for (const f of d.from as string[]) {
     if (f.startsWith("P-")) continue;
-    detailsOf.set(f, [...(detailsOf.get(f) ?? []), d.id]);
+    detailsOf.set(rowKey(f), [...(detailsOf.get(rowKey(f)) ?? []), d.id]);
   }
 }
 
@@ -40,7 +43,7 @@ for (const d of RD) {
 const nfOf = new Map<string, string[]>();
 for (const n of NF) {
   if (!(n.verify ?? []).length) continue;
-  for (const l of n.links ?? []) nfOf.set(l, [...(nfOf.get(l) ?? []), n.id]);
+  for (const l of n.links ?? []) nfOf.set(rowKey(l), [...(nfOf.get(rowKey(l)) ?? []), n.id]);
 }
 
 // 7 覧の一覧ごとの行と、その行が結ぶ操作（物×処理×権限の行）。操作に要件詳細があれば「操作を通して覆う」とする
@@ -66,6 +69,11 @@ const lists: [string, Item[]][] = [
   ["データモデル", L.DMR.map((t: Json) => ({ id: t.id, ops: L.DMOP[t.id]?.o ?? [] }))],
   ["手順", TJ.flatMap((t: Json) => (t.steps ?? []).map((s: Json) => ({ id: s.id, ops: s.ops ?? [] })))],
 ];
+const emptyLists = lists.filter(([, items]) => !items.length).map(([name]) => name);
+if (emptyLists.length) {
+  console.error(`7 覧の一覧が空: ${emptyLists.join("・")}`);
+  process.exit(1);
+}
 const rowIds = new Set(lists.flatMap(([, items]) => items.map((i) => i.id)));
 const unknownFrom = [...detailsOf.keys()].filter((id) => !rowIds.has(id));
 if (unknownFrom.length) {
