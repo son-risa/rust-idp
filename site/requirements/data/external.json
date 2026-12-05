@@ -203,7 +203,7 @@
     }
    ],
    "outside": [],
-   "note": "端末の token の登録（A-022）は Firestore の fcmDevices に書く（古い形の fcmTokens は移す）だけで FCM は呼ばない。project は Firestore と同じ値（src/fcm.rs:265-269）。gcp の feature で build した binary だけが送る。"
+   "note": "端末の token の登録（A-022）は Firestore の fcmDevices に書く（古い形の fcmTokens は移す）だけで FCM は呼ばない。project は Firestore と同じ値（src/fcm.rs:265-269）。gcp の feature で build した binary だけが送る。FCM が 404（token を知らない）を返した token は、Firestore の文書を消す（src/fcm.rs:233-244, 280-281）。"
   },
   {
    "id": "X-06",
@@ -1499,14 +1499,14 @@
    "system_name": "Firestore",
    "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
    "verb": "削除",
-   "tool": "src/fcm.rs:164（delete_account_devices）← src/account_admin.rs:174（delete_account）",
+   "tool": "src/fcm.rs:164（delete_account_devices）← src/account_admin.rs:174（delete_account）← src/web/admin.rs:587（user_delete）",
    "gate": "管理者がアカウントを消す時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
    "a_ops": [
     "A-043"
    ],
-   "certainty": "見込み"
+   "certainty": "確か"
   },
   {
    "id": "XO-075",
@@ -1522,6 +1522,39 @@
     "A-073"
    ],
    "certainty": "確か"
+  },
+  {
+   "id": "XO-076",
+   "system": "X-03",
+   "system_name": "Firestore",
+   "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
+   "verb": "削除",
+   "tool": "src/fcm.rs:124, 77, 139（migrate_legacy・drop_other_legacy・trim）← src/fcm.rs:57, 64, 65（save_token）← src/web/ciba.rs:123",
+   "gate": "本人の access token で端末の token を登録する時。そのアカウントの古い形の fcmTokens は fcmDevices へ移して消す。同じ token を古い形で持つ別のアカウントの fcmTokens も消す。そのアカウントの fcmDevices が 10 台を超えたら、古い順に、持ち主がそのアカウントのままの文書だけを消す",
+   "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
+   "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
+   "a_ops": [
+    "A-022"
+   ],
+   "certainty": "確か",
+   "note": "登録する人の access token で、別のアカウントの古い形の文書を消す道がある（同じ token を古い形で 2 人が持ちえた古い作りの名残）。"
+  },
+  {
+   "id": "XO-077",
+   "system": "X-03",
+   "system_name": "Firestore",
+   "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
+   "verb": "削除",
+   "tool": "src/fcm.rs:236-240（send_ciba_request）← src/web/ciba.rs:367 ← POST /backchannel-authentication（src/web/mod.rs:339）",
+   "gate": "A-019 で CIBA の要求を作り、FCM（X-05）への送信に 404（token を知らない）が返った時。fcmDevices は持ち主が宛先のアカウントのままのときだけ消し、古い形の fcmTokens は宛先のアカウントの文書を消す。gcp の feature の binary だけ",
+   "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
+   "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
+   "a_ops": [
+    "A-019",
+    "A-070"
+   ],
+   "certainty": "確か",
+   "note": "消せなかった誤りは send_ciba_request が返すが、呼ぶ側が捨てる（src/web/ciba.rs:366）。"
   },
   {
    "id": "XO-063",
