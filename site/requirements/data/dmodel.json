@@ -242,7 +242,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "token で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）",
-     "at": "src/grants.rs:284, 170-177"
+     "at": "src/grants.rs:284, 170-179"
     },
     {
      "sym": "~>",
@@ -300,8 +300,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/ciba.rs:391",
-    "src/web/ciba.rs:71-77"
+    "src/ciba.rs:390-392",
+    "src/web/ciba.rs:71-81"
    ]
   },
   {
@@ -320,7 +320,7 @@
      "via": "(account) to (accountId)",
      "cf": "code",
      "why": "承認済みの要求で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）。未解決の要求を探して重複を除くときも accountId で引く",
-     "at": "src/grants.rs:578, 170-177; src/web/ciba.rs:299"
+     "at": "src/grants.rs:578, 170-179; src/web/ciba.rs:299"
     },
     {
      "sym": "~>",
@@ -667,7 +667,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "Store::revoke_account と、refresh で accounts を accountId で引いて凍結を見る所（呼ぶ所と、呼び先の ensure_account_active）",
-     "at": "src/firestore_store.rs:548, 551; src/grants.rs:417, 170-177"
+     "at": "src/firestore_store.rs:548, 551; src/grants.rs:417, 170-179"
     },
     {
      "sym": "~>",
@@ -755,7 +755,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "登録で、在るアカウントの accountId と突き合わせる",
-     "at": "src/registration.rs:630"
+     "at": "src/registration.rs:628"
     }
    ],
    "skip": [
@@ -2198,7 +2198,7 @@
    "note": 10,
    "at": [
     "src/web/mod.rs:297",
-    "src/fido/mod.rs:77"
+    "src/fido/mod.rs:77-79"
    ]
   },
   {
@@ -2219,7 +2219,7 @@
     "src/gcp.rs:720-739",
     "src/registration.rs:555-590",
     "src/ciba.rs:410-424",
-    "src/fcm.rs:44-49",
+    "src/fcm.rs:176-205",
     "src/audit_log.rs:27-40"
    ]
   }

@@ -451,8 +451,8 @@
       "src/web/oidc.rs:509-557",
       "src/grants.rs:185-187",
       "src/grants.rs:199-224",
-      "src/grants.rs:357-359",
-      "src/grants.rs:553-555"
+      "src/grants.rs:357-360",
+      "src/grants.rs:553-556"
      ],
      "why": "handler と grant を読んだ",
      "cells": [
@@ -723,9 +723,9 @@
      "rel": "自: セッションの本人。RP の自: id_token_hint の aud が呼んだ client。他: hint の sub が別の人なら確かめの画面を出す",
      "at": [
       "src/web/oidc.rs:804-811",
-      "src/web/oidc.rs:835-1003"
+      "src/web/oidc.rs:829-1002"
      ],
-     "why": "handler と試験（src/web/oidc.rs:1566-2195）を読んだ",
+     "why": "handler と試験（src/web/oidc.rs:1566-2209）を読んだ",
      "cells": [
       "該当しない",
       "条件つき",
@@ -805,7 +805,7 @@
      "auth": "client 認証、DPoP（任意）",
      "cond": "client 認証が通ること。request_uri を含む要求は断る。request object があれば署名を確かめる。作った request_uri はその client だけが /authorize で使える",
      "at": [
-      "src/web/oidc.rs:1009-1093"
+      "src/web/oidc.rs:1005-1094"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -888,7 +888,7 @@
      "auth": "access token（body の access_token も可）",
      "cond": "GET と同じ",
      "at": [
-      "src/web/oidc.rs:1179-1186"
+      "src/web/oidc.rs:1175-1184"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1003,7 +1003,7 @@
      "auth": "access token",
      "cond": "token の本人の profile を、編集できる claim だけ書き換える（送った欄だけ。検査は登録の画面と同じ）",
      "at": [
-      "src/web/oidc.rs:1144-1168",
+      "src/web/oidc.rs:1140-1168",
       "src/registration.rs:1074-1102"
      ],
      "why": "handler を読んだ",
@@ -1037,9 +1037,9 @@
      "auth": "cookie（sid、確かめ済み）",
      "cond": "最近 passkey で本人と確かめたセッションで、自分の origin から来たとき。名前（name）だけを変える",
      "at": [
-      "src/web/account.rs:589-610",
+      "src/web/account.rs:585-604",
       "src/web/account.rs:72-86",
-      "src/web/mod.rs:448-452"
+      "src/web/mod.rs:448-454"
      ],
      "why": "handler と試験（src/web/account.rs:779-814）を読んだ",
      "show": [
@@ -1180,7 +1180,7 @@
      "auth": "access token",
      "cond": "token の本人宛ての要求だけ返す。ついでに期限の切れた要求を片づける",
      "at": [
-      "src/web/ciba.rs:33-68"
+      "src/web/ciba.rs:30-67"
      ],
      "why": "handler を読んだ",
      "deny": "断る",
@@ -1681,7 +1681,7 @@
      "cond": "生きた token を持ち、そのアドレスがまだ登録されていないとき",
      "at": [
       "src/web/register.rs:756-871",
-      "src/web/register.rs:732-746"
+      "src/web/register.rs:729-749"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1786,7 +1786,7 @@
      "cond": "セッションが無いか、アカウントが止まっていれば、サインインのボタンだけ出す。あれば自分の passkey の一覧と名前を出す",
      "at": [
       "src/web/account.rs:102-300",
-      "src/web/account.rs:42-63"
+      "src/web/account.rs:38-63"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2181,8 +2181,8 @@
      "auth": "メールの token",
      "cond": "復旧の token が生き、アカウントが止まっておらず passkey を持ち、管理者でないとき（管理者は復旧できない）",
      "at": [
-      "src/web/recover.rs:298-349",
-      "src/web/recover.rs:33-53"
+      "src/web/recover.rs:295-342",
+      "src/web/recover.rs:30-54"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2404,7 +2404,7 @@
      "at": [
       "src/web/register.rs:615-664",
       "src/web/register.rs:592-613",
-      "src/account_admin.rs:65-82"
+      "src/account_admin.rs:60-85"
      ],
      "why": "handler を読んだ",
      "show": [
@@ -2438,8 +2438,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。自分は止められない（403）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:447-482",
       "src/web/admin.rs:457-463"
      ],
@@ -2497,8 +2497,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:484-510"
      ],
      "why": "handler を読んだ",
@@ -2561,8 +2561,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。相手が管理者でなく、止めてあるときだけ消せる",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:554-601"
      ],
      "why": "handler と試験（src/web/admin.rs:1616）を読んだ",
@@ -2616,8 +2616,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。自分と管理者の passkey は消せない（409）。アカウントと sub は残る",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:512-552"
      ],
      "why": "handler と試験（src/web/admin.rs:1785）を読んだ",
@@ -2671,8 +2671,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。既に管理者なら何もしない",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:603-628"
      ],
      "why": "handler を読んだ",
@@ -2735,8 +2735,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。最後の管理者は外せない（409）。自分を外すと管理画面の外の完了の画面で終わる",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:630-671",
       "src/web/admin.rs:658-663"
      ],
@@ -2800,7 +2800,7 @@
      "cond": "管理者なら自分の account_id を返す。未ログインは 401（サインインへ送らない）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:92-99",
+      "src/web/admin.rs:88-99",
       "src/web/admin.rs:21-58"
      ],
      "why": "handler を読んだ",
@@ -2854,8 +2854,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:188-203"
      ],
      "why": "handler を読んだ",
@@ -2909,8 +2909,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:207-263"
      ],
      "why": "handler を読んだ",
@@ -2964,8 +2964,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:265-445"
      ],
      "why": "handler を読んだ",
@@ -3019,8 +3019,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:673-708"
      ],
      "why": "handler を読んだ",
@@ -3074,8 +3074,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:710-742"
      ],
      "why": "handler を読んだ",
@@ -3129,8 +3129,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:744-867"
      ],
      "why": "handler を読んだ",
@@ -3184,8 +3184,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1015-1035"
      ],
      "why": "handler を読んだ",
@@ -3248,8 +3248,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。post_logout_redirect_uris を置き換える",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:869-951"
      ],
      "why": "handler を読んだ",
@@ -3280,8 +3280,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。initiate_login_uri を置き換える",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:953-1013"
      ],
      "why": "handler を読んだ",
@@ -3335,8 +3335,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1037-1115"
      ],
      "why": "handler を読んだ",
@@ -3390,8 +3390,8 @@
      "cond": "発行の画面を出す",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1139-1180"
      ],
      "why": "handler を読んだ",
@@ -3422,8 +3422,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。dcrTokens には hash だけを保存する。生の IAT は一度だけ見せる文書（adminIatFlash、5 分で切れる）に置き、その頁（flash）へ送る",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1182-1309",
       "src/web/admin.rs:1282-1292"
      ],
@@ -3487,8 +3487,8 @@
      "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
-      "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:6-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1117-1137"
      ],
      "why": "handler を読んだ",
