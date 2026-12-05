@@ -1087,7 +1087,7 @@
      "at": [
       "src/web/ciba.rs:171-390",
       "src/web/ciba.rs:279-283",
-      "src/web/ciba.rs:324-335"
+      "src/web/ciba.rs:324-336"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2235,7 +2235,7 @@
      "cond": "A-037 と同じ。新しい passkey を足し、前の passkey とセッション・token を失効させ、知らせのメールを送る",
      "at": [
       "src/web/recover.rs:351-474",
-      "src/web/recover.rs:476-497"
+      "src/web/recover.rs:476-499"
      ],
      "why": "handler を読んだ",
      "doubt": "メールの受け箱を取られると passkey を替えられる（管理者を除く）。受け箱が本人の確かめの要になっている",
@@ -3677,7 +3677,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:477-483"
+      "src/web/mod.rs:478-484"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -3706,7 +3706,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:484-490"
+      "src/web/mod.rs:485-491"
      ],
      "why": "router を読んだ",
      "cells": [

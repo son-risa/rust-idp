@@ -35,7 +35,7 @@
     }
    ],
    "outside": [],
-   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:127-158, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:306-318）。配線は K_SERVICE の時だけ（src/gcp.rs:25-30, 76-77）。"
+   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:127-158, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:306-318）。配線は K_SERVICE の時だけ（src/gcp.rs:25-31, 79-81）。"
   },
   {
    "id": "X-02",
@@ -161,7 +161,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "token を取れなければ、それを使う Firestore・KMS・FCM の呼び出しが誤りになり、呼び手の操作が断る（src/firestore.rs:313-321）。起動時なら署名鍵を読めず起動を止める。"
+    "what": "token を取れなければ、それを使う Firestore・KMS・FCM の呼び出しが誤りになり、呼び手の操作が断る（src/firestore.rs:313-327）。起動時なら署名鍵を読めず起動を止める。"
    },
    "exits": [
     {
@@ -194,7 +194,7 @@
    ],
    "fail": {
     "look": "黙って落ちる",
-    "what": "送れなくても結果を捨てて CIBA の応答を返す（Web の承認に任せる）。端末の token が無ければ何もしない（src/fcm.rs:53-56）。HTTP の client に時間の上限が無い。握りつぶす所: src/web/ciba.rs:366"
+    "what": "送れなくても結果を捨てて CIBA の応答を返す（Web の承認に任せる）。端末の token が無ければ何もしない（src/fcm.rs:223）。HTTP の client に時間の上限が無い。握りつぶす所: src/web/ciba.rs:366"
    },
    "exits": [
     {
@@ -334,7 +334,7 @@
     },
     {
      "entry": "K_SERVICE が在れば記録を JSON で標準出力へ出す",
-     "at": "src/main.rs:16-17"
+     "at": "src/main.rs:16-20"
     }
    ],
    "outside": [
@@ -425,7 +425,7 @@
    "tool": "src/firestore.rs:299（Firestore::token）",
    "gate": "Firestore・KMS・Secret Manager・FCM を呼ぶ前に毎回通るが、持っている token が有効なら外へ出ない。FIRESTORE_EMULATOR_HOST が在れば出ない",
    "external_gate": "認証なし。Metadata-Flavor: Google の見出しだけを付ける。Cloud Run のサービスアカウントに付いた役がそのまま token の権限になる",
-   "destination": "プロセスのメモリに有効期限の 60 秒前まで持つ（src/firestore.rs:328-330）。保存先には書かない",
+   "destination": "プロセスのメモリに有効期限の 60 秒前まで持つ（src/firestore.rs:328-332）。保存先には書かない",
    "a_ops": [
     "A-003",
     "A-004",
@@ -1827,7 +1827,7 @@
   "Secret Manager（X-02）と KMS の公開鍵の取得は起動時と管理者の副命令だけで、表の操作から呼ばないので parents・a_ops が空。",
   "メタデータサーバ（X-04）は token を持ち回すので毎回は呼ばないが、Firestore・KMS・FCM の前に必ず通るので parents と OPEXT が X-03 と同じになるよう a_ops を結んだ。",
   "見込みにした行は、呼び手の道を辿り切っていないもの（issue_code・find_account・record_use・アカウントの取得など）と、DPoP・client_assertion の印のように条件次第で通るもの。外部側の IAM の役の名は external_gate の文の中で「見込み」と書いたが、行の certainty は本体の側の鎖で付けた。",
-  "黙って落ちる所: KMS の署名の失敗は空の署名の ID token（src/kms.rs:139-145）、FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:82-99, src/web/recover.rs:367-368）、監査の記録の書き込みの失敗（src/audit_log.rs:40）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
+  "黙って落ちる所: KMS の署名の失敗は空の署名の ID token（src/kms.rs:224-231）、FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:92-109, src/web/recover.rs:426-427）、監査の記録の書き込みの失敗（src/audit_log.rs:45）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
   "Firestore を通らない操作は A-001・A-002・A-060・A-061・A-063 で、どの外部にも結ばない（unlinked_parents）。A-066 は X-08 だけに結ぶ。",
   "MAIL_FROM や APP_* が無いときに落とす互換の差出人とアプリの値は、25b90e2 でコードから消えた。MAIL_FROM が無ければメールはログへ出る（src/gcp.rs:179-187）。",
   "sector_identifier_uri はコードに無い（pairwise の sub を取りに行く出口は無い）。素の request_uri も取りに行かない。"

@@ -1087,7 +1087,7 @@
      "at": [
       "src/web/ciba.rs:171-390",
       "src/web/ciba.rs:279-283",
-      "src/web/ciba.rs:324-335"
+      "src/web/ciba.rs:324-336"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2235,7 +2235,7 @@
      "cond": "A-037 と同じ。新しい passkey を足し、前の passkey とセッション・token を失効させ、知らせのメールを送る",
      "at": [
       "src/web/recover.rs:351-474",
-      "src/web/recover.rs:476-497"
+      "src/web/recover.rs:476-499"
      ],
      "why": "handler を読んだ",
      "doubt": "メールの受け箱を取られると passkey を替えられる（管理者を除く）。受け箱が本人の確かめの要になっている",
@@ -3677,7 +3677,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:477-483"
+      "src/web/mod.rs:478-484"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -3706,7 +3706,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:484-490"
+      "src/web/mod.rs:485-491"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -4296,7 +4296,7 @@
    "surface": "ログインと登録（利用者のブラウザ）",
    "name": "passkey を作り直す申し込みの画面",
    "parent": "SC-001",
-   "file": "src/web/recover.rs:94-120",
+   "file": "src/web/recover.rs:94-123",
    "ops": [
     "A-036"
    ]
@@ -4338,7 +4338,7 @@
    "name": "復旧の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/recover.rs:121-242",
+   "file": "src/web/recover.rs:124-241",
    "direct": "復旧のメールのリンク（/recover?t=…）",
    "ops": [
     "A-037",
@@ -5871,7 +5871,7 @@
     "Dockerfile の ENV PORT"
    ],
    "order": "設定 file から作る（Dockerfile の ENV が env の PORT を作る）",
-   "how": "Dockerfile:24; src/main.rs:110"
+   "how": "Dockerfile:26; src/main.rs:110"
   },
   {
    "names": [
@@ -5939,7 +5939,7 @@
     }
    ],
    "outside": [],
-   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:127-158, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:306-318）。配線は K_SERVICE の時だけ（src/gcp.rs:25-30, 76-77）。"
+   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:127-158, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:306-318）。配線は K_SERVICE の時だけ（src/gcp.rs:25-31, 79-81）。"
   },
   {
    "id": "X-02",
@@ -6204,7 +6204,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "token を取れなければ、それを使う Firestore・KMS・FCM の呼び出しが誤りになり、呼び手の操作が断る（src/firestore.rs:313-321）。起動時なら署名鍵を読めず起動を止める。"
+    "what": "token を取れなければ、それを使う Firestore・KMS・FCM の呼び出しが誤りになり、呼び手の操作が断る（src/firestore.rs:313-327）。起動時なら署名鍵を読めず起動を止める。"
    },
    "exits": [
     {
@@ -6241,7 +6241,7 @@
    ],
    "fail": {
     "look": "黙って落ちる",
-    "what": "送れなくても結果を捨てて CIBA の応答を返す（Web の承認に任せる）。端末の token が無ければ何もしない（src/fcm.rs:53-56）。HTTP の client に時間の上限が無い。握りつぶす所: src/web/ciba.rs:366"
+    "what": "送れなくても結果を捨てて CIBA の応答を返す（Web の承認に任せる）。端末の token が無ければ何もしない（src/fcm.rs:223）。HTTP の client に時間の上限が無い。握りつぶす所: src/web/ciba.rs:366"
    },
    "exits": [
     {
@@ -6401,7 +6401,7 @@
     },
     {
      "entry": "K_SERVICE が在れば記録を JSON で標準出力へ出す",
-     "at": "src/main.rs:16-17"
+     "at": "src/main.rs:16-20"
     }
    ],
    "outside": [
@@ -6492,7 +6492,7 @@
    "tool": "src/firestore.rs:299（Firestore::token）",
    "gate": "Firestore・KMS・Secret Manager・FCM を呼ぶ前に毎回通るが、持っている token が有効なら外へ出ない。FIRESTORE_EMULATOR_HOST が在れば出ない",
    "external_gate": "認証なし。Metadata-Flavor: Google の見出しだけを付ける。Cloud Run のサービスアカウントに付いた役がそのまま token の権限になる",
-   "destination": "プロセスのメモリに有効期限の 60 秒前まで持つ（src/firestore.rs:328-330）。保存先には書かない",
+   "destination": "プロセスのメモリに有効期限の 60 秒前まで持つ（src/firestore.rs:328-332）。保存先には書かない",
    "a_ops": [
     "A-003",
     "A-004",

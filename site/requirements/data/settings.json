@@ -730,7 +730,7 @@
     "Dockerfile の ENV PORT"
    ],
    "order": "設定 file から作る（Dockerfile の ENV が env の PORT を作る）",
-   "how": "Dockerfile:24; src/main.rs:110"
+   "how": "Dockerfile:26; src/main.rs:110"
   },
   {
    "names": [

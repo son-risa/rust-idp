@@ -46,7 +46,7 @@
    "surface": "ログインと登録（利用者のブラウザ）",
    "name": "passkey を作り直す申し込みの画面",
    "parent": "SC-001",
-   "file": "src/web/recover.rs:94-120",
+   "file": "src/web/recover.rs:94-123",
    "ops": [
     "A-036"
    ]
@@ -88,7 +88,7 @@
    "name": "復旧の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/recover.rs:121-242",
+   "file": "src/web/recover.rs:124-241",
    "direct": "復旧のメールのリンク（/recover?t=…）",
    "ops": [
     "A-037",
