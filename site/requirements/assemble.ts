@@ -51,7 +51,13 @@ lists.XS = (lists.XS as Rec[]).map((x) => {
 // 表 → 使う操作（DMOP.o・m）は、操作 → 記録する表（OPDM）の逆。横断の表は OPDM が名指さないので、DMOP に書いたものを使う
 const useOf: Record<string, { o: string[]; m: string[] }> = {};
 for (const [o, list] of Object.entries(lists.OPDM as Record<string, Array<[string, string, number]>>))
-  for (const [, name, sure] of list) (useOf[name] ??= { o: [], m: [] })[sure ? "o" : "m"].push(o);
+  for (const [, name, sure] of list) {
+    // 確かさは 1（確か）か 0（見込み）。ほかの値だと黙って o か m に振り分けてしまう
+    if (sure !== 0 && sure !== 1) throw new Error(`dmodel.json の OPDM ${o} ${name}: 確かさは 1 か 0（${JSON.stringify(sure)}）`);
+    const use = (useOf[name] ??= { o: [], m: [] });
+    if (use.o.includes(o) || use.m.includes(o)) throw new Error(`dmodel.json の OPDM ${o}: ${name} を 2 度書いている`);
+    use[sure ? "o" : "m"].push(o);
+  }
 lists.DMOP = Object.fromEntries(
   Object.entries(lists.DMOP as Record<string, Rec>).map(([name, u]) => {
     if (u.x) {
@@ -65,6 +71,11 @@ lists.DMOP = Object.fromEntries(
 );
 const order = ["ROWS", "SCREENS", "CHECK", "ST", "SCL", "GN", "GPID", "GATE", "OV", "SP", "UR", "XS", "XOR", "OPEXT", "XO", "DMR", "OPDM", "DMOP"];
 lists.OPEXT = byKey(opSys);
+// どの外部にも結ばない操作（XO.unlinked_parents）も、OPEXT に無い操作として導く
+const xo = lists.XO as Rec;
+derived("external.json の XO.unlinked_parents", "unlinked_parents" in xo);
+const linked = lists.OPEXT as Record<string, string[]>;
+lists.XO = { ...xo, unlinked_parents: (lists.ROWS as Rec[]).map((r) => r.id as string).filter((id) => !(id in linked)) };
 const ordered = Object.fromEntries(order.map((k) => [k, lists[k]]));
 
 writeFileSync(join(DATA, "lists.json"), `${JSON.stringify(ordered, null, 1)}\n`);

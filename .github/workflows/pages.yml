@@ -50,9 +50,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-      # Fails when docs/routes.md and the requirements data disagree (site/requirements/README.md).
       - name: Check that lists.json is assembled from the source files
         run: node site/requirements/assemble.ts && git diff --exit-code -- site/requirements/data/lists.json
+      # Fails when docs/routes.md and the requirements data disagree (site/requirements/README.md).
       - name: Check the requirements data
         run: node site/requirements/check.ts
       # Counts requirement rows, routes and non-functional requirements that nothing covers yet. Never fails;

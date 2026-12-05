@@ -6421,7 +6421,7 @@
      "at": "scripts/lib_cloud_run.sh:164"
     }
    ],
-   "note": "すべての道の受け口なので横断。呼ぶ親は無いので parents は空にした。受ける要求の確かめ方は道ごとに本体が持つ（client 認証・cookie・access token・管理者の判定）。Dockerfile の注記には Firebase Hosting の rewrite の構成が書かれているが、本体のコードには出口が無い。"
+   "note": "すべての道の受け口なので横断。呼ぶ親は無いので a_ops に結ばず、parents は空になる。受ける要求の確かめ方は道ごとに本体が持つ（client 認証・cookie・access token・管理者の判定）。Dockerfile の注記には Firebase Hosting の rewrite の構成が書かれているが、本体のコードには出口が無い。"
   }
  ],
  "XOR": [

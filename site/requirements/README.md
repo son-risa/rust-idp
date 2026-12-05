@@ -10,15 +10,19 @@
 - `data/external.json`: 外部システム（XS）・外部の物×処理（XOR）・一覧に載らない出口（XO）
 - `data/dmodel.json`: データモデル（DMR）・操作から表への結び（OPDM）・表の使われ方（DMOP。横断の表だけは使う操作も書く）
 - `data/steps.json`: 手順（TJ）
+- `data/config.json`: 権限の列・凡例・頁の文
+- `data/lists.json`: `assemble.ts` が上の 5 つからまとめたもの（手で直さない）
+- `data/details.json`: 要件詳細（RD）。7 覧の行を細かく分けた、守るべき振る舞いの文を英語（`en`）と日本語（`ja`）で持つ。`from` は 7 覧の行の id と `formal/premises.json` の前提の id（同じ id が別のモデルにも在るものは `P-SIG(webauthn)` の形）。7 覧の行を 1 つも指さない件は `no_row` に理由を書く（上限 1 件。増やすときは `check.ts` の `NO_ROW_MAX` も直す）。番号は使い回さない
+- `data/nonfunctional.json`: 非機能要件リスト（NF）。要件 7 覧の外にある別の一覧で、7 覧の行にならない要件を、種類（`level` 水準・`list` 一覧・`assurance` 保証）、IPA の非機能要求グレード 2018 の項番（`ipa`）、英日の文、確かめ方（`verify`。`how` は `ci`・`test`・`manual`、`ref` は repo の file か `workflow の file#job`）、結び（`links`。7 覧の行・要件詳細・ほかの NF の id）で持つ。番号は使い回さない
 
-### 結びは 1 か所に置く
+## 結びは 1 か所に置く
 
 両向きに読む結びは、元の file には片方の向きだけを書き、もう片方は `assemble.ts` が `lists.json` に導きます。導く向きを元の file に書くと、`assemble.ts` が 1 で終わります。
 
 | 元の file に書く向き | 導く向き |
 |---|---|
 | 子の行 → 効く設定（`GATE`） | 設定 → 絞る子の行（`GPID`） |
-| 外部の物×処理 → 操作（`XOR[].a_ops`） | 操作 → 外部システム（`OPEXT`）、外部システム → 操作（`XS[].parents`） |
+| 外部の物×処理 → 操作（`XOR[].a_ops`） | 操作 → 外部システム（`OPEXT`）、外部システム → 操作（`XS[].parents`）、どの外部にも結ばない操作（`XO.unlinked_parents`） |
 | 操作 → 記録する表（`OPDM`） | 表 → 使う操作（`DMOP` の `o`・`m`。横断の表は `OPDM` が名指さないので、`DMOP` に書く） |
 
 どちらの向きを書くかは、次の順で決めます。
@@ -28,10 +32,6 @@
 3. それでも決まらなければ、細かくて変わりやすい側から、粗くて安定した側を指す向きに書く（子の行・操作 → 設定・表）。code に経路や操作を足す PR が、足した行の 1 か所を書けば済む。要件詳細の `from` が行を指す向きとも同じ。
 
 `lists.json` も元の file から作るまとめなので、CI（doc-drift の job と Pages の build）が `assemble.ts` を流し、差が出たら赤にします。
-- `data/config.json`: 権限の列・凡例・頁の文
-- `data/lists.json`: `assemble.ts` が上の 5 つからまとめたもの（手で直さない）
-- `data/details.json`: 要件詳細（RD）。7 覧の行を細かく分けた、守るべき振る舞いの文を英語（`en`）と日本語（`ja`）で持つ。`from` は 7 覧の行の id と `formal/premises.json` の前提の id（同じ id が別のモデルにも在るものは `P-SIG(webauthn)` の形）。7 覧の行を 1 つも指さない件は `no_row` に理由を書く（上限 1 件。増やすときは `check.ts` の `NO_ROW_MAX` も直す）。番号は使い回さない
-- `data/nonfunctional.json`: 非機能要件リスト（NF）。要件 7 覧の外にある別の一覧で、7 覧の行にならない要件を、種類（`level` 水準・`list` 一覧・`assurance` 保証）、IPA の非機能要求グレード 2018 の項番（`ipa`）、英日の文、確かめ方（`verify`。`how` は `ci`・`test`・`manual`、`ref` は repo の file か `workflow の file#job`）、結び（`links`。7 覧の行・要件詳細・ほかの NF の id）で持つ。番号は使い回さない
 
 ## 作り直し
 
@@ -43,7 +43,7 @@ node site/requirements/check.ts
 node <kit>/build.ts --config site/requirements/data/config.json --lists site/requirements/data/lists.json --steps site/requirements/data/steps.json --out site/requirements
 ```
 
-`check.ts` は、`docs/routes.md` の経路が子の行にちょうど 1 回ずつ在ること、7 覧の id の結びがすべて実在すること、外部と表の結びが両向きで揃うこと、要件詳細の id が重ならず英日の文が揃い `from` の行と前提が在ること、非機能要件の id・英日の文・IPA の項番の形・確かめ方の file と job・結びが在ること、7 覧の元の file の `at`・`file`・`e`・`reader`・`tool` の欄に書いた実装の在処（根からの道、`:行` か `:行-行` を付け `, 行` で続けてよい。why・notes などの文の欄は見ない）の file が在り行がその file に収まることなどを確かめ、食い違えば 1 で終わります。経路を足したり消したりしたら、`data/rows.json` も同じ PR で直します。データモデルでは、実装の在処を在処の欄（結びの `at`・表の `at`・`notes_at` の note ごとの `at`）に根からの道で書き、`why`・`notes` などの文の欄には道を書きません。ほかの覧の文の欄にはまだ道が残っており、照らしていません。在処の照合は file と行の範囲だけを見て、その行の中身が文と合うかは見ません。src の file を消したり縮めたりして在処が外れたら、7 覧の元の file も同じ PR で直します（CI の doc-drift の job でも照らします）。
+`check.ts` は、`docs/routes.md` の経路が子の行にちょうど 1 回ずつ在ること、7 覧の id の結びがすべて実在すること、要件詳細の id が重ならず英日の文が揃い `from` の行と前提が在ること、非機能要件の id・英日の文・IPA の項番の形・確かめ方の file と job・結びが在ること、7 覧の元の file の `at`・`file`・`e`・`reader`・`tool` の欄に書いた実装の在処（根からの道、`:行` か `:行-行` を付け `, 行` で続けてよい。why・notes などの文の欄は見ない）の file が在り行がその file に収まることなどを確かめ、食い違えば 1 で終わります。経路を足したり消したりしたら、`data/rows.json` も同じ PR で直します。データモデルでは、実装の在処を在処の欄（結びの `at`・表の `at`・`notes_at` の note ごとの `at`）に根からの道で書き、`why`・`notes` などの文の欄には道を書きません。ほかの覧の文の欄にはまだ道が残っており、照らしていません。在処の照合は file と行の範囲だけを見て、その行の中身が文と合うかは見ません。src の file を消したり縮めたりして在処が外れたら、7 覧の元の file も同じ PR で直します（CI の doc-drift の job でも照らします）。
 
 ## 結びの穴
 

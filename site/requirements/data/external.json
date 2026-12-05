@@ -354,7 +354,7 @@
      "at": "scripts/lib_cloud_run.sh:164"
     }
    ],
-   "note": "すべての道の受け口なので横断。呼ぶ親は無いので parents は空にした。受ける要求の確かめ方は道ごとに本体が持つ（client 認証・cookie・access token・管理者の判定）。Dockerfile の注記には Firebase Hosting の rewrite の構成が書かれているが、本体のコードには出口が無い。"
+   "note": "すべての道の受け口なので横断。呼ぶ親は無いので a_ops に結ばず、parents は空になる。受ける要求の確かめ方は道ごとに本体が持つ（client 認証・cookie・access token・管理者の判定）。Dockerfile の注記には Firebase Hosting の rewrite の構成が書かれているが、本体のコードには出口が無い。"
   }
  ],
  "XOR": [
@@ -1818,21 +1818,14 @@
     "system": "X-02",
     "what": "project は env:GCLOUD_PROJECT・env:GOOGLE_CLOUD_PROJECT で決まり、秘密の名はコードに固定。"
    }
-  ],
-  "unlinked_parents": [
-   "A-001",
-   "A-002",
-   "A-060",
-   "A-061",
-   "A-063"
   ]
  },
  "notes": [
   "XOR には基盤（Cloud KMS・Secret Manager・メタデータサーバ・Firestore）も載せた。決まり 9 の「外部の相手」だけに絞るなら X-05・X-06・X-07・X-08 の行（FCM・Resend・jwks_uri・MDS）だけを残す。",
   "Firestore の外部の物は集まり（collection）の族ごとの文書に割った。集まりごとの欄や鍵はデータモデルの一覧に任せ、ここでは本体が何を読み・書き・消すかと関門だけを書いた。処理の名は 取得・追加・更新・削除・一覧 に寄せ、前提条件付きの書き込みや「取り出して消す」は 更新・削除 に入れて note に書いた。",
-  "Cloud Run を X-09 に「受ける」の基盤として載せ、scripts/ の gcloud の出口（配備・版の切り替え・image の後片付け）の置き場にした。呼ぶ親が無いので parents は空。横断として扱うなら parents を全 66 にするか、行を外して scripts を「本体の外」だけに名指すかを決めてほしい。",
+  "Cloud Run を X-09 に「受ける」の基盤として載せ、scripts/ の gcloud の出口（配備・版の切り替え・image の後片付け）の置き場にした。呼ぶ親が無いので parents は空。横断として扱うなら X-09 の外部の物×処理の行に a_ops を足して parents を全 66 にするか、行を外して scripts を「本体の外」だけに名指すかを決めてほしい。",
   "Secret Manager（X-02）と KMS の公開鍵の取得は起動時と管理者の副命令だけで、表の操作から呼ばないので parents・a_ops が空。",
-  "メタデータサーバ（X-04）は token を持ち回すので毎回は呼ばないが、Firestore・KMS・FCM の前に必ず通るので parents と OPEXT は X-03 と同じにした。",
+  "メタデータサーバ（X-04）は token を持ち回すので毎回は呼ばないが、Firestore・KMS・FCM の前に必ず通るので parents と OPEXT が X-03 と同じになるよう a_ops を結んだ。",
   "見込みにした行は、呼び手の道を辿り切っていないもの（issue_code・find_account・record_use・アカウントの取得など）と、DPoP・client_assertion の印のように条件次第で通るもの。外部側の IAM の役の名は external_gate の文の中で「見込み」と書いたが、行の certainty は本体の側の鎖で付けた。",
   "黙って落ちる所: KMS の署名の失敗は空の署名の ID token（src/kms.rs:139-145）、FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:82-99, src/web/recover.rs:367-368）、監査の記録の書き込みの失敗（src/audit_log.rs:40）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
   "Firestore を通らない操作は A-001・A-002・A-060・A-061・A-063 で、どの外部にも結ばない（unlinked_parents）。A-066 は X-08 だけに結ぶ。",
