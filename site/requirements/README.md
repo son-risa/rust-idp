@@ -6,10 +6,28 @@
 
 - `data/rows.json`: 物×処理×権限（ROWS）。子の行の `route` は `docs/routes.md` の経路と照らす
 - `data/screens.json`: 画面一覧（SCREENS）と表との突き合わせ（CHECK）
-- `data/settings.json`: 設定項目（ST・SCL・GN・GPID・GATE・OV・SP・UR）
-- `data/external.json`: 外部システム（XS）・外部の物×処理（XOR）・操作から外部への結び（OPEXT）・一覧に載らない出口（XO）
-- `data/dmodel.json`: データモデル（DMR）・操作から表への結び（OPDM）・表から操作への結び（DMOP）
+- `data/settings.json`: 設定項目（ST・SCL・GN・GATE・OV・SP・UR）
+- `data/external.json`: 外部システム（XS）・外部の物×処理（XOR）・一覧に載らない出口（XO）
+- `data/dmodel.json`: データモデル（DMR）・操作から表への結び（OPDM）・表の使われ方（DMOP。横断の表だけは使う操作も書く）
 - `data/steps.json`: 手順（TJ）
+
+### 結びは 1 か所に置く
+
+両向きに読む結びは、元の file には片方の向きだけを書き、もう片方は `assemble.ts` が `lists.json` に導きます。導く向きを元の file に書くと、`assemble.ts` が 1 で終わります。
+
+| 元の file に書く向き | 導く向き |
+|---|---|
+| 子の行 → 効く設定（`GATE`） | 設定 → 絞る子の行（`GPID`） |
+| 外部の物×処理 → 操作（`XOR[].a_ops`） | 操作 → 外部システム（`OPEXT`）、外部システム → 操作（`XS[].parents`） |
+| 操作 → 記録する表（`OPDM`） | 表 → 使う操作（`DMOP` の `o`・`m`。横断の表は `OPDM` が名指さないので、`DMOP` に書く） |
+
+どちらの向きを書くかは、次の順で決めます。
+
+1. 片方がもう片方を粗くしたもの（例: 外部の物×処理の結びを外部システムへ寄せたもの）なら、細かい方を書く。粗い方は細かい方から作れるが、逆は作れない。
+2. 細かさが同じなら、結びに付く値（確か・見込みなど）を持てる側に書く。
+3. それでも決まらなければ、細かくて変わりやすい側から、粗くて安定した側を指す向きに書く（子の行・操作 → 設定・表）。code に経路や操作を足す PR が、足した行の 1 か所を書けば済む。要件詳細の `from` が行を指す向きとも同じ。
+
+`lists.json` も元の file から作るまとめなので、CI（doc-drift の job と Pages の build）が `assemble.ts` を流し、差が出たら赤にします。
 - `data/config.json`: 権限の列・凡例・頁の文
 - `data/lists.json`: `assemble.ts` が上の 5 つからまとめたもの（手で直さない）
 - `data/details.json`: 要件詳細（RD）。7 覧の行を細かく分けた、守るべき振る舞いの文を英語（`en`）と日本語（`ja`）で持つ。`from` は 7 覧の行の id と `formal/premises.json` の前提の id（同じ id が別のモデルにも在るものは `P-SIG(webauthn)` の形）。7 覧の行を 1 つも指さない件は `no_row` に理由を書く（上限 1 件。増やすときは `check.ts` の `NO_ROW_MAX` も直す）。番号は使い回さない
