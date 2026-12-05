@@ -3808,7 +3808,7 @@
       "path": "/.well-known/apple-app-site-association"
      },
      "auth": "無し",
-     "cond": "iOS が読む。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ返し、揃わなければ 404（Cloud Run の上では互換のため、揃わなくても前からのアプリで返す）。LEGACY_HOSTS でも送り返さない",
+     "cond": "iOS が読む。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うか、PASSKEY_APPLE_APP_IDS が在るときに返し、どちらも無ければ 404。applinks に載るのは 4 つが揃うときのアプリだけで、PASSKEY_APPLE_APP_IDS のアプリは webcredentials だけに載る。LEGACY_HOSTS でも送り返さない",
      "at": [
       "src/web/register.rs:400-429"
      ],
