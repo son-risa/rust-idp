@@ -789,6 +789,48 @@
     "src/provider.rs:212-218",
     "src/main.rs:64-69"
    ]
+  },
+  {
+   "id": "fcmDevices",
+   "did": "D-027",
+   "kind": "コレクション",
+   "ncol": 4,
+   "pk": [
+    "deviceId（token の SHA-256 の 16 進）"
+   ],
+   "ms": [],
+   "rels": [
+    {
+     "sym": "~>",
+     "to": "accounts",
+     "via": "(accountId) to (accountId)",
+     "cf": "code",
+     "why": "token の持ち主。push の宛先と、新しい順に 10 台まで残す数え上げと、アカウントを消すときの消し先を accountId で引く。同じ token を別のアカウントで登録し直すと、持ち主はそのアカウントに替わる",
+     "at": "src/fcm.rs:181, 129, 168"
+    },
+    {
+     "sym": "~>",
+     "to": "fcmTokens",
+     "via": "token",
+     "cf": "code",
+     "why": "古い形の fcmTokens の token をハッシュしてこの文書を引き、移す・送り分ける。同じ token を古い形で持つ別の人の文書は、登録のときに外す",
+     "at": "src/fcm.rs:116-118, 75, 197-199"
+    }
+   ],
+   "skip": [
+    "token: FCM の端末の token。外部システムの id で表が無い（文書 id はこの値の SHA-256）"
+   ],
+   "src": [
+    "fcmDevices: [{deviceId:string @pk, accountId:string, token:string, platform:string, updatedAt:timestamp}]"
+   ],
+   "pg": [],
+   "gap": [
+    "1 アカウントにつき updatedAt の新しい順に 10 台まで。登録のたびに超えた分を消す"
+   ],
+   "at": [
+    "src/fcm.rs:18-20",
+    "src/fcm.rs:30-49"
+   ]
   }
  ],
  "OPDM": {
@@ -1079,6 +1121,11 @@
     "D-015",
     "fcmTokens",
     1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
+    1
    ]
   ],
   "A-020": [
@@ -1109,6 +1156,11 @@
    [
     "D-015",
     "fcmTokens",
+    1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
     1
    ]
   ],
@@ -1697,6 +1749,11 @@
     "D-024",
     "sessions",
     1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
+    1
    ]
   ],
   "A-044": [
@@ -1891,12 +1948,22 @@
     "D-015",
     "fcmTokens",
     1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
+    1
    ]
   ],
   "A-073": [
    [
     "D-015",
     "fcmTokens",
+    1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
     1
    ]
   ]
@@ -2094,6 +2161,12 @@
    "e": 0,
    "x": false,
    "u": ""
+  },
+  "fcmDevices": {
+   "c": 0,
+   "e": 0,
+   "x": false,
+   "u": ""
   }
  },
  "outside": [
@@ -2160,7 +2233,8 @@
   "期限切れの文書の掃除は Firestore の TTL ポリシーを前提にしている（expiresAt・expireAt）が、TTL の設定は repo に無いので pg は空。",
   "失敗の時だけ通る道（e）は、どの表でもその操作がほかの道でも触るので 0 にした（例: A-009 のコード再利用でのトークンの失効、A-034 の discard_credential）。",
   "outside の署名鍵の ops は、鍵で署名する A-009 と、公開鍵を出す・検める A-002・A-014。鍵を書く操作は無い（起動時に読むだけ）。CIBA_RP_SECRET は CLI だけが読むので ops は空。RESEND_API_KEY は外部システムの資格で業務の物でないので outside に入れていない。",
-  "A-067〜A-072（運用の道具だけの操作と内部のきっかけ）の記録する表は、データモデルの下請けの後に手で足した。"
+  "A-067〜A-072（運用の道具だけの操作と内部のきっかけ）の記録する表は、データモデルの下請けの後に手で足した。",
+  "fcmDevices を D-027 として末尾に足した（abc 順の外）。端末の通知先は token ごとに 1 文書で、新しくはここにだけ書く。fcmTokens は 1 アカウント 1 token の古い形で、読む・移す・消すだけが残り、新しくは書かない。そのアカウントの次の登録で fcmDevices へ移す。使う操作はどちらも同じ（A-019・A-022・A-043・A-070・A-073）。"
  ],
  "notes_at": [
   {
@@ -2221,6 +2295,14 @@
     "src/ciba.rs:410-424",
     "src/fcm.rs:176-205",
     "src/audit_log.rs:27-40"
+   ]
+  },
+  {
+   "note": 16,
+   "at": [
+    "src/fcm.rs:1-5",
+    "src/fcm.rs:51-65",
+    "src/fcm.rs:101-125"
    ]
   }
  ]

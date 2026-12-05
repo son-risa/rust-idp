@@ -18,7 +18,7 @@
    "name": "env:APPLE_APP_ID",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "AASA の appID（Team ID と bundle id）を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
+   "effect": "AASA の appID（Team ID と bundle id）を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
    "reader": "src/main.rs:181",
    "place": "環境",
    "scope": "配備全体",
@@ -31,7 +31,7 @@
    "name": "env:APP_ANDROID_PACKAGE",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "Android でアプリを開く intent の package を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
+   "effect": "Android でアプリを開く intent の package を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
    "reader": "src/main.rs:180",
    "place": "環境",
    "scope": "配備全体",
@@ -44,7 +44,7 @@
    "name": "env:APP_NAME",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "登録の画面に出すアプリの名を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
+   "effect": "登録の画面に出すアプリの名を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
    "reader": "src/main.rs:178",
    "place": "環境",
    "scope": "配備全体",
@@ -57,7 +57,7 @@
    "name": "env:APP_SCHEME",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "アプリを開く custom scheme を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
+   "effect": "アプリを開く custom scheme を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
    "reader": "src/main.rs:179",
    "place": "環境",
    "scope": "配備全体",
@@ -454,6 +454,45 @@
    "effect": "実行の OS は Debian trixie-slim、言語は Rust 1.100.0（edition 2024）、枠組みは axum 0.8・tokio 1。gcp の feature で build した 1 本の binary を Cloud Run のコンテナとして PORT=8080 で動かし（scripts/lib_cloud_run.sh の gcloud run deploy --source）、台の数は repo で固定せず、保存先を Firestore に置いて台をまたぐ前提で動く。",
    "reader": "Dockerfile:6; Dockerfile:16; Dockerfile:22; Dockerfile:26; rust-toolchain.toml:3; Cargo.toml:4; Cargo.toml:38; Cargo.toml:42; scripts/lib_cloud_run.sh:198; src/gcp.rs:168",
    "parent": null
+  },
+  {
+   "id": "ST-036",
+   "name": "env:EDGE_PROXY_SECRET",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者",
+   "entry": "無し（env を直して立て直す）",
+   "kind": "core",
+   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:281-284, 620-631）",
+   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:286, 620-631, 911-925）。",
+   "reader": "src/web/mod.rs:281",
+   "parent": null
+  },
+  {
+   "id": "ST-037",
+   "name": "env:PASSKEY_APPLE_APP_IDS",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者",
+   "entry": "無し（env を直して立て直す）",
+   "kind": "core",
+   "default": "空（client_ids_from_env の unwrap_or_default。webcredentials に足すアプリが無い。src/main.rs:165-172）",
+   "effect": "カンマ区切りの Apple の appID（Team ID と bundle id）を、AASA（/.well-known/apple-app-site-association）の webcredentials だけに足す（applinks には載せない）。1 つでも在れば、APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃わなくても AASA を 200 で返す（src/web/register.rs:405-428）。形の違う appID が混じれば起動しない（src/main.rs:187-195）。",
+   "reader": "src/main.rs:62",
+   "parent": null
+  },
+  {
+   "id": "ST-038",
+   "name": "env:SQLITE_PATH",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者",
+   "entry": "無し（env を直して立て直す）",
+   "kind": "connect",
+   "default": "読み口の行に無し（無ければ保存先をメモリに置き、process を止めると消える。src/main.rs:97-104）",
+   "effect": "gcp の feature 無しで build した binary で、利用者・passkey・セッションとトークン・CIBA の保存先をこの SQLite の file にする（src/main.rs:92-96, 143-155）。開けなければ起動しない。sqlite の feature 無しの binary では、在ると起動しない（src/main.rs:157-162）。gcp の feature の binary では警告を出すだけで使わない（src/main.rs:78-80）。",
+   "reader": "src/main.rs:95; src/main.rs:78",
+   "parent": null
   }
  ],
  "SCL": {
@@ -464,25 +503,25 @@
   "ST-002": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-003": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-004": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-005": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-006": {
@@ -616,36 +655,51 @@
   "ST-035": {
    "c": "④土台",
    "s": "確か"
+  },
+  "ST-036": {
+   "c": "②結果",
+   "s": "確か",
+   "w": "秘密が一致した要求だけ、速さの制限の鍵にする送り手の IP が Worker の渡した IP に変わる。道の通す・断るは変えない"
+  },
+  "ST-037": {
+   "c": "①入口",
+   "s": "確か",
+   "w": "1 つでも在れば、APP_* の 4 つが揃わなくても AASA を webcredentials だけで 200 で返す。4 つも無く空なら 404",
+   "n": 1
+  },
+  "ST-038": {
+   "c": "③つなぎ先",
+   "s": "確か"
   }
  },
  "GN": {
   "ST-002": {
    "n": "env:APPLE_APP_ID",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
-   "b": "404 → 200（4 つが揃うとき）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-003": {
    "n": "env:APP_ANDROID_PACKAGE",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
-   "b": "404 → 200（4 つが揃うとき）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-004": {
    "n": "env:APP_NAME",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
-   "b": "404 → 200（4 つが揃うとき）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-005": {
    "n": "env:APP_SCHEME",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
-   "b": "404 → 200（4 つが揃うとき）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-015": {
    "n": "env:FIDO_CONFORMANCE_ENABLED",
@@ -667,6 +721,13 @@
    "b": "どの client も 403 → 名指した confidential client は通る",
    "s": "確か",
    "e": "src/main.rs:56; src/web/register.rs:536; src/web/register.rs:599; src/web/register.rs:625"
+  },
+  "ST-037": {
+   "n": "env:PASSKEY_APPLE_APP_IDS",
+   "w": "1 つでも在れば、APP_* の 4 つが揃わなくても AASA を webcredentials だけで 200 で返す。形の違う appID が混じれば起動しない",
+   "b": "404 → 200（APP_* の 4 つが揃わないとき）",
+   "s": "確か",
+   "e": "src/main.rs:62; src/main.rs:187-195; src/web/register.rs:405-418"
   }
  },
  "GATE": {
@@ -704,7 +765,8 @@
    "ST-002",
    "ST-003",
    "ST-004",
-   "ST-005"
+   "ST-005",
+   "ST-037"
   ]
  },
  "OV": [
@@ -772,6 +834,7 @@
   "CIBA_RP_SECRET と KMS の 2 つの OV の片方は Secret Manager で、決まり 3 の置き場（環境・設定 file・DB）に無い。台の数（Cloud Run の max-instances など）は repo に指定が無く、配備の形には「固定せず」と書いた。",
   "ORIGIN は本体（src/main.rs:44）では既定へ落ちるが、管理コマンド migrate-static-clients --apply（src/gcp.rs:730）では未設定や空で止まる。同じ名で既定が 2 通りある。",
   "APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID は 4 つ揃って 1 つの働きをする。道を通すか断るかを変えるのは AASA（A-063#1）だけなので、4 つとも①入口として A-063#1 に結んだ。登録の画面のアプリへの誘導は画面の部品の出し入れで、道は開いたまま。",
-  "MAIL_FROM と APP_* に互換の既定は無い（25b90e2 で消した）。MAIL_FROM が無ければメールはログへ出し（src/gcp.rs:179-187）、APP_* が揃わなければアプリへの誘導と applinks を出さない。"
+  "MAIL_FROM と APP_* に互換の既定は無い（25b90e2 で消した）。MAIL_FROM が無ければメールはログへ出し（src/gcp.rs:179-187）、APP_* が揃わなければアプリへの誘導と applinks を出さない。",
+  "PASSKEY_APPLE_APP_IDS は AASA の webcredentials だけに効き、1 つでも在れば APP_* の 4 つが揃わなくても AASA を返すので、①入口として A-063#1 に結んだ。EDGE_PROXY_SECRET は全部の道の手前の層（src/web/mod.rs:286）で、変えるのは速さの制限の鍵にする IP だけなので②結果とし、子の行には結ばなかった。SQLITE_PATH は gcp 無しの binary の保存先なので③つなぎ先とし、外部システムには足していない（file は本体の手元に在る）。"
  ]
 }

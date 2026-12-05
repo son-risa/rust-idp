@@ -3808,7 +3808,7 @@
       "path": "/.well-known/apple-app-site-association"
      },
      "auth": "無し",
-     "cond": "iOS が読む。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ返し、揃わなければ 404（Cloud Run の上では互換のため、揃わなくても前からのアプリで返す）。LEGACY_HOSTS でも送り返さない",
+     "cond": "iOS が読む。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うか、PASSKEY_APPLE_APP_IDS が在るときに返し、どちらも無ければ 404。applinks に載るのは 4 つが揃うときのアプリだけで、PASSKEY_APPLE_APP_IDS のアプリは webcredentials だけに載る。LEGACY_HOSTS でも送り返さない",
      "at": [
       "src/web/register.rs:400-429"
      ],
@@ -5129,7 +5129,7 @@
    "name": "env:APPLE_APP_ID",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "AASA の appID（Team ID と bundle id）を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
+   "effect": "AASA の appID（Team ID と bundle id）を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
    "reader": "src/main.rs:181",
    "place": "環境",
    "scope": "配備全体",
@@ -5142,7 +5142,7 @@
    "name": "env:APP_ANDROID_PACKAGE",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "Android でアプリを開く intent の package を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
+   "effect": "Android でアプリを開く intent の package を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
    "reader": "src/main.rs:180",
    "place": "環境",
    "scope": "配備全体",
@@ -5155,7 +5155,7 @@
    "name": "env:APP_NAME",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "登録の画面に出すアプリの名を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
+   "effect": "登録の画面に出すアプリの名を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
    "reader": "src/main.rs:178",
    "place": "環境",
    "scope": "配備全体",
@@ -5168,7 +5168,7 @@
    "name": "env:APP_SCHEME",
    "kind": "core",
    "default": "読み口の行に無し",
-   "effect": "アプリを開く custom scheme を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）を返す。揃わなければモバイルでも Web で登録し、AASA は 404。",
+   "effect": "アプリを開く custom scheme を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
    "reader": "src/main.rs:179",
    "place": "環境",
    "scope": "配備全体",
@@ -5565,6 +5565,45 @@
    "effect": "実行の OS は Debian trixie-slim、言語は Rust 1.100.0（edition 2024）、枠組みは axum 0.8・tokio 1。gcp の feature で build した 1 本の binary を Cloud Run のコンテナとして PORT=8080 で動かし（scripts/lib_cloud_run.sh の gcloud run deploy --source）、台の数は repo で固定せず、保存先を Firestore に置いて台をまたぐ前提で動く。",
    "reader": "Dockerfile:6; Dockerfile:16; Dockerfile:22; Dockerfile:26; rust-toolchain.toml:3; Cargo.toml:4; Cargo.toml:38; Cargo.toml:42; scripts/lib_cloud_run.sh:198; src/gcp.rs:168",
    "parent": null
+  },
+  {
+   "id": "ST-036",
+   "name": "env:EDGE_PROXY_SECRET",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者",
+   "entry": "無し（env を直して立て直す）",
+   "kind": "core",
+   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:281-284, 620-631）",
+   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:286, 620-631, 911-925）。",
+   "reader": "src/web/mod.rs:281",
+   "parent": null
+  },
+  {
+   "id": "ST-037",
+   "name": "env:PASSKEY_APPLE_APP_IDS",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者",
+   "entry": "無し（env を直して立て直す）",
+   "kind": "core",
+   "default": "空（client_ids_from_env の unwrap_or_default。webcredentials に足すアプリが無い。src/main.rs:165-172）",
+   "effect": "カンマ区切りの Apple の appID（Team ID と bundle id）を、AASA（/.well-known/apple-app-site-association）の webcredentials だけに足す（applinks には載せない）。1 つでも在れば、APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃わなくても AASA を 200 で返す（src/web/register.rs:405-428）。形の違う appID が混じれば起動しない（src/main.rs:187-195）。",
+   "reader": "src/main.rs:62",
+   "parent": null
+  },
+  {
+   "id": "ST-038",
+   "name": "env:SQLITE_PATH",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者",
+   "entry": "無し（env を直して立て直す）",
+   "kind": "connect",
+   "default": "読み口の行に無し（無ければ保存先をメモリに置き、process を止めると消える。src/main.rs:97-104）",
+   "effect": "gcp の feature 無しで build した binary で、利用者・passkey・セッションとトークン・CIBA の保存先をこの SQLite の file にする（src/main.rs:92-96, 143-155）。開けなければ起動しない。sqlite の feature 無しの binary では、在ると起動しない（src/main.rs:157-162）。gcp の feature の binary では警告を出すだけで使わない（src/main.rs:78-80）。",
+   "reader": "src/main.rs:95; src/main.rs:78",
+   "parent": null
   }
  ],
  "SCL": {
@@ -5575,25 +5614,25 @@
   "ST-002": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-003": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-004": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-005": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404（Cloud Run の上では前からのアプリで返す）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-006": {
@@ -5727,36 +5766,51 @@
   "ST-035": {
    "c": "④土台",
    "s": "確か"
+  },
+  "ST-036": {
+   "c": "②結果",
+   "s": "確か",
+   "w": "秘密が一致した要求だけ、速さの制限の鍵にする送り手の IP が Worker の渡した IP に変わる。道の通す・断るは変えない"
+  },
+  "ST-037": {
+   "c": "①入口",
+   "s": "確か",
+   "w": "1 つでも在れば、APP_* の 4 つが揃わなくても AASA を webcredentials だけで 200 で返す。4 つも無く空なら 404",
+   "n": 1
+  },
+  "ST-038": {
+   "c": "③つなぎ先",
+   "s": "確か"
   }
  },
  "GN": {
   "ST-002": {
    "n": "env:APPLE_APP_ID",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
-   "b": "404 → 200（4 つが揃うとき）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-003": {
    "n": "env:APP_ANDROID_PACKAGE",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
-   "b": "404 → 200（4 つが揃うとき）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-004": {
    "n": "env:APP_NAME",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
-   "b": "404 → 200（4 つが揃うとき）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-005": {
    "n": "env:APP_SCHEME",
-   "w": "4 つが揃うときだけ AASA を返し、揃わなければ 404",
-   "b": "404 → 200（4 つが揃うとき）",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-418"
+   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-015": {
    "n": "env:FIDO_CONFORMANCE_ENABLED",
@@ -5778,6 +5832,13 @@
    "b": "どの client も 403 → 名指した confidential client は通る",
    "s": "確か",
    "e": "src/main.rs:56; src/web/register.rs:536; src/web/register.rs:599; src/web/register.rs:625"
+  },
+  "ST-037": {
+   "n": "env:PASSKEY_APPLE_APP_IDS",
+   "w": "1 つでも在れば、APP_* の 4 つが揃わなくても AASA を webcredentials だけで 200 で返す。形の違う appID が混じれば起動しない",
+   "b": "404 → 200（APP_* の 4 つが揃わないとき）",
+   "s": "確か",
+   "e": "src/main.rs:62; src/main.rs:187-195; src/web/register.rs:405-418"
   }
  },
  "GPID": {
@@ -5808,6 +5869,9 @@
   "ST-024": [
    "A-039#1",
    "A-041#1"
+  ],
+  "ST-037": [
+   "A-063#1"
   ]
  },
  "GATE": {
@@ -5845,7 +5909,8 @@
    "ST-002",
    "ST-003",
    "ST-004",
-   "ST-005"
+   "ST-005",
+   "ST-037"
   ]
  },
  "OV": [
@@ -6250,7 +6315,7 @@
     }
    ],
    "outside": [],
-   "note": "端末の token の登録（A-022）は Firestore の fcmTokens に書くだけで FCM は呼ばない。project は Firestore と同じ値（src/fcm.rs:265-269）。gcp の feature で build した binary だけが送る。"
+   "note": "端末の token の登録（A-022）は Firestore の fcmDevices に書く（古い形の fcmTokens は移す）だけで FCM は呼ばない。project は Firestore と同じ値（src/fcm.rs:265-269）。gcp の feature で build した binary だけが送る。"
   },
   {
    "id": "X-06",
@@ -7564,9 +7629,9 @@
    "id": "XO-062",
    "system": "X-03",
    "system_name": "Firestore",
-   "object": "端末の通知先の文書（fcmTokens）",
+   "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
    "verb": "削除",
-   "tool": "src/account_admin.rs:138（delete_account）",
+   "tool": "src/fcm.rs:164（delete_account_devices）← src/account_admin.rs:174（delete_account）",
    "gate": "管理者がアカウントを消す時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7579,7 +7644,7 @@
    "id": "XO-075",
    "system": "X-03",
    "system_name": "Firestore",
-   "object": "端末の通知先の文書（fcmTokens）",
+   "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
    "verb": "削除",
    "tool": "src/fcm.rs:146（delete_token）← src/web/ciba.rs:159",
    "gate": "本人の access token。持ち主が本人の文書だけを消す",
@@ -7707,7 +7772,7 @@
    "object": "端末への通知の message",
    "verb": "送る",
    "tool": "src/fcm.rs:215（send_ciba_request）← src/web/ciba.rs:367 ← POST /backchannel-authentication（src/web/mod.rs:339）",
-   "gate": "A-019 で client 認証・login_hint の解決・速さの制限を通り、CIBA の要求を作れた時。宛先の端末の token が fcmTokens に在る時だけ。gcp の feature の binary だけ",
+   "gate": "A-019 で client 認証・login_hint の解決・速さの制限を通り、CIBA の要求を作れた時。宛先の端末の token が fcmDevices（か古い形の fcmTokens）に在る時だけ。gcp の feature の binary だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に FCM の送信の役（firebase の messaging 相当）が要る見込み",
    "destination": "入らない（通知は利用者の端末へ届き、本体には残らない）。通知の表書きには client_id、data には type と auth_req_id だけが入る（scope・binding_message・authorization_details は入れず、アプリが GET /ciba/pending で取り直す）",
    "a_ops": [
@@ -8155,7 +8220,7 @@
    {
     "at": "src/fcm.rs:263-276",
     "system": "X-05",
-    "what": "宛先の端末は fcmTokens に登録された token で決まる。URL の project は env:GCLOUD_PROJECT・env:GOOGLE_CLOUD_PROJECT で決まる。"
+    "what": "宛先の端末は fcmDevices（と古い形の fcmTokens）に登録された token で決まる。URL の project は env:GCLOUD_PROJECT・env:GOOGLE_CLOUD_PROJECT で決まる。"
    },
    {
     "at": "src/kms.rs:127-131",
@@ -8971,6 +9036,48 @@
     "src/provider.rs:212-218",
     "src/main.rs:64-69"
    ]
+  },
+  {
+   "id": "fcmDevices",
+   "did": "D-027",
+   "kind": "コレクション",
+   "ncol": 4,
+   "pk": [
+    "deviceId（token の SHA-256 の 16 進）"
+   ],
+   "ms": [],
+   "rels": [
+    {
+     "sym": "~>",
+     "to": "accounts",
+     "via": "(accountId) to (accountId)",
+     "cf": "code",
+     "why": "token の持ち主。push の宛先と、新しい順に 10 台まで残す数え上げと、アカウントを消すときの消し先を accountId で引く。同じ token を別のアカウントで登録し直すと、持ち主はそのアカウントに替わる",
+     "at": "src/fcm.rs:181, 129, 168"
+    },
+    {
+     "sym": "~>",
+     "to": "fcmTokens",
+     "via": "token",
+     "cf": "code",
+     "why": "古い形の fcmTokens の token をハッシュしてこの文書を引き、移す・送り分ける。同じ token を古い形で持つ別の人の文書は、登録のときに外す",
+     "at": "src/fcm.rs:116-118, 75, 197-199"
+    }
+   ],
+   "skip": [
+    "token: FCM の端末の token。外部システムの id で表が無い（文書 id はこの値の SHA-256）"
+   ],
+   "src": [
+    "fcmDevices: [{deviceId:string @pk, accountId:string, token:string, platform:string, updatedAt:timestamp}]"
+   ],
+   "pg": [],
+   "gap": [
+    "1 アカウントにつき updatedAt の新しい順に 10 台まで。登録のたびに超えた分を消す"
+   ],
+   "at": [
+    "src/fcm.rs:18-20",
+    "src/fcm.rs:30-49"
+   ]
   }
  ],
  "OPDM": {
@@ -9261,6 +9368,11 @@
     "D-015",
     "fcmTokens",
     1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
+    1
    ]
   ],
   "A-020": [
@@ -9291,6 +9403,11 @@
    [
     "D-015",
     "fcmTokens",
+    1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
     1
    ]
   ],
@@ -9879,6 +9996,11 @@
     "D-024",
     "sessions",
     1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
+    1
    ]
   ],
   "A-044": [
@@ -10073,12 +10195,22 @@
     "D-015",
     "fcmTokens",
     1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
+    1
    ]
   ],
   "A-073": [
    [
     "D-015",
     "fcmTokens",
+    1
+   ],
+   [
+    "D-027",
+    "fcmDevices",
     1
    ]
   ]
@@ -10540,6 +10672,20 @@
     "A-014",
     "A-030"
    ],
+   "c": 0,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "fcmDevices": {
+   "o": [
+    "A-019",
+    "A-022",
+    "A-043",
+    "A-070",
+    "A-073"
+   ],
+   "m": [],
    "c": 0,
    "e": 0,
    "x": false,
