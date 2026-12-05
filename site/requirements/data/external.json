@@ -22,7 +22,7 @@
    ],
    "fail": {
     "look": "黙って落ちる",
-    "what": "署名の呼び出しが誤りを返すと、記録だけ残して署名の欄が空の ID token を発行する（受け手の検証で落ちる）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:35-38）。握りつぶす所: src/kms.rs:139-145"
+    "what": "署名の呼び出しが誤りを返すと、記録だけ残して署名の欄が空の ID token を発行する（受け手の検証で落ちる）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:36-39）。握りつぶす所: src/kms.rs:224-230"
    },
    "exits": [
     {
@@ -35,7 +35,7 @@
     }
    ],
    "outside": [],
-   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:127-158, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:303-315）。配線は K_SERVICE の時だけ（src/gcp.rs:25-30, 76-77）。"
+   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:127-158, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:306-318）。配線は K_SERVICE の時だけ（src/gcp.rs:25-30, 76-77）。"
   },
   {
    "id": "X-02",
@@ -61,7 +61,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "起動時に正規の署名鍵を KMS からも Secret Manager からも読めなければ起動を止める（src/gcp.rs:68-73, 115-120）。秘密が無い・権限が無い（404・403）は「無い」として扱う（src/firestore.rs:653-657）。"
+    "what": "起動時に正規の署名鍵を KMS からも Secret Manager からも読めなければ起動を止める（src/gcp.rs:160-165, 207-212）。秘密が無い・権限が無い（404・403）は「無い」として扱う（src/firestore.rs:770-774）。"
    },
    "exits": [
     {
@@ -70,7 +70,7 @@
     }
    ],
    "outside": [],
-   "note": "表の操作からは呼ばない。呼ぶのは起動時の配線（src/gcp.rs:46, 93）と、本体の binary の管理者用の副命令（src/gcp.rs:570-571）だけ。秘密の名は oidc-signing-key-es256・oidc-signing-key-rs256・CIBA_RP_SECRET でコードに固定。副命令は同名の環境変数 CIBA_RP_SECRET が在れば値の一致を確かめる（src/gcp.rs:582-589）。"
+   "note": "表の操作からは呼ばない。呼ぶのは起動時の配線（src/gcp.rs:49, 185）と、本体の binary の管理者用の副命令（src/gcp.rs:660-661）だけ。秘密の名は oidc-signing-key-es256・oidc-signing-key-rs256・CIBA_RP_SECRET でコードに固定。副命令は同名の環境変数 CIBA_RP_SECRET が在れば値の一致を確かめる（src/gcp.rs:672-679）。"
   },
   {
    "id": "X-03",
@@ -104,7 +104,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "1 回の要求を 10 秒で切り（src/firestore.rs:152-159）、誤りは呼び手へ返して 500・503・invalid などで断る。監査の記録の書き込みの失敗だけは記録して操作を続ける（src/audit_log.rs:40）。"
+    "what": "1 回の要求を 10 秒で切り（src/firestore.rs:159-169）、誤りは呼び手へ返して 500・503・invalid などで断る。監査の記録の書き込みの失敗だけは記録して操作を続ける（src/audit_log.rs:45）。"
    },
    "exits": [
     {
@@ -139,7 +139,7 @@
      "at": "scripts/demo-dpop-mandate.mjs:241-250"
     }
    ],
-   "note": "横断に近い（表の 66 の操作のうち 60 が通る）。通らないのは A-001・A-002・A-060・A-061・A-063・A-066。FIRESTORE_EMULATOR_HOST が在ればエミュレータへ向き、認証は無い（src/firestore.rs:244-246, 278-283）。FIDO の適合試験の道は FidoState が別の Firestore の接続を作る（src/fido/mod.rs:74-76。project は本体と同じ）。gcp の feature 無しで build した binary は、同じ集まりをメモリ（MemoryDocumentStore、src/document_store.rs:59）に置き、Firestore へは出ない（src/main.rs:79-84）。本体の binary の管理者用の副命令（mint・grant-admin など、src/gcp.rs:169-186）も同じ出口を通るが、表の操作ではない。集まりごとの中身はデータモデルの一覧に任せる。"
+   "note": "横断に近い（表の 66 の操作のうち 60 が通る）。通らないのは A-001・A-002・A-060・A-061・A-063・A-066。FIRESTORE_EMULATOR_HOST が在ればエミュレータへ向き、認証は無い（src/firestore.rs:302-304, 344-349）。FIDO の適合試験の道は FidoState が別の Firestore の接続を作る（src/fido/mod.rs:76-80。project は本体と同じ）。gcp の feature 無しで build した binary は、同じ集まりをメモリ（MemoryDocumentStore、src/document_store.rs:102）に置き、Firestore へは出ない（src/main.rs:93-105）。本体の binary の管理者用の副命令（mint・grant-admin など、src/gcp.rs:194-212）も同じ出口を通るが、表の操作ではない。集まりごとの中身はデータモデルの一覧に任せる。"
   },
   {
    "id": "X-04",
@@ -161,7 +161,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "token を取れなければ、それを使う Firestore・KMS・FCM の呼び出しが誤りになり、呼び手の操作が断る（src/firestore.rs:255-263）。起動時なら署名鍵を読めず起動を止める。"
+    "what": "token を取れなければ、それを使う Firestore・KMS・FCM の呼び出しが誤りになり、呼び手の操作が断る（src/firestore.rs:313-321）。起動時なら署名鍵を読めず起動を止める。"
    },
    "exits": [
     {
@@ -170,7 +170,7 @@
     }
    ],
    "outside": [],
-   "note": "token は有効期限の 60 秒前までプロセスに持ち回すので、毎回は呼ばない（src/firestore.rs:247-254, 264-266）。FIRESTORE_EMULATOR_HOST が在れば呼ばない（src/firestore.rs:244-246）。parents は X-01・X-03・X-05 を呼ぶ操作の和で、X-03 と同じになる。"
+   "note": "token は有効期限の 60 秒前までプロセスに持ち回すので、毎回は呼ばない（src/firestore.rs:305-312, 328-330）。FIRESTORE_EMULATOR_HOST が在れば呼ばない（src/firestore.rs:302-304）。parents は X-01・X-03・X-05 を呼ぶ操作の和で、X-03 と同じになる。"
   },
   {
    "id": "X-05",
@@ -203,7 +203,7 @@
     }
    ],
    "outside": [],
-   "note": "端末の token の登録（A-022）は Firestore の fcmTokens に書くだけで FCM は呼ばない。project は Firestore と同じ値（src/fcm.rs:83-87）。gcp の feature で build した binary だけが送る。"
+   "note": "端末の token の登録（A-022）は Firestore の fcmTokens に書くだけで FCM は呼ばない。project は Firestore と同じ値（src/fcm.rs:265-269）。gcp の feature で build した binary だけが送る。"
   },
   {
    "id": "X-06",
@@ -228,7 +228,7 @@
    ],
    "fail": {
     "look": "黙って落ちる",
-    "what": "送れなくても記録だけ残し、画面には「送った」と返す。RESEND_API_KEY が無いか、Cloud Run の外で MAIL_FROM が無ければ送らずに宛先と URL を記録に出す LogMailer のまま動く（src/provider.rs:112, src/mailer.rs:168-194）。握りつぶす所: src/web/register.rs:82-84, src/web/register.rs:86, src/web/register.rs:97-99, src/web/recover.rs:367-368"
+    "what": "送れなくても記録だけ残し、画面には「送った」と返す。RESEND_API_KEY が無いか、Cloud Run の外で MAIL_FROM が無ければ送らずに宛先と URL を記録に出す LogMailer のまま動く（src/provider.rs:122, src/mailer.rs:180-206）。握りつぶす所: src/web/register.rs:92-94, src/web/register.rs:96, src/web/register.rs:107-109, src/web/recover.rs:426-427"
    },
    "exits": [
     {
@@ -237,7 +237,7 @@
     }
    ],
    "outside": [],
-   "note": "配線は K_SERVICE か FIRESTORE_EMULATOR_HOST の時で、かつ RESEND_API_KEY が在る時（src/gcp.rs:136-153）。差出人は MAIL_FROM で決め（src/gcp.rs:139）、Cloud Run の上で MAIL_FROM が無ければ互換のため前からの差出人に落とす（src/gcp.rs:141-143）。招待（A-039）はリンクを応答で返すだけでメールは送らない。"
+   "note": "配線は K_SERVICE か FIRESTORE_EMULATOR_HOST の時で、かつ RESEND_API_KEY が在る時（src/gcp.rs:177-188）。差出人は MAIL_FROM で決め（src/gcp.rs:180）、Cloud Run の上で MAIL_FROM が無ければ互換のため前からの差出人に落とす（src/gcp.rs:182-184）。招待（A-039）はリンクを応答で返すだけでメールは送らない。"
   },
   {
    "id": "X-07",
@@ -256,7 +256,7 @@
    "settings": [],
    "fail": {
     "look": "断",
-    "what": "取れない・kid が無いと invalid_client で断る（src/client_auth.rs:152-158）。1 回の取得は 5 秒で切る（src/jwks_resolver.rs:62-67）。"
+    "what": "取れない・kid が無いと invalid_client で断る（src/client_auth.rs:182-188）。1 回の取得は 5 秒で切る（src/jwks_resolver.rs:68-73）。"
    },
    "exits": [
     {
@@ -265,7 +265,7 @@
     }
    ],
    "outside": [],
-   "note": "宛先は DCR（A-012）で登録した client の値で決まり、設定では決まらない。取った鍵は jwks_uri ごとに 300 秒持つ（src/jwks_resolver.rs:15, 41-57）。素の request_uri は取りに行かずに断る（src/web/oidc.rs:92-97）ので、出口は無い。"
+   "note": "宛先は DCR（A-012）で登録した client の値で決まり、設定では決まらない。取った鍵は jwks_uri ごとに 300 秒持つ（src/jwks_resolver.rs:18, 44-63）。素の request_uri は取りに行かずに断る（src/web/oidc.rs:101-106）ので、出口は無い。"
   },
   {
    "id": "X-08",
@@ -287,7 +287,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "BLOB を取れなければ誤りを応答で返す（src/fido/mod.rs:217-224）。CRL を取れなければその BLOB を飛ばし、飛ばしたことを応答に載せる（src/fido/mds.rs:324-329, src/fido/mod.rs:234-238）。"
+    "what": "BLOB を取れなければ誤りを応答で返す（src/fido/mod.rs:232-239）。CRL を取れなければその BLOB を飛ばし、飛ばしたことを応答に載せる（src/fido/mds.rs:369-374, src/fido/mod.rs:249-253）。"
    },
    "exits": [
     {
@@ -300,7 +300,7 @@
     }
    ],
    "outside": [],
-   "note": "FIDO_CONFORMANCE_ENABLED が 1 か true の時だけ道が在る（src/web/mod.rs:213-218, 231-235）。試験の時だけの面なので、宛先の URL を絞る検査が無く、時間の上限も無い。"
+   "note": "FIDO_CONFORMANCE_ENABLED が 1 か true の時だけ道が在る（src/web/mod.rs:273-278, 297-301）。試験の時だけの面なので、宛先の URL を絞る検査が無く、時間の上限も無い。"
   },
   {
    "id": "X-09",
@@ -365,7 +365,7 @@
    "object": "署名鍵の版（cryptoKeyVersion）",
    "verb": "署名する",
    "tool": "src/kms.rs:64（kms_sign）← src/grants.rs:95 ← POST /token（src/web/mod.rs:323）",
-   "gate": "A-009 で client 認証と grant の検査を通った時。K_SERVICE かつ KMS_ES256_KEY・KMS_RS256_KEY が在る時だけ KMS で、無ければ Secret Manager の鍵でプロセスの中で署名する。alg は client の id_token_signed_response_alg で選び、登録の無い alg は断る（src/provider.rs:260-266）",
+   "gate": "A-009 で client 認証と grant の検査を通った時。K_SERVICE かつ KMS_ES256_KEY・KMS_RS256_KEY が在る時だけ KMS で、無ければ Secret Manager の鍵でプロセスの中で署名する。alg は client の id_token_signed_response_alg で選び、登録の無い alg は断る（src/provider.rs:279-285）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に鍵の署名の役（cloudkms.signerVerifier 相当）が要る見込み",
    "destination": "入らない（署名は ID token として要求した client へ返し、本体の保存先には残さない）",
    "a_ops": [
@@ -425,7 +425,7 @@
    "tool": "src/firestore.rs:299（Firestore::token）",
    "gate": "Firestore・KMS・Secret Manager・FCM を呼ぶ前に毎回通るが、持っている token が有効なら外へ出ない。FIRESTORE_EMULATOR_HOST が在れば出ない",
    "external_gate": "認証なし。Metadata-Flavor: Google の見出しだけを付ける。Cloud Run のサービスアカウントに付いた役がそのまま token の権限になる",
-   "destination": "プロセスのメモリに有効期限の 60 秒前まで持つ（src/firestore.rs:264-266）。保存先には書かない",
+   "destination": "プロセスのメモリに有効期限の 60 秒前まで持つ（src/firestore.rs:328-330）。保存先には書かない",
    "a_ops": [
     "A-003",
     "A-004",
@@ -510,7 +510,7 @@
     "A-003"
    ],
    "certainty": "確か",
-   "note": "src/web/login.rs:336, 404, 431, 512 からも書き直す（ログインの途中の状態）。"
+   "note": "src/web/login.rs:397, 502, 541, 689 からも書き直す（ログインの途中の状態）。"
   },
   {
    "id": "XO-007",
@@ -571,7 +571,7 @@
    "object": "SSO のセッションの文書（sessions）",
    "verb": "取得",
    "tool": "src/firestore_store.rs:191（get_session）← src/web/oidc.rs:216, 908, src/web/account.rs:46, src/web/mod.rs:132, 267",
-   "gate": "cookie の sid が在る時。管理画面はこの文書から account_id を引いて管理者かを見る（src/web/admin.rs:6-30）",
+   "gate": "cookie の sid が在る時。管理画面はこの文書から account_id を引いて管理者かを見る（src/web/admin.rs:10-60）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
    "a_ops": [
@@ -1056,7 +1056,7 @@
    "object": "アカウントの文書（accounts・accountsByUuid）",
    "verb": "更新",
    "tool": "src/registration.rs:975（set_disabled）← src/account_admin.rs:72, 111。src/registration.rs:986（mark_recovered）",
-   "gate": "止める・戻すは管理者か、招待を許した client（A-041 の RP の道）。管理者は止められない（src/web/register.rs:519）。復旧の印は A-038 で検証を通った時",
+   "gate": "止める・戻すは管理者か、招待を許した client（A-041 の RP の道）。管理者は止められない（src/web/register.rs:630）。復旧の印は A-038 で検証を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
    "a_ops": [
@@ -1150,7 +1150,7 @@
     "A-024"
    ],
    "certainty": "見込み",
-   "note": "src/web/login.rs:279 がどの道から呼ばれるかは辿り切っていない（A-032 も通る見込み）。"
+   "note": "src/web/login.rs:318 がどの道から呼ばれるかは辿り切っていない（A-032 も通る見込み）。"
   },
   {
    "id": "XO-043",
@@ -1216,7 +1216,7 @@
    "object": "メールの確かめの文書（emailChallenges）",
    "verb": "追加",
    "tool": "src/registration.rs:72, 158, 106（create_email_challenge_from・create_recovery_challenge_from・create_invite_challenge）← src/web/register.rs:90, 100, 572",
-   "gate": "登録・復旧は IP と address ごとの速さの制限を通った時（src/web/register.rs:72-76）。招待は招待を許した client だけ",
+   "gate": "登録・復旧は IP と address ごとの速さの制限を通った時（src/web/register.rs:81-85）。招待は招待を許した client だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
    "a_ops": [
@@ -1279,7 +1279,7 @@
     "A-030"
    ],
    "certainty": "見込み",
-   "note": "userinfo（A-016）が profiles を読むのは src/firestore_store.rs:470（find_account）からの見込み。"
+   "note": "userinfo（A-016）が profiles を読むのは src/firestore_store.rs:530（find_account）からの見込み。"
   },
   {
    "id": "XO-050",
@@ -1427,7 +1427,7 @@
     "A-069"
    ],
    "certainty": "確か",
-   "note": "削除の失敗は捨てる（src/grants.rs:500, 510 の .ok()）。"
+   "note": "削除の失敗は捨てる（src/grants.rs:559, 569 の .ok()）。"
   },
   {
    "id": "XO-058",
@@ -1445,7 +1445,7 @@
     "A-069"
    ],
    "certainty": "確か",
-   "note": "書き込みの失敗は捨てる（src/web/ciba.rs:532, 565 の let _）。"
+   "note": "書き込みの失敗は捨てる（src/web/ciba.rs:679, 716 の let _）。"
   },
   {
    "id": "XO-059",
@@ -1583,7 +1583,7 @@
     "A-072"
    ],
    "certainty": "確か",
-   "note": "書き込みの失敗は記録して捨てる（src/audit_log.rs:40）。"
+   "note": "書き込みの失敗は記録して捨てる（src/audit_log.rs:45）。"
   },
   {
    "id": "XO-065",
@@ -1666,7 +1666,7 @@
     "A-071"
    ],
    "certainty": "確か",
-   "note": "A-036 は復旧の画面から来ても、passkey が無ければ登録のメールになる（src/web/recover.rs:230）。"
+   "note": "A-036 は復旧の画面から来ても、passkey が無ければ登録のメールになる（src/web/recover.rs:257）。"
   },
   {
    "id": "XO-070",
@@ -1829,7 +1829,7 @@
   "見込みにした行は、呼び手の道を辿り切っていないもの（issue_code・find_account・record_use・アカウントの取得など）と、DPoP・client_assertion の印のように条件次第で通るもの。外部側の IAM の役の名は external_gate の文の中で「見込み」と書いたが、行の certainty は本体の側の鎖で付けた。",
   "黙って落ちる所: KMS の署名の失敗は空の署名の ID token（src/kms.rs:139-145）、FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:82-99, src/web/recover.rs:367-368）、監査の記録の書き込みの失敗（src/audit_log.rs:40）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
   "Firestore を通らない操作は A-001・A-002・A-060・A-061・A-063 で、どの外部にも結ばない（unlinked_parents）。A-066 は X-08 だけに結ぶ。",
-  "コードには、Cloud Run の上で MAIL_FROM や APP_* が無いときに落とす互換の差出人とアプリの値（src/gcp.rs:139-163）が書かれているが、JSON には入れていない。",
+  "コードには、Cloud Run の上で MAIL_FROM や APP_* が無いときに落とす互換の差出人とアプリの値（src/gcp.rs:178-188）が書かれているが、JSON には入れていない。",
   "sector_identifier_uri はコードに無い（pairwise の sub を取りに行く出口は無い）。素の request_uri も取りに行かない。"
  ]
 }

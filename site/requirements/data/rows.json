@@ -23,7 +23,7 @@
      "at": [
       "src/web/oidc.rs:5"
      ],
-     "why": "router から handler まで辿った（src/web/mod.rs:243）",
+     "why": "router から handler まで辿った（src/web/mod.rs:309）",
      "cells": [
       "可",
       "該当しない",
@@ -75,7 +75,7 @@
      "at": [
       "src/web/oidc.rs:64"
      ],
-     "why": "src/web/mod.rs:244",
+     "why": "src/web/mod.rs:310",
      "cells": [
       "可",
       "該当しない",
@@ -342,7 +342,7 @@
      "at": [
       "src/web/login.rs:186-220"
      ],
-     "why": "handler と試験（src/web/flow_tests.rs:307）を読んだ",
+     "why": "handler と試験（src/web/flow_tests.rs:413）を読んだ",
      "doubt": "",
      "cells": [
       "可",
@@ -451,8 +451,8 @@
       "src/web/oidc.rs:509-557",
       "src/grants.rs:185-187",
       "src/grants.rs:199-224",
-      "src/grants.rs:357-358",
-      "src/grants.rs:553-554"
+      "src/grants.rs:357-359",
+      "src/grants.rs:553-555"
      ],
      "why": "handler と grant を読んだ",
      "cells": [
@@ -508,7 +508,7 @@
       "src/web/oidc.rs:617-644",
       "src/web/oidc.rs:559-579"
      ],
-     "why": "handler と試験（src/web/oidc.rs:1729）を読んだ",
+     "why": "handler と試験（src/web/oidc.rs:2808）を読んだ",
      "doubt": "",
      "cells": [
       "断",
@@ -562,7 +562,7 @@
       "src/web/oidc.rs:647-693",
       "src/web/oidc.rs:568-579"
      ],
-     "why": "handler と試験（src/web/oidc.rs:1729）を読んだ",
+     "why": "handler と試験（src/web/oidc.rs:2808）を読んだ",
      "cells": [
       "断",
       "該当しない",
@@ -725,7 +725,7 @@
       "src/web/oidc.rs:804-811",
       "src/web/oidc.rs:835-1003"
      ],
-     "why": "handler と試験（src/web/oidc.rs:1269-1537）を読んだ",
+     "why": "handler と試験（src/web/oidc.rs:1566-2195）を読んだ",
      "cells": [
       "該当しない",
       "条件つき",
@@ -1039,9 +1039,9 @@
      "at": [
       "src/web/account.rs:589-610",
       "src/web/account.rs:72-86",
-      "src/web/mod.rs:448-451"
+      "src/web/mod.rs:448-452"
      ],
-     "why": "handler と試験（src/web/account.rs:634-664）を読んだ",
+     "why": "handler と試験（src/web/account.rs:779-814）を読んだ",
      "show": [
       1,
       3,
@@ -1332,7 +1332,7 @@
       "src/web/ciba.rs:534-593",
       "src/web/ciba.rs:493-530"
      ],
-     "why": "handler と試験（src/web/ciba.rs:643-722）を読んだ",
+     "why": "handler と試験（src/web/ciba.rs:833-977）を読んだ",
      "cells": [
       "断",
       "条件つき",
@@ -1385,7 +1385,7 @@
      "at": [
       "src/web/ciba.rs:595-688"
      ],
-     "why": "handler と試験（src/web/ciba.rs:643-664）を読んだ",
+     "why": "handler と試験（src/web/ciba.rs:833-872）を読んだ",
      "cells": [
       "条件つき",
       "条件つき",
@@ -2439,7 +2439,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:447-482",
       "src/web/admin.rs:457-463"
      ],
@@ -2498,7 +2498,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:484-510"
      ],
      "why": "handler を読んだ",
@@ -2562,10 +2562,10 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:554-601"
      ],
-     "why": "handler と試験（src/web/admin.rs:1369）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1616）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2617,10 +2617,10 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:512-552"
      ],
-     "why": "handler と試験（src/web/admin.rs:1454）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1785）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2672,7 +2672,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:603-628"
      ],
      "why": "handler を読んだ",
@@ -2736,11 +2736,11 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:630-671",
       "src/web/admin.rs:658-663"
      ],
-     "why": "handler と試験（src/web/admin.rs:1319-1356）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1543-1597）を読んだ",
      "cells": [
       "断",
       "断",
@@ -2855,7 +2855,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:188-203"
      ],
      "why": "handler を読んだ",
@@ -2910,7 +2910,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:207-263"
      ],
      "why": "handler を読んだ",
@@ -2965,7 +2965,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:265-445"
      ],
      "why": "handler を読んだ",
@@ -3020,7 +3020,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:673-708"
      ],
      "why": "handler を読んだ",
@@ -3075,7 +3075,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:710-742"
      ],
      "why": "handler を読んだ",
@@ -3130,7 +3130,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:744-867"
      ],
      "why": "handler を読んだ",
@@ -3185,7 +3185,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1015-1035"
      ],
      "why": "handler を読んだ",
@@ -3249,7 +3249,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:869-951"
      ],
      "why": "handler を読んだ",
@@ -3281,7 +3281,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:953-1013"
      ],
      "why": "handler を読んだ",
@@ -3336,7 +3336,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1037-1115"
      ],
      "why": "handler を読んだ",
@@ -3391,7 +3391,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1139-1180"
      ],
      "why": "handler を読んだ",
@@ -3423,7 +3423,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1182-1309",
       "src/web/admin.rs:1282-1292"
      ],
@@ -3488,7 +3488,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:10-59（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-443（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:398-444（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1117-1137"
      ],
      "why": "handler を読んだ",
@@ -3545,7 +3545,7 @@
       "src/web/admin.rs:1311-1394",
       "src/web/admin.rs:1336-1350"
      ],
-     "why": "handler と試験（src/web/admin.rs:1422、src/web/flow_tests.rs:491）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1702、src/web/flow_tests.rs:837）を読んだ",
      "doubt": "",
      "cells": [
       "断",
@@ -4172,7 +4172,7 @@
    "via": "親",
    "mid": "",
    "status": "内部のきっかけで動く",
-   "note": "登録（A-026）・復旧（A-036・A-038）の中で送る。招待（A-039）はリンクを返すだけでメールは送らない（src/web/register.rs:420-482）",
+   "note": "登録（A-026）・復旧（A-036・A-038）の中で送る。招待（A-039）はリンクを返すだけでメールは送らない（src/web/register.rs:527-590）",
    "at": [
     "src/web/register.rs:66-113",
     "src/web/recover.rs:244-293",

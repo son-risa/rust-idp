@@ -242,7 +242,7 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "connect",
-   "default": "\"(default)\"（空も未設定とみなす。src/firestore.rs:149）",
+   "default": "\"(default)\"（空も未設定とみなす。src/firestore.rs:154）",
    "effect": "つなぐ Firestore の database を変える。",
    "reader": "src/firestore.rs:260",
    "parent": null
@@ -398,7 +398,7 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "core",
-   "default": "\"http://localhost:8080\"（管理コマンドでは既定無しで止まる。src/gcp.rs:639）",
+   "default": "\"http://localhost:8080\"（管理コマンドでは既定無しで止まる。src/gcp.rs:730）",
    "effect": "issuer の scheme とホストを決め、LEGACY_HOSTS の転送先にもなる。",
    "reader": "src/main.rs:44; src/gcp.rs:730",
    "parent": null
@@ -714,7 +714,7 @@
     "env:GOOGLE_CLOUD_PROJECT"
    ],
    "order": "GCLOUD_PROJECT が勝つ（どちらも無ければ止まる）",
-   "how": "src/gcp.rs:344; src/gcp.rs:347"
+   "how": "src/gcp.rs:356; src/gcp.rs:359"
   },
   {
    "names": [
@@ -722,7 +722,7 @@
     "env:PORT"
    ],
    "order": "ローカルでは ADDR が勝つ（Cloud Run では PORT だけを見る）",
-   "how": "src/main.rs:96; src/main.rs:99; src/main.rs:89"
+   "how": "src/main.rs:119; src/main.rs:122; src/main.rs:110"
   },
   {
    "names": [
@@ -730,7 +730,7 @@
     "Dockerfile の ENV PORT"
    ],
    "order": "設定 file から作る（Dockerfile の ENV が env の PORT を作る）",
-   "how": "Dockerfile:24; src/main.rs:89"
+   "how": "Dockerfile:24; src/main.rs:110"
   },
   {
    "names": [
@@ -738,7 +738,7 @@
     "Secret Manager の oidc-signing-key-es256"
    ],
    "order": "環境が勝つ（KMS の鍵が無いか初期化に失敗すれば Secret Manager へ落ちる）",
-   "how": "src/gcp.rs:29; src/gcp.rs:46"
+   "how": "src/gcp.rs:29; src/gcp.rs:49"
   },
   {
    "names": [
@@ -746,7 +746,7 @@
     "Secret Manager の oidc-signing-key-rs256"
    ],
    "order": "環境が勝つ（KMS の鍵が無いか初期化に失敗すれば Secret Manager へ落ちる）",
-   "how": "src/gcp.rs:76; src/gcp.rs:93"
+   "how": "src/gcp.rs:168; src/gcp.rs:185"
   },
   {
    "names": [
@@ -754,24 +754,24 @@
     "Secret Manager の CIBA_RP_SECRET"
    ],
    "order": "Secret Manager が勝つ（env は在れば一致を確かめるだけで、食い違えば止まる）",
-   "how": "src/gcp.rs:571; src/gcp.rs:582; src/gcp.rs:642"
+   "how": "src/gcp.rs:661; src/gcp.rs:672; src/gcp.rs:733"
   }
  ],
  "SP": [],
  "UR": [],
  "notes": [
-  "試験の中だけで読む読み口を 2 か所除いた: src/formal_ledger_tests.rs:175 の UPDATE_PREMISE_TABLES（cfg(test) の mod）と src/firestore.rs:1182 の FIRESTORE_EMULATOR_HOST（mod tests の中）。除いた名は UPDATE_PREMISE_TABLES の 1 つ（FIRESTORE_EMULATOR_HOST は本体の読み口が在るので行に残した）。tests/ には読み口が無い。",
-  "std::env::var を包む helper が 2 つ在る: require_env(name)（src/gcp.rs:550、呼び口は ORIGIN の src/gcp.rs:639 だけ）と secret_hash_from_manager_verified(name)（src/gcp.rs:570、呼び口は CIBA_RP_SECRET の src/gcp.rs:642 だけ）。名は呼び口で決まるので行に起こし、UR には入れていない。",
-  "FAPI1_X・FAPI1_Y・FAPI1_KID・FAPI2_X・FAPI2_Y・FAPI2_KID は format!(\"{prefix}_X\") などで名を組む（src/main.rs:144-146）が、prefix は src/main.rs:59 の定数の配列で 2 つに決まるので、6 行に起こした。決まり 13 を字どおりに読んで UR に回すなら、この 6 行と入れ替えになる。",
+  "試験の中だけで読む読み口を 2 か所除いた: src/formal_ledger_tests.rs:192 の UPDATE_PREMISE_TABLES（cfg(test) の mod）と src/firestore.rs:1448 の FIRESTORE_EMULATOR_HOST（mod tests の中）。除いた名は UPDATE_PREMISE_TABLES の 1 つ（FIRESTORE_EMULATOR_HOST は本体の読み口が在るので行に残した）。tests/ には読み口が無い。",
+  "std::env::var を包む helper が 2 つ在る: require_env(name)（src/gcp.rs:637、呼び口は ORIGIN の src/gcp.rs:730 だけ）と secret_hash_from_manager_verified(name)（src/gcp.rs:657、呼び口は CIBA_RP_SECRET の src/gcp.rs:733 だけ）。名は呼び口で決まるので行に起こし、UR には入れていない。",
+  "FAPI1_X・FAPI1_Y・FAPI1_KID・FAPI2_X・FAPI2_Y・FAPI2_KID は format!(\"{prefix}_X\") などで名を組む（src/main.rs:229-231）が、prefix は src/main.rs:68 の定数の配列で 2 つに決まるので、6 行に起こした。決まり 13 を字どおりに読んで UR に回すなら、この 6 行と入れ替えになる。",
   "RUST_LOG は repo のコードに名が出ない。tracing_subscriber の EnvFilter::try_from_default_env（src/main.rs:14）が読む名を、外の crate の既定から推したので見込みにした。",
-  "LEGACY_HOSTS は①入口にしたが、全部の道の手前の門（src/web/mod.rs:371 で app 全体に層を置き、src/web/mod.rs:441 で Host だけを見て 308）なので、GPID・GATE には結ばず n=0 にした。AASA（A-063#1）だけは転送しない。",
-  "gcp の feature で build した binary で K_SERVICE と FIRESTORE_EMULATOR_HOST がどちらも無いと、文書の保存先（Provider の docs）が None になり、保存先を要る多くの道が 503（no firestore）を返す（例: src/web/register.rs:427）。gcp 無しの binary はメモリの保存先を入れる（src/main.rs:79-84）。本番の Cloud Run では K_SERVICE が常に在るので、道の門ではなく④土台・③つなぎ先とし、子の行には結ばなかった。",
+  "LEGACY_HOSTS は①入口にしたが、全部の道の手前の門（src/web/mod.rs:500 で app 全体に層を置き、src/web/mod.rs:579 で Host だけを見て 308）なので、GPID・GATE には結ばず n=0 にした。AASA（A-063#1）だけは転送しない。",
+  "gcp の feature で build した binary で K_SERVICE と FIRESTORE_EMULATOR_HOST がどちらも無いと、文書の保存先（Provider の docs）が None になり、保存先を要る多くの道が 503（no firestore）を返す（例: src/web/register.rs:534）。gcp 無しの binary はメモリの保存先を入れる（src/main.rs:93-105）。本番の Cloud Run では K_SERVICE が常に在るので、道の門ではなく④土台・③つなぎ先とし、子の行には結ばなかった。",
   "FAPI*_X/Y/KID は、揃えば静的な client を足す（その client の要求が通る）という意味で入口にも読めるが、道の判定ではなく client の登録（データ）を変えるものなので③つなぎ先（外部の認定スイートの鍵）にした。",
-  "FIDO_ORIGIN・FIDO_RP_ID・FIDO_RP_NAME は FidoState::from_env（src/web/mod.rs:232）でだけ読み、それは FIDO_CONFORMANCE_ENABLED が有効なときだけ呼ばれる。FIDO の Firestore の project は本体と同じ resolve_project（src/gcp.rs:343）で決める（src/fido/mod.rs:75）。",
+  "FIDO_ORIGIN・FIDO_RP_ID・FIDO_RP_NAME は FidoState::from_env（src/web/mod.rs:298）でだけ読み、それは FIDO_CONFORMANCE_ENABLED が有効なときだけ呼ばれる。FIDO の Firestore の project は本体と同じ resolve_project（src/gcp.rs:355）で決める（src/fido/mod.rs:77）。",
   "同じ名を複数の場所で読む設定は、reader に \"; \" でつないで全部書いた（BASE_PATH・ORIGIN・PORT・K_SERVICE・FIRESTORE_EMULATOR_HOST）。台本が reader を 1 つの file:行 と決めているなら、先頭の 1 つが主な読み口。",
   "CIBA_RP_SECRET と KMS の 2 つの OV の片方は Secret Manager で、決まり 3 の置き場（環境・設定 file・DB）に無い。台の数（Cloud Run の max-instances など）は repo に指定が無く、配備の形には「固定せず」と書いた。",
-  "ORIGIN は本体（src/main.rs:36）では既定へ落ちるが、管理コマンド migrate-static-clients --apply（src/gcp.rs:639）では未設定や空で止まる。同じ名で既定が 2 通りある。",
+  "ORIGIN は本体（src/main.rs:44）では既定へ落ちるが、管理コマンド migrate-static-clients --apply（src/gcp.rs:730）では未設定や空で止まる。同じ名で既定が 2 通りある。",
   "APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID は 4 つ揃って 1 つの働きをする。道を通すか断るかを変えるのは AASA（A-063#1）だけなので、4 つとも①入口として A-063#1 に結んだ。登録の画面のアプリへの誘導は画面の部品の出し入れで、道は開いたまま。",
-  "MAIL_FROM と APP_* は、Cloud Run の上で無いときに互換の値へ落とす（src/gcp.rs:139-163）。値は本番の差出人とアプリなので、ここには書かない。"
+  "MAIL_FROM と APP_* は、Cloud Run の上で無いときに互換の値へ落とす（src/gcp.rs:178-188）。値は本番の差出人とアプリなので、ここには書かない。"
  ]
 }
