@@ -250,6 +250,52 @@ for (const n of NF) {
   }
 }
 
+// 7. 実装の在処。7 覧の元の file の at・file・e・reader・tool の欄に書いた repo の file（根からの道。:行 か :行-行 を付け、
+// 「, 行」で続けてよい）が在り、行がその file の行数に収まる。頁に載らない outside の要素の at も見る。why・notes など文の欄は見ない
+const PLACE_KEYS = new Set(["at", "file", "e", "reader", "tool"]);
+const PLACE_REF =
+  /(?<![\w./{}-])((?:[\w.-]+\/)*(?:[\w-]+\.(?:rs|toml|ya?ml|json|ts|mjs|sh|md|html|py)|Dockerfile))(?![\w.-])(?::(\d+(?:-\d+)?(?:, ?\d+(?:-\d+)?)*))?/g;
+const lineCount = new Map<string, number | null>();
+const linesOf = (path: string): number | null => {
+  if (!lineCount.has(path)) {
+    try {
+      lineCount.set(path, readFileSync(join(ROOT, path), "utf8").replace(/\n$/, "").split("\n").length);
+    } catch {
+      lineCount.set(path, null);
+    }
+  }
+  return lineCount.get(path)!;
+};
+let places = 0;
+const placeCheck = (where: string, text: string): void => {
+  for (const m of text.matchAll(PLACE_REF)) {
+    places++;
+    const [ref, path, lines] = m;
+    const n = linesOf(path!);
+    if (n === null) fail(`${where}: 在処 ${ref} の file が無い`);
+    else
+      for (const span of lines ? lines.split(/, ?/) : []) {
+        const [from, to = from] = span.split("-").map(Number);
+        if (from! < 1 || to! < from! || to! > n) fail(`${where}: 在処 ${ref} の行 ${span} が file（${n} 行）に収まらない`);
+      }
+  }
+};
+const walkPlaces = (x: unknown, where: string): void => {
+  if (Array.isArray(x)) x.forEach((v, i) => walkPlaces(v, `${where}[${i}]`));
+  else if (x && typeof x === "object") {
+    const o = x as Json;
+    const w = typeof o.id === "string" ? `${where} ${o.id}` : where;
+    for (const [k, v] of Object.entries(o)) {
+      if (PLACE_KEYS.has(k)) for (const t of [v].flat()) if (typeof t === "string") placeCheck(`${w}.${k}`, t);
+      walkPlaces(v, w);
+    }
+  }
+};
+for (const f of ["rows.json", "screens.json", "settings.json", "external.json", "dmodel.json"]) {
+  walkPlaces(read(join(dirname(values.lists!), f)), f);
+}
+if (places === 0) fail("7 覧の元の file から在処が 1 つも読めない");
+
 if (errors.length) {
   for (const e of errors) process.stderr.write(`赤: ${e}\n`);
   process.stderr.write(`${errors.length} 件\n`);
@@ -259,3 +305,4 @@ process.stdout.write(
   `緑: 経路 ${listed.length}・操作 ${ops.size}・画面 ${screens.size}・設定 ${settings.size}・外部 ${systems.size}・外部の物×処理 ${xops.size}・表 ${tables.size}・手順 ${goals.size}・要件詳細 ${RD.length}\n`,
 );
 process.stdout.write(`緑: 非機能要件 ${NF.length}\n`);
+process.stdout.write(`緑: 実装の在処 ${places}\n`);
