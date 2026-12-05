@@ -118,50 +118,31 @@ for (const [pid, ids] of Object.entries(L.GATE as Record<string, string[]>)) {
   mustHave("GATE", pids, pid, "子の行");
   for (const id of ids) mustHave(`GATE ${pid}`, settings, id, "設定");
 }
-for (const [id, list] of Object.entries(L.GPID as Record<string, string[]>)) {
-  mustHave("GPID", settings, id, "設定");
-  for (const pid of list) mustHave(`GPID ${id}`, pids, pid, "子の行");
-}
 for (const id of Object.keys(L.GN)) mustHave("GN", settings, id, "設定");
 for (const x of L.XS) {
-  for (const o of x.parents) mustHave(`XS ${x.id}`, ops, o, "操作");
   for (const n of x.settings) mustHave(`XS ${x.id}`, settingNames, n, "設定の名");
 }
 for (const x of L.XOR) {
   mustHave(`XOR ${x.id}`, systems, x.system, "外部システム");
   for (const o of x.a_ops) mustHave(`XOR ${x.id}`, ops, o, "操作");
 }
-// OPEXT・XS.parents・XOR.a_ops は同じ組を持つ
-const pairs = (list: Array<[string, string]>): string => JSON.stringify([...new Set(list.map((p) => p.join(" ")))].sort());
-const fromOpext = Object.entries(L.OPEXT as Record<string, string[]>).flatMap(([o, xs]) => xs.map((x) => [o, x] as [string, string]));
-const fromXs = L.XS.flatMap((x: Json) => x.parents.map((o: string) => [o, x.id]));
-const fromXor = L.XOR.flatMap((x: Json) => x.a_ops.map((o: string) => [o, x.system]));
-for (const [o, x] of fromOpext) {
-  mustHave("OPEXT", ops, o, "操作");
-  mustHave(`OPEXT ${o}`, systems, x, "外部システム");
-}
-if (pairs(fromOpext) !== pairs(fromXs)) fail("OPEXT と XS.parents の組が揃わない");
-if (pairs(fromOpext) !== pairs(fromXor)) fail("OPEXT と XOR.a_ops の組が揃わない");
+// OPEXT・XS.parents は assemble.ts が XOR.a_ops から導くので、揃いは見ない（GPID・DMOP.o・m も同じ）
 for (const t of L.DMR) {
   for (const rel of t.rels) for (const to of rel.to.split("|")) mustHave(`DMR ${t.id} の rels`, tables, to, "表");
 }
 for (const [o, list] of Object.entries(L.OPDM as Record<string, Array<[string, string, number]>>)) {
   mustHave("OPDM", ops, o, "操作");
-  for (const [did, name, sure] of list) {
+  for (const [did, name] of list) {
     mustHave(`OPDM ${o}`, dids, did, "表の id");
     if (didOf.get(name) !== did) fail(`OPDM ${o}: ${did} と ${name} が合わない`);
     const u = L.DMOP[name];
     if (!u) continue;
     if (u.x) fail(`OPDM ${o}: 横断の表 ${name} を名指す`);
-    else if (!(sure ? u.o : u.m).includes(o)) fail(`OPDM ${o}: ${name} の DMOP に ${o} が無い`);
   }
 }
 if (JSON.stringify(Object.keys(L.DMOP).sort()) !== JSON.stringify([...tables].sort())) fail("DMOP の鍵が DMR の表と揃わない");
 for (const [name, u] of Object.entries(L.DMOP as Record<string, Json>)) {
   for (const o of [...u.o, ...u.m]) mustHave(`DMOP ${name}`, ops, o, "操作");
-  if (u.x) continue;
-  for (const o of u.o) if (!(L.OPDM[o] ?? []).some((e: Json) => e[1] === name && e[2] === 1)) fail(`DMOP ${name}: ${o} が OPDM に無い`);
-  for (const o of u.m) if (!(L.OPDM[o] ?? []).some((e: Json) => e[1] === name && e[2] === 0)) fail(`DMOP ${name}: ${o} が OPDM に無い（見込み）`);
 }
 
 // 4. 手順の結び（台本の build も確かめるが、頁を作る前に分かるようここでも見る）

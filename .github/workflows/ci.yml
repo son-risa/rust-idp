@@ -65,6 +65,9 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           node-version: "24"
+      - name: 要件のまとめ（lists.json）が元の file から作り直してあるか
+        if: ${{ !cancelled() }}
+        run: node site/requirements/assemble.ts && git diff --exit-code -- site/requirements/data/lists.json
       - name: 要件の 7 覧の照合（実装の在処を含む）
         if: ${{ !cancelled() }}
         run: node site/requirements/check.ts
