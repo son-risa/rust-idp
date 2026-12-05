@@ -7661,15 +7661,15 @@
    "system_name": "Firestore",
    "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
    "verb": "削除",
-   "tool": "src/fcm.rs:124, 77, 139（migrate_legacy・drop_other_legacy・trim）← src/fcm.rs:57, 64, 65（save_token）← src/web/ciba.rs:123",
-   "gate": "本人の access token で端末の token を登録する時。そのアカウントの古い形の fcmTokens は fcmDevices へ移して消す。同じ token を古い形で持つ別のアカウントの fcmTokens も消す。そのアカウントの fcmDevices が 10 台を超えたら、古い順に、持ち主がそのアカウントのままの文書だけを消す",
+   "tool": "src/fcm.rs:101, 70, 128（migrate_legacy・drop_other_legacy・trim）← src/fcm.rs:51（save_token）← src/web/ciba.rs:123",
+   "gate": "本人の access token で端末の token を登録する時。そのアカウントの古い形の fcmTokens は fcmDevices へ移して（その token が既に在れば移さずに）消す。同じ token を古い形で持つ別のアカウントの fcmTokens も消す。そのアカウントの fcmDevices が 10 台を超えたら、古い順に、持ち主がそのアカウントのままの文書だけを消す",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
    "a_ops": [
     "A-022"
    ],
    "certainty": "確か",
-   "note": "登録する人の access token で、別のアカウントの古い形の文書を消す道がある（同じ token を古い形で 2 人が持ちえた古い作りの名残）。"
+   "note": "同じ token を古い形で持つ別のアカウントの文書も消すのは、前の持ち主宛ての知らせがこの端末へ行かないようにするため（RD-131）。"
   },
   {
    "id": "XO-077",
