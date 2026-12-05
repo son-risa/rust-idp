@@ -46,6 +46,7 @@ jobs:
 
   # サイトの頁の後に変わったコードの一覧を Summary に出す（docs/development.md）。
   # ずれは止めない。site/doc-sources.json の誤り（頁の漏れ・実在しない道）だけ止める。
+  # 要件の 7 覧の照合（実在しない在処・行）でも止める。
   doc-drift:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -61,9 +62,11 @@ jobs:
       # 要件の 7 覧は src の file と行を在処として指す。src を変える PR で、消えた file や縮んだ行を同じ PR で直す
       # （site/requirements/README.md）。Pages の workflow は site の変更でしか走らないので、ここでも照らす。
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ !cancelled() }}
         with:
           node-version: "24"
       - name: 要件の 7 覧の照合（実装の在処を含む）
+        if: ${{ !cancelled() }}
         run: node site/requirements/check.ts
 
   # サプライチェーン監査: 既知 CVE / ライセンス / 重複 / 出所（deny.toml）。シークレット不使用。

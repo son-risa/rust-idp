@@ -250,10 +250,11 @@ for (const n of NF) {
   }
 }
 
-// 7. 実装の在処。7 覧の元の file の at・file・e・reader・tool の欄に書いた repo の file（根からの道。:行 か :行-行 を付けてよい）が在り、
-// 行がその file の行数に収まる。頁に載らない欄（notes・outside）も見る
+// 7. 実装の在処。7 覧の元の file の at・file・e・reader・tool の欄に書いた repo の file（根からの道。:行 か :行-行 を付け、
+// 「, 行」で続けてよい）が在り、行がその file の行数に収まる。頁に載らない outside の要素の at も見る。why・notes など文の欄は見ない
 const PLACE_KEYS = new Set(["at", "file", "e", "reader", "tool"]);
-const PLACE_REF = /(?<![\w./{}-])((?:[\w.-]+\/)*[\w-]+\.(?:rs|toml|ya?ml|json|ts|mjs|sh|md|html|py))(?::(\d+)(?:-(\d+))?)?/g;
+const PLACE_REF =
+  /(?<![\w./{}-])((?:[\w.-]+\/)*(?:[\w-]+\.(?:rs|toml|ya?ml|json|ts|mjs|sh|md|html|py)|Dockerfile))(?![\w.-])(?::(\d+(?:-\d+)?(?:, ?\d+(?:-\d+)?)*))?/g;
 const lineCount = new Map<string, number | null>();
 const linesOf = (path: string): number | null => {
   if (!lineCount.has(path)) {
@@ -269,15 +270,18 @@ let places = 0;
 const placeCheck = (where: string, text: string): void => {
   for (const m of text.matchAll(PLACE_REF)) {
     places++;
-    const [ref, path, from, to] = m;
+    const [ref, path, lines] = m;
     const n = linesOf(path!);
     if (n === null) fail(`${where}: 在処 ${ref} の file が無い`);
-    else if (from && (Number(to ?? from) > n || Number(to ?? from) < Number(from)))
-      fail(`${where}: 在処 ${ref} の行が file（${n} 行）に収まらない`);
+    else
+      for (const span of lines ? lines.split(/, ?/) : []) {
+        const [from, to = from] = span.split("-").map(Number);
+        if (from! < 1 || to! < from! || to! > n) fail(`${where}: 在処 ${ref} の行 ${span} が file（${n} 行）に収まらない`);
+      }
   }
 };
 const walkPlaces = (x: unknown, where: string): void => {
-  if (Array.isArray(x)) x.forEach((v) => walkPlaces(v, where));
+  if (Array.isArray(x)) x.forEach((v, i) => walkPlaces(v, `${where}[${i}]`));
   else if (x && typeof x === "object") {
     const o = x as Json;
     const w = typeof o.id === "string" ? `${where} ${o.id}` : where;
