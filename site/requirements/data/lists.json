@@ -4338,7 +4338,7 @@
    "name": "復旧の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/recover.rs:124-241",
+   "file": "src/web/recover.rs:124-234",
    "direct": "復旧のメールのリンク（/recover?t=…）",
    "ops": [
     "A-037",
