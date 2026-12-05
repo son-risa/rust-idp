@@ -503,25 +503,25 @@
   "ST-002": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-003": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-004": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-005": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-006": {
@@ -659,7 +659,7 @@
   "ST-036": {
    "c": "②結果",
    "s": "確か",
-   "w": "秘密が一致した要求だけ、速さの制限の鍵にする送り手の IP が Worker の渡した IP に変わる。道の通す・断るは変えない"
+   "w": "秘密が一致した要求だけ、速さの制限の鍵にする送り手の IP が Worker の渡した IP に変わる。道を開く・閉じるは変えない（速さの制限で数える相手が変わる）"
   },
   "ST-037": {
    "c": "①入口",
@@ -675,28 +675,28 @@
  "GN": {
   "ST-002": {
    "n": "env:APPLE_APP_ID",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
    "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-003": {
    "n": "env:APP_ANDROID_PACKAGE",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
    "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-004": {
    "n": "env:APP_NAME",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
    "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-005": {
    "n": "env:APP_SCHEME",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
    "e": "src/main.rs:175-183; src/web/register.rs:405-428"
@@ -834,7 +834,7 @@
   "CIBA_RP_SECRET と KMS の 2 つの OV の片方は Secret Manager で、決まり 3 の置き場（環境・設定 file・DB）に無い。台の数（Cloud Run の max-instances など）は repo に指定が無く、配備の形には「固定せず」と書いた。",
   "ORIGIN は本体（src/main.rs:44）では既定へ落ちるが、管理コマンド migrate-static-clients --apply（src/gcp.rs:730）では未設定や空で止まる。同じ名で既定が 2 通りある。",
   "APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID は 4 つ揃って 1 つの働きをする。道を通すか断るかを変えるのは AASA（A-063#1）だけなので、4 つとも①入口として A-063#1 に結んだ。登録の画面のアプリへの誘導は画面の部品の出し入れで、道は開いたまま。",
-  "MAIL_FROM と APP_* に互換の既定は無い（25b90e2 で消した）。MAIL_FROM が無ければメールはログへ出し（src/gcp.rs:179-187）、APP_* が揃わなければアプリへの誘導と applinks を出さない。",
-  "PASSKEY_APPLE_APP_IDS は AASA の webcredentials だけに効き、1 つでも在れば APP_* の 4 つが揃わなくても AASA を返すので、①入口として A-063#1 に結んだ。EDGE_PROXY_SECRET は全部の道の手前の層（src/web/mod.rs:286）で、変えるのは速さの制限の鍵にする IP だけなので②結果とし、子の行には結ばなかった。SQLITE_PATH は gcp 無しの binary の保存先なので③つなぎ先とし、外部システムには足していない（file は本体の手元に在る）。"
+  "MAIL_FROM と APP_* に互換の既定は無い（25b90e2 で消した）。MAIL_FROM が無ければメールはログへ出し（src/gcp.rs:179-187）、APP_* が揃わなければアプリへの誘導と applinks にアプリを載せない。",
+  "PASSKEY_APPLE_APP_IDS は AASA の webcredentials だけに効き、1 つでも在れば APP_* の 4 つが揃わなくても AASA を返すので、①入口として A-063#1 に結んだ。EDGE_PROXY_SECRET は全部の道の手前の層（src/web/mod.rs:286）で、変えるのは速さの制限の鍵にする IP だけなので②結果とし、子の行には結ばなかった。CIBA_RP_SECRET や FAPI の鍵（③つなぎ先）と違い、外の相手を呼ぶ・登録する鍵ではなく、本体の速さの制限の鍵を替えるので core とした。前に置く Worker は外部システムに無い。SQLITE_PATH は gcp 無しの binary の保存先なので③つなぎ先とし、外部システムには足していない（file は本体の手元に在る）。"
  ]
 }

@@ -5614,25 +5614,25 @@
   "ST-002": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-003": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-004": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-005": {
    "c": "①入口",
    "s": "確か",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "n": 1
   },
   "ST-006": {
@@ -5770,7 +5770,7 @@
   "ST-036": {
    "c": "②結果",
    "s": "確か",
-   "w": "秘密が一致した要求だけ、速さの制限の鍵にする送り手の IP が Worker の渡した IP に変わる。道の通す・断るは変えない"
+   "w": "秘密が一致した要求だけ、速さの制限の鍵にする送り手の IP が Worker の渡した IP に変わる。道を開く・閉じるは変えない（速さの制限で数える相手が変わる）"
   },
   "ST-037": {
    "c": "①入口",
@@ -5786,28 +5786,28 @@
  "GN": {
   "ST-002": {
    "n": "env:APPLE_APP_ID",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
    "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-003": {
    "n": "env:APP_ANDROID_PACKAGE",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
    "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-004": {
    "n": "env:APP_NAME",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
    "e": "src/main.rs:175-183; src/web/register.rs:405-428"
   },
   "ST-005": {
    "n": "env:APP_SCHEME",
-   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks を出さず、PASSKEY_APPLE_APP_IDS も空なら 404",
+   "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
    "e": "src/main.rs:175-183; src/web/register.rs:405-428"
