@@ -186,7 +186,7 @@
      "to": "accounts",
      "via": "(entries.account_id) to (accountId)",
      "cf": "code",
-     "why": "accounts の accountId と突き合わせて管理者の印を出す",
+     "why": "accounts の accountId と突き合わせて管理者の印を出し、登録で管理者を止められなくする判定にも使う",
      "at": "src/web/admin.rs:195; src/web/register.rs:519"
     }
    ],
@@ -241,7 +241,7 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "token で accounts を accountId で引き、凍結を見る",
+     "why": "token で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）",
      "at": "src/grants.rs:256, 163-169"
     },
     {
@@ -319,7 +319,7 @@
      "to": "accounts",
      "via": "(account) to (accountId)",
      "cf": "code",
-     "why": "承認済みの要求で accounts を accountId で引く",
+     "why": "承認済みの要求で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）。未解決の要求を探して重複を除くときも accountId で引く",
      "at": "src/grants.rs:517, 163-169; src/web/ciba.rs:216"
     },
     {
@@ -462,7 +462,7 @@
      "to": "accounts",
      "via": "(docId) to (accountId)",
      "cf": "code",
-     "why": "accounts の accountId で消す",
+     "why": "アカウントを消すとき accounts の accountId で消し、push の宛先の token もその accountId で引く",
      "at": "src/account_admin.rs:108; src/fcm.rs:35"
     }
    ],
@@ -616,7 +616,7 @@
      "to": "accounts",
      "via": "(docId) to (accountId)",
      "cf": "code",
-     "why": "accounts の accountId で消す",
+     "why": "アカウントを消すとき accounts の accountId で消し、/account で名前を読むときもその accountId で引く",
      "at": "src/account_admin.rs:109; src/web/account.rs:161"
     }
    ],
@@ -666,7 +666,7 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "Store::revoke_account と、refresh で accounts を引いて凍結を見る所",
+     "why": "Store::revoke_account と、refresh で accounts を accountId で引いて凍結を見る所（呼ぶ所と、呼び先の ensure_account_active）",
      "at": "src/firestore_store.rs:480, 483; src/grants.rs:380, 163-169"
     },
     {
@@ -2428,25 +2428,68 @@
   "期限切れの文書の掃除は Firestore の TTL ポリシーを前提にしている（expiresAt・expireAt）が、TTL の設定は repo に無いので pg は空。",
   "失敗の時だけ通る道（e）は、どの表でもその操作がほかの道でも触るので 0 にした（例: A-009 のコード再利用でのトークンの失効、A-034 の discard_credential）。",
   "outside の署名鍵の ops は、鍵で署名する A-009 と、公開鍵を出す・検める A-002・A-014。鍵を書く操作は無い（起動時に読むだけ）。CIBA_RP_SECRET は CLI だけが読むので ops は空。RESEND_API_KEY は外部システムの資格で業務の物でないので outside に入れていない。",
-  "A-067〜A-072（運用の道具だけの操作と内部のきっかけ）の記録する表は、データモデルの下請けの後に手で足した（src/gcp.rs:629-648、src/registration.rs:453-485、src/ciba.rs:418-432、src/fcm.rs:34-39、src/audit_log.rs:24-37）。"
+  "A-067〜A-072（運用の道具だけの操作と内部のきっかけ）の記録する表は、データモデルの下請けの後に手で足した。"
  ],
- "notes_at": {
-  "at": [
-   "src/document_store.rs:59",
-   "src/store.rs:187",
-   "src/ciba.rs:439",
-   "src/nonce.rs:43",
-   "src/fido/mod.rs:78",
-   "src/registration.rs:870, 808, 861",
-   "src/web/mod.rs:714, 764, 205",
-   "src/web/admin.rs:15",
-   "src/web/account.rs:38",
-   "src/account_admin.rs:138",
-   "src/registration.rs:652, 760",
-   "src/web/mod.rs:231",
-   "src/fido/mod.rs:75",
-   "src/ciba.rs:17",
-   "src/gcp.rs:25-121"
-  ]
- }
+ "notes_at": [
+  {
+   "note": 1,
+   "at": [
+    "src/document_store.rs:59",
+    "src/store.rs:187",
+    "src/ciba.rs:439",
+    "src/nonce.rs:43",
+    "src/fido/mod.rs:78"
+   ]
+  },
+  {
+   "note": 4,
+   "at": [
+    "src/registration.rs:870, 808, 861"
+   ]
+  },
+  {
+   "note": 7,
+   "at": [
+    "src/web/mod.rs:714, 764, 205",
+    "src/web/admin.rs:15",
+    "src/web/account.rs:38"
+   ]
+  },
+  {
+   "note": 8,
+   "at": [
+    "src/account_admin.rs:138",
+    "src/registration.rs:652, 760"
+   ]
+  },
+  {
+   "note": 10,
+   "at": [
+    "src/web/mod.rs:231",
+    "src/fido/mod.rs:75"
+   ]
+  },
+  {
+   "note": 12,
+   "at": [
+    "src/ciba.rs:17"
+   ]
+  },
+  {
+   "note": 14,
+   "at": [
+    "src/gcp.rs:25-121"
+   ]
+  },
+  {
+   "note": 15,
+   "at": [
+    "src/gcp.rs:629-648",
+    "src/registration.rs:453-485",
+    "src/ciba.rs:418-432",
+    "src/fcm.rs:34-39",
+    "src/audit_log.rs:24-37"
+   ]
+  }
+ ]
 }

@@ -8368,7 +8368,7 @@
      "to": "accounts",
      "via": "(entries.account_id) to (accountId)",
      "cf": "code",
-     "why": "accounts の accountId と突き合わせて管理者の印を出す",
+     "why": "accounts の accountId と突き合わせて管理者の印を出し、登録で管理者を止められなくする判定にも使う",
      "at": "src/web/admin.rs:195; src/web/register.rs:519"
     }
    ],
@@ -8423,7 +8423,7 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "token で accounts を accountId で引き、凍結を見る",
+     "why": "token で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）",
      "at": "src/grants.rs:256, 163-169"
     },
     {
@@ -8501,7 +8501,7 @@
      "to": "accounts",
      "via": "(account) to (accountId)",
      "cf": "code",
-     "why": "承認済みの要求で accounts を accountId で引く",
+     "why": "承認済みの要求で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）。未解決の要求を探して重複を除くときも accountId で引く",
      "at": "src/grants.rs:517, 163-169; src/web/ciba.rs:216"
     },
     {
@@ -8644,7 +8644,7 @@
      "to": "accounts",
      "via": "(docId) to (accountId)",
      "cf": "code",
-     "why": "accounts の accountId で消す",
+     "why": "アカウントを消すとき accounts の accountId で消し、push の宛先の token もその accountId で引く",
      "at": "src/account_admin.rs:108; src/fcm.rs:35"
     }
    ],
@@ -8798,7 +8798,7 @@
      "to": "accounts",
      "via": "(docId) to (accountId)",
      "cf": "code",
-     "why": "accounts の accountId で消す",
+     "why": "アカウントを消すとき accounts の accountId で消し、/account で名前を読むときもその accountId で引く",
      "at": "src/account_admin.rs:109; src/web/account.rs:161"
     }
    ],
@@ -8848,7 +8848,7 @@
      "to": "accounts",
      "via": "(accountId) to (accountId)",
      "cf": "code",
-     "why": "Store::revoke_account と、refresh で accounts を引いて凍結を見る所",
+     "why": "Store::revoke_account と、refresh で accounts を accountId で引いて凍結を見る所（呼ぶ所と、呼び先の ensure_account_active）",
      "at": "src/firestore_store.rs:480, 483; src/grants.rs:380, 163-169"
     },
     {
