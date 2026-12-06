@@ -94,12 +94,14 @@ gcloud alpha monitoring policies create \
 - **done（コード, 本番稼働）**: アラート可能なセキュリティイベントの構造化 emit。request_id 相関（[Step3](./zero-trust-assessment.md)）。
 - **done（本書, config 定義）**: 期待ベースライン・log-based metric/アラートポリシーの定義と実行 snippet（しきい値の値は非公開）。
 - **done（Cloud Monitoring に適用・重複排除済 2026-06-09, project fido2-8b943）**: 既存の "OP:" アラート基盤（2026-06-02 構築）に統合。当初 `rust_op_*`/`rust-op:` で作ったが既存 `op_*`/`OP:` と重複したため**削除**し、欠けていた2つだけ "OP:" 命名で追加。**上の snippet は汎用例で、実体のメトリクス/ポリシー名は `op_`/`OP:`**。
-  - アラートポリシー 5本（すべて `OP:`。しきい値・窓・通知先は非公開）:
+  - アラートポリシー 7本（すべて `OP:`。しきい値・窓・通知先は非公開。2026-12-07 に一覧で確かめた）:
     - `OP: auth failure spike` — `client_auth_failed` と `login_failed` の件数（既存。認証失敗の複合）
     - `OP: 5xx error spike` — 5xx の件数（既存）
     - `OP: signing key unavailable (fail-closed startup abort)`（既存。起動時の署名鍵 fail-closed）
     - `OP: KMS sign failed (runtime)` — `kms_sign_failed` の件数（**追加**。実行時の署名失敗）
     - `OP: DCR registration spike` — `dcr_client_registered` の件数（**追加**）
+    - `OP: token issuance spike` — `token_issued` の件数（2026-12-07 **追加**。NF-17 の出来事のうち、これだけ警報が無かった）
+    - `OP: refresh token reuse (theft / family revoked)`（既存。NF-17 の出来事の外）
   - log-based metric（`op_`）: `op_client_auth_failed` / `op_login_failed` / `op_token_issued`（既存）＋ `op_kms_sign_failed` / `op_dcr_registered`（追加）
   - 通知チャネル: email（確認済み）。宛先は非公開。
 - **done（end-to-end 実証 2026-06-09）**: テストでクレデンシャルスタッフィング（`/token` に繰り返し認証失敗）→ `op_client_auth_failed` 集計 → `OP: auth failure spike` 発火 → **email の配信**を確認。失敗イベントは窓から抜けて自動 resolve。
