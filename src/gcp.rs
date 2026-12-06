@@ -104,12 +104,12 @@ async fn production_signers(
         production_signing_key(
             "ES256",
             kms_signer(fs, "KMS_ES256_KEY", false),
-            secret_manager_signer(fs, "oidc-signing-key-es256", false),
+            secret_manager_signer(fs.as_ref(), "oidc-signing-key-es256", false),
         ),
         production_signing_key(
             "RS256",
             kms_signer(fs, "KMS_RS256_KEY", true),
-            secret_manager_signer(fs, "oidc-signing-key-rs256", true),
+            secret_manager_signer(fs.as_ref(), "oidc-signing-key-rs256", true),
         ),
     )
     .await
@@ -166,12 +166,12 @@ async fn kms_signer(
 }
 
 async fn secret_manager_signer(
-    fs: &firestore::Firestore,
+    secrets: &impl SecretSource,
     name: &str,
     rs256: bool,
 ) -> Option<Signer> {
     let alg = if rs256 { "RS256" } else { "ES256" };
-    let value = match fs.access_secret(name).await {
+    let value = match secrets.access_secret(name).await {
         Ok(Some(v)) => v,
         Ok(None) => {
             tracing::error!("{alg} signing key not found in KMS or Secret Manager");
@@ -897,6 +897,17 @@ async fn migrate_credentials_cmd(args: &[String]) {
     println!("done");
 }
 
+/// 署名鍵の秘密を読む口。本番は Secret Manager（Firestore の access_secret）。試験は読んだ値を差し替える。
+trait SecretSource {
+    async fn access_secret(&self, name: &str) -> Result<Option<String>, String>;
+}
+
+impl SecretSource for firestore::Firestore {
+    async fn access_secret(&self, name: &str) -> Result<Option<String>, String> {
+        firestore::Firestore::access_secret(self, name).await
+    }
+}
+
 #[cfg(test)]
 mod production_signing_key_tests {
     use super::*;
@@ -942,6 +953,50 @@ mod production_signing_key_tests {
         })
         .await;
         assert!(r.is_err());
+    }
+
+    /// Secret Manager から読んだ値をそのまま返す。
+    struct Secret(Result<Option<String>, String>);
+
+    impl SecretSource for Secret {
+        async fn access_secret(&self, _: &str) -> Result<Option<String>, String> {
+            self.0.clone()
+        }
+    }
+
+    /// KMS に鍵が無く、Secret Manager から `read` を読んだときの起動。
+    async fn started_with(
+        rs256: bool,
+        read: Result<Option<String>, String>,
+    ) -> Result<Signer, String> {
+        let alg = if rs256 { "RS256" } else { "ES256" };
+        let secret = Secret(read);
+        production_signing_key(
+            alg,
+            async { None },
+            secret_manager_signer(&secret, "k", rs256),
+        )
+        .await
+    }
+
+    /// RD-140: Secret Manager の値が無い・読めない・鍵として読み込めないときは、その場で作った鍵で動かずに起動を止める。
+    #[tokio::test]
+    async fn a_secret_manager_value_that_is_not_a_key_stops_the_server() {
+        use p256::elliptic_curve::Generate;
+        let scalar = jws::b64url(p256::ecdsa::SigningKey::generate().to_bytes());
+        assert!(started_with(false, Ok(Some(scalar))).await.is_ok());
+        for rs256 in [false, true] {
+            for (name, read) in [
+                ("鍵でない値", Ok(Some("not a key".to_string()))),
+                ("無い", Ok(None)),
+                ("読めない", Err("secret 500".to_string())),
+            ] {
+                assert!(
+                    started_with(rs256, read).await.is_err(),
+                    "{name} rs256={rs256}"
+                );
+            }
+        }
     }
 }
 

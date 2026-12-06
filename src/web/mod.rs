@@ -1812,3 +1812,44 @@ mod base_path_redirect_tests {
         assert_goes_to_the_base_path(&get("/oidc/").await);
     }
 }
+
+/// LOG_PSEUDONYM_KEY は env なので、置いた値は同じ process の他の試験にも効く。子の process（この試験の binary）で
+/// この試験だけを走らせて擬似化させる。
+#[cfg(test)]
+mod pseudonym_key_tests {
+    use super::*;
+
+    const SUB: &str = "alice@example.com";
+    const CHILD: &str = "PSEUDONYM_KEY_TESTS_CHILD";
+
+    /// RD-67: 鍵を置くと、ログの sub は鍵なしの SHA-256 から作った値と一致しない（メールを総当たりしても戻せない）。
+    #[test]
+    fn with_a_key_the_logged_sub_is_not_the_unkeyed_sha256() {
+        if std::env::var_os(CHILD).is_some() {
+            println!("PSEUDONYM={}", pseudonymize_sub(SUB));
+            return;
+        }
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "web::pseudonym_key_tests::with_a_key_the_logged_sub_is_not_the_unkeyed_sha256",
+                "--nocapture",
+            ])
+            .env(CHILD, "1")
+            .env("LOG_PSEUDONYM_KEY", "k3y-for-tests")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8(out.stdout).unwrap();
+        let keyed = stdout
+            .lines()
+            .find_map(|l| l.strip_prefix("PSEUDONYM="))
+            .unwrap_or_else(|| panic!("子が擬似化しなかった: {stdout}"));
+        let unkeyed = Sha256::digest(format!("\0{SUB}").as_bytes());
+        let unkeyed = format!("h:{}", &crate::es256::b64url_encode(unkeyed)[..16]);
+        assert_ne!(keyed, unkeyed, "鍵を置いても鍵なしの SHA-256 と同じ");
+        assert!(
+            keyed.starts_with("h:") && !keyed.contains("alice"),
+            "{keyed}"
+        );
+    }
+}
