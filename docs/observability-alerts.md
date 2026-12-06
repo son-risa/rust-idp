@@ -54,7 +54,7 @@ gcloud logging metrics create rust_op_client_auth_failed \
   --description="token endpoint client auth failures (credential attack signal)" \
   --log-filter='resource.type="cloud_run_revision" resource.labels.service_name="rust-idp" jsonPayload.fields.event="client_auth_failed"'
 
-# kms_sign_failed（0 が正常・1 件で警報）
+# kms_sign_failed（正常なら 0 件。知らせる件数は監視の設定にだけ置く）
 gcloud logging metrics create rust_op_kms_sign_failed \
   --project=fido2-8b943 \
   --description="KMS signing failures (integrity/availability)" \
