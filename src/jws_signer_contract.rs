@@ -72,7 +72,7 @@ fn split(jwt: &str) -> (String, String, String) {
 /// header の alg と kid で選んだ公開鍵で署名を検証でき、payload を差し替えると検証で落ちる。
 pub(crate) async fn a_signature_verifies_with_the_published_jwk(s: &dyn JwsSigner) {
     let claims = json!({"iss": "https://op.example", "sub": "alice", "aud": "rp", "n": 1});
-    let (h, p, sig) = split(&s.sign(&claims).await);
+    let (h, p, sig) = split(&s.sign(&claims).await.unwrap());
     let header: Value = serde_json::from_slice(&b64d(&h)).unwrap();
     let jwk = s.public_jwk();
     assert_eq!(header["alg"], s.alg());

@@ -92,7 +92,11 @@ async fn issue_access_and_id(
     if let Some(a) = acr {
         claims["acr"] = serde_json::json!(a);
     }
-    let id_token = p.signer_for(id_token_alg)?.sign(&claims).await;
+    let id_token = p
+        .signer_for(id_token_alg)?
+        .sign(&claims)
+        .await
+        .map_err(OAuthError::ServerError)?;
     Ok((access_token, id_token))
 }
 

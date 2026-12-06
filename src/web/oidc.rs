@@ -1595,7 +1595,12 @@ mod tests {
             let hint = id_token(&p, serde_json::json!({})).await;
             let rs_claims =
                 serde_json::json!({"iss": OP, "sub": "acc-1", "aud": "dcr-x", "iat": 1, "exp": 2});
-            let rs_hint = p.signer_for(Some("RS256")).unwrap().sign(&rs_claims).await;
+            let rs_hint = p
+                .signer_for(Some("RS256"))
+                .unwrap()
+                .sign(&rs_claims)
+                .await
+                .unwrap();
             let mut off = Vec::new();
             for (name, over) in [
                 (
@@ -1623,7 +1628,7 @@ mod tests {
             for (k, v) in over.as_object().unwrap() {
                 claims[k] = v.clone();
             }
-            p.signer_for(None).unwrap().sign(&claims).await
+            p.signer_for(None).unwrap().sign(&claims).await.unwrap()
         }
 
         impl World {
@@ -1850,7 +1855,7 @@ mod tests {
             let stranger = crate::jws::Es256Signer::generate();
             let claims =
                 serde_json::json!({"iss": OP, "sub": "acc-1", "aud": "dcr-x", "iat": 1, "exp": 2});
-            let other_key = stranger.sign(&claims).await;
+            let other_key = stranger.sign(&claims).await.unwrap();
             // 自分の kid を名乗り、他の鍵で署名したもの。
             let our_header = w.hint.split('.').next().unwrap();
             let forged = format!("{our_header}.{}", other_key.split_once('.').unwrap().1);
@@ -1891,7 +1896,7 @@ mod tests {
             let old_jwk = old.public_jwk();
             let claims =
                 serde_json::json!({"iss": OP, "sub": "acc-1", "aud": "dcr-x", "iat": 1, "exp": 2});
-            let hint = old.sign(&claims).await;
+            let hint = old.sign(&claims).await.unwrap();
             let rotated = |keep: bool| {
                 let p = Provider::new(OP).with_client(client_with_post_logout(&[BYE]));
                 if keep {

@@ -213,7 +213,7 @@ impl JwsSigner for KmsSigner {
         }
     }
 
-    async fn sign(&self, claims: &serde_json::Value) -> String {
+    async fn sign(&self, claims: &serde_json::Value) -> Result<String, String> {
         let header = serde_json::json!({ "alg": self.alg(), "typ": "JWT", "kid": self.kid });
         let signing_input = format!(
             "{}.{}",
@@ -222,11 +222,10 @@ impl JwsSigner for KmsSigner {
         );
         let digest = sha2::Sha256::digest(signing_input.as_bytes());
         match self.kms_sign(&digest).await {
-            Ok(sig) => format!("{signing_input}.{sig}"),
+            Ok(sig) => Ok(format!("{signing_input}.{sig}")),
             Err(e) => {
-                // 署名不能は致命的。誤った署名で発行するより、検証で確実に落ちる空署名にする。
                 tracing::error!(event = "kms_sign_failed", "{e}");
-                format!("{signing_input}.")
+                Err(e)
             }
         }
     }
@@ -361,7 +360,7 @@ mod tests {
             .unwrap();
         assert_eq!(old, before.public_jwk());
 
-        let jwt = after.sign(&json!({"sub": "alice"})).await;
+        let jwt = after.sign(&json!({"sub": "alice"})).await.unwrap();
         let header: Value = serde_json::from_slice(
             &crate::es256::b64url_decode(jwt.split('.').next().unwrap()).unwrap(),
         )
@@ -380,6 +379,14 @@ mod tests {
         };
         assert!(verifies_with(&after.public_jwk()));
         assert!(!verifies_with(&old));
+    }
+
+    /// KMS が署名を返さなければ、空の署名の JWT を作らずに Err を返す（NF-2: 誤った答えを返さずに断る）。
+    #[tokio::test]
+    async fn a_signer_refuses_when_kms_does_not_sign() {
+        let mut s = signer_on_fake(KmsKind::Es256, es256_key()).await;
+        s.base = "http://127.0.0.1:9".into();
+        assert!(s.sign(&json!({"sub": "alice"})).await.is_err());
     }
 
     #[tokio::test]
