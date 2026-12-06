@@ -878,7 +878,12 @@ mod tests {
         p.store.save_code(base_code("C1", "rp")).await.unwrap();
         let f = form(&[("code", "C1"), ("redirect_uri", "https://rp/cb")]);
         match AuthorizationCodeGrant.handle(&p, &c, &f, None).await {
-            Err(OAuthError::ServerError(m)) => assert!(!m.contains("projects/"), "{m}"),
+            Err(OAuthError::ServerError(m)) => {
+                assert!(!m.contains("projects/"), "{m}");
+                // 署名の前に access token を保存していれば、ここで 1 件消える。
+                let gone = p.store.revoke_account("user@example.com", "").await;
+                assert_eq!(gone.access_tokens, 0);
+            }
             other => panic!(
                 "server_error で断っていない: {:?}",
                 other.map(|r| r.token_type)
