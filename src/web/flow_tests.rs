@@ -50,7 +50,24 @@ async fn test_provider_and_fake() -> (
 }
 
 fn with_test_clients(p: Provider) -> Arc<Provider> {
+    let callback = format!("{}/callback", p.issuer);
     let p = p
+        .with_client(Client {
+            client_id: "demo-rp".into(),
+            redirect_uris: vec![callback],
+            post_logout_redirect_uris: vec![],
+            initiate_login_uri: None,
+            token_endpoint_auth_method: "none".into(),
+            client_secret: None,
+            grant_types: vec!["authorization_code".into(), "refresh_token".into()],
+            dpop_bound: true,
+            jwks: vec![],
+            jwks_uri: None,
+            require_par: false,
+            require_pkce: false,
+            id_token_signed_response_alg: None,
+            scope: None,
+        })
         .with_client(Client {
             client_id: "test-ciba-rp".into(),
             redirect_uris: vec![],
@@ -316,8 +333,21 @@ async fn email_login_with_credential(
             browser_binding: super::browser_binding_hash("b"),
         })
         .await;
+    let verify = passkey_login_on(p, &uid, email, cred_id, key, sign_count, tamper).await;
+    (uid, verify)
+}
 
-    let opts = login::login_passkey_options(State(p.clone()), Path(uid.clone())).await;
+/// 始めたブラウザ（bound_jar）で、在る interaction に email の passkey でログインする。verify の応答を返す。
+async fn passkey_login_on(
+    p: &Arc<Provider>,
+    uid: &str,
+    email: &str,
+    cred_id: &[u8],
+    key: &SigningKey,
+    sign_count: u32,
+    tamper: impl Fn(String) -> String,
+) -> Response {
+    let opts = login::login_passkey_options(State(p.clone()), Path(uid.to_string())).await;
     assert_eq!(opts.status(), StatusCode::OK);
     let opts_json = body_json(opts).await;
     let challenge = opts_json["challenge"].as_str().unwrap().to_string();
@@ -338,14 +368,13 @@ async fn email_login_with_credential(
         },
     }))
     .unwrap();
-    let verify = login::login_passkey_verify(
+    login::login_passkey_verify(
         State(p.clone()),
-        bound_jar(&uid),
-        Path(uid.clone()),
+        bound_jar(uid),
+        Path(uid.to_string()),
         Json(verify_req),
     )
-    .await;
-    (uid, verify)
+    .await
 }
 
 async fn login_discoverable(
@@ -3046,6 +3075,149 @@ async fn a_recovery_that_could_not_delete_the_previous_session_does_not_sign_in(
     );
     assert_eq!(passkeys_of(&p, &email).await, 2);
     assert!(p.store.get_session(&old).await.unwrap().is_some());
+}
+
+/* ===== 管理画面のサインインと戻り ===== */
+
+/// 入口の画面が demo-rp で始めるサインインの要求（戻り先は内蔵の /callback）。
+const DEMO_QUERY: &str = "response_type=code&client_id=demo-rp&redirect_uri=http%3A%2F%2Flocalhost%3A8099%2Fcallback\
+    &scope=openid&state=s&nonce=n&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256";
+
+/// 管理者を 1 人登録し、(passkey の鍵, email) を返す。
+async fn admin_account(p: &Arc<Provider>) -> (SigningKey, String) {
+    let email = format!("admin-{}@example.com", uuid::Uuid::new_v4());
+    let (key, _cred_id, account_id) = register_test_account(p, &email).await;
+    crate::admin_store::grant_admin(p.docs.as_deref().unwrap(), &account_id, "test")
+        .await
+        .unwrap();
+    (key, email)
+}
+
+/// 入口の画面から始めたサインインの interaction（始めたブラウザは bound_jar）。
+async fn demo_interaction(p: &Arc<Provider>) -> String {
+    let uid = uuid::Uuid::new_v4().to_string();
+    p.store
+        .save_interaction(Interaction {
+            uid: uid.clone(),
+            raw_query: DEMO_QUERY.into(),
+            account_id: None,
+            auth_time: None,
+            request_uri: None,
+            browser_binding: super::browser_binding_hash("b"),
+        })
+        .await;
+    uid
+}
+
+async fn admin_console(p: &Arc<Provider>, jar: CookieJar) -> Response {
+    admin::admin_home(State(p.clone()), HeaderMap::new(), jar).await
+}
+
+fn location_of(r: &Response) -> String {
+    r.headers()
+        .get(header::LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .to_string()
+}
+
+fn sets_a_session(r: &Response) -> bool {
+    r.headers()
+        .get_all(header::SET_COOKIE)
+        .iter()
+        .any(|c| c.to_str().unwrap().starts_with(&format!("{SID_COOKIE}=")))
+}
+
+const BACK_TO_ADMIN: &str = "location.replace(ISSUER+'/admin')";
+
+/// 管理画面から送られたサインインが済むと、/callback へ code が届き（画面はそこで管理画面へ戻す）、
+/// そのとき張った sid で管理画面が開く。
+#[tokio::test]
+async fn a_sign_in_sent_from_the_admin_console_returns_to_it_when_it_succeeds() {
+    let p = test_provider().await;
+    let (key, email) = admin_account(&p).await;
+    let signed_out = admin_console(&p, CookieJar::default()).await;
+    assert_eq!(location_of(&signed_out), "/?next=admin");
+
+    let uid = demo_interaction(&p).await;
+    let verify = passkey_login_on(&p, &uid, &email, b"probe-credential-id", &key, 1, |s| s).await;
+    assert_eq!(verify.status(), StatusCode::OK);
+    let jar = jar_after(&verify);
+    let resume = oidc::authorize_resume(
+        State(p.clone()),
+        HeaderMap::new(),
+        bound_jar(&uid),
+        Query(HashMap::from([("uid".to_string(), uid.clone())])),
+    )
+    .await;
+    let back = location_of(&resume);
+    assert!(
+        back.starts_with("http://localhost:8099/callback?") && back.contains("code="),
+        "{back}"
+    );
+    let callback = pages::demo_callback(State(p.clone()), HeaderMap::new())
+        .await
+        .0;
+    assert!(callback.contains(BACK_TO_ADMIN));
+
+    let console = admin_console(&p, jar).await;
+    assert_eq!(
+        console.status(),
+        StatusCode::OK,
+        "{}",
+        location_of(&console)
+    );
+}
+
+/// 管理画面から送られたサインインが誤りで終わると、/callback へは error だけが届き、sid は張られず、
+/// 管理画面は入口へ送り直す。/callback の画面は error のとき、管理画面へ戻す行より前で終わる。
+#[tokio::test]
+async fn a_sign_in_sent_from_the_admin_console_does_not_return_to_it_when_it_fails() {
+    let p = test_provider().await;
+    let (_key, email) = admin_account(&p).await;
+    let uid = demo_interaction(&p).await;
+
+    let wrong_key = SigningKey::generate();
+    let failed = passkey_login_on(
+        &p,
+        &uid,
+        &email,
+        b"probe-credential-id",
+        &wrong_key,
+        1,
+        |s| s,
+    )
+    .await;
+    assert_eq!(failed.status(), StatusCode::UNAUTHORIZED);
+    assert!(!sets_a_session(&failed));
+
+    let cancel = oidc::authorize_cancel(
+        State(p.clone()),
+        HeaderMap::new(),
+        bound_jar(&uid),
+        Path(uid.clone()),
+    )
+    .await;
+    let back = location_of(&cancel);
+    assert!(
+        back.starts_with("http://localhost:8099/callback?")
+            && back.contains("error=access_denied")
+            && !back.contains("code="),
+        "{back}"
+    );
+    assert!(!sets_a_session(&cancel));
+
+    let callback = pages::demo_callback(State(p.clone()), HeaderMap::new())
+        .await
+        .0;
+    let error_ends = callback
+        .find("if(q.get('error')){sessionStorage.removeItem('next');}")
+        .expect("error のときに印を消す行がある");
+    assert!(error_ends < callback.find(BACK_TO_ADMIN).unwrap());
+
+    let console = admin_console(&p, bound_jar(&uid)).await;
+    assert_eq!(console.status(), StatusCode::SEE_OTHER);
+    assert_eq!(location_of(&console), "/?next=admin");
 }
 
 /// デモの画面は、demo-rp の登録が許すときだけ `ciba:approve` を求める。許さない登録で求めると

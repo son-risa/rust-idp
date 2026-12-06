@@ -342,7 +342,7 @@
      "at": [
       "src/web/login.rs:186-220"
      ],
-     "why": "handler と試験（src/web/flow_tests.rs:413）を読んだ",
+     "why": "handler と試験（src/web/flow_tests.rs:442）を読んだ",
      "doubt": "",
      "cells": [
       "可",
@@ -2565,7 +2565,7 @@
       "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:554-601"
      ],
-     "why": "handler と試験（src/web/admin.rs:1616）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1646）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2620,7 +2620,7 @@
       "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:512-552"
      ],
-     "why": "handler と試験（src/web/admin.rs:1785）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1815）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2740,7 +2740,7 @@
       "src/web/admin.rs:630-671",
       "src/web/admin.rs:658-663"
      ],
-     "why": "handler と試験（src/web/admin.rs:1543-1597）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1573-1627）を読んだ",
      "cells": [
       "断",
       "断",
@@ -3545,7 +3545,7 @@
       "src/web/admin.rs:1311-1394",
       "src/web/admin.rs:1336-1350"
      ],
-     "why": "handler と試験（src/web/admin.rs:1702、src/web/flow_tests.rs:837）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1732、src/web/flow_tests.rs:866）を読んだ",
      "doubt": "",
      "cells": [
       "断",
