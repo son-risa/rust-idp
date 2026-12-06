@@ -1486,6 +1486,36 @@ mod tests {
         }
     }
 
+    /// ログインしていない人が管理画面を開くと、?next=admin を付けて入口へ送り、入口の画面はその印を残す。
+    #[tokio::test]
+    async fn a_signed_out_visitor_to_the_admin_console_is_sent_to_the_entry_with_next_admin() {
+        let (p, _fs) = provider_with_firestore().await;
+        let app = router(p);
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let client = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .unwrap();
+        let resp = client
+            .get(format!("http://{addr}/admin"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status().as_u16(), 303);
+        assert_eq!(resp.headers()["location"], "/?next=admin");
+        let entry = client
+            .get(format!("http://{addr}/?next=admin"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(entry.status().as_u16(), 200);
+        assert!(entry.text().await.unwrap().contains(
+            "if(new URLSearchParams(location.search).get('next')==='admin')sessionStorage.setItem('next','admin');"
+        ));
+    }
+
     #[tokio::test]
     async fn the_profile_page_returns_to_the_admin_console_only_after_the_code_is_exchanged() {
         let html = crate::web::pages::demo_callback(
