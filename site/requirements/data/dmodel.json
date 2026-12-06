@@ -2178,7 +2178,7 @@
     "A-009",
     "A-014"
    ],
-   "at": "src/gcp.rs:108"
+   "at": "src/gcp.rs:104"
   },
   {
    "name": "RS256 の署名鍵（KMS_RS256_KEY が名指す鍵）",
@@ -2188,7 +2188,7 @@
     "A-009",
     "A-014"
    ],
-   "at": "src/gcp.rs:114"
+   "at": "src/gcp.rs:109"
   },
   {
    "name": "ES256 の署名鍵 oidc-signing-key-es256（KMS を使わないときの代わり）",
@@ -2198,7 +2198,7 @@
     "A-009",
     "A-014"
    ],
-   "at": "src/gcp.rs:109"
+   "at": "src/gcp.rs:105"
   },
   {
    "name": "RS256 の署名鍵 oidc-signing-key-rs256（KMS を使わないときの代わり）",
@@ -2208,13 +2208,13 @@
     "A-009",
     "A-014"
    ],
-   "at": "src/gcp.rs:115"
+   "at": "src/gcp.rs:110"
   },
   {
    "name": "CIBA_RP_SECRET（CIBA の RP の client secret。移行コマンドが hash にして clients へ書く）",
    "place": "Secret Manager",
    "ops": [],
-   "at": "src/gcp.rs:644"
+   "at": "src/gcp.rs:649"
   }
  ],
  "notes": [
@@ -2284,13 +2284,13 @@
   {
    "note": 14,
    "at": [
-    "src/gcp.rs:25-66"
+    "src/gcp.rs:25-61"
    ]
   },
   {
    "note": 15,
    "at": [
-    "src/gcp.rs:722-741",
+    "src/gcp.rs:727-746",
     "src/registration.rs:555-590",
     "src/ciba.rs:410-424",
     "src/fcm.rs:176-205",

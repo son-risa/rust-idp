@@ -73,17 +73,25 @@ async fn main() {
     }
 
     #[cfg(feature = "gcp")]
-    let provider = rust_idp::gcp::configure_from_env(provider).await;
-    #[cfg(feature = "gcp")]
-    if std::env::var_os("SQLITE_PATH").is_some() {
-        tracing::warn!("SQLITE_PATH is ignored: built with the gcp feature (storage is Firestore)");
-    }
+    let configured = rust_idp::gcp::configure_from_env(provider).await;
     // gcp 無しの binary を Cloud Run に載せると、起動ごとの鍵とメモリ上の保存先で本番を名乗ってしまう。
     // gcp 付きの binary が正規の鍵を読めないときと同じく、起動しない。
     #[cfg(not(feature = "gcp"))]
-    if std::env::var("K_SERVICE").is_ok() {
-        tracing::error!("FATAL: built without the gcp feature; refusing to start on Cloud Run");
-        std::process::exit(1);
+    let configured = if std::env::var("K_SERVICE").is_ok() {
+        Err("built without the gcp feature; refusing to start on Cloud Run".to_string())
+    } else {
+        Ok(provider)
+    };
+    let provider = match configured {
+        Ok(provider) => provider,
+        Err(e) => {
+            tracing::error!("FATAL: {e}");
+            std::process::exit(1);
+        }
+    };
+    #[cfg(feature = "gcp")]
+    if std::env::var_os("SQLITE_PATH").is_some() {
+        tracing::warn!("SQLITE_PATH is ignored: built with the gcp feature (storage is Firestore)");
     }
     #[cfg(not(feature = "gcp"))]
     if std::env::var("FIRESTORE_EMULATOR_HOST").is_ok() {

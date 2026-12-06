@@ -10,7 +10,7 @@
    "kind": "infra",
    "default": "読み口の行に無し（無ければ PORT、さらに無ければ \"8080\"）",
    "effect": "ローカル実行（K_SERVICE 無し）で待ち受ける port を、値の末尾の :port から決める。",
-   "reader": "src/main.rs:119",
+   "reader": "src/main.rs:127",
    "parent": null
   },
   {
@@ -19,7 +19,7 @@
    "kind": "core",
    "default": "読み口の行に無し",
    "effect": "AASA の appID（Team ID と bundle id）を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
-   "reader": "src/main.rs:181",
+   "reader": "src/main.rs:189",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -32,7 +32,7 @@
    "kind": "core",
    "default": "読み口の行に無し",
    "effect": "Android でアプリを開く intent の package を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
-   "reader": "src/main.rs:180",
+   "reader": "src/main.rs:188",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -45,7 +45,7 @@
    "kind": "core",
    "default": "読み口の行に無し",
    "effect": "登録の画面に出すアプリの名を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
-   "reader": "src/main.rs:178",
+   "reader": "src/main.rs:186",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -58,7 +58,7 @@
    "kind": "core",
    "default": "読み口の行に無し",
    "effect": "アプリを開く custom scheme を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
-   "reader": "src/main.rs:179",
+   "reader": "src/main.rs:187",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -75,7 +75,7 @@
    "kind": "core",
    "default": "空（unwrap_or_default）",
    "effect": "issuer の path の接頭辞になり、全部の道をこの接頭辞の下に置く（issuer = ORIGIN + BASE_PATH）。",
-   "reader": "src/main.rs:45; src/gcp.rs:733",
+   "reader": "src/main.rs:45; src/gcp.rs:738",
    "parent": null
   },
   {
@@ -88,7 +88,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "管理コマンド migrate-static-clients --apply のとき、在れば Secret Manager の同じ名の値と一致を確かめ、食い違えば止まる（本体の起動では読まない）。",
-   "reader": "src/gcp.rs:674",
+   "reader": "src/gcp.rs:679",
    "parent": null
   },
   {
@@ -101,7 +101,7 @@
    "kind": "connect",
    "default": "OpenID 認定スイートの公開の callback の URL",
    "effect": "FAPI 認定用の静的 client（fapi-1・fapi-2）の redirect_uri を変える。",
-   "reader": "src/main.rs:235",
+   "reader": "src/main.rs:243",
    "parent": null
   },
   {
@@ -114,7 +114,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-1 の公開鍵（EC の kid）を与える。FAPI1_X・FAPI1_Y・FAPI1_KID の 3 つが揃うときだけ fapi-1 を静的に登録する。",
-   "reader": "src/main.rs:231",
+   "reader": "src/main.rs:239",
    "parent": null
   },
   {
@@ -127,7 +127,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-1 の公開鍵（EC の x）を与える。FAPI1_X・FAPI1_Y・FAPI1_KID の 3 つが揃うときだけ fapi-1 を静的に登録する。",
-   "reader": "src/main.rs:229",
+   "reader": "src/main.rs:237",
    "parent": null
   },
   {
@@ -140,7 +140,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-1 の公開鍵（EC の y）を与える。FAPI1_X・FAPI1_Y・FAPI1_KID の 3 つが揃うときだけ fapi-1 を静的に登録する。",
-   "reader": "src/main.rs:230",
+   "reader": "src/main.rs:238",
    "parent": null
   },
   {
@@ -153,7 +153,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-2 の公開鍵（EC の kid）を与える。FAPI2_X・FAPI2_Y・FAPI2_KID の 3 つが揃うときだけ fapi-2 を静的に登録する。",
-   "reader": "src/main.rs:231",
+   "reader": "src/main.rs:239",
    "parent": null
   },
   {
@@ -166,7 +166,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-2 の公開鍵（EC の x）を与える。FAPI2_X・FAPI2_Y・FAPI2_KID の 3 つが揃うときだけ fapi-2 を静的に登録する。",
-   "reader": "src/main.rs:229",
+   "reader": "src/main.rs:237",
    "parent": null
   },
   {
@@ -179,7 +179,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-2 の公開鍵（EC の y）を与える。FAPI2_X・FAPI2_Y・FAPI2_KID の 3 つが揃うときだけ fapi-2 を静的に登録する。",
-   "reader": "src/main.rs:230",
+   "reader": "src/main.rs:238",
    "parent": null
   },
   {
@@ -257,7 +257,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "Firestore の宛先を emulator に向け、K_SERVICE が無くても Firestore を使う配線を入れる（KMS・Secret Manager は入れない。Resend は MAIL_FROM も在るときだけ）。",
-   "reader": "src/gcp.rs:22; src/firestore.rs:267; src/main.rs:89",
+   "reader": "src/gcp.rs:22; src/firestore.rs:267; src/main.rs:97",
    "parent": null
   },
   {
@@ -270,7 +270,7 @@
    "kind": "connect",
    "default": "無し（GOOGLE_CLOUD_PROJECT も無ければ、Firestore を使う配線と管理コマンドは止まる。exit 2）",
    "effect": "Firestore・Secret Manager・KMS・FCM へ出るときの GCP の project を決める（GOOGLE_CLOUD_PROJECT より先に見る）。K_SERVICE か FIRESTORE_EMULATOR_HOST が在るとき（gcp の feature の binary）と管理コマンドでは、どちらかが要る。",
-   "reader": "src/gcp.rs:358",
+   "reader": "src/gcp.rs:363",
    "parent": null
   },
   {
@@ -283,7 +283,7 @@
    "kind": "connect",
    "default": "無し（GCLOUD_PROJECT も無ければ止まる）",
    "effect": "GCLOUD_PROJECT が無いときに、GCP の project を決める。",
-   "reader": "src/gcp.rs:358",
+   "reader": "src/gcp.rs:363",
    "parent": null
   },
   {
@@ -322,7 +322,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "ES256 の署名を Cloud KMS の鍵で行う（無いか初期化に失敗すれば Secret Manager の鍵へ落ちる）。",
-   "reader": "src/gcp.rs:108",
+   "reader": "src/gcp.rs:104",
    "parent": null
   },
   {
@@ -335,7 +335,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "RS256 の署名を Cloud KMS の鍵で行う（無いか初期化に失敗すれば Secret Manager の鍵へ落ちる）。",
-   "reader": "src/gcp.rs:114",
+   "reader": "src/gcp.rs:109",
    "parent": null
   },
   {
@@ -348,7 +348,7 @@
    "kind": "infra",
    "default": "読み口の行に無し",
    "effect": "Cloud Run で動いていることを示し、構造化 JSON のログ・0.0.0.0:PORT の待ち受け・Firestore と KMS／Secret Manager の鍵と Resend の配線・正規の鍵が無ければ起動しない守りを入れる。",
-   "reader": "src/main.rs:16; src/main.rs:84; src/main.rs:108; src/gcp.rs:22; src/gcp.rs:25; src/fido/mod.rs:76",
+   "reader": "src/main.rs:16; src/main.rs:80; src/main.rs:116; src/gcp.rs:22; src/gcp.rs:25; src/fido/mod.rs:76",
    "parent": null
   },
   {
@@ -383,7 +383,7 @@
    "kind": "connect",
    "default": "読み口の行に無し（無ければ Resend を使わず、メールをログに出す）",
    "effect": "Resend で送るメールの差出人を決める。RESEND_API_KEY が在って MAIL_FROM が無いときは、Resend を使わずメールをログに出す（リンクはそこから拾える）。",
-   "reader": "src/gcp.rs:86",
+   "reader": "src/gcp.rs:81",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -398,9 +398,9 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "core",
-   "default": "\"http://localhost:8080\"（管理コマンドでは既定無しで止まる。src/gcp.rs:732）",
+   "default": "\"http://localhost:8080\"（管理コマンドでは既定無しで止まる。src/gcp.rs:737）",
    "effect": "issuer の scheme とホストを決め、LEGACY_HOSTS の転送先にもなる。",
-   "reader": "src/main.rs:44; src/gcp.rs:732",
+   "reader": "src/main.rs:44; src/gcp.rs:737",
    "parent": null
   },
   {
@@ -413,7 +413,7 @@
    "kind": "infra",
    "default": "\"8080\"",
    "effect": "Cloud Run では 0.0.0.0 で待ち受ける port、ローカルでは ADDR が無いときの port を決める。",
-   "reader": "src/main.rs:110; src/main.rs:122",
+   "reader": "src/main.rs:118; src/main.rs:130",
    "parent": null
   },
   {
@@ -426,7 +426,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "在れば（MAIL_FROM と合わせて）メールを Resend で送り、無ければ送らずログに出す（Firestore の配線が入るときだけ読む）。",
-   "reader": "src/gcp.rs:84",
+   "reader": "src/gcp.rs:79",
    "parent": null
   },
   {
@@ -452,7 +452,7 @@
    "kind": "infra",
    "default": "Dockerfile と rust-toolchain.toml の行どおり",
    "effect": "実行の OS は Debian trixie-slim、言語は Rust 1.100.0（edition 2024）、枠組みは axum 0.8・tokio 1。gcp の feature で build した 1 本の binary を Cloud Run のコンテナとして PORT=8080 で動かし（scripts/lib_cloud_run.sh の gcloud run deploy --source）、台の数は repo で固定せず、保存先を Firestore に置いて台をまたぐ前提で動く。",
-   "reader": "Dockerfile:6; Dockerfile:16; Dockerfile:22; Dockerfile:26; rust-toolchain.toml:3; Cargo.toml:4; Cargo.toml:38; Cargo.toml:42; scripts/lib_cloud_run.sh:198; src/gcp.rs:75",
+   "reader": "Dockerfile:6; Dockerfile:16; Dockerfile:22; Dockerfile:26; rust-toolchain.toml:3; Cargo.toml:4; Cargo.toml:38; Cargo.toml:42; scripts/lib_cloud_run.sh:198; src/gcp.rs:70",
    "parent": null
   },
   {
@@ -476,8 +476,8 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "core",
-   "default": "空（client_ids_from_env の unwrap_or_default。webcredentials に足すアプリが無い。src/main.rs:165-172）",
-   "effect": "カンマ区切りの Apple の appID（Team ID と bundle id）を、AASA（/.well-known/apple-app-site-association）の webcredentials だけに足す（applinks には載せない）。1 つでも在れば、APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃わなくても AASA を 200 で返す（src/web/register.rs:405-428）。形の違う appID が混じれば起動しない（src/main.rs:187-195）。",
+   "default": "空（client_ids_from_env の unwrap_or_default。webcredentials に足すアプリが無い。src/main.rs:173-180）",
+   "effect": "カンマ区切りの Apple の appID（Team ID と bundle id）を、AASA（/.well-known/apple-app-site-association）の webcredentials だけに足す（applinks には載せない）。1 つでも在れば、APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃わなくても AASA を 200 で返す（src/web/register.rs:405-428）。形の違う appID が混じれば起動しない（src/main.rs:195-203）。",
    "reader": "src/main.rs:62",
    "parent": null
   },
@@ -489,9 +489,9 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "connect",
-   "default": "読み口の行に無し（無ければ保存先をメモリに置き、process を止めると消える。src/main.rs:97-104）",
-   "effect": "gcp の feature 無しで build した binary で、利用者・passkey・セッションとトークン・CIBA の保存先をこの SQLite の file にする（src/main.rs:92-96, 143-155）。開けなければ起動しない。sqlite の feature 無しの binary では、在ると起動しない（src/main.rs:157-162）。gcp の feature の binary では警告を出すだけで使わない（src/main.rs:78-80）。",
-   "reader": "src/main.rs:95; src/main.rs:78",
+   "default": "読み口の行に無し（無ければ保存先をメモリに置き、process を止めると消える。src/main.rs:105-112）",
+   "effect": "gcp の feature 無しで build した binary で、利用者・passkey・セッションとトークン・CIBA の保存先をこの SQLite の file にする（src/main.rs:100-104, 151-163）。開けなければ起動しない。sqlite の feature 無しの binary では、在ると起動しない（src/main.rs:165-170）。gcp の feature の binary では警告を出すだけで使わない（src/main.rs:93-95）。",
+   "reader": "src/main.rs:103; src/main.rs:93",
    "parent": null
   }
  ],
@@ -678,28 +678,28 @@
    "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
+   "e": "src/main.rs:183-191; src/web/register.rs:405-428"
   },
   "ST-003": {
    "n": "env:APP_ANDROID_PACKAGE",
    "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
+   "e": "src/main.rs:183-191; src/web/register.rs:405-428"
   },
   "ST-004": {
    "n": "env:APP_NAME",
    "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
+   "e": "src/main.rs:183-191; src/web/register.rs:405-428"
   },
   "ST-005": {
    "n": "env:APP_SCHEME",
    "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:175-183; src/web/register.rs:405-428"
+   "e": "src/main.rs:183-191; src/web/register.rs:405-428"
   },
   "ST-015": {
    "n": "env:FIDO_CONFORMANCE_ENABLED",
@@ -727,7 +727,7 @@
    "w": "1 つでも在れば、APP_* の 4 つが揃わなくても AASA を webcredentials だけで 200 で返す。形の違う appID が混じれば起動しない",
    "b": "404 → 200（APP_* の 4 つが揃わないとき）",
    "s": "確か",
-   "e": "src/main.rs:62; src/main.rs:187-195; src/web/register.rs:405-418"
+   "e": "src/main.rs:62; src/main.rs:195-203; src/web/register.rs:405-418"
   }
  },
  "GATE": {
@@ -776,7 +776,7 @@
     "env:GOOGLE_CLOUD_PROJECT"
    ],
    "order": "GCLOUD_PROJECT が勝つ（どちらも無ければ止まる）",
-   "how": "src/gcp.rs:358; src/gcp.rs:361-363"
+   "how": "src/gcp.rs:363; src/gcp.rs:366-368"
   },
   {
    "names": [
@@ -784,7 +784,7 @@
     "env:PORT"
    ],
    "order": "ローカルでは ADDR が勝つ（Cloud Run では PORT だけを見る）",
-   "how": "src/main.rs:119; src/main.rs:122; src/main.rs:110"
+   "how": "src/main.rs:127; src/main.rs:130; src/main.rs:118"
   },
   {
    "names": [
@@ -792,7 +792,7 @@
     "Dockerfile の ENV PORT"
    ],
    "order": "設定 file から作る（Dockerfile の ENV が env の PORT を作る）",
-   "how": "Dockerfile:26; src/main.rs:110"
+   "how": "Dockerfile:26; src/main.rs:118"
   },
   {
    "names": [
@@ -800,7 +800,7 @@
     "Secret Manager の oidc-signing-key-es256"
    ],
    "order": "環境が勝つ（KMS の鍵が無いか初期化に失敗すれば Secret Manager へ落ちる）",
-   "how": "src/gcp.rs:108; src/gcp.rs:109"
+   "how": "src/gcp.rs:104; src/gcp.rs:105"
   },
   {
    "names": [
@@ -808,7 +808,7 @@
     "Secret Manager の oidc-signing-key-rs256"
    ],
    "order": "環境が勝つ（KMS の鍵が無いか初期化に失敗すれば Secret Manager へ落ちる）",
-   "how": "src/gcp.rs:114; src/gcp.rs:115"
+   "how": "src/gcp.rs:109; src/gcp.rs:110"
   },
   {
    "names": [
@@ -816,25 +816,25 @@
     "Secret Manager の CIBA_RP_SECRET"
    ],
    "order": "Secret Manager が勝つ（env は在れば一致を確かめるだけで、食い違えば止まる）",
-   "how": "src/gcp.rs:663; src/gcp.rs:674; src/gcp.rs:735"
+   "how": "src/gcp.rs:668; src/gcp.rs:679; src/gcp.rs:740"
   }
  ],
  "SP": [],
  "UR": [],
  "notes": [
   "試験の中だけで読む読み口を 2 か所除いた: src/formal_ledger_tests.rs:192 の UPDATE_PREMISE_TABLES（cfg(test) の mod）と src/firestore.rs:1448 の FIRESTORE_EMULATOR_HOST（mod tests の中）。除いた名は UPDATE_PREMISE_TABLES の 1 つ（FIRESTORE_EMULATOR_HOST は本体の読み口が在るので行に残した）。tests/ には読み口が無い。",
-  "std::env::var を包む helper が 2 つ在る: require_env(name)（src/gcp.rs:639、呼び口は ORIGIN の src/gcp.rs:732 だけ）と secret_hash_from_manager_verified(name)（src/gcp.rs:659、呼び口は CIBA_RP_SECRET の src/gcp.rs:735 だけ）。名は呼び口で決まるので行に起こし、UR には入れていない。",
-  "FAPI1_X・FAPI1_Y・FAPI1_KID・FAPI2_X・FAPI2_Y・FAPI2_KID は format!(\"{prefix}_X\") などで名を組む（src/main.rs:229-231）が、prefix は src/main.rs:68 の定数の配列で 2 つに決まるので、6 行に起こした。決まり 13 を字どおりに読んで UR に回すなら、この 6 行と入れ替えになる。",
+  "std::env::var を包む helper が 2 つ在る: require_env(name)（src/gcp.rs:644、呼び口は ORIGIN の src/gcp.rs:737 だけ）と secret_hash_from_manager_verified(name)（src/gcp.rs:664、呼び口は CIBA_RP_SECRET の src/gcp.rs:740 だけ）。名は呼び口で決まるので行に起こし、UR には入れていない。",
+  "FAPI1_X・FAPI1_Y・FAPI1_KID・FAPI2_X・FAPI2_Y・FAPI2_KID は format!(\"{prefix}_X\") などで名を組む（src/main.rs:237-239）が、prefix は src/main.rs:68 の定数の配列で 2 つに決まるので、6 行に起こした。決まり 13 を字どおりに読んで UR に回すなら、この 6 行と入れ替えになる。",
   "RUST_LOG は repo のコードに名が出ない。tracing_subscriber の EnvFilter::try_from_default_env（src/main.rs:15）が読む名を、外の crate の既定から推したので見込みにした。",
   "LEGACY_HOSTS は①入口にしたが、全部の道の手前の門（src/web/mod.rs:500-503 で app 全体に層を置き、src/web/mod.rs:579 で Host だけを見て 308）なので、GPID・GATE には結ばず n=0 にした。AASA（A-063#1）だけは転送しない。",
-  "gcp の feature で build した binary で K_SERVICE と FIRESTORE_EMULATOR_HOST がどちらも無いと、文書の保存先（Provider の docs）が None になり、保存先を要る多くの道が 503（no firestore）を返す（例: src/web/register.rs:534）。gcp 無しの binary は、SQLITE_PATH があればその SQLite の file に、無ければメモリに保存先を置く（src/main.rs:92-105）。本番の Cloud Run では K_SERVICE が常に在るので、道の門ではなく④土台・③つなぎ先とし、子の行には結ばなかった。",
+  "gcp の feature で build した binary で K_SERVICE と FIRESTORE_EMULATOR_HOST がどちらも無いと、文書の保存先（Provider の docs）が None になり、保存先を要る多くの道が 503（no firestore）を返す（例: src/web/register.rs:534）。gcp 無しの binary は、SQLITE_PATH があればその SQLite の file に、無ければメモリに保存先を置く（src/main.rs:100-113）。本番の Cloud Run では K_SERVICE が常に在るので、道の門ではなく④土台・③つなぎ先とし、子の行には結ばなかった。",
   "FAPI*_X/Y/KID は、揃えば静的な client を足す（その client の要求が通る）という意味で入口にも読めるが、道の判定ではなく client の登録（データ）を変えるものなので③つなぎ先（外部の認定スイートの鍵）にした。",
-  "FIDO_ORIGIN・FIDO_RP_ID・FIDO_RP_NAME は FidoState::from_env（src/web/mod.rs:298）でだけ読み、それは FIDO_CONFORMANCE_ENABLED が有効なときだけ呼ばれる。FIDO の Firestore の project は本体と同じ resolve_project（src/gcp.rs:357）で決める（src/fido/mod.rs:77-79）。",
+  "FIDO_ORIGIN・FIDO_RP_ID・FIDO_RP_NAME は FidoState::from_env（src/web/mod.rs:298）でだけ読み、それは FIDO_CONFORMANCE_ENABLED が有効なときだけ呼ばれる。FIDO の Firestore の project は本体と同じ resolve_project（src/gcp.rs:362）で決める（src/fido/mod.rs:77-79）。",
   "同じ名を複数の場所で読む設定は、reader に \"; \" でつないで全部書いた（BASE_PATH・ORIGIN・PORT・K_SERVICE・FIRESTORE_EMULATOR_HOST）。台本が reader を 1 つの file:行 と決めているなら、先頭の 1 つが主な読み口。",
   "CIBA_RP_SECRET と KMS の 2 つの OV の片方は Secret Manager で、決まり 3 の置き場（環境・設定 file・DB）に無い。台の数（Cloud Run の max-instances など）は repo に指定が無く、配備の形には「固定せず」と書いた。",
-  "ORIGIN は本体（src/main.rs:44）では既定へ落ちるが、管理コマンド migrate-static-clients --apply（src/gcp.rs:732）では未設定や空で止まる。同じ名で既定が 2 通りある。",
+  "ORIGIN は本体（src/main.rs:44）では既定へ落ちるが、管理コマンド migrate-static-clients --apply（src/gcp.rs:737）では未設定や空で止まる。同じ名で既定が 2 通りある。",
   "APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID は 4 つ揃って 1 つの働きをする。道を通すか断るかを変えるのは AASA（A-063#1）だけなので、4 つとも①入口として A-063#1 に結んだ。登録の画面のアプリへの誘導は画面の部品の出し入れで、道は開いたまま。",
-  "MAIL_FROM と APP_* に互換の既定は無い（25b90e2 で消した）。MAIL_FROM が無ければメールはログへ出し（src/gcp.rs:86-94）、APP_* が揃わなければアプリへの誘導と applinks にアプリを載せない。",
+  "MAIL_FROM と APP_* に互換の既定は無い（25b90e2 で消した）。MAIL_FROM が無ければメールはログへ出し（src/gcp.rs:81-89）、APP_* が揃わなければアプリへの誘導と applinks にアプリを載せない。",
   "PASSKEY_APPLE_APP_IDS は AASA の webcredentials だけに効き、1 つでも在れば APP_* の 4 つが揃わなくても AASA を返すので、①入口として A-063#1 に結んだ。EDGE_PROXY_SECRET は全部の道の手前の層（src/web/mod.rs:286）で、変えるのは速さの制限の鍵にする IP だけなので②結果とし、子の行には結ばなかった。CIBA_RP_SECRET や FAPI の鍵（③つなぎ先）と違い、外の相手を呼ぶ・登録する鍵ではなく、本体の速さの制限の鍵を替えるので core とした。前に置く Worker は外部システムに無い。SQLITE_PATH は gcp 無しの binary の保存先なので③つなぎ先とし、外部システムには足していない（file は本体の手元に在る）。"
  ]
 }

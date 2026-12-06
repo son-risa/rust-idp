@@ -22,7 +22,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "署名の呼び出しが誤りを返すと kms_sign_failed を記録し、token の口は server_error（500）で断る（src/kms.rs:224-229, src/grants.rs）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:153-156）。"
+    "what": "署名の呼び出しが誤りを返すと kms_sign_failed を記録し、token の口は server_error（500）で断る（src/kms.rs:224-229, src/grants.rs）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:160-162）。"
    },
    "exits": [
     {
@@ -35,7 +35,7 @@
     }
    ],
    "outside": [],
-   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:34-65, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:306-318）。配線は K_SERVICE の時だけ（src/gcp.rs:25-27, 108, 114）。"
+   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:29-60, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:306-318）。配線は K_SERVICE の時だけ（src/gcp.rs:25-27, 104, 109）。"
   },
   {
    "id": "X-02",
@@ -61,7 +61,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "起動時に正規の署名鍵を KMS からも Secret Manager からも読めなければ起動を止める（src/gcp.rs:27-33, 131-135）。秘密が無い・権限が無い（404・403）は「無い」として扱う（src/firestore.rs:770-774）。"
+    "what": "起動時に正規の署名鍵を KMS からも Secret Manager からも読めなければ起動を止める（src/gcp.rs:27, 136-140; src/main.rs:85-91）。秘密が無い・権限が無い（404・403）は「無い」として扱う（src/firestore.rs:770-774）。"
    },
    "exits": [
     {
@@ -70,7 +70,7 @@
     }
    ],
    "outside": [],
-   "note": "表の操作からは呼ばない。呼ぶのは起動時の配線（src/gcp.rs:167）と、本体の binary の管理者用の副命令（src/gcp.rs:659-663）だけ。秘密の名は oidc-signing-key-es256・oidc-signing-key-rs256・CIBA_RP_SECRET でコードに固定。副命令は同名の環境変数 CIBA_RP_SECRET が在れば値の一致を確かめる（src/gcp.rs:674-681）。"
+   "note": "表の操作からは呼ばない。呼ぶのは起動時の配線（src/gcp.rs:172）と、本体の binary の管理者用の副命令（src/gcp.rs:664-668）だけ。秘密の名は oidc-signing-key-es256・oidc-signing-key-rs256・CIBA_RP_SECRET でコードに固定。副命令は同名の環境変数 CIBA_RP_SECRET が在れば値の一致を確かめる（src/gcp.rs:679-686）。"
   },
   {
    "id": "X-03",
@@ -139,7 +139,7 @@
      "at": "scripts/demo-dpop-mandate.mjs:241-250"
     }
    ],
-   "note": "横断に近い（表の 66 の操作のうち 60 が通る）。通らないのは A-001・A-002・A-060・A-061・A-063・A-066。FIRESTORE_EMULATOR_HOST が在ればエミュレータへ向き、認証は無い（src/firestore.rs:302-304, 344-349）。FIDO の適合試験の道は FidoState が別の Firestore の接続を作る（src/fido/mod.rs:76-80。project は本体と同じ）。gcp の feature 無しで build した binary は、同じ集まりを SQLITE_PATH があれば SQLite の file に、無ければメモリ（MemoryDocumentStore、src/document_store.rs:102）に置き、Firestore へは出ない（src/main.rs:92-105）。本体の binary の管理者用の副命令（mint・grant-admin など、src/gcp.rs:196-214）も同じ出口を通るが、表の操作ではない。集まりごとの中身はデータモデルの一覧に任せる。"
+   "note": "横断に近い（表の 66 の操作のうち 60 が通る）。通らないのは A-001・A-002・A-060・A-061・A-063・A-066。FIRESTORE_EMULATOR_HOST が在ればエミュレータへ向き、認証は無い（src/firestore.rs:302-304, 344-349）。FIDO の適合試験の道は FidoState が別の Firestore の接続を作る（src/fido/mod.rs:76-80。project は本体と同じ）。gcp の feature 無しで build した binary は、同じ集まりを SQLITE_PATH があれば SQLite の file に、無ければメモリ（MemoryDocumentStore、src/document_store.rs:102）に置き、Firestore へは出ない（src/main.rs:100-113）。本体の binary の管理者用の副命令（mint・grant-admin など、src/gcp.rs:201-219）も同じ出口を通るが、表の操作ではない。集まりごとの中身はデータモデルの一覧に任せる。"
   },
   {
    "id": "X-04",
@@ -237,7 +237,7 @@
     }
    ],
    "outside": [],
-   "note": "配線は K_SERVICE か FIRESTORE_EMULATOR_HOST の時で、かつ RESEND_API_KEY が在る時（src/gcp.rs:84-95）。差出人は MAIL_FROM で決め（src/gcp.rs:86）、MAIL_FROM が無ければ Resend を使わずメールをログに出す（src/gcp.rs:91-93）。招待（A-039）はリンクを応答で返すだけでメールは送らない。"
+   "note": "配線は K_SERVICE か FIRESTORE_EMULATOR_HOST の時で、かつ RESEND_API_KEY が在る時（src/gcp.rs:79-90）。差出人は MAIL_FROM で決め（src/gcp.rs:81）、MAIL_FROM が無ければ Resend を使わずメールをログに出す（src/gcp.rs:86-88）。招待（A-039）はリンクを応答で返すだけでメールは送らない。"
   },
   {
    "id": "X-07",
@@ -330,7 +330,7 @@
    "exits": [
     {
      "entry": "0.0.0.0:{PORT} で待ち受ける（受け口。外へ出る出口ではない）",
-     "at": "src/main.rs:108-115"
+     "at": "src/main.rs:116-123"
     },
     {
      "entry": "K_SERVICE が在れば記録を JSON で標準出力へ出す",
@@ -380,7 +380,7 @@
    "system_name": "Cloud KMS（署名鍵）",
    "object": "署名鍵の版の公開鍵",
    "verb": "取得",
-   "tool": "src/kms.rs:39（KmsSigner::new）← src/gcp.rs:145, 147（起動時の配線）",
+   "tool": "src/kms.rs:39（KmsSigner::new）← src/gcp.rs:150, 152（起動時の配線）",
    "gate": "起動時、K_SERVICE かつ KMS_ES256_KEY・KMS_RS256_KEY が在る時。表の操作からは呼ばない",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に公開鍵を読む役（cloudkms.publicKeyViewer 相当）が要る見込み",
    "destination": "プロセスのメモリに JWK と kid として持ち、/jwks（A-002）で誰にでも返す",
@@ -394,7 +394,7 @@
    "system_name": "Secret Manager",
    "object": "署名鍵の秘密（oidc-signing-key-es256・oidc-signing-key-rs256）の最新版",
    "verb": "取得",
-   "tool": "src/firestore.rs:757（access_secret）← src/gcp.rs:167（起動時の配線）",
+   "tool": "src/firestore.rs:757（access_secret）← src/gcp.rs:172（起動時の配線）",
    "gate": "起動時、K_SERVICE で KMS の鍵の設定が無いか KMS の初期化に失敗した時。表の操作からは呼ばない",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に秘密を読む役（secretmanager.secretAccessor 相当）が要る見込み",
    "destination": "署名鍵としてプロセスのメモリに持つ（保存先には書かない）",
@@ -407,7 +407,7 @@
    "system_name": "Secret Manager",
    "object": "client の秘密（CIBA_RP_SECRET）の最新版",
    "verb": "取得",
-   "tool": "src/gcp.rs:659-663（secret_hash_from_manager_verified）← 副命令 migrate-static-clients --apply（src/gcp.rs:715-735）",
+   "tool": "src/gcp.rs:664-668（secret_hash_from_manager_verified）← 副命令 migrate-static-clients --apply（src/gcp.rs:720-740）",
    "gate": "本体の binary の管理者用の副命令で、--apply を付けた時だけ。HTTP の操作ではない",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に秘密を読む役が要る見込み",
    "destination": "hash にして Firestore の clients に書く（配備の全体）。生の値は残さない",
@@ -1805,7 +1805,7 @@
     "why": "PAR の urn でない request_uri は取りに行かずに断るので、出口は無い。"
    },
    {
-    "at": "src/gcp.rs:196-214",
+    "at": "src/gcp.rs:201-219",
     "entry": "運用の道具（CLI）の副命令",
     "why": "本体の binary の管理者用の副命令は X-03・X-02・X-04 と同じ出口を通る。表では、操作の運用の道具（CLI）の子の行（A-041・A-042・A-045・A-046・A-054・A-057）と、CLI だけの操作 A-067・A-068 に当たる。A-067・A-068 は parents に結んだ"
    }
@@ -1862,7 +1862,7 @@
   "見込みにした行は、呼び手の道を辿り切っていないもの（issue_code・find_account・record_use・アカウントの取得など）と、DPoP・client_assertion の印のように条件次第で通るもの。外部側の IAM の役の名は external_gate の文の中で「見込み」と書いたが、行の certainty は本体の側の鎖で付けた。",
   "黙って落ちる所: FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:92-109, src/web/recover.rs:426-427）、監査の記録の書き込みの失敗（src/audit_log.rs:45）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
   "Firestore を通らない操作は A-001・A-002・A-060・A-061・A-063 で、どの外部にも結ばない（unlinked_parents）。A-066 は X-08 だけに結ぶ。",
-  "MAIL_FROM や APP_* が無いときに落とす互換の差出人とアプリの値は、25b90e2 でコードから消えた。MAIL_FROM が無ければメールはログへ出る（src/gcp.rs:86-94）。",
+  "MAIL_FROM や APP_* が無いときに落とす互換の差出人とアプリの値は、25b90e2 でコードから消えた。MAIL_FROM が無ければメールはログへ出る（src/gcp.rs:81-89）。",
   "sector_identifier_uri はコードに無い（pairwise の sub を取りに行く出口は無い）。素の request_uri も取りに行かない。"
  ]
 }

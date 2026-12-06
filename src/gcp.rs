@@ -16,21 +16,16 @@ use crate::{
 /// 有効化する。KMS・Secret Manager は実 GCP 前提なので K_SERVICE 限定のまま
 /// （ローカルは Provider::new の既定 ephemeral 鍵で動かす）。Resend は RESEND_API_KEY と
 /// MAIL_FROM が両方あれば使い、無ければ LogMailer。
-/// どちらも無ければ何も足さずに返す。
-pub async fn configure_from_env(mut provider: Provider) -> Provider {
+/// どちらも無ければ何も足さずに返す。本番で正規の署名鍵を読めなければ Err（呼ぶ側が起動を止める）。
+pub async fn configure_from_env(mut provider: Provider) -> Result<Provider, String> {
     let use_firestore =
         std::env::var("K_SERVICE").is_ok() || std::env::var("FIRESTORE_EMULATOR_HOST").is_ok();
     if use_firestore {
         let fs = std::sync::Arc::new(firestore::Firestore::new(resolve_project()));
         if std::env::var("K_SERVICE").is_ok() {
             // 本番では正規の署名鍵を読めなければ起動を止める（起動ごとの一時鍵での縮退運用を禁止）。
-            match production_signers(&fs).await {
-                Ok((es256, rs256)) => provider = provider.with_signer(es256).add_signer(rs256),
-                Err(e) => {
-                    tracing::error!("FATAL: {e}");
-                    std::process::exit(1);
-                }
-            }
+            let (es256, rs256) = production_signers(&fs).await?;
+            provider = provider.with_signer(es256).add_signer(rs256);
             // 鍵の入れ替えの前後に、署名には使わず jwks と ID Token の確かめにだけ載せる版
             // （カンマ区切りの cryptoKeyVersion の道）。読めなかった版は記録して飛ばし、起動は続ける:
             // 最小 0 台で起動のたびに KMS を読むので、止めると KMS の不調で全台が立たなくなる。
@@ -94,7 +89,7 @@ pub async fn configure_from_env(mut provider: Provider) -> Provider {
             }
         }
     }
-    provider
+    Ok(provider)
 }
 
 type Signer = std::sync::Arc<dyn jws::JwsSigner>;
@@ -103,18 +98,28 @@ type Signer = std::sync::Arc<dyn jws::JwsSigner>;
 async fn production_signers(
     fs: &std::sync::Arc<firestore::Firestore>,
 ) -> Result<(Signer, Signer), String> {
-    let es256 = production_signing_key(
-        "ES256",
-        kms_signer(fs, "KMS_ES256_KEY", false),
-        secret_manager_signer(fs, "oidc-signing-key-es256", false),
+    both_signing_keys(
+        production_signing_key(
+            "ES256",
+            kms_signer(fs, "KMS_ES256_KEY", false),
+            secret_manager_signer(fs, "oidc-signing-key-es256", false),
+        ),
+        production_signing_key(
+            "RS256",
+            kms_signer(fs, "KMS_RS256_KEY", true),
+            secret_manager_signer(fs, "oidc-signing-key-rs256", true),
+        ),
     )
-    .await?;
-    let rs256 = production_signing_key(
-        "RS256",
-        kms_signer(fs, "KMS_RS256_KEY", true),
-        secret_manager_signer(fs, "oidc-signing-key-rs256", true),
-    )
-    .await?;
+    .await
+}
+
+/// ES256・RS256 の両方が読めたときだけ Ok。ES256 が読めなければ RS256 は読まない。
+async fn both_signing_keys(
+    es256: impl std::future::Future<Output = Result<Signer, String>>,
+    rs256: impl std::future::Future<Output = Result<Signer, String>>,
+) -> Result<(Signer, Signer), String> {
+    let es256 = es256.await?;
+    let rs256 = rs256.await?;
     Ok((es256, rs256))
 }
 
@@ -849,5 +854,14 @@ mod production_signing_key_tests {
             .await
             .unwrap();
         assert_eq!(got.public_jwk()["kid"], kid);
+    }
+
+    #[tokio::test]
+    async fn an_unreadable_rs256_key_stops_the_server_even_when_es256_is_read() {
+        let r = both_signing_keys(async { Ok(some_key()) }, async {
+            Err("no production RS256 signing key available".to_string())
+        })
+        .await;
+        assert!(r.is_err());
     }
 }
