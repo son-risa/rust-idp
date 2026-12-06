@@ -404,6 +404,63 @@ pub(crate) mod tests {
         assert!(e.contains("cryptoKeyVersions"), "{e}");
     }
 
+    /// RD-51: KMS の鍵を版 2 に入れ替えた後の jwks で、入れ替えの前（版 1）と後（版 2）の id_token の両方を、
+    /// header の kid で選んだ鍵で確かめられる。kid はその鍵の JWK thumbprint（RFC 7638）。
+    #[tokio::test]
+    async fn id_tokens_from_before_and_after_a_kms_rotation_verify_with_the_published_jwks() {
+        use p256::ecdsa::signature::Verifier;
+        let base = fake_kms(vec![es256_key(), es256_key()]).await;
+        let op = "https://op.example.com";
+        let claims = json!({"iss": op, "sub": "alice", "aud": "rp", "iat": 1, "exp": 2});
+        let v1 = KmsSigner::at(KmsKind::Es256, fs(), KEY, base.clone())
+            .await
+            .unwrap();
+        let before = v1.sign(&claims).await.unwrap();
+
+        let v2 = format!("{KEY}/cryptoKeyVersions/2");
+        let v2 = KmsSigner::at(KmsKind::Es256, fs(), &v2, base.clone())
+            .await
+            .unwrap();
+        let old = verify_only_at(
+            KmsKind::Es256,
+            &fs(),
+            &format!("{KEY}/cryptoKeyVersions/1"),
+            &base,
+        )
+        .await
+        .unwrap();
+        let p = crate::provider::Provider::new(op)
+            .with_signer(Arc::new(v2))
+            .add_verify_only_jwk(old);
+        let after = p.signer_for(None).unwrap().sign(&claims).await.unwrap();
+        let jwks = p.published_jwks();
+
+        for (name, jwt) in [("before", &before), ("after", &after)] {
+            let (input, sig) = jwt.rsplit_once('.').unwrap();
+            let header = input.split('.').next().unwrap();
+            let header: Value =
+                serde_json::from_slice(&crate::es256::b64url_decode(header).unwrap()).unwrap();
+            let jwk = jwks
+                .iter()
+                .find(|k| k["kid"] == header["kid"])
+                .unwrap_or_else(|| panic!("{name}: kid が jwks に無い"));
+            let (x, y) = (jwk["x"].as_str().unwrap(), jwk["y"].as_str().unwrap());
+            let canonical = format!(r#"{{"crv":"P-256","kty":"EC","x":"{x}","y":"{y}"}}"#);
+            assert_eq!(
+                jwk["kid"],
+                b64url(sha2::Sha256::digest(canonical.as_bytes())),
+                "{name}"
+            );
+            let part = |v: &str| crate::es256::b64url_decode(v).unwrap();
+            let vk = crate::es256::verifying_key_from_xy(&part(x), &part(y)).unwrap();
+            let sig = p256::ecdsa::Signature::from_slice(&part(sig)).unwrap();
+            assert!(
+                vk.verify(input.as_bytes(), &sig).is_ok(),
+                "{name}: jwks の鍵で署名を確かめられない"
+            );
+        }
+    }
+
     mod es256 {
         use super::*;
 
