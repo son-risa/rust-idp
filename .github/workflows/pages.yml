@@ -55,10 +55,6 @@ jobs:
       # Fails when docs/routes.md and the requirements data disagree (site/requirements/README.md).
       - name: Check the requirements data
         run: node site/requirements/check.ts
-      # Counts requirement rows, routes and non-functional requirements that nothing covers yet. Never fails;
-      # the counts go to the job summary (site/requirements/README.md).
-      - name: Count the gaps in the requirement links
-        run: node site/requirements/links.ts >> "$GITHUB_STEP_SUMMARY"
       - name: Install Zensical (pinned with hashes)
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
