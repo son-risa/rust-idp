@@ -1733,7 +1733,7 @@
      "auth": "メールの token、passkey",
      "cond": "メールの token と登録の challenge を 1 度ずつ使い、passkey を付けてアカウントを作る",
      "at": [
-      "src/web/register.rs:877-987"
+      "src/web/register.rs:877-1024"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2404,7 +2404,7 @@
      "at": [
       "src/web/register.rs:615-668",
       "src/web/register.rs:592-613",
-      "src/account_admin.rs:83-121"
+      "src/account_admin.rs:83-123"
      ],
      "why": "handler を読んだ",
      "show": [
@@ -4118,7 +4118,7 @@
      "kind": "運用の道具（CLI）",
      "name": "migrate-credentials",
      "at": [
-      "src/gcp.rs:859"
+      "src/gcp.rs:863"
      ],
      "why": "運用者が打つ。passkey の記録を新しい置き場へ移す",
      "doubt": ""

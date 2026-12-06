@@ -4,7 +4,7 @@
 //!
 //! 記録は変更の**前**に [`begin`] で書き、書けなければ呼び手は変更せずに断る（管理画面は 503、
 //! CLI は非 0 で終わる）。変更の結果は [`finish`] で同じ記録の `result` に足す:
-//! `done`（変えた）・`unchanged`（既にその状態で、変えなかった）・`refused`（守りや競合で変えなかった）・
+//! `done`（変えた。凍結は失効をやり直すので、既に凍結済みでも done）・`unchanged`（既にその状態で、変えなかった）・`refused`（守りや競合で変えなかった）・
 //! `failed`（保存先の誤りで変えられなかった、または途中まで変えた。`outcome` に何が済んだかを書く）。
 //! `started` のまま残った記録は、変更の後で結果を書けなかったもので、変わったかどうかは記録からは分からない。
 //! 変更は済んでいるので、[`finish`] が書けなくても操作は断らない。
@@ -190,7 +190,7 @@ mod tests {
     use super::*;
     use crate::firestore::fake_firestore;
 
-    /// record() は at に now()(秒精度)しか使えず、同一テスト内で連続記録すると同一秒に
+    /// begin() は at に now()(秒精度)しか使えず、同一テスト内で連続記録すると同一秒に
     /// なりうるため、順序を厳密に検証したいテストでは at を明示指定して直接書き込む。
     async fn record_at(fs: &dyn DocumentStore, action: &str, target: &str, at: u64) {
         fs.set_doc(

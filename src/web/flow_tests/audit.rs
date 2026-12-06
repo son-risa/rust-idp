@@ -1,4 +1,4 @@
-//! 状態を変える操作（管理画面の POST と、利用者の passkey の追加・削除・復旧）は、監査の記録を 1 件ずつ残す。
+//! 状態を変える操作（管理画面の POST と、利用者の passkey の追加・削除・復旧・登録し直し）は、監査の記録を 1 件ずつ残す。
 //! 記録を書けなければ、その操作を断り、何も変えない。CLI の副命令は `gcp.rs` の試験で確かめる。
 
 use super::*;
@@ -22,9 +22,10 @@ enum Op {
     AddPasskey,
     DeletePasskey,
     RecoverPasskey,
+    ReregisterPasskey,
 }
 
-const OPS: [Op; 14] = [
+const OPS: [Op; 15] = [
     Op::Disable,
     Op::Enable,
     Op::Delete,
@@ -39,6 +40,7 @@ const OPS: [Op; 14] = [
     Op::AddPasskey,
     Op::DeletePasskey,
     Op::RecoverPasskey,
+    Op::ReregisterPasskey,
 ];
 
 struct World {
@@ -47,6 +49,8 @@ struct World {
     admin: String,
     user_email: String,
     user: String,
+    /// 操作の前に張った利用者の session。失効させる操作が断られたら残っているはず。
+    user_sid: String,
     iat_hash: String,
     recovery_token: String,
 }
@@ -82,8 +86,20 @@ async fn world(docs: FailingDocs, op: Op) -> World {
                 .await
                 .unwrap();
         }
+        // 管理者が passkey を全部消した後に、同じメールで登録し直す。
+        Op::ReregisterPasskey => {
+            crate::registration::remove_all_credentials(fs, &user_email)
+                .await
+                .unwrap();
+        }
         _ => {}
     }
+    let user_sid = session_jar(&p, &user, now())
+        .await
+        .get(SID_COOKIE)
+        .unwrap()
+        .value()
+        .to_string();
     crate::dcr_store::save_client(
         fs,
         &Client {
@@ -128,6 +144,7 @@ async fn world(docs: FailingDocs, op: Op) -> World {
         admin,
         user_email,
         user,
+        user_sid,
         iat_hash,
         recovery_token,
     }
@@ -156,8 +173,9 @@ async fn snapshot(w: &World) -> String {
         .map(|i| i.hash)
         .collect();
     iats.sort();
+    let session = w.p.store.get_session(&w.user_sid).await.unwrap().is_some();
     format!(
-        "disabled={:?} passkeys={passkeys} admin={} client={client:?} iats={iats:?} recovery={:?}",
+        "disabled={:?} passkeys={passkeys} session={session} admin={} client={client:?} iats={iats:?} recovery={:?}",
         account.map(|a| a.disabled),
         crate::admin_store::is_admin(fs, &w.user).await.unwrap(),
         crate::registration::peek_recovery(fs, &w.recovery_token)
@@ -292,6 +310,32 @@ async fn run(w: &World, op: Op) -> (Response, (String, &'static str, Option<Stri
                 Err(r) => r,
             };
             (r, by_user("recover_passkey"))
+        }
+        Op::ReregisterPasskey => {
+            let fs: &dyn DocumentStore = &*w.docs;
+            let token = crate::registration::create_email_challenge(fs, &w.user_email)
+                .await
+                .unwrap();
+            let opts_req: register::RegPkOptionsReq =
+                serde_json::from_value(json!({ "token": token })).unwrap();
+            let opts = register::register_passkey_options(State(p.clone()), Json(opts_req)).await;
+            assert_eq!(opts.status(), StatusCode::OK, "登録し直しの options");
+            let challenge = body_json(opts).await["challenge"]
+                .as_str()
+                .unwrap()
+                .to_string();
+            let key = SigningKey::generate();
+            let (att, cdj) =
+                make_reg_ceremony(&key, b"reregistered", &challenge, &p.origin(), &p.rp_id());
+            let req: register::RegVerifyReq = serde_json::from_value(json!({
+                "token": token,
+                "response": { "clientDataJSON": cdj, "attestationObject": att },
+            }))
+            .unwrap();
+            (
+                register::register_passkey_verify(State(p), CookieJar::default(), Json(req)).await,
+                by_user("reregister_passkey"),
+            )
         }
     }
 }

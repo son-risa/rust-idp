@@ -824,9 +824,13 @@ async fn migrate_static_client_on(fs: &dyn DocumentStore, c: &Client) -> Result<
     r
 }
 
-/// 1 つのアカウントの passkey を credentials/ へ写す。
+/// 1 つのアカウントの passkey を credentials/ へ写す。一覧を読んだ後に消えたアカウントは、記録せずに飛ばす。
+/// accountId の確かめは migrate_locked が行う。
 async fn migrate_credentials_on(fs: &dyn DocumentStore, email: &str) -> Result<(), String> {
-    let account_id = resolve_account_id(fs, email).await?;
+    let Some(a) = registration::get_account(fs, email).await? else {
+        return Ok(());
+    };
+    let account_id = a.account_id;
     let rec = cli_begin(
         fs,
         "migrate_credentials",

@@ -99,7 +99,9 @@ pub async fn disable_account(
         &format!("email={email}"),
     )
     .await?;
-    if !already_disabled && let Err(e) = registration::set_disabled(fs, email, true).await {
+    // 既に凍結済みでも書く。読んでから書くまでに戻されていても、記録（done）とアカウントの状態がずれない。
+    // 凍結は失効をやり直すので、既に凍結済みでも done にする（unchanged にはしない）。
+    if let Err(e) = registration::set_disabled(fs, email, true).await {
         audit_log::finish(fs, rec, Outcome::Failed, &format!("disabled=false {e}")).await;
         return Err(e.into());
     }
@@ -251,10 +253,13 @@ pub async fn delete_passkeys(
     let removed = registration::remove_all_credentials(fs, email).await;
     // 1 回目の失効から消すまでの間に、消す passkey でログインした session を閉じる。
     let after = store.revoke_account(&a.account_id, "").await;
-    let result = if removed.is_ok() && counts.complete() && after.complete() {
-        Outcome::Done
-    } else {
+    let result = if !(removed.is_ok() && counts.complete() && after.complete()) {
         Outcome::Failed
+    } else if matches!(removed, Ok(None)) {
+        // 消す途中でアカウントが消えていた。
+        Outcome::Unchanged
+    } else {
+        Outcome::Done
     };
     audit_log::finish(
         fs,
@@ -263,7 +268,8 @@ pub async fn delete_passkeys(
         &format!(
             "passkeys={} {} after_removal: {}",
             match &removed {
-                Ok(n) => format!("{}", n.unwrap_or(0)),
+                Ok(Some(n)) => format!("{n}"),
+                Ok(None) => "not_found".to_string(),
                 Err(e) => format!("failed({e})"),
             },
             counts_detail(&counts),
