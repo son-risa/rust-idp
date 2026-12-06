@@ -1776,3 +1776,39 @@ mod legacy_host_tests {
         assert_eq!(r.status(), StatusCode::OK);
     }
 }
+
+#[cfg(test)]
+mod base_path_redirect_tests {
+    use super::*;
+    use tower::ServiceExt;
+
+    async fn get(path: &str) -> Response {
+        let app = router_with_legacy_hosts(
+            Provider::new("https://idp.example/oidc".to_string()).with_base_path("/oidc"),
+            "",
+        );
+        app.oneshot(
+            axum::http::Request::get(path)
+                .body(axum::body::Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap()
+    }
+
+    fn assert_goes_to_the_base_path(r: &Response) {
+        assert_eq!(r.status(), StatusCode::TEMPORARY_REDIRECT);
+        assert_eq!(r.headers().get(header::LOCATION).unwrap(), "/oidc");
+    }
+
+    #[tokio::test]
+    async fn the_host_root_goes_to_the_base_path() {
+        assert_goes_to_the_base_path(&get("/").await);
+    }
+
+    /// nest の下では `/oidc/` がどの経路にも当たらないので、別に送る。
+    #[tokio::test]
+    async fn the_base_path_with_a_trailing_slash_goes_to_the_base_path() {
+        assert_goes_to_the_base_path(&get("/oidc/").await);
+    }
+}
