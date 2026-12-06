@@ -2784,6 +2784,7 @@ async fn an_email_link_asks_before_switching_a_signed_in_browser_to_another_acco
 mod audit;
 #[cfg(feature = "gcp")]
 mod firestore_ops;
+mod mail;
 mod two_instances;
 
 /// session を一時に読めなかったら、確かめの画面を飛ばして RP へ戻しはしない（無いものと扱わない）。

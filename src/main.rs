@@ -97,18 +97,17 @@ async fn main() {
     if std::env::var("FIRESTORE_EMULATOR_HOST").is_ok() {
         tracing::warn!("FIRESTORE_EMULATOR_HOST is ignored: built without the gcp feature");
     }
-    // gcp 無しでは、SQLITE_PATH があれば利用者・passkey・セッションとトークン・CIBA をその SQLite の file に置く。
-    // 無ければメモリに置く（process を止めると消える）。
     #[cfg(not(feature = "gcp"))]
-    let provider = match std::env::var_os("SQLITE_PATH") {
-        Some(path) => with_sqlite(provider, std::path::Path::new(&path)),
-        None => {
-            let docs = std::sync::Arc::new(rust_idp::MemoryDocumentStore::default());
-            provider
-                .with_document_store(docs.clone())
-                .with_store(std::sync::Arc::new(rust_idp::MemoryStore::with_documents(
-                    docs,
-                )))
+    let provider = match with_storage(
+        provider,
+        std::env::var_os("SQLITE_PATH")
+            .as_deref()
+            .map(std::path::Path::new),
+    ) {
+        Ok(provider) => provider,
+        Err(e) => {
+            tracing::error!("FATAL: {e}");
+            std::process::exit(1);
         }
     };
     let app = rust_idp::router(provider);
@@ -148,25 +147,41 @@ async fn main() {
     }
 }
 
-#[cfg(all(not(feature = "gcp"), feature = "sqlite"))]
-fn with_sqlite(provider: Provider, path: &std::path::Path) -> Provider {
-    match rust_idp::sqlite::configure(provider, path) {
-        Ok(p) => {
-            tracing::info!("storage: SQLite file {}", path.display());
-            p
-        }
-        Err(e) => {
-            tracing::error!("FATAL: cannot open SQLITE_PATH {}: {e}", path.display());
-            std::process::exit(1);
-        }
+/// gcp 無しでは、SQLITE_PATH があれば利用者・passkey・セッションとトークン・CIBA をその SQLite の file に置く。
+/// 無ければメモリに置く（process を止めると消える）。file を指したのに開けなければ、メモリで動かず Err。
+#[cfg(not(feature = "gcp"))]
+fn with_storage(
+    provider: Provider,
+    sqlite_path: Option<&std::path::Path>,
+) -> Result<Provider, String> {
+    match sqlite_path {
+        Some(path) => with_sqlite(provider, path),
+        None => Ok(in_memory(provider)),
     }
+}
+
+#[cfg(not(feature = "gcp"))]
+fn in_memory(provider: Provider) -> Provider {
+    let docs = std::sync::Arc::new(rust_idp::MemoryDocumentStore::default());
+    provider
+        .with_document_store(docs.clone())
+        .with_store(std::sync::Arc::new(rust_idp::MemoryStore::with_documents(
+            docs,
+        )))
+}
+
+#[cfg(all(not(feature = "gcp"), feature = "sqlite"))]
+fn with_sqlite(provider: Provider, path: &std::path::Path) -> Result<Provider, String> {
+    let p = rust_idp::sqlite::configure(provider, path)
+        .map_err(|e| format!("cannot open SQLITE_PATH {}: {e}", path.display()))?;
+    tracing::info!("storage: SQLite file {}", path.display());
+    Ok(p)
 }
 
 /// 保存先を指したのにメモリで動くと、止めたときに利用者が消える。起動しない。
 #[cfg(all(not(feature = "gcp"), not(feature = "sqlite")))]
-fn with_sqlite(_provider: Provider, _path: &std::path::Path) -> Provider {
-    tracing::error!("FATAL: SQLITE_PATH is set, but built without the sqlite feature");
-    std::process::exit(1);
+fn with_sqlite(_provider: Provider, _path: &std::path::Path) -> Result<Provider, String> {
+    Err("SQLITE_PATH is set, but built without the sqlite feature".into())
 }
 
 /// カンマ区切りの client_id の一覧。未設定なら空。
@@ -336,5 +351,51 @@ mod tests {
         ] {
             assert!(!is_apple_app_id(bad), "{bad}");
         }
+    }
+}
+
+/// 保存先の file を指したのに使えないときは、メモリで動かずに起動を止める（main が Err で exit する）。
+#[cfg(all(test, not(feature = "gcp")))]
+mod storage_tests {
+    use super::{Provider, with_storage};
+
+    fn provider() -> Provider {
+        Provider::new("http://localhost:8099".to_string())
+    }
+
+    #[test]
+    fn without_a_storage_file_the_server_runs_in_memory() {
+        assert!(with_storage(provider(), None).is_ok());
+    }
+
+    #[cfg(feature = "sqlite")]
+    #[test]
+    fn an_unopenable_storage_file_stops_the_server() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("missing").join("idp.db");
+        assert!(
+            with_storage(provider(), Some(&path)).is_err(),
+            "開けない file を指したのにメモリで動いた"
+        );
+    }
+
+    #[cfg(feature = "sqlite")]
+    #[test]
+    fn a_storage_file_that_opens_is_used() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("idp.db");
+        assert!(with_storage(provider(), Some(&path)).is_ok());
+        assert!(path.exists());
+    }
+
+    #[cfg(not(feature = "sqlite"))]
+    #[test]
+    fn a_storage_file_without_the_sqlite_feature_stops_the_server() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("idp.db");
+        assert!(
+            with_storage(provider(), Some(&path)).is_err(),
+            "sqlite 無しの binary で file を指したのにメモリで動いた"
+        );
     }
 }
