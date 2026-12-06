@@ -21,8 +21,8 @@
     "env:K_SERVICE"
    ],
    "fail": {
-    "look": "黙って落ちる",
-    "what": "署名の呼び出しが誤りを返すと、記録だけ残して署名の欄が空の ID token を発行する（受け手の検証で落ちる）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:36-39）。握りつぶす所: src/kms.rs:224-230"
+    "look": "断",
+    "what": "署名の呼び出しが誤りを返すと kms_sign_failed を記録し、token の口は server_error（500）で断る（src/kms.rs:224-229, src/grants.rs）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:36-39）。"
    },
    "exits": [
     {
@@ -1860,7 +1860,7 @@
   "Secret Manager（X-02）と KMS の公開鍵の取得は起動時と管理者の副命令だけで、表の操作から呼ばないので parents・a_ops が空。",
   "メタデータサーバ（X-04）は token を持ち回すので毎回は呼ばないが、Firestore・KMS・FCM の前に必ず通るので parents と OPEXT が X-03 と同じになるよう a_ops を結んだ。",
   "見込みにした行は、呼び手の道を辿り切っていないもの（issue_code・find_account・record_use・アカウントの取得など）と、DPoP・client_assertion の印のように条件次第で通るもの。外部側の IAM の役の名は external_gate の文の中で「見込み」と書いたが、行の certainty は本体の側の鎖で付けた。",
-  "黙って落ちる所: KMS の署名の失敗は空の署名の ID token（src/kms.rs:224-231）、FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:92-109, src/web/recover.rs:426-427）、監査の記録の書き込みの失敗（src/audit_log.rs:45）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
+  "黙って落ちる所: FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:92-109, src/web/recover.rs:426-427）、監査の記録の書き込みの失敗（src/audit_log.rs:45）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
   "Firestore を通らない操作は A-001・A-002・A-060・A-061・A-063 で、どの外部にも結ばない（unlinked_parents）。A-066 は X-08 だけに結ぶ。",
   "MAIL_FROM や APP_* が無いときに落とす互換の差出人とアプリの値は、25b90e2 でコードから消えた。MAIL_FROM が無ければメールはログへ出る（src/gcp.rs:179-187）。",
   "sector_identifier_uri はコードに無い（pairwise の sub を取りに行く出口は無い）。素の request_uri も取りに行かない。"

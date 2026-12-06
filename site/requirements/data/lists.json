@@ -5990,8 +5990,8 @@
     "A-009"
    ],
    "fail": {
-    "look": "黙って落ちる",
-    "what": "署名の呼び出しが誤りを返すと、記録だけ残して署名の欄が空の ID token を発行する（受け手の検証で落ちる）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:36-39）。握りつぶす所: src/kms.rs:224-230"
+    "look": "断",
+    "what": "署名の呼び出しが誤りを返すと kms_sign_failed を記録し、token の口は server_error（500）で断る（src/kms.rs:224-229, src/grants.rs）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:36-39）。"
    },
    "exits": [
     {

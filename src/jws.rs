@@ -18,7 +18,8 @@ pub fn b64url(bytes: impl AsRef<[u8]>) -> String {
 pub trait JwsSigner: Send + Sync {
     fn alg(&self) -> &str;
     /// claims を JWS Compact Serialization (header.payload.signature) で署名する。
-    async fn sign(&self, claims: &serde_json::Value) -> String;
+    /// 署名できなければ Err を返す（呼ぶ側は token を出さずに断る）。
+    async fn sign(&self, claims: &serde_json::Value) -> Result<String, String>;
     /// /jwks で公開する 1 鍵分の JWK。
     fn public_jwk(&self) -> serde_json::Value;
 }
@@ -66,14 +67,14 @@ impl JwsSigner for Es256Signer {
     fn alg(&self) -> &str {
         "ES256"
     }
-    async fn sign(&self, claims: &serde_json::Value) -> String {
+    async fn sign(&self, claims: &serde_json::Value) -> Result<String, String> {
         let header = serde_json::json!({ "alg": "ES256", "typ": "JWT", "kid": self.kid });
         let header_b64 = b64url(header.to_string());
         let payload_b64 = b64url(claims.to_string());
         let signing_input = format!("{header_b64}.{payload_b64}");
         let sig: Signature = self.key.sign(signing_input.as_bytes());
         let sig_b64 = b64url(sig.to_bytes());
-        format!("{signing_input}.{sig_b64}")
+        Ok(format!("{signing_input}.{sig_b64}"))
     }
     fn public_jwk(&self) -> serde_json::Value {
         serde_json::json!({
@@ -128,7 +129,7 @@ impl JwsSigner for Rs256Signer {
     fn alg(&self) -> &str {
         "RS256"
     }
-    async fn sign(&self, claims: &serde_json::Value) -> String {
+    async fn sign(&self, claims: &serde_json::Value) -> Result<String, String> {
         use sha2::Digest;
         let header = serde_json::json!({ "alg": "RS256", "typ": "JWT", "kid": self.kid });
         let signing_input = format!(
@@ -140,8 +141,8 @@ impl JwsSigner for Rs256Signer {
         let sig = self
             .key
             .sign(rsa::Pkcs1v15Sign::new::<sha2::Sha256>(), &hashed)
-            .expect("rsa sign");
-        format!("{signing_input}.{}", b64url(sig))
+            .map_err(|e| format!("rsa sign: {e}"))?;
+        Ok(format!("{signing_input}.{}", b64url(sig)))
     }
     fn public_jwk(&self) -> serde_json::Value {
         serde_json::json!({

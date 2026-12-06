@@ -39,8 +39,8 @@ fn has_scope(scope: &str, want: &str) -> bool {
     scope.split_whitespace().any(|s| s == want)
 }
 
-/// access token を保存し、id_token を署名して返す。両 grant で共通。
-/// 登録 alg に対応する署名鍵が無い場合はエラー（黙って既定にフォールバックしない）。
+/// id_token を署名してから access token を保存し、両方を返す。両 grant で共通。
+/// 登録 alg に対応する署名鍵が無い場合や署名できない場合はエラーで、access token を保存しない。
 #[allow(clippy::too_many_arguments)]
 async fn issue_access_and_id(
     p: &Provider,
@@ -56,23 +56,6 @@ async fn issue_access_and_id(
     authorization_details: Option<&str>,
 ) -> Result<(String, String), OAuthError> {
     let access_token = opaque();
-    p.store
-        .save_access_token(AccessToken {
-            token: access_token.clone(),
-            client_id: client_id.to_string(),
-            account_id: account_id.to_string(),
-            scope: scope.to_string(),
-            jkt: dpop_jkt,
-            aud: resource.map(str::to_string),
-            acr: acr.map(str::to_string),
-            auth_time,
-            authorization_details: authorization_details.map(str::to_string),
-            mandate_consumed: false,
-        })
-        .await?;
-    // 監査イベント（Cloud Logging metric/alert 用）。sub は擬似化して平文 PII をログに残さない。
-    tracing::info!(event = "token_issued", client_id = %client_id, sub = %crate::web::pseudonymize_sub(account_id), scope = %scope);
-
     let iat = now();
     let mut claims = serde_json::json!({
         "iss": p.issuer,
@@ -92,7 +75,29 @@ async fn issue_access_and_id(
     if let Some(a) = acr {
         claims["acr"] = serde_json::json!(a);
     }
-    let id_token = p.signer_for(id_token_alg)?.sign(&claims).await;
+    // 署名の誤りの文には KMS の応答（鍵の道など）が入りうるので RP には返さない。中身は kms_sign_failed に残る。
+    let id_token = p
+        .signer_for(id_token_alg)?
+        .sign(&claims)
+        .await
+        .map_err(|_| OAuthError::ServerError("temporarily unavailable".into()))?;
+
+    p.store
+        .save_access_token(AccessToken {
+            token: access_token.clone(),
+            client_id: client_id.to_string(),
+            account_id: account_id.to_string(),
+            scope: scope.to_string(),
+            jkt: dpop_jkt,
+            aud: resource.map(str::to_string),
+            acr: acr.map(str::to_string),
+            auth_time,
+            authorization_details: authorization_details.map(str::to_string),
+            mandate_consumed: false,
+        })
+        .await?;
+    // 監査イベント（Cloud Logging metric/alert 用）。sub は擬似化して平文 PII をログに残さない。
+    tracing::info!(event = "token_issued", client_id = %client_id, sub = %crate::web::pseudonymize_sub(account_id), scope = %scope);
     Ok((access_token, id_token))
 }
 
@@ -848,6 +853,42 @@ mod tests {
         assert_eq!(r.token_type, "Bearer");
         assert!(r.id_token.is_some());
         assert!(r.refresh_token.is_none()); // offline_access 無し
+    }
+
+    /// いつも署名に失敗する鍵（KMS が答えない場合の代わり）。誤りの文に鍵の道を入れる。
+    struct FailingSigner;
+    #[async_trait::async_trait]
+    impl crate::jws::JwsSigner for FailingSigner {
+        fn alg(&self) -> &str {
+            "ES256"
+        }
+        async fn sign(&self, _claims: &serde_json::Value) -> Result<String, String> {
+            Err("kms sign 403 projects/p/locations/global/keyRings/r/cryptoKeys/k".into())
+        }
+        fn public_jwk(&self) -> serde_json::Value {
+            serde_json::json!({})
+        }
+    }
+
+    /// 署名できなければ token の口は server_error で断り、token を返さず、署名の誤りの文も RP に出さない（NF-2）。
+    #[tokio::test]
+    async fn a_signing_failure_refuses_without_tokens_or_the_kms_message() {
+        let p = provider().with_signer(std::sync::Arc::new(FailingSigner));
+        let c = client("rp");
+        p.store.save_code(base_code("C1", "rp")).await.unwrap();
+        let f = form(&[("code", "C1"), ("redirect_uri", "https://rp/cb")]);
+        match AuthorizationCodeGrant.handle(&p, &c, &f, None).await {
+            Err(OAuthError::ServerError(m)) => {
+                assert!(!m.contains("projects/"), "{m}");
+                // 署名の前に access token を保存していれば、ここで 1 件消える。
+                let gone = p.store.revoke_account("user@example.com", "").await;
+                assert_eq!(gone.access_tokens, 0);
+            }
+            other => panic!(
+                "server_error で断っていない: {:?}",
+                other.map(|r| r.token_type)
+            ),
+        }
     }
 
     fn id_token_claims(id_token: &str) -> serde_json::Value {
