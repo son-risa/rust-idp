@@ -636,6 +636,10 @@ pub(crate) const CATALOG: &[(&str, &str)] = &[
         "最後の管理者は剥奪できません",
     ),
     ("Audit log (latest {n})", "監査ログ（直近{n}件）"),
+    (
+        "The change was not made because the audit log could not be written. Please try again later.",
+        "監査ログを書けなかったので、変更していません。しばらくしてからもう一度お試しください。",
+    ),
     ("Auth method", "認証方式"),
     ("(none)", "（なし）"),
     (

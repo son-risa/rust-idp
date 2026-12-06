@@ -1,11 +1,15 @@
-//! 管理操作の監査ログ。auditLog/{auto-id} に追記専用で書く。
-//! grant-admin/revoke-admin/disable-account/enable-account など、個々の管理操作から
-//! 呼ばれる横断的関心事。
+//! 状態を変える操作の監査の記録。auditLog/{auto-id} に書く。
+//! 管理画面と CLI の操作（凍結・戻す・削除・passkey の削除・管理者の付け外し・client と IAT の失効など）と、
+//! 利用者の passkey の追加・削除から呼ばれる。
 //!
-//! 書き込み失敗で本処理自体は失敗させない（fail-open）。呼び出し側の本処理は既に
-//! CAS等で保護された書き込みを完了させた後にここへ来るため、監査ログはそれを追跡する
-//! 副次的な記録であり、これの失敗で本処理をロールバックする理由にはならない
-//! （accountsByUuid 逆引きインデックスの書き込み失敗時と同じ方針。registration.rs 参照）。
+//! 記録は変更の**前**に [`begin`] で書き、書けなければ呼び手は変更せずに断る（管理画面は 503、
+//! CLI は非 0 で終わる）。変更の結果は [`finish`] で同じ記録の `result` に足す:
+//! `done`（変えた）・`unchanged`（既にその状態で、変えなかった）・`refused`（守りや競合で変えなかった）・
+//! `failed`（保存先の誤りで変えられなかった、または途中まで変えた。`outcome` に何が済んだかを書く）。
+//! `started` のまま残った記録は、変更の後で結果を書けなかったもので、変わったかどうかは記録からは分からない。
+//! 変更は済んでいるので、[`finish`] が書けなくても操作は断らない。
+//!
+//! 読むだけで断れるもの（対象が無い・自分自身は凍結しない など）は、変更を試みないので記録しない。
 
 use crate::document_store::DocumentStore;
 use crate::firestore;
@@ -21,29 +25,99 @@ fn now() -> u64 {
         .as_secs()
 }
 
-/// actor: 操作を行った主体（CLI実行なら"cli"。将来の管理UIからならその管理者自身の account_id）。
-/// action: 操作種別（例 "disable_account"）。target: 操作対象の識別子（例 account_id）。
-/// detail: 人間可読の補足情報。
-pub async fn record(fs: &dyn DocumentStore, actor: &str, action: &str, target: &str, detail: &str) {
+/// [`begin`] で書いた記録。変更の結果を [`finish`] に渡す。
+#[must_use = "変更の結果を finish で記録に足す"]
+pub struct Started {
+    id: String,
+    action: String,
+    target: String,
+}
+
+/// 変更の結果。記録の `result` に入る。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    Done,
+    Unchanged,
+    Refused,
+    Failed,
+}
+
+impl Outcome {
+    fn as_str(self) -> &'static str {
+        match self {
+            Outcome::Done => "done",
+            Outcome::Unchanged => "unchanged",
+            Outcome::Refused => "refused",
+            Outcome::Failed => "failed",
+        }
+    }
+}
+
+/// 変更の前に書く。actor は操作した主体（CLI なら "cli"、管理画面と利用者の画面ならその人の account_id、
+/// RP なら "client:{client_id}"）、action は操作の種類（例 "disable_account"）、target は操作の対象の識別子
+/// （例 account_id）、detail は人が読む補足。書けなければ Err を返す。呼び手は変更せずに断る。
+pub async fn begin(
+    fs: &dyn DocumentStore,
+    actor: &str,
+    action: &str,
+    target: &str,
+    detail: &str,
+) -> Result<Started, String> {
     let id = uuid::Uuid::new_v4().to_string();
     let fields = json!({
         "actor": firestore::s(actor),
         "action": firestore::s(action),
         "target": firestore::s(target),
         "detail": firestore::s(detail),
+        "result": firestore::s("started"),
         "at": firestore::ts(&firestore::rfc3339(now())),
     });
     match fs.create_if_absent("auditLog", &id, fields).await {
-        Ok(true) => {}
-        // UUIDv4衝突は実質起こらないが、create_if_absentはOk(false)=「書き込みスキップ」を
-        // 返しうる契約なので、Errだけ見ているとこのケースで監査ログが黙って欠落する。
-        Ok(false) => {
-            tracing::error!(
-                "audit_log: id collision, entry not written action={action} target={target} id={id}"
-            );
-        }
-        Err(e) => tracing::error!("audit_log: write failed action={action} target={target}: {e}"),
+        Ok(true) => Ok(Started {
+            id,
+            action: action.to_string(),
+            target: target.to_string(),
+        }),
+        // UUIDv4 の衝突は実質起こらないが、create_if_absent は Ok(false) を返しうる。書けていないので断る。
+        Ok(false) => Err(format!("audit_log: id collision {id}")),
+        Err(e) => Err(format!("audit_log: {e}")),
     }
+}
+
+/// 変更の結果を記録に足す。変更は済んでいるので、書けなくてもログに出すだけにする（記録は `started` のまま残る）。
+pub async fn finish(fs: &dyn DocumentStore, started: Started, result: Outcome, outcome: &str) {
+    let fields = json!({
+        "result": firestore::s(result.as_str()),
+        "outcome": firestore::s(outcome),
+    });
+    if let Err(e) = fs.update_fields("auditLog", &started.id, fields).await {
+        tracing::error!(
+            "audit_log: result not written action={} target={} id={}: {e}",
+            started.action,
+            started.target,
+            started.id
+        );
+    }
+}
+
+/// 前提条件つきの書き込み（負けたら Ok(false)）の結果を記録に足す。
+pub async fn finish_cas(fs: &dyn DocumentStore, rec: Started, r: &Result<bool, String>) {
+    let (result, outcome) = match r {
+        Ok(true) => (Outcome::Done, ""),
+        Ok(false) => (Outcome::Refused, "conflict"),
+        Err(e) => (Outcome::Failed, e.as_str()),
+    };
+    finish(fs, rec, result, outcome).await;
+}
+
+/// 消す・使い切る操作（無ければ Ok(false)）の結果を記録に足す。
+pub async fn finish_removal(fs: &dyn DocumentStore, rec: Started, r: &Result<bool, String>) {
+    let (result, outcome) = match r {
+        Ok(true) => (Outcome::Done, ""),
+        Ok(false) => (Outcome::Unchanged, "not_found"),
+        Err(e) => (Outcome::Failed, e.as_str()),
+    };
+    finish(fs, rec, result, outcome).await;
 }
 
 pub struct AuditEntry {
@@ -51,7 +125,21 @@ pub struct AuditEntry {
     pub action: String,
     pub target: String,
     pub detail: String,
+    /// 空なら、結果を持たない形の頃の記録。
+    pub result: String,
+    pub outcome: String,
     pub at: u64,
+}
+
+impl AuditEntry {
+    /// 画面の「詳細」の欄に出す文。結果を持つ記録は、補足の後ろに結果を足す。
+    pub fn details_shown(&self) -> String {
+        match (self.result.as_str(), self.outcome.as_str()) {
+            ("", _) => self.detail.clone(),
+            (r, "") => format!("{} [{r}]", self.detail),
+            (r, o) => format!("{} [{r}] {o}", self.detail),
+        }
+    }
 }
 
 fn parse_entry(fields: &serde_json::Value) -> AuditEntry {
@@ -66,6 +154,12 @@ fn parse_entry(fields: &serde_json::Value) -> AuditEntry {
             .unwrap_or("")
             .to_string(),
         detail: firestore::field_str(fields, "detail")
+            .unwrap_or("")
+            .to_string(),
+        result: firestore::field_str(fields, "result")
+            .unwrap_or("")
+            .to_string(),
+        outcome: firestore::field_str(fields, "outcome")
             .unwrap_or("")
             .to_string(),
         at: firestore::field_ts_secs(fields, "at").unwrap_or(0),

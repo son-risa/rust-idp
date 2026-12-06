@@ -653,6 +653,10 @@ pub(super) async fn account_disable(
         Ok(crate::account_admin::DisableOutcome::Disabled(_)) => "disabled",
         Ok(crate::account_admin::DisableOutcome::AlreadyDisabled(_)) => "already_disabled",
         Ok(crate::account_admin::DisableOutcome::NotFound) => "not_found",
+        Err(e @ crate::account_admin::OpError::AuditUnavailable(_)) => {
+            tracing::error!("account_disable: {e}");
+            return (StatusCode::SERVICE_UNAVAILABLE, "error").into_response();
+        }
         Err(e) => {
             tracing::error!("account_disable: {e}");
             return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
