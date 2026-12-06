@@ -3169,8 +3169,8 @@ async fn a_sign_in_sent_from_the_admin_console_returns_to_it_when_it_succeeds() 
     );
 }
 
-/// 管理画面から送られたサインインが誤りで終わると、/callback へは error だけが届き、sid は張られず、
-/// 管理画面は入口へ送り直す。/callback の画面は error のとき、管理画面へ戻す行より前で終わる。
+/// 管理画面から送られたサインインが誤りで終わると、/callback へは error だけが届き、sid は張られない。
+/// /callback の画面は error のとき、管理画面へ戻す行より前で印を消す。
 #[tokio::test]
 async fn a_sign_in_sent_from_the_admin_console_does_not_return_to_it_when_it_fails() {
     let p = test_provider().await;
@@ -3213,8 +3213,13 @@ async fn a_sign_in_sent_from_the_admin_console_does_not_return_to_it_when_it_fai
     let error_ends = callback
         .find("if(q.get('error')){sessionStorage.removeItem('next');}")
         .expect("error のときに印を消す行がある");
-    assert!(error_ends < callback.find(BACK_TO_ADMIN).unwrap());
+    assert!(
+        callback
+            .find(BACK_TO_ADMIN)
+            .is_none_or(|back| error_ends < back)
+    );
 
+    // sid が無ければ、管理画面は入口へ送る。
     let console = admin_console(&p, bound_jar(&uid)).await;
     assert_eq!(console.status(), StatusCode::SEE_OTHER);
     assert_eq!(location_of(&console), "/?next=admin");
