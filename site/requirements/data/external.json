@@ -22,7 +22,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "署名の呼び出しが誤りを返すと kms_sign_failed を記録し、token の口は server_error（500）で断る（src/kms.rs:224-229, src/grants.rs）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:160-162）。"
+    "what": "署名の呼び出しが誤りを返すと kms_sign_failed を記録し、token の口は server_error（500）で断る（src/kms.rs:224-229, src/grants.rs）。HTTP の client に時間の上限が無く、応答が返らなければ待ち続ける。起動時の失敗は Secret Manager の鍵へ寄せる（src/gcp.rs:162-164）。"
    },
    "exits": [
     {
@@ -35,7 +35,7 @@
     }
    ],
    "outside": [],
-   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:29-60, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:306-318）。配線は K_SERVICE の時だけ（src/gcp.rs:25-27, 104, 109）。"
+   "note": "鍵の版は KMS_*_KEY の値で決まり、鍵の道だけなら /cryptoKeyVersions/1、版までの道ならその版（src/kms.rs:109-116）。KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの版までの道）の版は署名に使わず、起動時に公開鍵を取って /jwks（A-002）と id_token_hint の確かめにだけ載せる。読めなかった版は記録して飛ばす（src/gcp.rs:31-62, src/kms.rs:189-205）。/jwks は起動時に取った公開鍵を返すだけで KMS を呼ばない（src/provider.rs:306-318）。配線は K_SERVICE の時だけ（src/gcp.rs:27-29, 106, 111）。"
   },
   {
    "id": "X-02",
@@ -61,7 +61,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "起動時に正規の署名鍵を KMS からも Secret Manager からも読めなければ起動を止める（src/gcp.rs:27, 136-140; src/main.rs:85-91）。秘密が無い・権限が無い（404・403）は「無い」として扱う（src/firestore.rs:770-774）。"
+    "what": "起動時に正規の署名鍵を KMS からも Secret Manager からも読めなければ起動を止める（src/gcp.rs:29, 138-142; src/main.rs:85-91）。秘密が無い・権限が無い（404・403）は「無い」として扱う（src/firestore.rs:770-774）。"
    },
    "exits": [
     {
@@ -70,7 +70,7 @@
     }
    ],
    "outside": [],
-   "note": "表の操作からは呼ばない。呼ぶのは起動時の配線（src/gcp.rs:172）と、本体の binary の管理者用の副命令（src/gcp.rs:664-668）だけ。秘密の名は oidc-signing-key-es256・oidc-signing-key-rs256・CIBA_RP_SECRET でコードに固定。副命令は同名の環境変数 CIBA_RP_SECRET が在れば値の一致を確かめる（src/gcp.rs:679-686）。"
+   "note": "表の操作からは呼ばない。呼ぶのは起動時の配線（src/gcp.rs:174）と、本体の binary の管理者用の副命令（src/gcp.rs:712-716）だけ。秘密の名は oidc-signing-key-es256・oidc-signing-key-rs256・CIBA_RP_SECRET でコードに固定。副命令は同名の環境変数 CIBA_RP_SECRET が在れば値の一致を確かめる（src/gcp.rs:727-734）。"
   },
   {
    "id": "X-03",
@@ -104,7 +104,7 @@
    ],
    "fail": {
     "look": "断",
-    "what": "1 回の要求を 10 秒で切り（src/firestore.rs:159-169）、誤りは呼び手へ返して 500・503・invalid などで断る。監査の記録の書き込みの失敗だけは記録して操作を続ける（src/audit_log.rs:45）。"
+    "what": "1 回の要求を 10 秒で切り（src/firestore.rs:159-169）、誤りは呼び手へ返して 500・503・invalid などで断る。監査の記録は変更の前に書き、書けなければ変更せずに断る（src/audit_log.rs:59-85）。"
    },
    "exits": [
     {
@@ -139,7 +139,7 @@
      "at": "scripts/demo-dpop-mandate.mjs:241-250"
     }
    ],
-   "note": "横断に近い（表の 66 の操作のうち 60 が通る）。通らないのは A-001・A-002・A-060・A-061・A-063・A-066。FIRESTORE_EMULATOR_HOST が在ればエミュレータへ向き、認証は無い（src/firestore.rs:302-304, 344-349）。FIDO の適合試験の道は FidoState が別の Firestore の接続を作る（src/fido/mod.rs:76-80。project は本体と同じ）。gcp の feature 無しで build した binary は、同じ集まりを SQLITE_PATH があれば SQLite の file に、無ければメモリ（MemoryDocumentStore、src/document_store.rs:102）に置き、Firestore へは出ない（src/main.rs:100-113）。本体の binary の管理者用の副命令（mint・grant-admin など、src/gcp.rs:201-219）も同じ出口を通るが、表の操作ではない。集まりごとの中身はデータモデルの一覧に任せる。"
+   "note": "横断に近い（表の 66 の操作のうち 60 が通る）。通らないのは A-001・A-002・A-060・A-061・A-063・A-066。FIRESTORE_EMULATOR_HOST が在ればエミュレータへ向き、認証は無い（src/firestore.rs:302-304, 344-349）。FIDO の適合試験の道は FidoState が別の Firestore の接続を作る（src/fido/mod.rs:76-80。project は本体と同じ）。gcp の feature 無しで build した binary は、同じ集まりを SQLITE_PATH があれば SQLite の file に、無ければメモリ（MemoryDocumentStore、src/document_store.rs:102）に置き、Firestore へは出ない（src/main.rs:100-113）。本体の binary の管理者用の副命令（mint・grant-admin など、src/gcp.rs:203-221）も同じ出口を通るが、表の操作ではない。集まりごとの中身はデータモデルの一覧に任せる。"
   },
   {
    "id": "X-04",
@@ -228,7 +228,7 @@
    ],
    "fail": {
     "look": "黙って落ちる",
-    "what": "送れなくても記録だけ残し、画面には「送った」と返す。RESEND_API_KEY が無いか、Cloud Run の外で MAIL_FROM が無ければ送らずに宛先と URL を記録に出す LogMailer のまま動く（src/provider.rs:122, src/mailer.rs:180-206）。握りつぶす所: src/web/register.rs:92-94, src/web/register.rs:96, src/web/register.rs:107-109, src/web/recover.rs:426-427"
+    "what": "送れなくても記録だけ残し、画面には「送った」と返す。RESEND_API_KEY が無いか、Cloud Run の外で MAIL_FROM が無ければ送らずに宛先と URL を記録に出す LogMailer のまま動く（src/provider.rs:122, src/mailer.rs:180-206）。握りつぶす所: src/web/register.rs:92-94, src/web/register.rs:96, src/web/register.rs:107-109, src/web/recover.rs:452-453"
    },
    "exits": [
     {
@@ -237,7 +237,7 @@
     }
    ],
    "outside": [],
-   "note": "配線は K_SERVICE か FIRESTORE_EMULATOR_HOST の時で、かつ RESEND_API_KEY が在る時（src/gcp.rs:79-90）。差出人は MAIL_FROM で決め（src/gcp.rs:81）、MAIL_FROM が無ければ Resend を使わずメールをログに出す（src/gcp.rs:86-88）。招待（A-039）はリンクを応答で返すだけでメールは送らない。"
+   "note": "配線は K_SERVICE か FIRESTORE_EMULATOR_HOST の時で、かつ RESEND_API_KEY が在る時（src/gcp.rs:81-92）。差出人は MAIL_FROM で決め（src/gcp.rs:83）、MAIL_FROM が無ければ Resend を使わずメールをログに出す（src/gcp.rs:88-90）。招待（A-039）はリンクを応答で返すだけでメールは送らない。"
   },
   {
    "id": "X-07",
@@ -380,7 +380,7 @@
    "system_name": "Cloud KMS（署名鍵）",
    "object": "署名鍵の版の公開鍵",
    "verb": "取得",
-   "tool": "src/kms.rs:39（KmsSigner::new）← src/gcp.rs:150, 152（起動時の配線）",
+   "tool": "src/kms.rs:39（KmsSigner::new）← src/gcp.rs:152, 154（起動時の配線）",
    "gate": "起動時、K_SERVICE かつ KMS_ES256_KEY・KMS_RS256_KEY が在る時。表の操作からは呼ばない",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に公開鍵を読む役（cloudkms.publicKeyViewer 相当）が要る見込み",
    "destination": "プロセスのメモリに JWK と kid として持ち、/jwks（A-002）で誰にでも返す",
@@ -394,7 +394,7 @@
    "system_name": "Secret Manager",
    "object": "署名鍵の秘密（oidc-signing-key-es256・oidc-signing-key-rs256）の最新版",
    "verb": "取得",
-   "tool": "src/firestore.rs:757（access_secret）← src/gcp.rs:172（起動時の配線）",
+   "tool": "src/firestore.rs:757（access_secret）← src/gcp.rs:174（起動時の配線）",
    "gate": "起動時、K_SERVICE で KMS の鍵の設定が無いか KMS の初期化に失敗した時。表の操作からは呼ばない",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に秘密を読む役（secretmanager.secretAccessor 相当）が要る見込み",
    "destination": "署名鍵としてプロセスのメモリに持つ（保存先には書かない）",
@@ -407,7 +407,7 @@
    "system_name": "Secret Manager",
    "object": "client の秘密（CIBA_RP_SECRET）の最新版",
    "verb": "取得",
-   "tool": "src/gcp.rs:664-668（secret_hash_from_manager_verified）← 副命令 migrate-static-clients --apply（src/gcp.rs:720-740）",
+   "tool": "src/gcp.rs:712-716（secret_hash_from_manager_verified）← 副命令 migrate-static-clients --apply（src/gcp.rs:768-788）",
    "gate": "本体の binary の管理者用の副命令で、--apply を付けた時だけ。HTTP の操作ではない",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に秘密を読む役が要る見込み",
    "destination": "hash にして Firestore の clients に書く（配備の全体）。生の値は残さない",
@@ -570,8 +570,8 @@
    "system_name": "Firestore",
    "object": "SSO のセッションの文書（sessions）",
    "verb": "取得",
-   "tool": "src/firestore_store.rs:191（get_session）← src/web/oidc.rs:216, 908, src/web/account.rs:46, src/web/mod.rs:132, 267",
-   "gate": "cookie の sid が在る時。管理画面はこの文書から account_id を引いて管理者かを見る（src/web/admin.rs:6-59）",
+   "tool": "src/firestore_store.rs:191（get_session）← src/web/oidc.rs:216, 908, src/web/account.rs:47, src/web/mod.rs:132, 267",
+   "gate": "cookie の sid が在る時。管理画面はこの文書から account_id を引いて管理者かを見る（src/web/admin.rs:7-60）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
    "a_ops": [
@@ -608,7 +608,7 @@
    "system_name": "Firestore",
    "object": "SSO のセッションの文書（sessions）",
    "verb": "削除",
-   "tool": "src/firestore_store.rs:205（delete_session）← src/web/oidc.rs:937, src/web/account.rs:361, src/web/recover.rs:443, src/web/register.rs:961。src/firestore_store.rs:544（Store::revoke_account）← src/account_admin.rs:74, 151, 198, src/web/account.rs:524, src/web/recover.rs:485",
+   "tool": "src/firestore_store.rs:205（delete_session）← src/web/oidc.rs:937, src/web/account.rs:368, src/web/recover.rs:469, src/web/register.rs:1002。src/firestore_store.rs:544（Store::revoke_account）← src/account_admin.rs:108, 198, 252, src/web/account.rs:555, src/web/recover.rs:519",
    "gate": "ログアウト、別の人でのサインインの前、passkey を消した時と復旧の時の他の端末のセッション、アカウントを止める・消す時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -830,7 +830,7 @@
    "system_name": "Firestore",
    "object": "client の文書（clients）",
    "verb": "取得",
-   "tool": "src/dcr_store.rs:22（load_client）← src/provider.rs:217（resolve_client）← src/client_auth.rs:64, 100, 172, src/web/oidc.rs:114, 845, 869, src/web/admin.rs:754",
+   "tool": "src/dcr_store.rs:22（load_client）← src/provider.rs:217（resolve_client）← src/client_auth.rs:64, 100, 172, src/web/oidc.rs:114, 845, 869, src/web/admin.rs:801",
    "gate": "静的に登録した client に無い id の時だけ引く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -872,7 +872,7 @@
    "system_name": "Firestore",
    "object": "client の文書（clients）",
    "verb": "一覧",
-   "tool": "src/dcr_store.rs:133（list_clients）← src/web/admin.rs:719",
+   "tool": "src/dcr_store.rs:133（list_clients）← src/web/admin.rs:766",
    "gate": "管理者だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -887,7 +887,7 @@
    "system_name": "Firestore",
    "object": "client の文書（clients）",
    "verb": "更新",
-   "tool": "src/dcr_store.rs:82（put_client_if_unchanged）← src/web/admin.rs:922, 992",
+   "tool": "src/dcr_store.rs:82（put_client_if_unchanged）← src/web/admin.rs:983, 1058",
    "gate": "管理者だけ。読んだ版から変わっていない時だけ書く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -902,7 +902,7 @@
    "system_name": "Firestore",
    "object": "client の文書（clients）",
    "verb": "削除",
-   "tool": "src/dcr_store.rs:269（revoke_client）← src/web/admin.rs:1025",
+   "tool": "src/dcr_store.rs:269（revoke_client）← src/web/admin.rs:1088",
    "gate": "管理者だけ（本体の副命令 revoke-client からも）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -917,7 +917,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の文書（dcrTokens）",
    "verb": "追加",
-   "tool": "src/dcr_store.rs:165（put_iat）← src/web/admin.rs:1261",
+   "tool": "src/dcr_store.rs:165（put_iat）← src/web/admin.rs:1342",
    "gate": "管理者だけ（本体の副命令 mint からも）。文書には hash だけを置く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -947,7 +947,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の文書（dcrTokens）",
    "verb": "削除",
-   "tool": "src/dcr_store.rs:219（consume_iat）← src/web/oidc.rs:1308, src/web/admin.rs:1128",
+   "tool": "src/dcr_store.rs:219（consume_iat）← src/web/oidc.rs:1308, src/web/admin.rs:1194",
    "gate": "A-012 で client を登録する時に使い切る（--reusable は残す）。管理者が失効させる時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -963,7 +963,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の文書（dcrTokens）",
    "verb": "一覧",
-   "tool": "src/dcr_store.rs:241（list_pending_iats）← src/web/admin.rs:1046",
+   "tool": "src/dcr_store.rs:241（list_pending_iats）← src/web/admin.rs:1107",
    "gate": "管理者だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -978,7 +978,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の一度きりの表示の文書（adminIatFlash）",
    "verb": "追加",
-   "tool": "src/web/admin.rs:1286（iat_mint_submit）",
+   "tool": "src/web/admin.rs:1355（iat_mint_submit）",
    "gate": "管理者だけ。IAT を作った直後。発行した管理者の accountId を minted_by に書く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。発行した管理者が一度だけ見る",
@@ -993,7 +993,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の一度きりの表示の文書（adminIatFlash）",
    "verb": "削除",
-   "tool": "src/web/admin.rs:1338-1348（get_doc_with_update_time で読み、minted_by が見る管理者と同じときだけ delete_doc_if_unchanged で消して取り出す）",
+   "tool": "src/web/admin.rs:1407-1417（get_doc_with_update_time で読み、minted_by が見る管理者と同じときだけ delete_doc_if_unchanged で消して取り出す）",
    "gate": "その IAT を発行した管理者だけ（minted_by）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1040,7 +1040,7 @@
    "system_name": "Firestore",
    "object": "アカウントの文書（accounts・accountsByUuid）",
    "verb": "追加",
-   "tool": "src/registration.rs:599（save_credential）← src/web/register.rs:944",
+   "tool": "src/registration.rs:599（save_credential）← src/web/register.rs:979",
    "gate": "A-029 でメールの確かめの token を使い切り、passkey の検証を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1055,7 +1055,7 @@
    "system_name": "Firestore",
    "object": "アカウントの文書（accounts・accountsByUuid）",
    "verb": "更新",
-   "tool": "src/registration.rs:975（set_disabled）← src/account_admin.rs:72, 111。src/registration.rs:986（mark_recovered）",
+   "tool": "src/registration.rs:975（set_disabled）← src/account_admin.rs:104, 159。src/registration.rs:986（mark_recovered）",
    "gate": "止める・戻すは管理者か、招待を許した client（A-041 の RP の道）。管理者は止められない（src/web/register.rs:630）。復旧の印は A-038 で検証を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1073,7 +1073,7 @@
    "system_name": "Firestore",
    "object": "アカウントの文書（accounts・accountsByUuid）",
    "verb": "削除",
-   "tool": "src/account_admin.rs:138（delete_account）← src/web/admin.rs:587",
+   "tool": "src/account_admin.rs:177（delete_account）← src/web/admin.rs:605",
    "gate": "管理者だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1088,7 +1088,7 @@
    "system_name": "Firestore",
    "object": "アカウントの文書（accounts・accountsByUuid）",
    "verb": "一覧",
-   "tool": "src/registration.rs:909（list_accounts）← src/web/admin.rs:218",
+   "tool": "src/registration.rs:909（list_accounts）← src/web/admin.rs:236",
    "gate": "管理者だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1103,7 +1103,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "追加",
-   "tool": "src/registration.rs:599（save_credential）← src/web/register.rs:944, src/web/account.rs:463, src/web/recover.rs:484",
+   "tool": "src/registration.rs:599（save_credential）← src/web/register.rs:979, src/web/account.rs:485, src/web/recover.rs:512",
    "gate": "登録・足す・復旧で WebAuthn の検証を通った時。足すのはサインイン中の本人だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。持ち主は利用者本人",
@@ -1158,7 +1158,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "削除",
-   "tool": "src/registration.rs:722（remove_credential）← src/web/account.rs:540。src/account_admin.rs:185（delete_passkeys）、src/account_admin.rs:138（delete_account）",
+   "tool": "src/registration.rs:722（remove_credential）← src/web/account.rs:565。src/account_admin.rs:231（delete_passkeys）、src/account_admin.rs:177（delete_account）",
    "gate": "本人がサインイン中に消す（最後の 1 本は残す）か、管理者が消す",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1175,7 +1175,7 @@
    "system_name": "Firestore",
    "object": "WebAuthn の challenge の文書（webauthnChallenges）",
    "verb": "追加",
-   "tool": "src/registration.rs:268（create_webauthn_challenge）← src/web/login.rs:197, src/web/register.rs:799, src/web/account.rs:324, 387, src/web/recover.rs:322, src/web/ciba.rs:570",
+   "tool": "src/registration.rs:268（create_webauthn_challenge）← src/web/login.rs:197, src/web/register.rs:803, src/web/account.rs:331, 394, src/web/recover.rs:323, src/web/ciba.rs:570",
    "gate": "options の道ごとの関門（認可の途中・メールの token・サインイン・access token）を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1195,7 +1195,7 @@
    "system_name": "Firestore",
    "object": "WebAuthn の challenge の文書（webauthnChallenges）",
    "verb": "削除",
-   "tool": "src/registration.rs:293（consume_webauthn_challenge。取り出して消す）← src/web/login.rs:257, src/web/register.rs:914, src/web/account.rs:429, src/web/recover.rs:372, src/web/ciba.rs:611",
+   "tool": "src/registration.rs:293（consume_webauthn_challenge。取り出して消す）← src/web/login.rs:257, src/web/register.rs:918, src/web/account.rs:436, src/web/recover.rs:373, src/web/ciba.rs:611",
    "gate": "verify の道で 1 度だけ使い切る",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1232,7 +1232,7 @@
    "system_name": "Firestore",
    "object": "メールの確かめの文書（emailChallenges）",
    "verb": "取得",
-   "tool": "src/registration.rs:214, 229, 126（peek_email_challenge・peek_recovery・peek_invite）← src/web/register.rs:463, 683, src/web/recover.rs:128, 303, 362",
+   "tool": "src/registration.rs:214, 229, 126（peek_email_challenge・peek_recovery・peek_invite）← src/web/register.rs:463, 687, src/web/recover.rs:129, 304, 363",
    "gate": "token を知る者なら引ける（token はメールか招待の応答でだけ渡る）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1252,7 +1252,7 @@
    "system_name": "Firestore",
    "object": "メールの確かめの文書（emailChallenges）",
    "verb": "削除",
-   "tool": "src/registration.rs:222, 233（consume_email_challenge・consume_recovery）← src/web/register.rs:901, src/web/recover.rs:406",
+   "tool": "src/registration.rs:222, 233（consume_email_challenge・consume_recovery）← src/web/register.rs:905, src/web/recover.rs:426",
    "gate": "passkey の検証を通った時に 1 度だけ使い切る",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1268,7 +1268,7 @@
    "system_name": "Firestore",
    "object": "profile の文書（profiles）",
    "verb": "取得",
-   "tool": "src/registration.rs:1017（get_profile）← src/web/oidc.rs:1132, 1164, src/web/account.rs:169",
+   "tool": "src/registration.rs:1017（get_profile）← src/web/oidc.rs:1132, 1164, src/web/account.rs:176",
    "gate": "access token か、サインイン中の本人",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。持ち主は利用者本人で、scope に応じて client へ渡す",
@@ -1287,7 +1287,7 @@
    "system_name": "Firestore",
    "object": "profile の文書（profiles）",
    "verb": "更新",
-   "tool": "src/registration.rs:1074（save_profile）← src/web/oidc.rs:1157, src/web/account.rs:597, src/web/register.rs:950",
+   "tool": "src/registration.rs:1074（save_profile）← src/web/oidc.rs:1157, src/web/account.rs:625, src/web/register.rs:991",
    "gate": "access token かサインイン中の本人。登録の時は名を添えた時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1303,7 +1303,7 @@
    "system_name": "Firestore",
    "object": "管理者の名簿の文書（admins）",
    "verb": "取得",
-   "tool": "src/admin_store.rs:71（is_admin）← src/web/admin.rs:43（check_admin）, src/web/register.rs:630, src/web/recover.rs:43",
+   "tool": "src/admin_store.rs:71（is_admin）← src/web/admin.rs:44（check_admin）, src/web/register.rs:630, src/web/recover.rs:44",
    "gate": "管理画面のすべての道の入口で見る。復旧と RP からの凍結では管理者を除くために見る",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1338,7 +1338,7 @@
    "system_name": "Firestore",
    "object": "管理者の名簿の文書（admins）",
    "verb": "追加",
-   "tool": "src/admin_store.rs:91（grant_admin）← src/web/admin.rs:613",
+   "tool": "src/admin_store.rs:91（grant_admin）← src/web/admin.rs:635",
    "gate": "管理者だけ（本体の副命令 grant-admin からも）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1353,7 +1353,7 @@
    "system_name": "Firestore",
    "object": "管理者の名簿の文書（admins）",
    "verb": "削除",
-   "tool": "src/admin_store.rs:146（revoke_admin）← src/web/admin.rs:640",
+   "tool": "src/admin_store.rs:146（revoke_admin）← src/web/admin.rs:673",
    "gate": "管理者だけ。最後の 1 人は消せない",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1499,7 +1499,7 @@
    "system_name": "Firestore",
    "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
    "verb": "削除",
-   "tool": "src/fcm.rs:164（delete_account_devices）← src/account_admin.rs:174（delete_account）← src/web/admin.rs:587（user_delete）",
+   "tool": "src/fcm.rs:164（delete_account_devices）← src/account_admin.rs:208（delete_account）← src/web/admin.rs:605（user_delete）",
    "gate": "管理者がアカウントを消す時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1595,8 +1595,8 @@
    "system_name": "Firestore",
    "object": "監査の記録の文書（auditLog）",
    "verb": "追加",
-   "tool": "src/audit_log.rs:27（record）← src/web/admin.rs:615, 642, 924-931, 994-1001, 1027, 1130, 1264, src/web/account.rs:479, 549, src/web/recover.rs:486, src/account_admin.rs:75, 113, 163, 202",
-   "gate": "記録する操作が通った後",
+   "tool": "src/audit_log.rs:59（begin）← src/web/admin.rs:631, 669, 969, 1046, 1084, 1189, 1324, src/web/account.rs:470, 541, src/web/recover.rs:407, src/web/register.rs:958, src/account_admin.rs:94, 147, 190, 243, src/gcp.rs:381, 429, 499, 537, 596, 810, 834。src/audit_log.rs:88（finish）が同じ文書に結果を足す",
+   "gate": "記録する操作が状態を変える前",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。読むのは管理者だけ",
    "a_ops": [
@@ -1616,7 +1616,7 @@
     "A-072"
    ],
    "certainty": "確か",
-   "note": "書き込みの失敗は記録して捨てる（src/audit_log.rs:45）。"
+   "note": "書けなければ、記録する操作を断る（管理画面と利用者の画面は 503、CLI は非 0）。結果を足す書き込みの失敗だけは記録して捨てる（src/audit_log.rs:88-101）。"
   },
   {
    "id": "XO-065",
@@ -1624,7 +1624,7 @@
    "system_name": "Firestore",
    "object": "監査の記録の文書（auditLog）",
    "verb": "一覧",
-   "tool": "src/audit_log.rs:77, 84（list_recent・list_for_target）← src/web/admin.rs:682, 281",
+   "tool": "src/audit_log.rs:171, 178（list_recent・list_for_target）← src/web/admin.rs:729, 299",
    "gate": "管理者だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1699,7 +1699,7 @@
     "A-071"
    ],
    "certainty": "確か",
-   "note": "A-036 は復旧の画面から来ても、passkey が無ければ登録のメールになる（src/web/recover.rs:257）。"
+   "note": "A-036 は復旧の画面から来ても、passkey が無ければ登録のメールになる（src/web/recover.rs:258）。"
   },
   {
    "id": "XO-070",
@@ -1708,7 +1708,7 @@
    "object": "復旧のリンクか、登録済みの案内のメール",
    "verb": "送る",
    "tool": "src/mailer.rs:169, 164（send_recovery・send_already_registered）← src/web/register.rs:92, 96",
-   "gate": "速さの制限を通り、その address に passkey が在る時。復旧が許される（管理者でない・止められていない）なら復旧のリンク、そうでなければ案内だけ（src/web/recover.rs:30）",
+   "gate": "速さの制限を通り、その address に passkey が在る時。復旧が許される（管理者でない・止められていない）なら復旧のリンク、そうでなければ案内だけ（src/web/recover.rs:31）",
    "external_gate": "配備の API の鍵（RESEND_API_KEY）を Bearer で付ける",
    "destination": "入らない（メールは宛先の本人へ）",
    "a_ops": [
@@ -1724,7 +1724,7 @@
    "system_name": "Resend（メールの送り手）",
    "object": "passkey が足された知らせのメール",
    "verb": "送る",
-   "tool": "src/mailer.rs:174（send_passkey_added）← src/web/recover.rs:426",
+   "tool": "src/mailer.rs:174（send_passkey_added）← src/web/recover.rs:452",
    "gate": "A-038 で復旧の token を使い切り、passkey の検証を通って足した後",
    "external_gate": "配備の API の鍵（RESEND_API_KEY）を Bearer で付ける",
    "destination": "入らない（メールは宛先の本人へ）",
@@ -1805,7 +1805,7 @@
     "why": "PAR の urn でない request_uri は取りに行かずに断るので、出口は無い。"
    },
    {
-    "at": "src/gcp.rs:201-219",
+    "at": "src/gcp.rs:203-221",
     "entry": "運用の道具（CLI）の副命令",
     "why": "本体の binary の管理者用の副命令は X-03・X-02・X-04 と同じ出口を通る。表では、操作の運用の道具（CLI）の子の行（A-041・A-042・A-045・A-046・A-054・A-057）と、CLI だけの操作 A-067・A-068 に当たる。A-067・A-068 は parents に結んだ"
    }
@@ -1860,9 +1860,9 @@
   "Secret Manager（X-02）と KMS の公開鍵の取得は起動時と管理者の副命令だけで、表の操作から呼ばないので parents・a_ops が空。",
   "メタデータサーバ（X-04）は token を持ち回すので毎回は呼ばないが、Firestore・KMS・FCM の前に必ず通るので parents と OPEXT が X-03 と同じになるよう a_ops を結んだ。",
   "見込みにした行は、呼び手の道を辿り切っていないもの（issue_code・find_account・record_use・アカウントの取得など）と、DPoP・client_assertion の印のように条件次第で通るもの。外部側の IAM の役の名は external_gate の文の中で「見込み」と書いたが、行の certainty は本体の側の鎖で付けた。",
-  "黙って落ちる所: FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:92-109, src/web/recover.rs:426-427）、監査の記録の書き込みの失敗（src/audit_log.rs:45）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
+  "黙って落ちる所: FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:92-109, src/web/recover.rs:452-453）、監査の記録に結果を足す書き込みの失敗（src/audit_log.rs:88-101）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
   "Firestore を通らない操作は A-001・A-002・A-060・A-061・A-063 で、どの外部にも結ばない（unlinked_parents）。A-066 は X-08 だけに結ぶ。",
-  "MAIL_FROM や APP_* が無いときに落とす互換の差出人とアプリの値は、25b90e2 でコードから消えた。MAIL_FROM が無ければメールはログへ出る（src/gcp.rs:81-89）。",
+  "MAIL_FROM や APP_* が無いときに落とす互換の差出人とアプリの値は、25b90e2 でコードから消えた。MAIL_FROM が無ければメールはログへ出る（src/gcp.rs:83-91）。",
   "sector_identifier_uri はコードに無い（pairwise の sub を取りに行く出口は無い）。素の request_uri も取りに行かない。"
  ]
 }

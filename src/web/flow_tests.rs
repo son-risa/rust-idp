@@ -2781,6 +2781,7 @@ async fn an_email_link_asks_before_switching_a_signed_in_browser_to_another_acco
     );
 }
 
+mod audit;
 #[cfg(feature = "gcp")]
 mod firestore_ops;
 mod two_instances;
@@ -2938,7 +2939,7 @@ async fn a_passkey_removal_revokes_again_after_removing() {
         .await
         .unwrap();
     assert_eq!(entries.len(), 1);
-    let detail = crate::firestore::field_str(&entries[0].1, "detail").unwrap();
+    let detail = crate::firestore::field_str(&entries[0].1, "outcome").unwrap();
     assert!(
         detail.contains("removed=true after_removal:")
             && detail.contains("query_errors=[\"sessions\"]"),
@@ -2966,10 +2967,10 @@ async fn a_passkey_removal_that_could_not_remove_is_audited() {
         .await
         .unwrap();
     assert_eq!(entries.len(), 1, "消せなかった削除が監査ログに残らない");
-    let detail = crate::firestore::field_str(&entries[0].1, "detail").unwrap();
+    let detail = crate::firestore::field_str(&entries[0].1, "outcome").unwrap_or("");
     assert!(
         detail.ends_with("delete_errors=0 removed=false"),
-        "{detail}"
+        "消せなかった結果が監査ログに無い: {detail:?}"
     );
 }
 

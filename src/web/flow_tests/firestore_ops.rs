@@ -516,10 +516,11 @@ async fn one_sign_up() {
     w.sign_up("count-new@example.com").await;
 
     let (n, detail) = w.take_counts();
+    // 読みのうち 1 回は、passkey を保存する前に、既にあるアカウントへの登録し直しかを確かめる分。
     assert_eq!(
         n,
         Counts {
-            reads: 16,
+            reads: 17,
             writes: 10,
             deletes: 3
         },

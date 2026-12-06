@@ -1,6 +1,8 @@
 //! GCP（Cloud Run・Firestore・Cloud KMS・Secret Manager・FCM・Resend）に結びつく配線と、
 //! 管理者用サブコマンド。本番の binary（main.rs）が使う。
 
+use crate::audit_log::Outcome;
+use crate::document_store::DocumentStore;
 use crate::model::Client;
 use crate::provider::Provider;
 use crate::{
@@ -276,28 +278,20 @@ async fn mint_iat(args: &[String]) {
         allowed_grant_types: grants.clone(),
         profile,
     };
-    let (raw, hash) = dcr::gen_random_token();
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs();
     let expires_at = now + ttl_hours * 3600;
-    if let Err(e) = dcr_store::put_iat(&fs, &hash, &constraints, expires_at, reusable).await {
-        eprintln!("mint: IAT 保存に失敗: {e}");
-        std::process::exit(1);
-    }
-    audit_log::record(
-        &fs,
-        "cli",
-        "mint_iat",
-        &hash,
-        &format!(
-            "profile={profile:?} hosts={} grants={} ttl_hours={ttl_hours} reusable={reusable}",
-            hosts.join(","),
-            grants.join(",")
-        ),
-    )
-    .await;
+    let detail = format!(
+        "profile={profile:?} hosts={} grants={} ttl_hours={ttl_hours} reusable={reusable}",
+        hosts.join(","),
+        grants.join(",")
+    );
+    let (raw, hash) = cli_result(
+        "mint",
+        mint_iat_on(&fs, &constraints, expires_at, reusable, &detail).await,
+    );
     println!("initial_access_token:   {raw}");
     println!("token_hash:             {hash}");
     println!("profile:                {profile:?}");
@@ -352,6 +346,47 @@ fn static_app_clients(issuer: &str, ciba_rp_secret_hash: String) -> Vec<Client> 
     ]
 }
 
+/// 監査の記録を変更の前に書く。書けなければ Err（呼び手は何も変えずに非 0 で終わる）。
+async fn cli_begin(
+    fs: &dyn DocumentStore,
+    action: &str,
+    target: &str,
+    detail: &str,
+) -> Result<audit_log::Started, String> {
+    audit_log::begin(fs, "cli", action, target, detail)
+        .await
+        .map_err(|e| format!("監査ログを書けないので、何も変えずに止めます: {e}"))
+}
+
+/// Err なら `{cmd}: {e}` を出して 1 で終わる。
+fn cli_result<T>(cmd: &str, r: Result<T, String>) -> T {
+    match r {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("{cmd}: {e}");
+            std::process::exit(1);
+        }
+    }
+}
+
+/// IAT を作って保存する。戻り値は (生の IAT, ハッシュ)。
+async fn mint_iat_on(
+    fs: &dyn DocumentStore,
+    constraints: &dcr::IatConstraints,
+    expires_at: u64,
+    reusable: bool,
+    detail: &str,
+) -> Result<(String, String), String> {
+    let (raw, hash) = dcr::gen_random_token();
+    let rec = cli_begin(fs, "mint_iat", &hash, detail).await?;
+    if let Err(e) = dcr_store::put_iat(fs, &hash, constraints, expires_at, reusable).await {
+        audit_log::finish(fs, rec, Outcome::Failed, &e).await;
+        return Err(format!("IAT 保存に失敗: {e}"));
+    }
+    audit_log::finish(fs, rec, Outcome::Done, "").await;
+    Ok((raw, hash))
+}
+
 fn fail(msg: &str) -> ! {
     eprintln!("mint: {msg}");
     std::process::exit(2);
@@ -386,21 +421,20 @@ async fn revoke_client(args: &[String]) {
         }
     };
     let fs = firestore::Firestore::new(resolve_project());
-    match dcr_store::revoke_client(&fs, &client_id).await {
-        Ok(true) => {
-            audit_log::record(&fs, "cli", "revoke_client", &client_id, "").await;
-            println!(
-                "revoked: {client_id}（新規認可・refresh は即停止、発行済み AT は ≤15 分で失効）"
-            )
-        }
-        Ok(false) => {
-            eprintln!("revoke-client: not found: {client_id}");
-            std::process::exit(1);
-        }
-        Err(e) => {
-            eprintln!("revoke-client: 失敗: {e}");
-            std::process::exit(1);
-        }
+    let out = cli_result("revoke-client", revoke_client_on(&fs, &client_id).await);
+    println!("{out}");
+}
+
+async fn revoke_client_on(fs: &dyn DocumentStore, client_id: &str) -> Result<String, String> {
+    let rec = cli_begin(fs, "revoke_client", client_id, "").await?;
+    let r = dcr_store::revoke_client(fs, client_id).await;
+    audit_log::finish_removal(fs, rec, &r).await;
+    match r {
+        Ok(true) => Ok(format!(
+            "revoked: {client_id}（新規認可・refresh は即停止、発行済み AT は ≤15 分で失効）"
+        )),
+        Ok(false) => Err(format!("not found: {client_id}")),
+        Err(e) => Err(format!("失敗: {e}")),
     }
 }
 
@@ -449,27 +483,39 @@ async fn set_client_scope_cmd(args: &[String]) {
     };
     let scope = (!scope.is_empty()).then_some(scope);
     let fs = firestore::Firestore::new(resolve_project());
-    match dcr_store::set_client_scope(&fs, &client_id, scope.clone()).await {
-        Ok(dcr_store::SetScopeResult::Updated) => {
-            let detail = format!("scope={}", scope.as_deref().unwrap_or(""));
-            audit_log::record(&fs, "cli", "set_client_scope", &client_id, &detail).await;
-            println!("updated: {client_id} {detail}");
-        }
-        Ok(dcr_store::SetScopeResult::Unchanged) => println!("unchanged: {client_id}"),
+    let out = cli_result(
+        "set-client-scope",
+        set_client_scope_on(&fs, &client_id, scope).await,
+    );
+    println!("{out}");
+}
+
+async fn set_client_scope_on(
+    fs: &dyn DocumentStore,
+    client_id: &str,
+    scope: Option<String>,
+) -> Result<String, String> {
+    let detail = format!("scope={}", scope.as_deref().unwrap_or(""));
+    let rec = cli_begin(fs, "set_client_scope", client_id, &detail).await?;
+    let r = dcr_store::set_client_scope(fs, client_id, scope).await;
+    let (result, outcome) = match &r {
+        Ok(dcr_store::SetScopeResult::Updated) => (Outcome::Done, String::new()),
+        Ok(dcr_store::SetScopeResult::Unchanged) => (Outcome::Unchanged, String::new()),
+        Ok(dcr_store::SetScopeResult::NotFound) => (Outcome::Unchanged, "not_found".into()),
+        Ok(dcr_store::SetScopeResult::Conflict) => (Outcome::Refused, "conflict".into()),
+        Err(e) => (Outcome::Failed, e.clone()),
+    };
+    audit_log::finish(fs, rec, result, &outcome).await;
+    match r {
+        Ok(dcr_store::SetScopeResult::Updated) => Ok(format!("updated: {client_id} {detail}")),
+        Ok(dcr_store::SetScopeResult::Unchanged) => Ok(format!("unchanged: {client_id}")),
         Ok(dcr_store::SetScopeResult::NotFound) => {
-            eprintln!("set-client-scope: Firestore に {client_id} がありません");
-            std::process::exit(1);
+            Err(format!("Firestore に {client_id} がありません"))
         }
-        Ok(dcr_store::SetScopeResult::Conflict) => {
-            eprintln!(
-                "set-client-scope: 他の書き込みと競合しました。もう一度実行してください: {client_id}"
-            );
-            std::process::exit(1);
-        }
-        Err(e) => {
-            eprintln!("set-client-scope: 失敗: {e}");
-            std::process::exit(1);
-        }
+        Ok(dcr_store::SetScopeResult::Conflict) => Err(format!(
+            "他の書き込みと競合しました。もう一度実行してください: {client_id}"
+        )),
+        Err(e) => Err(format!("失敗: {e}")),
     }
 }
 
@@ -482,30 +528,34 @@ async fn set_client_scope_cmd(args: &[String]) {
 async fn grant_admin_cmd(args: &[String]) {
     let email = parse_email_arg("grant-admin", args);
     let fs = firestore::Firestore::new(resolve_project());
-    let account_id = resolve_account_id("grant-admin", &fs, &email).await;
-    match admin_store::grant_admin(&fs, &account_id, "cli").await {
+    let out = cli_result("grant-admin", grant_admin_on(&fs, &email).await);
+    println!("{out}");
+}
+
+async fn grant_admin_on(fs: &dyn DocumentStore, email: &str) -> Result<String, String> {
+    let account_id = resolve_account_id(fs, email).await?;
+    let rec = cli_begin(fs, "grant_admin", &account_id, &format!("email={email}")).await?;
+    let r = admin_store::grant_admin(fs, &account_id, "cli").await;
+    let (result, outcome) = match &r {
+        Ok(admin_store::GrantAdminResult::Granted) => (Outcome::Done, String::new()),
+        Ok(admin_store::GrantAdminResult::AlreadyAdmin) => {
+            (Outcome::Unchanged, "already_admin".into())
+        }
+        Ok(admin_store::GrantAdminResult::Conflict) => (Outcome::Refused, "conflict".into()),
+        Err(e) => (Outcome::Failed, e.clone()),
+    };
+    audit_log::finish(fs, rec, result, &outcome).await;
+    match r {
         Ok(admin_store::GrantAdminResult::Granted) => {
-            audit_log::record(
-                &fs,
-                "cli",
-                "grant_admin",
-                &account_id,
-                &format!("email={email}"),
-            )
-            .await;
-            println!("granted: {email} (account_id={account_id})")
+            Ok(format!("granted: {email} (account_id={account_id})"))
         }
         Ok(admin_store::GrantAdminResult::AlreadyAdmin) => {
-            println!("already admin: {email} (account_id={account_id})")
+            Ok(format!("already admin: {email} (account_id={account_id})"))
         }
-        Ok(admin_store::GrantAdminResult::Conflict) => {
-            eprintln!("grant-admin: 他の書き込みと競合しました。もう一度実行してください: {email}");
-            std::process::exit(1);
-        }
-        Err(e) => {
-            eprintln!("grant-admin: 失敗: {e}");
-            std::process::exit(1);
-        }
+        Ok(admin_store::GrantAdminResult::Conflict) => Err(format!(
+            "他の書き込みと競合しました。もう一度実行してください: {email}"
+        )),
+        Err(e) => Err(format!("失敗: {e}")),
     }
 }
 
@@ -513,23 +563,22 @@ async fn grant_admin_cmd(args: &[String]) {
 /// accountId フィールドが空/欠落の壊れたドキュメントを、空文字列の account_id のまま
 /// admin_store へ渡さないようここで弾く（空文字列は他のどのセッションの account_id とも
 /// 一致しないはずだが、不正な入力を admin_store 層まで運ばない防御として明示的に検査する）。
-async fn resolve_account_id(cmd: &str, fs: &firestore::Firestore, email: &str) -> String {
+async fn resolve_account_id(fs: &dyn DocumentStore, email: &str) -> Result<String, String> {
     let account_id = match registration::get_account(fs, email).await {
         Ok(Some(a)) => a.account_id,
         Ok(None) => {
-            eprintln!("{cmd}: account not found: {email}（先に passkey 登録を済ませてください）");
-            std::process::exit(1);
+            return Err(format!(
+                "account not found: {email}（先に passkey 登録を済ませてください）"
+            ));
         }
-        Err(e) => {
-            eprintln!("{cmd}: account lookup failed: {e}");
-            std::process::exit(1);
-        }
+        Err(e) => return Err(format!("account lookup failed: {e}")),
     };
     if account_id.trim().is_empty() {
-        eprintln!("{cmd}: account record for {email} has no accountId (破損データの可能性)");
-        std::process::exit(1);
+        return Err(format!(
+            "account record for {email} has no accountId (破損データの可能性)"
+        ));
     }
-    account_id
+    Ok(account_id)
 }
 
 /// 管理者権限の剥奪。最後の1人は拒否される（[`admin_store::revoke_admin`] 参照）。
@@ -538,37 +587,36 @@ async fn resolve_account_id(cmd: &str, fs: &firestore::Firestore, email: &str) -
 async fn revoke_admin_cmd(args: &[String]) {
     let email = parse_email_arg("revoke-admin", args);
     let fs = firestore::Firestore::new(resolve_project());
-    let account_id = resolve_account_id("revoke-admin", &fs, &email).await;
-    match admin_store::revoke_admin(&fs, &account_id).await {
-        Ok(admin_store::RevokeAdminResult::Revoked) => {
-            audit_log::record(
-                &fs,
-                "cli",
-                "revoke_admin",
-                &account_id,
-                &format!("email={email}"),
-            )
-            .await;
-            println!("revoked: {email} (account_id={account_id})")
-        }
-        Ok(admin_store::RevokeAdminResult::NotAdmin) => {
-            eprintln!("revoke-admin: not an admin: {email}");
-            std::process::exit(1);
-        }
+    let out = cli_result("revoke-admin", revoke_admin_on(&fs, &email).await);
+    println!("{out}");
+}
+
+async fn revoke_admin_on(fs: &dyn DocumentStore, email: &str) -> Result<String, String> {
+    let account_id = resolve_account_id(fs, email).await?;
+    let rec = cli_begin(fs, "revoke_admin", &account_id, &format!("email={email}")).await?;
+    let r = admin_store::revoke_admin(fs, &account_id).await;
+    let (result, outcome) = match &r {
+        Ok(admin_store::RevokeAdminResult::Revoked) => (Outcome::Done, String::new()),
+        Ok(admin_store::RevokeAdminResult::NotAdmin) => (Outcome::Unchanged, "not_admin".into()),
         Ok(admin_store::RevokeAdminResult::LastAdminGuard) => {
-            eprintln!("revoke-admin: 拒否: 最後の管理者は剥奪できません: {email}");
-            std::process::exit(1);
+            (Outcome::Refused, "last_admin".into())
         }
-        Ok(admin_store::RevokeAdminResult::Conflict) => {
-            eprintln!(
-                "revoke-admin: 他の書き込みと競合しました。もう一度実行してください: {email}"
-            );
-            std::process::exit(1);
+        Ok(admin_store::RevokeAdminResult::Conflict) => (Outcome::Refused, "conflict".into()),
+        Err(e) => (Outcome::Failed, e.clone()),
+    };
+    audit_log::finish(fs, rec, result, &outcome).await;
+    match r {
+        Ok(admin_store::RevokeAdminResult::Revoked) => {
+            Ok(format!("revoked: {email} (account_id={account_id})"))
         }
-        Err(e) => {
-            eprintln!("revoke-admin: 失敗: {e}");
-            std::process::exit(1);
+        Ok(admin_store::RevokeAdminResult::NotAdmin) => Err(format!("not an admin: {email}")),
+        Ok(admin_store::RevokeAdminResult::LastAdminGuard) => {
+            Err(format!("拒否: 最後の管理者は剥奪できません: {email}"))
         }
+        Ok(admin_store::RevokeAdminResult::Conflict) => Err(format!(
+            "他の書き込みと競合しました。もう一度実行してください: {email}"
+        )),
+        Err(e) => Err(format!("失敗: {e}")),
     }
 }
 
@@ -596,7 +644,7 @@ async fn disable_account_cmd(args: &[String]) {
             eprintln!("disable-account: account not found: {email}");
             std::process::exit(1);
         }
-        Err(account_admin::DisableError::RevocationIncomplete(c)) => {
+        Err(account_admin::OpError::RevocationIncomplete(c)) => {
             let unknown = if c.query_errors.is_empty() {
                 String::new()
             } else {
@@ -741,27 +789,8 @@ async fn migrate_static_clients_cmd(args: &[String]) {
 
     let mut had_error = false;
     for c in static_app_clients(&issuer, ciba_rp_secret_hash) {
-        let expected_json = serde_json::to_string(&c).unwrap();
-        match dcr_store::save_client(&fs, &c).await {
-            Ok(()) => match dcr_store::load_client(&fs, &c.client_id).await {
-                Some(saved) if serde_json::to_string(&saved).unwrap() == expected_json => {
-                    println!("migrated (verified): {}", c.client_id)
-                }
-                Some(_) => {
-                    eprintln!(
-                        "migrate-static-clients: {}: 書き込み後の読み戻しが一致しません",
-                        c.client_id
-                    );
-                    had_error = true;
-                }
-                None => {
-                    eprintln!(
-                        "migrate-static-clients: {}: 書き込み後に読み戻せません",
-                        c.client_id
-                    );
-                    had_error = true;
-                }
-            },
+        match migrate_static_client_on(&fs, &c).await {
+            Ok(()) => println!("migrated (verified): {}", c.client_id),
             Err(e) => {
                 eprintln!("migrate-static-clients: {}: {e}", c.client_id);
                 had_error = true;
@@ -773,6 +802,56 @@ async fn migrate_static_clients_cmd(args: &[String]) {
             "migrate-static-clients: 一部のクライアントで失敗しました。上記を確認してください。"
         );
         std::process::exit(1);
+    }
+}
+
+/// 1 つの client を保存し、読み戻して確かめる。
+async fn migrate_static_client_on(fs: &dyn DocumentStore, c: &Client) -> Result<(), String> {
+    let rec = cli_begin(fs, "migrate_static_client", &c.client_id, "").await?;
+    let expected_json = serde_json::to_string(c).unwrap();
+    let r = match dcr_store::save_client(fs, c).await {
+        Ok(()) => match dcr_store::load_client(fs, &c.client_id).await {
+            Some(saved) if serde_json::to_string(&saved).unwrap() == expected_json => Ok(()),
+            Some(_) => Err("書き込み後の読み戻しが一致しません".to_string()),
+            None => Err("書き込み後に読み戻せません".to_string()),
+        },
+        Err(e) => Err(e),
+    };
+    match &r {
+        Ok(()) => audit_log::finish(fs, rec, Outcome::Done, "").await,
+        Err(e) => audit_log::finish(fs, rec, Outcome::Failed, e).await,
+    }
+    r
+}
+
+/// 1 つのアカウントの passkey を credentials/ へ写す。一覧を読んだ後に消えたアカウントは、記録せずに飛ばす。
+/// accountId の確かめは migrate_locked が行う。
+async fn migrate_credentials_on(fs: &dyn DocumentStore, email: &str) -> Result<(), String> {
+    let Some(a) = registration::get_account(fs, email).await? else {
+        return Ok(());
+    };
+    let account_id = a.account_id;
+    let rec = cli_begin(
+        fs,
+        "migrate_credentials",
+        &account_id,
+        &format!("email={email}"),
+    )
+    .await?;
+    match registration::migrate_account(fs, email).await {
+        Ok(moved) => {
+            let result = if moved {
+                Outcome::Done
+            } else {
+                Outcome::Unchanged
+            };
+            audit_log::finish(fs, rec, result, "").await;
+            Ok(())
+        }
+        Err(e) => {
+            audit_log::finish(fs, rec, Outcome::Failed, &e).await;
+            Err(e)
+        }
     }
 }
 
@@ -803,7 +882,7 @@ async fn migrate_credentials_cmd(args: &[String]) {
     }
     let mut failed = 0;
     for email in pending {
-        match registration::migrate_account(&fs, email).await {
+        match migrate_credentials_on(&fs, email).await {
             Ok(_) => {}
             Err(e) => {
                 failed += 1;
@@ -863,5 +942,196 @@ mod production_signing_key_tests {
         })
         .await;
         assert!(r.is_err());
+    }
+}
+
+/// CLI の副命令のうち状態を変えるものは、監査の記録を 1 件ずつ残す。書けなければ何も変えずに Err（非 0 で終わる）。
+#[cfg(test)]
+mod audit_tests {
+    use super::*;
+    use crate::document_store::FailingDocs;
+    use crate::store::MemoryStore;
+    use serde_json::json;
+
+    const EMAIL: &str = "u@example.com";
+    const ACCOUNT: &str = "acc-u";
+
+    #[derive(Clone, Copy, Debug)]
+    enum Cmd {
+        Mint,
+        RevokeClient,
+        SetClientScope,
+        GrantAdmin,
+        RevokeAdmin,
+        DisableAccount,
+        EnableAccount,
+        MigrateStaticClients,
+        MigrateCredentials,
+    }
+
+    const CMDS: [Cmd; 9] = [
+        Cmd::Mint,
+        Cmd::RevokeClient,
+        Cmd::SetClientScope,
+        Cmd::GrantAdmin,
+        Cmd::RevokeAdmin,
+        Cmd::DisableAccount,
+        Cmd::EnableAccount,
+        Cmd::MigrateStaticClients,
+        Cmd::MigrateCredentials,
+    ];
+
+    fn client(id: &str) -> Client {
+        static_app_clients("https://id.example.com", "h".into())
+            .into_iter()
+            .map(|mut c| {
+                c.client_id = id.into();
+                c
+            })
+            .next()
+            .unwrap()
+    }
+
+    /// 利用者 1 人（passkey は古い形のフィールドに 1 本）と、管理者 1 人と、client 1 つ。
+    /// 戻すは凍結済み、管理者を外すは管理者の利用者に対して打つ。
+    async fn setup(fs: &dyn DocumentStore, cmd: Cmd) {
+        let mut account = json!({
+            "email": firestore::s(EMAIL),
+            "accountId": firestore::s(ACCOUNT),
+            "credentialId": firestore::s("C-OLD"),
+            "pubX": firestore::s("x"),
+            "pubY": firestore::s("y"),
+            "signCount": { "integerValue": "0" },
+            "verified": firestore::b(true),
+            "disabled": firestore::b(matches!(cmd, Cmd::EnableAccount)),
+        });
+        if !matches!(cmd, Cmd::MigrateCredentials) {
+            account["credentialsMigrated"] = firestore::b(true);
+        }
+        fs.set_doc("accounts", EMAIL, account).await.unwrap();
+        admin_store::grant_admin(fs, "acc-admin", "test")
+            .await
+            .unwrap();
+        if matches!(cmd, Cmd::RevokeAdmin) {
+            admin_store::grant_admin(fs, ACCOUNT, "test").await.unwrap();
+        }
+        dcr_store::save_client(fs, &client("rp-1")).await.unwrap();
+    }
+
+    async fn run(fs: &dyn DocumentStore, cmd: Cmd) -> Result<(), String> {
+        let store = MemoryStore::default();
+        match cmd {
+            Cmd::Mint => mint_iat_on(
+                fs,
+                &dcr::IatConstraints {
+                    allowed_redirect_hosts: vec!["rp.example.com".into()],
+                    allowed_grant_types: vec!["authorization_code".into()],
+                    profile: dcr::ClientProfile::Public,
+                },
+                4_000_000_000,
+                false,
+                "",
+            )
+            .await
+            .map(|_| ()),
+            Cmd::RevokeClient => revoke_client_on(fs, "rp-1").await.map(|_| ()),
+            Cmd::SetClientScope => set_client_scope_on(fs, "rp-1", Some("openid".into()))
+                .await
+                .map(|_| ()),
+            Cmd::GrantAdmin => grant_admin_on(fs, EMAIL).await.map(|_| ()),
+            Cmd::RevokeAdmin => revoke_admin_on(fs, EMAIL).await.map(|_| ()),
+            Cmd::DisableAccount => account_admin::disable_account(fs, &store, "cli", EMAIL)
+                .await
+                .map(|_| ())
+                .map_err(|e| e.to_string()),
+            Cmd::EnableAccount => account_admin::enable_account(fs, "cli", EMAIL)
+                .await
+                .map(|_| ())
+                .map_err(|e| e.to_string()),
+            Cmd::MigrateStaticClients => migrate_static_client_on(fs, &client("rp-2")).await,
+            Cmd::MigrateCredentials => migrate_credentials_on(fs, EMAIL).await,
+        }
+    }
+
+    /// 記録に残るはずの (action, target)。mint の target は作った IAT のハッシュ。
+    async fn expected(fs: &dyn DocumentStore, cmd: Cmd) -> (&'static str, String) {
+        match cmd {
+            Cmd::Mint => (
+                "mint_iat",
+                dcr_store::list_pending_iats(fs).await.unwrap()[0]
+                    .hash
+                    .clone(),
+            ),
+            Cmd::RevokeClient => ("revoke_client", "rp-1".into()),
+            Cmd::SetClientScope => ("set_client_scope", "rp-1".into()),
+            Cmd::GrantAdmin => ("grant_admin", ACCOUNT.into()),
+            Cmd::RevokeAdmin => ("revoke_admin", ACCOUNT.into()),
+            Cmd::DisableAccount => ("disable_account", ACCOUNT.into()),
+            Cmd::EnableAccount => ("enable_account", ACCOUNT.into()),
+            Cmd::MigrateStaticClients => ("migrate_static_client", "rp-2".into()),
+            Cmd::MigrateCredentials => ("migrate_credentials", ACCOUNT.into()),
+        }
+    }
+
+    async fn snapshot(fs: &dyn DocumentStore) -> String {
+        let a = registration::get_account(fs, EMAIL).await.unwrap().unwrap();
+        let mut iats: Vec<String> = dcr_store::list_pending_iats(fs)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|i| i.hash)
+            .collect();
+        iats.sort();
+        format!(
+            "disabled={} migrated={:?} credentials={} admin={} rp-1={:?} rp-2={} iats={iats:?}",
+            a.disabled,
+            fs.get_doc("accounts", EMAIL)
+                .await
+                .unwrap()
+                .and_then(|f| firestore::field_bool(&f, "credentialsMigrated")),
+            fs.list_collection("credentials").await.unwrap().len(),
+            admin_store::is_admin(fs, ACCOUNT).await.unwrap(),
+            dcr_store::load_client(fs, "rp-1").await.map(|c| c.scope),
+            dcr_store::load_client(fs, "rp-2").await.is_some(),
+        )
+    }
+
+    #[tokio::test]
+    async fn every_cli_change_leaves_one_audit_record_with_who_what_and_which() {
+        for cmd in CMDS {
+            let fs = FailingDocs::up();
+            setup(&fs, cmd).await;
+            let before = snapshot(&fs).await;
+            run(&fs, cmd)
+                .await
+                .unwrap_or_else(|e| panic!("{cmd:?}: {e}"));
+            assert_ne!(snapshot(&fs).await, before, "{cmd:?}: 何も変わらない");
+            let rows = fs.list_collection("auditLog").await.unwrap();
+            assert_eq!(rows.len(), 1, "{cmd:?}: 記録が 1 件でない");
+            let field = |k| {
+                firestore::field_str(&rows[0].1, k)
+                    .unwrap_or("")
+                    .to_string()
+            };
+            let (action, target) = expected(&fs, cmd).await;
+            assert_eq!(field("actor"), "cli", "{cmd:?}: だれが");
+            assert_eq!(field("action"), action, "{cmd:?}: 何を");
+            assert_eq!(field("target"), target, "{cmd:?}: どれに");
+            assert_eq!(field("result"), "done", "{cmd:?}: 結果");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_cli_change_is_refused_and_nothing_changes_when_the_audit_record_cannot_be_written() {
+        for cmd in CMDS {
+            let fs = FailingDocs::only("auditLog");
+            setup(&fs, cmd).await;
+            let before = snapshot(&fs).await;
+            assert!(
+                run(&fs, cmd).await.is_err(),
+                "{cmd:?}: 記録を書けないのに通した"
+            );
+            assert_eq!(snapshot(&fs).await, before, "{cmd:?}: 状態が変わった");
+        }
     }
 }

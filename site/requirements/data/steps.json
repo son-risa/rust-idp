@@ -310,7 +310,7 @@
     "stage": "配備の設定",
     "who": "運用者",
     "proof": "none",
-    "does": "最初の管理者は、運用者が運用の道具（CLI）の grant-admin で、登録済みのアカウントを名指して作る（src/gcp.rs:413）",
+    "does": "最初の管理者は、運用者が運用の道具（CLI）の grant-admin で、登録済みのアカウントを名指して作る（src/gcp.rs:447）",
     "ops": [],
     "screens": [],
     "settings": [],

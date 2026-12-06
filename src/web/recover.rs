@@ -7,6 +7,7 @@
 //! 管理者はこの口を使えない（受信箱を取られると IdP ごと取られるため）。管理者は別の管理者が戻す。
 
 use super::*;
+use crate::audit_log::Outcome;
 use crate::registration::{self, ChallengeKind};
 
 /// この画面の challenge に入れる uid。登録・/account の challenge と分ける。
@@ -402,17 +403,42 @@ pub(super) async fn recover_verify(
             return (StatusCode::BAD_REQUEST, format!("registration failed: {e}")).into_response();
         }
     };
+    // token を消費する前に書く。書けなければ何も変えずに断り、同じメールからやり直せる。
+    let rec = match crate::audit_log::begin(
+        fs,
+        &account_id,
+        "recover_passkey",
+        &account_id,
+        &format!(
+            "credential_id={} aaguid={}",
+            outcome.credential_id, outcome.aaguid
+        ),
+    )
+    .await
+    {
+        Ok(r) => r,
+        Err(e) => {
+            tracing::error!("recover_verify: audit log unavailable, change refused: {e}");
+            return (StatusCode::SERVICE_UNAVAILABLE, "error").into_response();
+        }
+    };
     let from = registration::came_from(fs, &req.token).await;
     match registration::consume_recovery(fs, &req.token).await {
         Ok(Some(e)) if e == email => {}
-        Ok(_) => return (StatusCode::BAD_REQUEST, "invalid or expired token").into_response(),
-        Err(e) => return internal("recover_verify: consume token", &e),
+        Ok(_) => {
+            crate::audit_log::finish(fs, rec, Outcome::Refused, "token used").await;
+            return (StatusCode::BAD_REQUEST, "invalid or expired token").into_response();
+        }
+        Err(e) => {
+            crate::audit_log::finish(fs, rec, Outcome::Failed, &e).await;
+            return internal("recover_verify: consume token", &e);
+        }
     }
     // 保存から失効・監査までは、接続が切れても途中で止まらないよう別のタスクで最後まで行う。
     let task = {
         let p = p.clone();
         let (email, account_id) = (email.clone(), account_id.clone());
-        tokio::spawn(async move { add_and_revoke(&p, &email, &account_id, &outcome).await })
+        tokio::spawn(async move { add_and_revoke(&p, &email, &account_id, &outcome, rec).await })
     };
     let (still_open, revoked) = match task.await {
         Ok(Ok(r)) => r,
@@ -478,19 +504,31 @@ async fn add_and_revoke(
     email: &str,
     account_id: &str,
     outcome: &crate::webauthn::RegOutcome,
+    rec: crate::audit_log::Started,
 ) -> Result<(bool, crate::store::RevocationCounts), String> {
     let fs = p.docs.as_deref().ok_or("no firestore")?;
-    registration::mark_recovered(fs, email, &outcome.credential_id).await?;
-    registration::save_credential(fs, email, account_id, outcome).await?;
+    let saved = async {
+        registration::mark_recovered(fs, email, &outcome.credential_id).await?;
+        registration::save_credential(fs, email, account_id, outcome).await
+    }
+    .await;
+    if let Err(e) = saved {
+        crate::audit_log::finish(fs, rec, Outcome::Failed, &e).await;
+        return Err(e);
+    }
     let c = p.store.revoke_account(account_id, "").await;
-    crate::audit_log::record(
+    let result = if c.complete() {
+        Outcome::Done
+    } else {
+        Outcome::Failed
+    };
+    crate::audit_log::finish(
         fs,
-        account_id,
-        "recover_passkey",
-        account_id,
+        rec,
+        result,
         &format!(
-            "credential_id={} aaguid={} sessions={} access_tokens={} refresh_tokens={} query_errors={:?} delete_errors={}",
-            outcome.credential_id, outcome.aaguid, c.sessions, c.access_tokens, c.refresh_tokens, c.query_errors, c.delete_errors
+            "sessions={} access_tokens={} refresh_tokens={} query_errors={:?} delete_errors={}",
+            c.sessions, c.access_tokens, c.refresh_tokens, c.query_errors, c.delete_errors
         ),
     )
     .await;

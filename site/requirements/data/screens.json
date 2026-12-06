@@ -46,7 +46,7 @@
    "surface": "ログインと登録（利用者のブラウザ）",
    "name": "passkey を作り直す申し込みの画面",
    "parent": "SC-001",
-   "file": "src/web/recover.rs:94-123",
+   "file": "src/web/recover.rs:95-124",
    "ops": [
     "A-036"
    ]
@@ -73,7 +73,7 @@
    "name": "招待の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/register.rs:666-727",
+   "file": "src/web/register.rs:670-731",
    "direct": "RP が招待（A-039）で受け取ったリンクを利用者に渡す",
    "ops": [
     "A-040",
@@ -88,7 +88,7 @@
    "name": "復旧の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/recover.rs:124-234",
+   "file": "src/web/recover.rs:125-235",
    "direct": "復旧のメールのリンク（/recover?t=…）",
    "ops": [
     "A-037",
@@ -155,7 +155,7 @@
    "name": "アカウントの画面（passkey と名前）",
    "parent": null,
    "root": true,
-   "file": "src/web/account.rs:102-300",
+   "file": "src/web/account.rs:109-307",
    "ops": [
     "A-030",
     "A-031",
@@ -183,9 +183,9 @@
    "dest": {
     "t": "移る",
     "what": "復旧の申し込みの画面",
-    "at": "src/web/account.rs:121"
+    "at": "src/web/account.rs:128"
    },
-   "file": "src/web/account.rs:121"
+   "file": "src/web/account.rs:128"
   },
   {
    "id": "SC-013",
@@ -198,9 +198,9 @@
    "dest": {
     "t": "画面の中だけ",
     "what": "client の入口（initiate_login_uri）へ移るだけで、本体に要求を出さない",
-    "at": "src/web/account.rs:173-180"
+    "at": "src/web/account.rs:180-187"
    },
-   "file": "src/web/account.rs:177"
+   "file": "src/web/account.rs:184"
   },
   {
    "id": "SC-014",
@@ -215,7 +215,7 @@
    "dest": {
     "t": "操作",
     "what": "セッションを消す（確かめの form）",
-    "at": "src/web/account.rs:192"
+    "at": "src/web/account.rs:199"
    },
    "file": null
   },
@@ -244,7 +244,7 @@
    "name": "管理画面の表紙",
    "parent": null,
    "root": true,
-   "file": "src/web/admin.rs:188-203",
+   "file": "src/web/admin.rs:206-221",
    "ops": [
     "A-048"
    ],
@@ -258,7 +258,7 @@
    "surface": "管理画面",
    "name": "利用者の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:207-263",
+   "file": "src/web/admin.rs:225-281",
    "ops": [
     "A-049"
    ]
@@ -269,7 +269,7 @@
    "surface": "管理画面",
    "name": "利用者の詳しい画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:265-445",
+   "file": "src/web/admin.rs:283-463",
    "ops": [
     "A-050",
     "A-041",
@@ -293,7 +293,7 @@
    "surface": "管理画面",
    "name": "client の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:710-742",
+   "file": "src/web/admin.rs:757-789",
    "ops": [
     "A-052"
    ]
@@ -304,7 +304,7 @@
    "surface": "管理画面",
    "name": "client の詳しい画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:744-867",
+   "file": "src/web/admin.rs:791-914",
    "ops": [
     "A-053",
     "A-054",
@@ -317,7 +317,7 @@
    "surface": "管理画面",
    "name": "IAT の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1037-1115",
+   "file": "src/web/admin.rs:1098-1176",
    "ops": [
     "A-056",
     "A-058"
@@ -329,7 +329,7 @@
    "surface": "管理画面",
    "name": "IAT を発行する画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1139-1309",
+   "file": "src/web/admin.rs:1202-1378",
    "ops": [
     "A-057"
    ]
@@ -341,7 +341,7 @@
    "name": "発行した IAT を一度だけ見せる画面",
    "parent": "SC-016",
    "reach": "リンクで直接開く",
-   "file": "src/web/admin.rs:1311-1394",
+   "file": "src/web/admin.rs:1380-1463",
    "direct": "発行（A-057）の後に送られる。1 度見せたら消える",
    "ops": [
     "A-059"
@@ -353,7 +353,7 @@
    "surface": "管理画面",
    "name": "監査の記録",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:673-708",
+   "file": "src/web/admin.rs:720-755",
    "ops": [
     "A-051"
    ]
@@ -371,9 +371,9 @@
    "dest": {
     "t": "移る",
     "what": "管理画面の表紙",
-    "at": "src/web/admin.rs:123"
+    "at": "src/web/admin.rs:124"
    },
-   "file": "src/web/admin.rs:123"
+   "file": "src/web/admin.rs:124"
   },
   {
    "id": "SC-026",
@@ -388,9 +388,9 @@
    "dest": {
     "t": "移る",
     "what": "利用者の一覧",
-    "at": "src/web/admin.rs:124"
+    "at": "src/web/admin.rs:125"
    },
-   "file": "src/web/admin.rs:124"
+   "file": "src/web/admin.rs:125"
   },
   {
    "id": "SC-027",
@@ -405,9 +405,9 @@
    "dest": {
     "t": "移る",
     "what": "client の一覧",
-    "at": "src/web/admin.rs:125"
+    "at": "src/web/admin.rs:126"
    },
-   "file": "src/web/admin.rs:125"
+   "file": "src/web/admin.rs:126"
   },
   {
    "id": "SC-028",
@@ -422,9 +422,9 @@
    "dest": {
     "t": "移る",
     "what": "IAT の一覧",
-    "at": "src/web/admin.rs:126"
+    "at": "src/web/admin.rs:127"
    },
-   "file": "src/web/admin.rs:126"
+   "file": "src/web/admin.rs:127"
   },
   {
    "id": "SC-029",
@@ -439,9 +439,9 @@
    "dest": {
     "t": "移る",
     "what": "監査の記録",
-    "at": "src/web/admin.rs:127"
+    "at": "src/web/admin.rs:128"
    },
-   "file": "src/web/admin.rs:127"
+   "file": "src/web/admin.rs:128"
   },
   {
    "id": "SC-030",
@@ -456,9 +456,9 @@
    "dest": {
     "t": "操作",
     "what": "セッションを消す（確かめの form）",
-    "at": "src/web/admin.rs:122"
+    "at": "src/web/admin.rs:123"
    },
-   "file": "src/web/admin.rs:128"
+   "file": "src/web/admin.rs:129"
   },
   {
    "id": "SC-031",
@@ -473,9 +473,9 @@
    "dest": {
     "t": "移る",
     "what": "利用者の詳しい画面",
-    "at": "src/web/admin.rs:249"
+    "at": "src/web/admin.rs:267"
    },
-   "file": "src/web/admin.rs:249"
+   "file": "src/web/admin.rs:267"
   },
   {
    "id": "SC-032",
@@ -490,9 +490,9 @@
    "dest": {
     "t": "移る",
     "what": "client の詳しい画面",
-    "at": "src/web/admin.rs:729"
+    "at": "src/web/admin.rs:776"
    },
-   "file": "src/web/admin.rs:729"
+   "file": "src/web/admin.rs:776"
   },
   {
    "id": "SC-033",
@@ -507,9 +507,9 @@
    "dest": {
     "t": "移る",
     "what": "IAT を発行する画面",
-    "at": "src/web/admin.rs:1083"
+    "at": "src/web/admin.rs:1144"
    },
-   "file": "src/web/admin.rs:1083"
+   "file": "src/web/admin.rs:1144"
   },
   {
    "id": "SC-034",

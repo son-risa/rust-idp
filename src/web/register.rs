@@ -653,6 +653,10 @@ pub(super) async fn account_disable(
         Ok(crate::account_admin::DisableOutcome::Disabled(_)) => "disabled",
         Ok(crate::account_admin::DisableOutcome::AlreadyDisabled(_)) => "already_disabled",
         Ok(crate::account_admin::DisableOutcome::NotFound) => "not_found",
+        Err(e @ crate::account_admin::OpError::AuditUnavailable(_)) => {
+            tracing::error!("account_disable: {e}");
+            return (StatusCode::SERVICE_UNAVAILABLE, "error").into_response();
+        }
         Err(e) => {
             tracing::error!("account_disable: {e}");
             return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
@@ -941,9 +945,46 @@ pub(super) async fn register_passkey_verify(
             return (StatusCode::BAD_REQUEST, format!("registration failed: {e}")).into_response();
         }
     };
+    // 既にあるアカウント（passkey を全部消された後の登録し直し）に足すときは、passkey の追加として記録する。
+    // 新しいアカウントの最初の 1 本は登録そのもので、記録しない。
+    let existing = match crate::registration::get_account(fs, &email1).await {
+        Ok(a) => a.is_some_and(|a| a.account_id == account_id),
+        Err(e) => {
+            tracing::error!("register verify get_account: {e}");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
+        }
+    };
+    let rec = if existing {
+        match crate::audit_log::begin(
+            fs,
+            &account_id,
+            "reregister_passkey",
+            &account_id,
+            &format!(
+                "credential_id={} aaguid={}",
+                outcome.credential_id, outcome.aaguid
+            ),
+        )
+        .await
+        {
+            Ok(r) => Some(r),
+            Err(e) => {
+                tracing::error!("register verify: audit log unavailable, change refused: {e}");
+                return (StatusCode::SERVICE_UNAVAILABLE, "error").into_response();
+            }
+        }
+    } else {
+        None
+    };
     if let Err(e) = crate::registration::save_credential(fs, &email1, &account_id, &outcome).await {
         tracing::error!("save_credential: {e}");
+        if let Some(rec) = rec {
+            crate::audit_log::finish(fs, rec, crate::audit_log::Outcome::Failed, &e).await;
+        }
         return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
+    }
+    if let Some(rec) = rec {
+        crate::audit_log::finish(fs, rec, crate::audit_log::Outcome::Done, "").await;
     }
     if let Some(name) = name {
         let updates = HashMap::from([("name".to_string(), name)]);

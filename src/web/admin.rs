@@ -1,4 +1,5 @@
 use super::*;
+use crate::audit_log::Outcome;
 
 /// 管理画面の handler 用。未ログインはサインイン画面へ送り、それ以外は check_admin のとおり。
 /// サインインの後の戻り先は管理画面のトップに固定する（開いていた URL を持ち回らないので、
@@ -181,6 +182,23 @@ fn server_error(lang: Lang, context: &str, e: &str) -> Response {
         lang,
         "[[Something went wrong. Please try again.]]",
     )
+}
+
+/// 監査の記録を書けなかったので、何も変えずに断る。
+fn audit_unavailable(lang: Lang, context: &str, e: &str) -> Response {
+    tracing::error!("{context}: audit log unavailable, change refused: {e}");
+    text(
+        StatusCode::SERVICE_UNAVAILABLE,
+        lang,
+        "[[The change was not made because the audit log could not be written. Please try again later.]]",
+    )
+}
+
+fn op_error(lang: Lang, context: &str, e: crate::account_admin::OpError) -> Response {
+    match e {
+        crate::account_admin::OpError::AuditUnavailable(e) => audit_unavailable(lang, context, &e),
+        e => server_error(lang, context, &e.to_string()),
+    }
 }
 
 /* ===== ホーム ===== */
@@ -399,7 +417,7 @@ pub(super) async fn user_detail(
                 at = esc(&crate::firestore::rfc3339(e.at)),
                 actor = esc(&e.actor),
                 action = esc(&e.action),
-                detail = esc(&e.detail),
+                detail = esc(&e.details_shown()),
             )
         })
         .collect();
@@ -476,7 +494,7 @@ pub(super) async fn user_disable(
         }
     };
     if let Err(e) = crate::account_admin::disable_account(fs, &*p.store, &viewer, &email).await {
-        return server_error(Lang::from_headers(&headers), "user_disable", &e.to_string());
+        return op_error(Lang::from_headers(&headers), "user_disable", e);
     }
     redirect(&p, &format!("/admin/users/{account_id}"))
 }
@@ -503,7 +521,7 @@ pub(super) async fn user_enable(
         Err(e) => return server_error(Lang::from_headers(&headers), "user_enable: find_email", &e),
     };
     if let Err(e) = crate::account_admin::enable_account(fs, &viewer, &email).await {
-        return server_error(Lang::from_headers(&headers), "user_enable", &e);
+        return op_error(Lang::from_headers(&headers), "user_enable", e);
     }
     redirect(&p, &format!("/admin/users/{account_id}"))
 }
@@ -547,7 +565,7 @@ pub(super) async fn user_delete_passkeys(
     match crate::account_admin::delete_passkeys(fs, &*p.store, &viewer, &email).await {
         Ok(Some(_)) => redirect(&p, &format!("/admin/users/{account_id}")),
         Ok(None) => text(StatusCode::NOT_FOUND, lang, "[[User not found]]"),
-        Err(e) => server_error(lang, "user_delete_passkeys", &e),
+        Err(e) => op_error(lang, "user_delete_passkeys", e),
     }
 }
 
@@ -596,7 +614,7 @@ pub(super) async fn user_delete(
             Lang::from_headers(&headers),
             "[[User not found]]",
         ),
-        Err(e) => server_error(Lang::from_headers(&headers), "user_delete", &e),
+        Err(e) => op_error(Lang::from_headers(&headers), "user_delete", e),
     }
 }
 
@@ -610,12 +628,23 @@ pub(super) async fn user_grant_admin(
         Ok(x) => x,
         Err(r) => return r,
     };
-    match crate::admin_store::grant_admin(fs, &account_id, &viewer).await {
-        Ok(crate::admin_store::GrantAdminResult::Granted) => {
-            crate::audit_log::record(fs, &viewer, "grant_admin", &account_id, "").await;
-            redirect(&p, &format!("/admin/users/{account_id}"))
-        }
+    let rec = match crate::audit_log::begin(fs, &viewer, "grant_admin", &account_id, "").await {
+        Ok(r) => r,
+        Err(e) => return audit_unavailable(Lang::from_headers(&headers), "user_grant_admin", &e),
+    };
+    let r = crate::admin_store::grant_admin(fs, &account_id, &viewer).await;
+    let (result, outcome) = match &r {
+        Ok(crate::admin_store::GrantAdminResult::Granted) => (Outcome::Done, String::new()),
         Ok(crate::admin_store::GrantAdminResult::AlreadyAdmin) => {
+            (Outcome::Unchanged, "already_admin".into())
+        }
+        Ok(crate::admin_store::GrantAdminResult::Conflict) => (Outcome::Refused, "conflict".into()),
+        Err(e) => (Outcome::Failed, e.clone()),
+    };
+    crate::audit_log::finish(fs, rec, result, &outcome).await;
+    match r {
+        Ok(crate::admin_store::GrantAdminResult::Granted)
+        | Ok(crate::admin_store::GrantAdminResult::AlreadyAdmin) => {
             redirect(&p, &format!("/admin/users/{account_id}"))
         }
         Ok(crate::admin_store::GrantAdminResult::Conflict) => text(
@@ -637,9 +666,27 @@ pub(super) async fn user_revoke_admin(
         Ok(x) => x,
         Err(r) => return r,
     };
-    match crate::admin_store::revoke_admin(fs, &account_id).await {
+    let rec = match crate::audit_log::begin(fs, &viewer, "revoke_admin", &account_id, "").await {
+        Ok(r) => r,
+        Err(e) => return audit_unavailable(Lang::from_headers(&headers), "user_revoke_admin", &e),
+    };
+    let r = crate::admin_store::revoke_admin(fs, &account_id).await;
+    let (result, outcome) = match &r {
+        Ok(crate::admin_store::RevokeAdminResult::Revoked) => (Outcome::Done, String::new()),
+        Ok(crate::admin_store::RevokeAdminResult::NotAdmin) => {
+            (Outcome::Unchanged, "not_admin".into())
+        }
+        Ok(crate::admin_store::RevokeAdminResult::LastAdminGuard) => {
+            (Outcome::Refused, "last_admin".into())
+        }
+        Ok(crate::admin_store::RevokeAdminResult::Conflict) => {
+            (Outcome::Refused, "conflict".into())
+        }
+        Err(e) => (Outcome::Failed, e.clone()),
+    };
+    crate::audit_log::finish(fs, rec, result, &outcome).await;
+    match r {
         Ok(crate::admin_store::RevokeAdminResult::Revoked) => {
-            crate::audit_log::record(fs, &viewer, "revoke_admin", &account_id, "").await;
             if account_id == viewer {
                 // 自分自身を剥奪した直後は require_admin が以降のアクセスを全て弾くため、
                 // 管理画面内へリダイレクトすると即403になる。管理画面外の完了表示で終える。
@@ -692,7 +739,7 @@ pub(super) async fn audit_list(
                 actor = esc(&e.actor),
                 action = esc(&e.action),
                 target = esc(&e.target),
-                detail = esc(&e.detail),
+                detail = esc(&e.details_shown()),
             )
         })
         .collect();
@@ -919,17 +966,24 @@ pub(super) async fn client_set_post_logout(
         return (StatusCode::BAD_REQUEST, msg).into_response();
     }
     client.post_logout_redirect_uris = uris.clone();
-    match crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await {
-        Ok(true) => {
-            crate::audit_log::record(
-                fs,
-                &viewer,
-                "set_post_logout_redirect_uris",
-                &client_id,
-                &uris.join(" "),
-            )
-            .await;
+    let rec = match crate::audit_log::begin(
+        fs,
+        &viewer,
+        "set_post_logout_redirect_uris",
+        &client_id,
+        &uris.join(" "),
+    )
+    .await
+    {
+        Ok(r) => r,
+        Err(e) => {
+            return audit_unavailable(Lang::from_headers(&headers), "client_set_post_logout", &e);
         }
+    };
+    let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;
+    crate::audit_log::finish_cas(fs, rec, &r).await;
+    match r {
+        Ok(true) => {}
         Ok(false) => {
             return text(
                 StatusCode::CONFLICT,
@@ -989,17 +1043,22 @@ pub(super) async fn client_set_initiate_login(
         return (StatusCode::BAD_REQUEST, msg).into_response();
     }
     client.initiate_login_uri = uri.clone();
-    match crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await {
-        Ok(true) => {
-            crate::audit_log::record(
-                fs,
-                &viewer,
-                "set_initiate_login_uri",
-                &client_id,
-                uri.as_deref().unwrap_or(""),
-            )
-            .await;
-        }
+    let rec = match crate::audit_log::begin(
+        fs,
+        &viewer,
+        "set_initiate_login_uri",
+        &client_id,
+        uri.as_deref().unwrap_or(""),
+    )
+    .await
+    {
+        Ok(r) => r,
+        Err(e) => return audit_unavailable(lang, "client_set_initiate_login", &e),
+    };
+    let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;
+    crate::audit_log::finish_cas(fs, rec, &r).await;
+    match r {
+        Ok(true) => {}
         Ok(false) => {
             return text(
                 StatusCode::CONFLICT,
@@ -1022,12 +1081,14 @@ pub(super) async fn client_revoke(
         Ok(x) => x,
         Err(r) => return r,
     };
-    match crate::dcr_store::revoke_client(fs, &client_id).await {
-        Ok(true) => {
-            crate::audit_log::record(fs, &viewer, "revoke_client", &client_id, "").await;
-        }
-        Ok(false) => {}
-        Err(e) => return server_error(Lang::from_headers(&headers), "client_revoke", &e),
+    let rec = match crate::audit_log::begin(fs, &viewer, "revoke_client", &client_id, "").await {
+        Ok(r) => r,
+        Err(e) => return audit_unavailable(Lang::from_headers(&headers), "client_revoke", &e),
+    };
+    let r = crate::dcr_store::revoke_client(fs, &client_id).await;
+    crate::audit_log::finish_removal(fs, rec, &r).await;
+    if let Err(e) = r {
+        return server_error(Lang::from_headers(&headers), "client_revoke", &e);
     }
     redirect(&p, "/admin/clients")
 }
@@ -1125,13 +1186,15 @@ pub(super) async fn iat_revoke(
         Ok(x) => x,
         Err(r) => return r,
     };
-    match crate::dcr_store::consume_iat(fs, &hash, &form.update_time).await {
-        Ok(true) => {
-            crate::audit_log::record(fs, &viewer, "revoke_iat", &hash, "").await;
-        }
-        // 既に消費/失効済み、または一覧表示後に別操作で更新された。冪等に成功扱いでよい。
-        Ok(false) => {}
-        Err(e) => return server_error(Lang::from_headers(&headers), "iat_revoke: consume", &e),
+    let rec = match crate::audit_log::begin(fs, &viewer, "revoke_iat", &hash, "").await {
+        Ok(r) => r,
+        Err(e) => return audit_unavailable(Lang::from_headers(&headers), "iat_revoke", &e),
+    };
+    // Ok(false) は、既に消費/失効済み、または一覧表示後に別操作で更新された。冪等に成功扱いでよい。
+    let r = crate::dcr_store::consume_iat(fs, &hash, &form.update_time).await;
+    crate::audit_log::finish_removal(fs, rec, &r).await;
+    if let Err(e) = r {
+        return server_error(Lang::from_headers(&headers), "iat_revoke: consume", &e);
     }
     redirect(&p, "/admin/iats")
 }
@@ -1258,10 +1321,7 @@ pub(super) async fn iat_mint_submit(
             );
         }
     };
-    if let Err(e) = crate::dcr_store::put_iat(fs, &hash, &constraints, expires_at, false).await {
-        return server_error(Lang::from_headers(&headers), "iat_mint_submit: put_iat", &e);
-    }
-    crate::audit_log::record(
+    let rec = match crate::audit_log::begin(
         fs,
         &viewer,
         "mint_iat",
@@ -1274,7 +1334,16 @@ pub(super) async fn iat_mint_submit(
             form.ttl_hours,
         ),
     )
-    .await;
+    .await
+    {
+        Ok(r) => r,
+        Err(e) => return audit_unavailable(Lang::from_headers(&headers), "iat_mint_submit", &e),
+    };
+    if let Err(e) = crate::dcr_store::put_iat(fs, &hash, &constraints, expires_at, false).await {
+        crate::audit_log::finish(fs, rec, Outcome::Failed, &e).await;
+        return server_error(Lang::from_headers(&headers), "iat_mint_submit: put_iat", &e);
+    }
+    crate::audit_log::finish(fs, rec, Outcome::Done, "").await;
 
     // 生トークンはURL(クエリ含む)に一切載せず、一時Firestoreドキュメント経由で一度だけ表示する
     // （ブラウザ履歴・アクセスログ・Refererに残さないため）。flash_id はトークンのハッシュとは

@@ -10,6 +10,7 @@
 //! [`crate::firestore::Firestore::query_eq`]（ciba.rs の list_pending/list_history と同じ
 //! 仕組み）でその場検索する。
 
+use crate::audit_log::Outcome;
 use crate::document_store::DocumentStore;
 #[cfg(all(test, feature = "gcp"))]
 use crate::firestore::Firestore;
@@ -19,25 +20,47 @@ use crate::{audit_log, registration};
 pub use crate::store::RevocationCounts;
 
 #[derive(Debug)]
-pub enum DisableError {
+pub enum OpError {
     Store(String),
     /// 凍結は済んだ（新しいログインは止まる）が、失効しきれなかった session・token がある。
     RevocationIncomplete(RevocationCounts),
+    /// 監査の記録を書けなかったので、何も変えずに断った。
+    AuditUnavailable(String),
 }
 
-impl From<String> for DisableError {
+impl From<String> for OpError {
     fn from(e: String) -> Self {
-        DisableError::Store(e)
+        OpError::Store(e)
     }
 }
 
-impl std::fmt::Display for DisableError {
+impl std::fmt::Display for OpError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            DisableError::Store(e) => f.write_str(e),
-            DisableError::RevocationIncomplete(c) => f.write_str(&incomplete(c)),
+            OpError::Store(e) => f.write_str(e),
+            OpError::RevocationIncomplete(c) => f.write_str(&incomplete(c)),
+            OpError::AuditUnavailable(e) => write!(f, "audit log unavailable: {e}"),
         }
     }
+}
+
+async fn begin(
+    fs: &dyn DocumentStore,
+    actor: &str,
+    action: &str,
+    target: &str,
+    detail: &str,
+) -> Result<audit_log::Started, OpError> {
+    audit_log::begin(fs, actor, action, target, detail)
+        .await
+        .map_err(OpError::AuditUnavailable)
+}
+
+fn counts_detail(c: &RevocationCounts) -> String {
+    format!(
+        "sessions={} access_tokens={} refresh_tokens={} query_errors={:?} delete_errors={}",
+        c.sessions, c.access_tokens, c.refresh_tokens, c.query_errors, c.delete_errors
+    )
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -62,31 +85,46 @@ pub async fn disable_account(
     store: &dyn Store,
     actor: &str,
     email: &str,
-) -> Result<DisableOutcome, DisableError> {
+) -> Result<DisableOutcome, OpError> {
     let cred = match registration::get_account(fs, email).await? {
         Some(a) => a,
         None => return Ok(DisableOutcome::NotFound),
     };
     let already_disabled = cred.disabled;
-    if !already_disabled {
-        registration::set_disabled(fs, email, true).await?;
-    }
-    let counts = store.revoke_account(&cred.account_id, "").await;
-    audit_log::record(
+    let rec = begin(
         fs,
         actor,
         "disable_account",
         &cred.account_id,
+        &format!("email={email}"),
+    )
+    .await?;
+    // 既に凍結済みでも書く。読んでから書くまでに戻されていても、記録（done）とアカウントの状態がずれない。
+    // 凍結は失効をやり直すので、既に凍結済みでも done にする（unchanged にはしない）。
+    if let Err(e) = registration::set_disabled(fs, email, true).await {
+        audit_log::finish(fs, rec, Outcome::Failed, &format!("disabled=false {e}")).await;
+        return Err(e.into());
+    }
+    let counts = store.revoke_account(&cred.account_id, "").await;
+    let result = if counts.complete() {
+        Outcome::Done
+    } else {
+        Outcome::Failed
+    };
+    audit_log::finish(
+        fs,
+        rec,
+        result,
         &format!(
-            "email={email} sessions={} access_tokens={} refresh_tokens={} query_errors={:?} delete_errors={}",
-            counts.sessions, counts.access_tokens, counts.refresh_tokens, counts.query_errors, counts.delete_errors
+            "already_disabled={already_disabled} {}",
+            counts_detail(&counts)
         ),
     )
     .await;
     // 凍結は済んでいる（新しいログインは止まる）が、残った session・token があるかもしれない。
     // 完了とは返さない。もう一度の実行（AlreadyDisabled）で失効し直す。
     if !counts.complete() {
-        return Err(DisableError::RevocationIncomplete(counts));
+        return Err(OpError::RevocationIncomplete(counts));
     }
     Ok(if already_disabled {
         DisableOutcome::AlreadyDisabled(counts)
@@ -101,28 +139,29 @@ pub async fn enable_account(
     fs: &dyn DocumentStore,
     actor: &str,
     email: &str,
-) -> Result<EnableOutcome, String> {
+) -> Result<EnableOutcome, OpError> {
     let cred = match registration::get_account(fs, email).await? {
         Some(a) => a,
         None => return Ok(EnableOutcome::NotFound),
     };
-    let already_enabled = !cred.disabled;
-    if !already_enabled {
-        registration::set_disabled(fs, email, false).await?;
-    }
-    audit_log::record(
+    let rec = begin(
         fs,
         actor,
         "enable_account",
         &cred.account_id,
-        &format!("email={email} already_enabled={already_enabled}"),
+        &format!("email={email}"),
     )
-    .await;
-    Ok(if already_enabled {
-        EnableOutcome::AlreadyEnabled
-    } else {
-        EnableOutcome::Enabled
-    })
+    .await?;
+    if !cred.disabled {
+        audit_log::finish(fs, rec, Outcome::Unchanged, "already_enabled=true").await;
+        return Ok(EnableOutcome::AlreadyEnabled);
+    }
+    if let Err(e) = registration::set_disabled(fs, email, false).await {
+        audit_log::finish(fs, rec, Outcome::Failed, &e).await;
+        return Err(e.into());
+    }
+    audit_log::finish(fs, rec, Outcome::Done, "").await;
+    Ok(EnableOutcome::Enabled)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -140,7 +179,7 @@ pub async fn delete_account(
     store: &dyn Store,
     actor: &str,
     email: &str,
-) -> Result<DeleteOutcome, String> {
+) -> Result<DeleteOutcome, OpError> {
     let cred = match registration::get_account(fs, email).await? {
         Some(a) => a,
         None => return Ok(DeleteOutcome::NotFound),
@@ -148,34 +187,41 @@ pub async fn delete_account(
     if !cred.disabled {
         return Ok(DeleteOutcome::NotDisabled);
     }
+    let rec = begin(
+        fs,
+        actor,
+        "delete_account",
+        &cred.account_id,
+        &format!("email={email}"),
+    )
+    .await?;
     let counts = store.revoke_account(&cred.account_id, "").await;
-    let detail = format!(
-        "email={email} sessions={} access_tokens={} refresh_tokens={} query_errors={:?} delete_errors={}",
-        counts.sessions,
-        counts.access_tokens,
-        counts.refresh_tokens,
-        counts.query_errors,
-        counts.delete_errors
-    );
+    let detail = counts_detail(&counts);
     // 失効しきれないまま消すと、残った session・token の持ち主を探す手掛かり（アカウント）が無くなる。
     // 凍結したまま残し、もう一度の削除で失効し直す。
     if !counts.complete() {
-        audit_log::record(
+        audit_log::finish(fs, rec, Outcome::Failed, &format!("{detail} deleted=false")).await;
+        return Err(OpError::RevocationIncomplete(counts));
+    }
+    let deleted = async {
+        registration::delete_all_credentials(fs, &cred).await?;
+        crate::fcm::delete_account_devices(fs, &cred.account_id).await?;
+        fs.delete_doc("profiles", &cred.account_id).await?;
+        fs.delete_doc("accountsByUuid", &cred.account_id).await?;
+        fs.delete_doc("accounts", email).await
+    }
+    .await;
+    if let Err(e) = deleted {
+        audit_log::finish(
             fs,
-            actor,
-            "delete_account",
-            &cred.account_id,
-            &format!("{detail} deleted=false"),
+            rec,
+            Outcome::Failed,
+            &format!("{detail} deleted=partly {e}"),
         )
         .await;
-        return Err(incomplete(&counts));
+        return Err(e.into());
     }
-    registration::delete_all_credentials(fs, &cred).await?;
-    crate::fcm::delete_account_devices(fs, &cred.account_id).await?;
-    fs.delete_doc("profiles", &cred.account_id).await?;
-    fs.delete_doc("accountsByUuid", &cred.account_id).await?;
-    fs.delete_doc("accounts", email).await?;
-    audit_log::record(fs, actor, "delete_account", &cred.account_id, &detail).await;
+    audit_log::finish(fs, rec, Outcome::Done, &detail).await;
     Ok(DeleteOutcome::Deleted(counts))
 }
 
@@ -187,41 +233,57 @@ pub async fn delete_passkeys(
     store: &dyn Store,
     actor: &str,
     email: &str,
-) -> Result<Option<usize>, String> {
+) -> Result<Option<usize>, OpError> {
     let Some(a) = registration::get_account(fs, email).await? else {
         return Ok(None);
     };
     if a.account_id.is_empty() {
-        return Err(format!("{email}: accountId missing"));
+        return Err(format!("{email}: accountId missing").into());
     }
+    let rec = begin(
+        fs,
+        actor,
+        "delete_passkeys",
+        &a.account_id,
+        &format!("email={email}"),
+    )
+    .await?;
     // 先に失効させる（passkey を消す途中で失敗しても、なくした端末のセッションは残さない）。
     let counts = store.revoke_account(&a.account_id, "").await;
     let removed = registration::remove_all_credentials(fs, email).await;
     // 1 回目の失効から消すまでの間に、消す passkey でログインした session を閉じる。
     let after = store.revoke_account(&a.account_id, "").await;
-    audit_log::record(
+    let result = if !(removed.is_ok() && counts.complete() && after.complete()) {
+        Outcome::Failed
+    } else if matches!(removed, Ok(None)) {
+        // 消す途中でアカウントが消えていた。
+        Outcome::Unchanged
+    } else {
+        Outcome::Done
+    };
+    audit_log::finish(
         fs,
-        actor,
-        "delete_passkeys",
-        &a.account_id,
+        rec,
+        result,
         &format!(
-            "email={email} passkeys={} sessions={} access_tokens={} refresh_tokens={} query_errors={:?} delete_errors={} after_removal: sessions={} access_tokens={} refresh_tokens={} query_errors={:?} delete_errors={}",
+            "passkeys={} {} after_removal: {}",
             match &removed {
-                Ok(n) => format!("{}", n.unwrap_or(0)),
+                Ok(Some(n)) => format!("{n}"),
+                Ok(None) => "not_found".to_string(),
                 Err(e) => format!("failed({e})"),
             },
-            counts.sessions, counts.access_tokens, counts.refresh_tokens, counts.query_errors, counts.delete_errors,
-            after.sessions, after.access_tokens, after.refresh_tokens, after.query_errors, after.delete_errors
+            counts_detail(&counts),
+            counts_detail(&after)
         ),
     )
     .await;
     if !counts.complete() {
-        return Err(incomplete(&counts));
+        return Err(OpError::RevocationIncomplete(counts));
     }
     if !after.complete() {
-        return Err(incomplete(&after));
+        return Err(OpError::RevocationIncomplete(after));
     }
-    removed
+    Ok(removed?)
 }
 
 fn incomplete(c: &RevocationCounts) -> String {
@@ -558,7 +620,7 @@ mod tests {
             .await
             .unwrap_err();
         assert!(
-            matches!(&e, DisableError::RevocationIncomplete(c) if c.delete_errors == 1),
+            matches!(&e, OpError::RevocationIncomplete(c) if c.delete_errors == 1),
             "{e}"
         );
         let entries = fs
@@ -566,7 +628,7 @@ mod tests {
             .await
             .unwrap();
         assert!(
-            crate::firestore::field_str(&entries[0].1, "detail")
+            crate::firestore::field_str(&entries[0].1, "outcome")
                 .unwrap()
                 .contains(
                     "sessions=0 access_tokens=0 refresh_tokens=0 query_errors=[] delete_errors=1"
@@ -608,7 +670,7 @@ mod tests {
             .unwrap();
         assert_eq!(entries.len(), 1, "止めた削除が監査ログに残らない");
         assert!(
-            crate::firestore::field_str(&entries[0].1, "detail")
+            crate::firestore::field_str(&entries[0].1, "outcome")
                 .unwrap()
                 .ends_with("delete_errors=1 deleted=false")
         );
@@ -631,12 +693,12 @@ mod tests {
         let e = delete_passkeys(&fs, &fstore(&host), "cli", "w@example.com")
             .await
             .unwrap_err();
-        assert!(e.contains("sessions"), "{e}");
+        assert!(e.to_string().contains("sessions"), "{e}");
         let entries = fs
             .query_eq("auditLog", "action", "delete_passkeys")
             .await
             .unwrap();
-        let detail = crate::firestore::field_str(&entries[0].1, "detail").unwrap();
+        let detail = crate::firestore::field_str(&entries[0].1, "outcome").unwrap();
         assert!(
             detail.ends_with("after_removal: sessions=0 access_tokens=0 refresh_tokens=0 query_errors=[\"sessions\"] delete_errors=0"),
             "{detail}"
