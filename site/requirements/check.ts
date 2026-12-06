@@ -1,6 +1,6 @@
 // 7 覧のデータを確かめる。食い違いが 1 つでもあれば 1 で終わる。
 // node site/requirements/check.ts [--lists data/lists.json] [--steps data/steps.json] [--config data/config.json] [--routes docs/routes.md]
-//   [--details data/details.json] [--premises formal/premises.json] [--nonfunctional data/nonfunctional.json]
+//   [--details data/details.json] [--premises formal/premises.json] [--nonfunctional data/nonfunctional.json] [--no-detail data/no_detail.json]
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +18,7 @@ const { values } = parseArgs({
     details: { type: "string", default: join(HERE, "data/details.json") },
     premises: { type: "string", default: join(HERE, "../../formal/premises.json") },
     nonfunctional: { type: "string", default: join(HERE, "data/nonfunctional.json") },
+    "no-detail": { type: "string", default: join(HERE, "data/no_detail.json") },
   },
 });
 const read = (f: string): any => JSON.parse(readFileSync(f, "utf8"));
@@ -148,7 +149,7 @@ for (const [name, u] of Object.entries(L.DMOP as Record<string, Json>)) {
 // 4. 手順の結び（台本の build も確かめるが、頁を作る前に分かるようここでも見る）
 const goals = unique("TJ", TJ.map((g) => g.id));
 const known: Record<string, Set<string>> = { ops, screens, settings, ext: systems, xops, dm: dids };
-unique("TJ の段", TJ.flatMap((g) => g.steps.map((s: Json) => s.id)));
+const stepIds = unique("TJ の段", TJ.flatMap((g) => g.steps.map((s: Json) => s.id)));
 for (const g of TJ) {
   if (g.checked === undefined || g.source === undefined) fail(`${g.id}: checked と source が要る（頁に undefined と出る）`);
   for (const n of g.needs ?? []) mustHave(g.id, goals, n, "前提の目的");
@@ -231,7 +232,18 @@ for (const n of NF) {
   }
 }
 
-// 7. 実装の在処。7 覧の元の file の at・file・e・reader・tool の欄に書いた repo の file（根からの道。:行 か :行-行 を付け、
+// 7. 要件詳細を付けないと決めた行。id は 7 覧の行（手順の段を含む）か非機能要件で、理由を英日で持ち、その行を from に持つ要件詳細が無い
+const ND: Json[] = read(values["no-detail"]!).ND;
+const fromOf = new Set(RD.flatMap((d) => d.from ?? []));
+unique("要件詳細を付けない行", ND.map((n) => n.id));
+for (const n of ND) {
+  const w = `要件詳細を付けない行 ${n.id}`;
+  if (!rows7.has(n.id) && !stepIds.has(n.id) && !nfIds.has(n.id)) fail(`${w}: 7 覧の行にも非機能要件にも無い`);
+  if (fromOf.has(n.id)) fail(`${w}: この行を from に持つ要件詳細がある`);
+  for (const lang of ["en", "ja"]) if (typeof n[lang] !== "string" || !n[lang].trim()) fail(`${w}: ${lang} の理由が無い`);
+}
+
+// 8. 実装の在処。7 覧の元の file の at・file・e・reader・tool の欄に書いた repo の file（根からの道。:行 か :行-行 を付け、
 // 「, 行」で続けてよい）が在り、行がその file の行数に収まる。頁に載らない outside の要素の at も見る。why・notes など文の欄は見ない
 const PLACE_KEYS = new Set(["at", "file", "e", "reader", "tool"]);
 const PLACE_REF =
@@ -286,4 +298,5 @@ process.stdout.write(
   `緑: 経路 ${listed.length}・操作 ${ops.size}・画面 ${screens.size}・設定 ${settings.size}・外部 ${systems.size}・外部の物×処理 ${xops.size}・表 ${tables.size}・手順 ${goals.size}・要件詳細 ${RD.length}\n`,
 );
 process.stdout.write(`緑: 非機能要件 ${NF.length}\n`);
+process.stdout.write(`緑: 要件詳細を付けない行 ${ND.length}\n`);
 process.stdout.write(`緑: 実装の在処 ${places}\n`);

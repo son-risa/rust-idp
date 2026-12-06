@@ -1,0 +1,33 @@
+{
+ "ND": [
+  {"id": "A-067", "ja": "一度きりの移行の道具。運用者が運用の道具（CLI）で手で打ち、表の操作から呼ばない", "en": "A one-off migration tool. The operator runs it by hand from the command-line tool; no operation in the table calls it."},
+  {"id": "A-068", "ja": "一度きりの移行の道具。運用者が運用の道具（CLI）で手で打つ", "en": "A one-off migration tool that the operator runs by hand from the command-line tool."},
+  {"id": "ST-001", "ja": "手元で動かすときに待ち受ける port だけを決める。本番では読まない", "en": "Only sets the port to listen on when run locally. Production does not read it."},
+  {"id": "ST-007", "ja": "一度きりの移行の道具（A-067）でだけ読む。本体の起動では読まない", "en": "Read only by the one-off migration tool (A-067), never when the service starts."},
+  {"id": "ST-008", "ja": "FAPI の認定用の静的な client にだけ効く。本番には置かない", "en": "Affects only the static clients used for FAPI certification. Not set in production."},
+  {"id": "ST-009", "ja": "FAPI の認定用の静的な client の鍵。本番には置かない", "en": "A key of the static clients used for FAPI certification. Not set in production."},
+  {"id": "ST-010", "ja": "FAPI の認定用の静的な client の鍵。本番には置かない", "en": "A key of the static clients used for FAPI certification. Not set in production."},
+  {"id": "ST-011", "ja": "FAPI の認定用の静的な client の鍵。本番には置かない", "en": "A key of the static clients used for FAPI certification. Not set in production."},
+  {"id": "ST-012", "ja": "FAPI の認定用の静的な client の鍵。本番には置かない", "en": "A key of the static clients used for FAPI certification. Not set in production."},
+  {"id": "ST-013", "ja": "FAPI の認定用の静的な client の鍵。本番には置かない", "en": "A key of the static clients used for FAPI certification. Not set in production."},
+  {"id": "ST-014", "ja": "FAPI の認定用の静的な client の鍵。本番には置かない", "en": "A key of the static clients used for FAPI certification. Not set in production."},
+  {"id": "ST-016", "ja": "FIDO の適合試験の面（FIDO_CONFORMANCE_ENABLED のときだけ在る）にだけ効く。面の有無は RD-88 が決める", "en": "Affects only the FIDO conformance surface, which exists only when FIDO_CONFORMANCE_ENABLED is set. RD-88 covers whether that surface exists."},
+  {"id": "ST-017", "ja": "FIDO の適合試験の面にだけ効く。面の有無は RD-88 が決める", "en": "Affects only the FIDO conformance surface. RD-88 covers whether that surface exists."},
+  {"id": "ST-018", "ja": "FIDO の適合試験の面の表示名だけを決める", "en": "Only sets the display name on the FIDO conformance surface."},
+  {"id": "ST-021", "ja": "つなぎ先の配線。無ければ起動しない（exit 2）ので、配備のときに気付く", "en": "Wiring to the cloud project. Without it the service does not start (exit 2), so a missing value shows up at deployment."},
+  {"id": "ST-022", "ja": "つなぎ先の配線。無ければ起動しない（exit 2）ので、配備のときに気付く", "en": "Wiring to the cloud project. Without it the service does not start (exit 2), so a missing value shows up at deployment."},
+  {"id": "ST-030", "ja": "つなぎ先の配線。無ければメールを送らずログに出す（開発の便宜）。本番では配備の確かめ（T-00-2）で見る", "en": "Wiring to the mail service. Without it, mail is written to the log instead of being sent (a convenience for development). Production checks it when deploying (T-00-2)."},
+  {"id": "ST-032", "ja": "待ち受ける port を決めるだけの土台の設定", "en": "A base setting that only chooses the port to listen on."},
+  {"id": "ST-033", "ja": "つなぎ先の配線。無ければメールを送らずログに出す。本番では配備の確かめ（T-00-2）で見る", "en": "Wiring to the mail service. Without it, mail is written to the log instead of being sent. Production checks it when deploying (T-00-2)."},
+  {"id": "ST-034", "ja": "ログの深さだけを変える", "en": "Only changes how much is logged."},
+  {"id": "XO-004", "ja": "一度きりの移行の道具（A-067）でだけ使う", "en": "Used only by the one-off migration tool (A-067)."},
+  {"id": "D-026", "ja": "FAPI の認定用に環境変数から積むだけで、本番では空", "en": "Only loaded from environment variables for FAPI certification; empty in production."},
+  {"id": "T-00-1", "ja": "外部の準備を人が行う運用の手順", "en": "An operational step in which a person prepares the external services."},
+  {"id": "T-00-2", "ja": "人が行う配備の手順。中身は設定項目の側（ST-006・ST-031 など）で結ぶ", "en": "A deployment step done by a person. What it sets is tied through the settings (ST-006, ST-031 and others)."},
+  {"id": "T-04-1", "ja": "運用者が 1 度だけ打つ立ち上げの手順。管理者を付ける操作（A-045）に結んでも、A-045 の RD-70 は管理画面の Origin の門で CLI には当たらないので、結びが見かけだけになる", "en": "A start-up step the operator runs once. Tying it to the operation that grants admin rights (A-045) would only look tied: RD-70 on A-045 is about the Origin check of the admin console, which does not apply to the command-line tool."},
+  {"id": "NF-4", "ja": "戻す練習でしか測れない運用の目標", "en": "An operational target that can only be measured by a restore drill."},
+  {"id": "NF-18", "ja": "環境の並びを書いた文で、振る舞いではない", "en": "A statement listing the environments, not a behaviour."},
+  {"id": "NF-27", "ja": "人が行う練習の手順", "en": "A drill that people carry out."},
+  {"id": "NF-30", "ja": "文が「手で回す」ことを決めている。試験にするのは NF-7 の側", "en": "The statement itself says the workflow is run by hand. Automating the check belongs to NF-7."}
+ ]
+}
