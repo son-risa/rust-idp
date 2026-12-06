@@ -1368,7 +1368,7 @@ mod obs_tests {
     use std::sync::{Arc, Mutex};
 
     #[derive(Clone)]
-    struct VecWriter(Arc<Mutex<Vec<u8>>>);
+    pub(super) struct VecWriter(pub(super) Arc<Mutex<Vec<u8>>>);
     impl io::Write for VecWriter {
         fn write(&mut self, b: &[u8]) -> io::Result<usize> {
             self.0.lock().unwrap().extend_from_slice(b);

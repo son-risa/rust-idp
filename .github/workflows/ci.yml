@@ -43,6 +43,8 @@ jobs:
         run: cargo test --locked --features sqlite
       - name: 前提の一覧の試験が実在するか（cargo test の一覧と照合）
         run: formal/check-ledger-tests.sh
+      - name: 配る台数が最小 0・最大 3 か（NF-6・NF-12）
+        run: scripts/check-scale.sh
 
   # サイトの頁の後に変わったコードの一覧を Summary に出す（docs/development.md）。
   # ずれは止めない。site/doc-sources.json の誤り（頁の漏れ・実在しない道）だけ止める。

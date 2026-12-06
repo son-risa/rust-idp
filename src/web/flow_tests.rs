@@ -3246,3 +3246,251 @@ async fn the_demo_page_asks_for_the_approve_scope_only_when_the_registration_all
         );
     }
 }
+
+#[cfg(not(feature = "gcp"))]
+struct UnreachableSigner;
+
+#[cfg(not(feature = "gcp"))]
+#[async_trait::async_trait]
+impl crate::jws::JwsSigner for UnreachableSigner {
+    fn alg(&self) -> &str {
+        "ES256"
+    }
+    async fn sign(&self, _claims: &serde_json::Value) -> Result<String, String> {
+        Err("signer unreachable".into())
+    }
+    fn public_jwk(&self) -> serde_json::Value {
+        json!({})
+    }
+}
+
+/// NF-17: 見張る出来事（client の認証の失敗・ログインの失敗・署名の失敗・5xx・DCR での登録・token の発行）を
+/// router で起こすと、本番と同じ `fmt().json()` の記録に event 名が出て、sub は擬似化され平文が無い。
+/// 署名の失敗（kms_sign_failed）は KMS の署名器が出すので、gcp 付きの組み方でだけ見る。
+#[tokio::test]
+async fn monitored_events_reach_the_json_log() {
+    use super::obs_tests::VecWriter;
+    use axum::body::Body;
+    use axum::http::Request;
+    use std::sync::Mutex;
+    use tower::ServiceExt;
+
+    let p = test_provider().await;
+    let email = format!("probe-{}@example.com", uuid::Uuid::new_v4());
+    let (_key, cred_id, account_id) = register_test_account(&p, &email).await;
+    let uid = uuid::Uuid::new_v4().to_string();
+    p.store
+        .save_interaction(Interaction {
+            uid: uid.clone(),
+            raw_query: String::new(),
+            account_id: None,
+            auth_time: None,
+            request_uri: None,
+            browser_binding: super::browser_binding_hash("b"),
+        })
+        .await;
+    let code = |c: &str, account_id: &str| AuthorizationCode {
+        code: c.into(),
+        client_id: "rp-entry".into(),
+        account_id: account_id.into(),
+        redirect_uri: "https://rp.example.com/cb".into(),
+        scope: "openid".into(),
+        nonce: None,
+        code_challenge: None,
+        code_challenge_method: None,
+        auth_time: SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs(),
+        acr: None,
+        dpop_jkt: None,
+        resource: None,
+        expires_at: u64::MAX,
+    };
+    p.store.save_code(code("C-OK", &account_id)).await.unwrap();
+    let (raw_iat, iat_hash) = crate::dcr::gen_random_token();
+    let constraints = crate::dcr::IatConstraints {
+        allowed_redirect_hosts: vec!["rp.example.com".into()],
+        allowed_grant_types: vec!["authorization_code".into()],
+        profile: crate::dcr::ClientProfile::ConfidentialSecret,
+    };
+    crate::dcr_store::put_iat(
+        p.docs.as_deref().unwrap(),
+        &iat_hash,
+        &constraints,
+        u64::MAX / 2,
+        false,
+    )
+    .await
+    .unwrap();
+    let rp_id = p.rp_id();
+    let origin = p.origin();
+    let app = super::router_with_legacy_hosts(Arc::into_inner(p).unwrap(), "");
+
+    // 署名できない provider を別に立て、同じ形の token の要求を 5xx にする。
+    #[cfg(feature = "gcp")]
+    let signer = Arc::new(crate::kms::tests::signer_that_cannot_reach_kms().await);
+    #[cfg(not(feature = "gcp"))]
+    let signer = Arc::new(UnreachableSigner);
+    let broken = test_provider().await;
+    let (_, _, broken_account_id) = register_test_account(&broken, &email).await;
+    broken
+        .store
+        .save_code(code("C-BROKEN", &broken_account_id))
+        .await
+        .unwrap();
+    let broken =
+        super::router_with_legacy_hosts(Arc::into_inner(broken).unwrap().with_signer(signer), "");
+
+    let buf = Arc::new(Mutex::new(Vec::new()));
+    let subscriber = tracing_subscriber::fmt()
+        .json()
+        .with_writer(VecWriter(buf.clone()))
+        .finish();
+    // obs_tests::the_authorization_header_value_never_reaches_the_log と同じ理由で 2 つ目の Dispatch を生かす。
+    let _second_dispatch = tracing::Dispatch::new(tracing::subscriber::NoSubscriber::default());
+    let _guard = tracing::subscriber::set_default(subscriber);
+
+    let send = |app: &Router, method: &str, path: &str, headers: &[(&str, &str)], body: String| {
+        let mut req = Request::builder().method(method).uri(path);
+        for (k, v) in headers {
+            req = req.header(*k, *v);
+        }
+        app.clone().oneshot(req.body(Body::from(body)).unwrap())
+    };
+    let form = ("content-type", "application/x-www-form-urlencoded");
+    let token_form = |c: &str| {
+        format!(
+            "grant_type=authorization_code&code={c}&redirect_uri=https%3A%2F%2Frp.example.com%2Fcb&client_id=rp-entry"
+        )
+    };
+
+    // ログインの失敗: 登録した passkey の id で、別の鍵の署名を送る。
+    let opts = send(
+        &app,
+        "POST",
+        &format!("/login/{uid}/passkey/options"),
+        &[],
+        String::new(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(opts.status(), StatusCode::OK);
+    let challenge = body_json(opts).await["challenge"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let (ad, sig, cdj) = make_auth_ceremony(
+        &SigningKey::generate(),
+        1,
+        &challenge,
+        &origin,
+        &rp_id,
+        false,
+    );
+    let verify = json!({
+        "id": crate::webauthn::b64e(&cred_id),
+        "response": {
+            "clientDataJSON": cdj, "authenticatorData": ad, "signature": sig,
+            "userHandle": crate::webauthn::b64e(account_id.as_bytes()),
+        },
+    });
+    let cookie = format!("{}=b", super::browser_cookie_name(&uid));
+    let r = send(
+        &app,
+        "POST",
+        &format!("/login/{uid}/passkey/verify"),
+        &[("content-type", "application/json"), ("cookie", &cookie)],
+        verify.to_string(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(r.status(), StatusCode::UNAUTHORIZED);
+
+    // client の認証の失敗: 秘密を持たない client を Basic で名乗る。
+    let basic = format!("Basic {}", B64.encode("rp-entry:wrong"));
+    let r = send(
+        &app,
+        "POST",
+        "/token",
+        &[form, ("authorization", &basic)],
+        "grant_type=authorization_code&code=C-OK".into(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(r.status(), StatusCode::UNAUTHORIZED);
+
+    // token の発行。
+    let r = send(&app, "POST", "/token", &[form], token_form("C-OK"))
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::OK);
+
+    // DCR での登録。
+    let bearer = format!("Bearer {raw_iat}");
+    let r = send(
+        &app,
+        "POST",
+        "/oauth/register",
+        &[
+            ("content-type", "application/json"),
+            ("authorization", &bearer),
+        ],
+        json!({ "redirect_uris": ["https://rp.example.com/cb"] }).to_string(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(r.status(), StatusCode::CREATED);
+
+    // 署名の失敗と 5xx。
+    let r = send(&broken, "POST", "/token", &[form], token_form("C-BROKEN"))
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::INTERNAL_SERVER_ERROR);
+
+    let out = String::from_utf8(buf.lock().unwrap().clone()).unwrap();
+    let lines: Vec<serde_json::Value> = out
+        .lines()
+        .map(|l| serde_json::from_str(l).expect("記録の行が JSON でない"))
+        .collect();
+    let fields_of = |event: &str| -> Vec<&serde_json::Value> {
+        lines
+            .iter()
+            .map(|l| &l["fields"])
+            .filter(|f| f["event"] == event)
+            .collect()
+    };
+    let mut watched = vec![
+        "client_auth_failed",
+        "login_failed",
+        "token_issued",
+        "dcr_client_registered",
+    ];
+    if cfg!(feature = "gcp") {
+        watched.push("kms_sign_failed");
+    }
+    for event in watched {
+        assert!(
+            !fields_of(event).is_empty(),
+            "{event} が記録に出ていない: {out}"
+        );
+    }
+    assert!(
+        fields_of("http_request")
+            .iter()
+            .any(|f| f["status"].as_u64().is_some_and(|s| s >= 500)),
+        "5xx の http_request が記録に出ていない: {out}"
+    );
+    let issued = fields_of("token_issued");
+    assert_eq!(
+        issued[0]["sub"],
+        super::pseudonymize_sub(&account_id),
+        "token_issued の sub が擬似化されていない: {out}"
+    );
+    for plain in [&account_id, &broken_account_id, &email] {
+        assert!(
+            !out.contains(plain),
+            "sub の平文 {plain} が記録に出た: {out}"
+        );
+    }
+}

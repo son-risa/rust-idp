@@ -1405,6 +1405,8 @@ mod tests {
     use super::*;
     use std::assert_matches;
 
+    /// NF-5: PITR で戻すときは、写しの database の名を FIRESTORE_DATABASE_ID に入れて向け替える。
+    /// 入れた名はそのまま使い、未設定と空だけを (default) にする。
     #[test]
     fn resolve_database_falls_back_on_missing_or_empty() {
         assert_eq!(

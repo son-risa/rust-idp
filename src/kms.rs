@@ -236,7 +236,7 @@ impl JwsSigner for KmsSigner {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use axum::extract::{Path, State};
     use axum::routing::get;
@@ -381,11 +381,17 @@ mod tests {
         assert!(!verifies_with(&old));
     }
 
+    /// 公開鍵は読めたが、署名の時には KMS に届かない署名器。
+    pub(crate) async fn signer_that_cannot_reach_kms() -> KmsSigner {
+        let mut s = signer_on_fake(KmsKind::Es256, es256_key()).await;
+        s.base = "http://127.0.0.1:9".into();
+        s
+    }
+
     /// KMS が署名を返さなければ、空の署名の JWT を作らずに Err を返す（NF-2: 誤った答えを返さずに断る）。
     #[tokio::test]
     async fn a_signer_refuses_when_kms_does_not_sign() {
-        let mut s = signer_on_fake(KmsKind::Es256, es256_key()).await;
-        s.base = "http://127.0.0.1:9".into();
+        let s = signer_that_cannot_reach_kms().await;
         assert!(s.sign(&json!({"sub": "alice"})).await.is_err());
     }
 
