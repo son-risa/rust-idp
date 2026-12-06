@@ -75,7 +75,7 @@
    "kind": "core",
    "default": "空（unwrap_or_default）",
    "effect": "issuer の path の接頭辞になり、全部の道をこの接頭辞の下に置く（issuer = ORIGIN + BASE_PATH）。",
-   "reader": "src/main.rs:45; src/gcp.rs:731",
+   "reader": "src/main.rs:45; src/gcp.rs:733",
    "parent": null
   },
   {
@@ -88,7 +88,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "管理コマンド migrate-static-clients --apply のとき、在れば Secret Manager の同じ名の値と一致を確かめ、食い違えば止まる（本体の起動では読まない）。",
-   "reader": "src/gcp.rs:672",
+   "reader": "src/gcp.rs:674",
    "parent": null
   },
   {
@@ -270,7 +270,7 @@
    "kind": "connect",
    "default": "無し（GOOGLE_CLOUD_PROJECT も無ければ、Firestore を使う配線と管理コマンドは止まる。exit 2）",
    "effect": "Firestore・Secret Manager・KMS・FCM へ出るときの GCP の project を決める（GOOGLE_CLOUD_PROJECT より先に見る）。K_SERVICE か FIRESTORE_EMULATOR_HOST が在るとき（gcp の feature の binary）と管理コマンドでは、どちらかが要る。",
-   "reader": "src/gcp.rs:356",
+   "reader": "src/gcp.rs:358",
    "parent": null
   },
   {
@@ -283,7 +283,7 @@
    "kind": "connect",
    "default": "無し（GCLOUD_PROJECT も無ければ止まる）",
    "effect": "GCLOUD_PROJECT が無いときに、GCP の project を決める。",
-   "reader": "src/gcp.rs:356",
+   "reader": "src/gcp.rs:358",
    "parent": null
   },
   {
@@ -322,7 +322,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "ES256 の署名を Cloud KMS の鍵で行う（無いか初期化に失敗すれば Secret Manager の鍵へ落ちる）。",
-   "reader": "src/gcp.rs:30",
+   "reader": "src/gcp.rs:108",
    "parent": null
   },
   {
@@ -335,7 +335,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "RS256 の署名を Cloud KMS の鍵で行う（無いか初期化に失敗すれば Secret Manager の鍵へ落ちる）。",
-   "reader": "src/gcp.rs:80",
+   "reader": "src/gcp.rs:114",
    "parent": null
   },
   {
@@ -383,7 +383,7 @@
    "kind": "connect",
    "default": "読み口の行に無し（無ければ Resend を使わず、メールをログに出す）",
    "effect": "Resend で送るメールの差出人を決める。RESEND_API_KEY が在って MAIL_FROM が無いときは、Resend を使わずメールをログに出す（リンクはそこから拾える）。",
-   "reader": "src/gcp.rs:179",
+   "reader": "src/gcp.rs:86",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -398,9 +398,9 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "core",
-   "default": "\"http://localhost:8080\"（管理コマンドでは既定無しで止まる。src/gcp.rs:730）",
+   "default": "\"http://localhost:8080\"（管理コマンドでは既定無しで止まる。src/gcp.rs:732）",
    "effect": "issuer の scheme とホストを決め、LEGACY_HOSTS の転送先にもなる。",
-   "reader": "src/main.rs:44; src/gcp.rs:730",
+   "reader": "src/main.rs:44; src/gcp.rs:732",
    "parent": null
   },
   {
@@ -426,7 +426,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "在れば（MAIL_FROM と合わせて）メールを Resend で送り、無ければ送らずログに出す（Firestore の配線が入るときだけ読む）。",
-   "reader": "src/gcp.rs:177",
+   "reader": "src/gcp.rs:84",
    "parent": null
   },
   {
@@ -452,7 +452,7 @@
    "kind": "infra",
    "default": "Dockerfile と rust-toolchain.toml の行どおり",
    "effect": "実行の OS は Debian trixie-slim、言語は Rust 1.100.0（edition 2024）、枠組みは axum 0.8・tokio 1。gcp の feature で build した 1 本の binary を Cloud Run のコンテナとして PORT=8080 で動かし（scripts/lib_cloud_run.sh の gcloud run deploy --source）、台の数は repo で固定せず、保存先を Firestore に置いて台をまたぐ前提で動く。",
-   "reader": "Dockerfile:6; Dockerfile:16; Dockerfile:22; Dockerfile:26; rust-toolchain.toml:3; Cargo.toml:4; Cargo.toml:38; Cargo.toml:42; scripts/lib_cloud_run.sh:198; src/gcp.rs:168",
+   "reader": "Dockerfile:6; Dockerfile:16; Dockerfile:22; Dockerfile:26; rust-toolchain.toml:3; Cargo.toml:4; Cargo.toml:38; Cargo.toml:42; scripts/lib_cloud_run.sh:198; src/gcp.rs:75",
    "parent": null
   },
   {
@@ -776,7 +776,7 @@
     "env:GOOGLE_CLOUD_PROJECT"
    ],
    "order": "GCLOUD_PROJECT が勝つ（どちらも無ければ止まる）",
-   "how": "src/gcp.rs:356; src/gcp.rs:359-361"
+   "how": "src/gcp.rs:358; src/gcp.rs:361-363"
   },
   {
    "names": [
@@ -800,7 +800,7 @@
     "Secret Manager の oidc-signing-key-es256"
    ],
    "order": "環境が勝つ（KMS の鍵が無いか初期化に失敗すれば Secret Manager へ落ちる）",
-   "how": "src/gcp.rs:30; src/gcp.rs:49"
+   "how": "src/gcp.rs:108; src/gcp.rs:109"
   },
   {
    "names": [
@@ -808,7 +808,7 @@
     "Secret Manager の oidc-signing-key-rs256"
    ],
    "order": "環境が勝つ（KMS の鍵が無いか初期化に失敗すれば Secret Manager へ落ちる）",
-   "how": "src/gcp.rs:80; src/gcp.rs:99"
+   "how": "src/gcp.rs:114; src/gcp.rs:115"
   },
   {
    "names": [
@@ -816,25 +816,25 @@
     "Secret Manager の CIBA_RP_SECRET"
    ],
    "order": "Secret Manager が勝つ（env は在れば一致を確かめるだけで、食い違えば止まる）",
-   "how": "src/gcp.rs:661; src/gcp.rs:672; src/gcp.rs:733"
+   "how": "src/gcp.rs:663; src/gcp.rs:674; src/gcp.rs:735"
   }
  ],
  "SP": [],
  "UR": [],
  "notes": [
   "試験の中だけで読む読み口を 2 か所除いた: src/formal_ledger_tests.rs:192 の UPDATE_PREMISE_TABLES（cfg(test) の mod）と src/firestore.rs:1448 の FIRESTORE_EMULATOR_HOST（mod tests の中）。除いた名は UPDATE_PREMISE_TABLES の 1 つ（FIRESTORE_EMULATOR_HOST は本体の読み口が在るので行に残した）。tests/ には読み口が無い。",
-  "std::env::var を包む helper が 2 つ在る: require_env(name)（src/gcp.rs:637、呼び口は ORIGIN の src/gcp.rs:730 だけ）と secret_hash_from_manager_verified(name)（src/gcp.rs:657、呼び口は CIBA_RP_SECRET の src/gcp.rs:733 だけ）。名は呼び口で決まるので行に起こし、UR には入れていない。",
+  "std::env::var を包む helper が 2 つ在る: require_env(name)（src/gcp.rs:639、呼び口は ORIGIN の src/gcp.rs:732 だけ）と secret_hash_from_manager_verified(name)（src/gcp.rs:659、呼び口は CIBA_RP_SECRET の src/gcp.rs:735 だけ）。名は呼び口で決まるので行に起こし、UR には入れていない。",
   "FAPI1_X・FAPI1_Y・FAPI1_KID・FAPI2_X・FAPI2_Y・FAPI2_KID は format!(\"{prefix}_X\") などで名を組む（src/main.rs:229-231）が、prefix は src/main.rs:68 の定数の配列で 2 つに決まるので、6 行に起こした。決まり 13 を字どおりに読んで UR に回すなら、この 6 行と入れ替えになる。",
   "RUST_LOG は repo のコードに名が出ない。tracing_subscriber の EnvFilter::try_from_default_env（src/main.rs:15）が読む名を、外の crate の既定から推したので見込みにした。",
   "LEGACY_HOSTS は①入口にしたが、全部の道の手前の門（src/web/mod.rs:500-503 で app 全体に層を置き、src/web/mod.rs:579 で Host だけを見て 308）なので、GPID・GATE には結ばず n=0 にした。AASA（A-063#1）だけは転送しない。",
   "gcp の feature で build した binary で K_SERVICE と FIRESTORE_EMULATOR_HOST がどちらも無いと、文書の保存先（Provider の docs）が None になり、保存先を要る多くの道が 503（no firestore）を返す（例: src/web/register.rs:534）。gcp 無しの binary は、SQLITE_PATH があればその SQLite の file に、無ければメモリに保存先を置く（src/main.rs:92-105）。本番の Cloud Run では K_SERVICE が常に在るので、道の門ではなく④土台・③つなぎ先とし、子の行には結ばなかった。",
   "FAPI*_X/Y/KID は、揃えば静的な client を足す（その client の要求が通る）という意味で入口にも読めるが、道の判定ではなく client の登録（データ）を変えるものなので③つなぎ先（外部の認定スイートの鍵）にした。",
-  "FIDO_ORIGIN・FIDO_RP_ID・FIDO_RP_NAME は FidoState::from_env（src/web/mod.rs:298）でだけ読み、それは FIDO_CONFORMANCE_ENABLED が有効なときだけ呼ばれる。FIDO の Firestore の project は本体と同じ resolve_project（src/gcp.rs:355）で決める（src/fido/mod.rs:77-79）。",
+  "FIDO_ORIGIN・FIDO_RP_ID・FIDO_RP_NAME は FidoState::from_env（src/web/mod.rs:298）でだけ読み、それは FIDO_CONFORMANCE_ENABLED が有効なときだけ呼ばれる。FIDO の Firestore の project は本体と同じ resolve_project（src/gcp.rs:357）で決める（src/fido/mod.rs:77-79）。",
   "同じ名を複数の場所で読む設定は、reader に \"; \" でつないで全部書いた（BASE_PATH・ORIGIN・PORT・K_SERVICE・FIRESTORE_EMULATOR_HOST）。台本が reader を 1 つの file:行 と決めているなら、先頭の 1 つが主な読み口。",
   "CIBA_RP_SECRET と KMS の 2 つの OV の片方は Secret Manager で、決まり 3 の置き場（環境・設定 file・DB）に無い。台の数（Cloud Run の max-instances など）は repo に指定が無く、配備の形には「固定せず」と書いた。",
-  "ORIGIN は本体（src/main.rs:44）では既定へ落ちるが、管理コマンド migrate-static-clients --apply（src/gcp.rs:730）では未設定や空で止まる。同じ名で既定が 2 通りある。",
+  "ORIGIN は本体（src/main.rs:44）では既定へ落ちるが、管理コマンド migrate-static-clients --apply（src/gcp.rs:732）では未設定や空で止まる。同じ名で既定が 2 通りある。",
   "APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID は 4 つ揃って 1 つの働きをする。道を通すか断るかを変えるのは AASA（A-063#1）だけなので、4 つとも①入口として A-063#1 に結んだ。登録の画面のアプリへの誘導は画面の部品の出し入れで、道は開いたまま。",
-  "MAIL_FROM と APP_* に互換の既定は無い（25b90e2 で消した）。MAIL_FROM が無ければメールはログへ出し（src/gcp.rs:179-187）、APP_* が揃わなければアプリへの誘導と applinks にアプリを載せない。",
+  "MAIL_FROM と APP_* に互換の既定は無い（25b90e2 で消した）。MAIL_FROM が無ければメールはログへ出し（src/gcp.rs:86-94）、APP_* が揃わなければアプリへの誘導と applinks にアプリを載せない。",
   "PASSKEY_APPLE_APP_IDS は AASA の webcredentials だけに効き、1 つでも在れば APP_* の 4 つが揃わなくても AASA を返すので、①入口として A-063#1 に結んだ。EDGE_PROXY_SECRET は全部の道の手前の層（src/web/mod.rs:286）で、変えるのは速さの制限の鍵にする IP だけなので②結果とし、子の行には結ばなかった。CIBA_RP_SECRET や FAPI の鍵（③つなぎ先）と違い、外の相手を呼ぶ・登録する鍵ではなく、本体の速さの制限の鍵を替えるので core とした。前に置く Worker は外部システムに無い。SQLITE_PATH は gcp 無しの binary の保存先なので③つなぎ先とし、外部システムには足していない（file は本体の手元に在る）。"
  ]
 }

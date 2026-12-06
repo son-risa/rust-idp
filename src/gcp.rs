@@ -23,106 +23,13 @@ pub async fn configure_from_env(mut provider: Provider) -> Provider {
     if use_firestore {
         let fs = std::sync::Arc::new(firestore::Firestore::new(resolve_project()));
         if std::env::var("K_SERVICE").is_ok() {
-            // 署名鍵 ES256: KMS_ES256_KEY があれば Cloud KMS（秘密鍵をプロセスに展開しない）、
-            // 無ければ Secret Manager の固定鍵。本番(K_SERVICE)ではどちらからも正規鍵を
-            // ロードできなければ起動を中止する（起動ごとの一時鍵での縮退運用を禁止）。
-            let es_kms: Option<std::sync::Arc<dyn jws::JwsSigner>> =
-                match std::env::var("KMS_ES256_KEY") {
-                    Ok(key) => match kms::KmsSigner::es256(fs.clone(), &key).await {
-                        Ok(s) => {
-                            tracing::info!("ES256 signing via Cloud KMS");
-                            Some(std::sync::Arc::new(s))
-                        }
-                        Err(e) => {
-                            tracing::error!(
-                                "KMS ES256 init failed ({e}); falling back to Secret Manager"
-                            );
-                            None
-                        }
-                    },
-                    Err(_) => None,
-                };
-            let es_loaded = if let Some(s) = es_kms {
-                provider = provider.with_signer(s);
-                true
-            } else {
-                match fs.access_secret("oidc-signing-key-es256").await {
-                    Ok(Some(scalar)) => match jws::Es256Signer::from_scalar_b64(&scalar) {
-                        Ok(signer) => {
-                            tracing::info!("loaded ES256 signing key from Secret Manager");
-                            provider = provider.with_signer(std::sync::Arc::new(signer));
-                            true
-                        }
-                        Err(e) => {
-                            tracing::error!("ES256 key from Secret Manager invalid: {e}");
-                            false
-                        }
-                    },
-                    Ok(None) => {
-                        tracing::error!("ES256 signing key not found in KMS or Secret Manager");
-                        false
-                    }
-                    Err(e) => {
-                        tracing::error!("ES256 secret access failed: {e}");
-                        false
-                    }
+            // 本番では正規の署名鍵を読めなければ起動を止める（起動ごとの一時鍵での縮退運用を禁止）。
+            match production_signers(&fs).await {
+                Ok((es256, rs256)) => provider = provider.with_signer(es256).add_signer(rs256),
+                Err(e) => {
+                    tracing::error!("FATAL: {e}");
+                    std::process::exit(1);
                 }
-            };
-            if !es_loaded {
-                tracing::error!(
-                    "FATAL: no production ES256 signing key available; refusing to start with an ephemeral key"
-                );
-                std::process::exit(1);
-            }
-            // RS256（OIDC Core §15.1 必須）: KMS_RS256_KEY 優先、無ければ Secret Manager。
-            // ES256 と同じく、本番では正規鍵をロードできなければ起動を中止する。
-            let rs_kms: Option<std::sync::Arc<dyn jws::JwsSigner>> =
-                match std::env::var("KMS_RS256_KEY") {
-                    Ok(key) => match kms::KmsSigner::rs256(fs.clone(), &key).await {
-                        Ok(s) => {
-                            tracing::info!("RS256 signing via Cloud KMS");
-                            Some(std::sync::Arc::new(s))
-                        }
-                        Err(e) => {
-                            tracing::error!(
-                                "KMS RS256 init failed ({e}); falling back to Secret Manager"
-                            );
-                            None
-                        }
-                    },
-                    Err(_) => None,
-                };
-            let rs_loaded = if let Some(s) = rs_kms {
-                provider = provider.add_signer(s);
-                true
-            } else {
-                match fs.access_secret("oidc-signing-key-rs256").await {
-                    Ok(Some(pem)) => match jws::Rs256Signer::from_pkcs8_pem(&pem) {
-                        Ok(signer) => {
-                            tracing::info!("loaded RS256 signing key from Secret Manager");
-                            provider = provider.add_signer(std::sync::Arc::new(signer));
-                            true
-                        }
-                        Err(e) => {
-                            tracing::error!("RS256 key from Secret Manager invalid: {e}");
-                            false
-                        }
-                    },
-                    Ok(None) => {
-                        tracing::error!("RS256 signing key not found in KMS or Secret Manager");
-                        false
-                    }
-                    Err(e) => {
-                        tracing::error!("RS256 secret access failed: {e}");
-                        false
-                    }
-                }
-            };
-            if !rs_loaded {
-                tracing::error!(
-                    "FATAL: no production RS256 signing key available; refusing to start with an ephemeral key"
-                );
-                std::process::exit(1);
             }
             // 鍵の入れ替えの前後に、署名には使わず jwks と ID Token の確かめにだけ載せる版
             // （カンマ区切りの cryptoKeyVersion の道）。読めなかった版は記録して飛ばし、起動は続ける:
@@ -188,6 +95,101 @@ pub async fn configure_from_env(mut provider: Provider) -> Provider {
         }
     }
     provider
+}
+
+type Signer = std::sync::Arc<dyn jws::JwsSigner>;
+
+/// 本番の署名鍵 ES256・RS256（RS256 は OIDC Core §15.1 の必須）を読む。どちらかが読めなければ Err。
+async fn production_signers(
+    fs: &std::sync::Arc<firestore::Firestore>,
+) -> Result<(Signer, Signer), String> {
+    let es256 = production_signing_key(
+        "ES256",
+        kms_signer(fs, "KMS_ES256_KEY", false),
+        secret_manager_signer(fs, "oidc-signing-key-es256", false),
+    )
+    .await?;
+    let rs256 = production_signing_key(
+        "RS256",
+        kms_signer(fs, "KMS_RS256_KEY", true),
+        secret_manager_signer(fs, "oidc-signing-key-rs256", true),
+    )
+    .await?;
+    Ok((es256, rs256))
+}
+
+/// Cloud KMS の鍵（秘密鍵をプロセスに展開しない）を先に使い、読めなければ Secret Manager の固定鍵を使う。
+/// どちらも読めなければ Err を返し、その場で作った鍵には落ちない。Secret Manager は KMS が読めれば読まない。
+async fn production_signing_key(
+    alg: &str,
+    kms: impl std::future::Future<Output = Option<Signer>>,
+    secret_manager: impl std::future::Future<Output = Option<Signer>>,
+) -> Result<Signer, String> {
+    if let Some(s) = kms.await {
+        return Ok(s);
+    }
+    secret_manager.await.ok_or_else(|| {
+        format!(
+            "no production {alg} signing key available; refusing to start with an ephemeral key"
+        )
+    })
+}
+
+async fn kms_signer(
+    fs: &std::sync::Arc<firestore::Firestore>,
+    env: &str,
+    rs256: bool,
+) -> Option<Signer> {
+    let key = std::env::var(env).ok()?;
+    let (alg, signer) = if rs256 {
+        ("RS256", kms::KmsSigner::rs256(fs.clone(), &key).await)
+    } else {
+        ("ES256", kms::KmsSigner::es256(fs.clone(), &key).await)
+    };
+    match signer {
+        Ok(s) => {
+            tracing::info!("{alg} signing via Cloud KMS");
+            Some(std::sync::Arc::new(s))
+        }
+        Err(e) => {
+            tracing::error!("KMS {alg} init failed ({e}); falling back to Secret Manager");
+            None
+        }
+    }
+}
+
+async fn secret_manager_signer(
+    fs: &firestore::Firestore,
+    name: &str,
+    rs256: bool,
+) -> Option<Signer> {
+    let alg = if rs256 { "RS256" } else { "ES256" };
+    let value = match fs.access_secret(name).await {
+        Ok(Some(v)) => v,
+        Ok(None) => {
+            tracing::error!("{alg} signing key not found in KMS or Secret Manager");
+            return None;
+        }
+        Err(e) => {
+            tracing::error!("{alg} secret access failed: {e}");
+            return None;
+        }
+    };
+    let signer: Result<Signer, String> = if rs256 {
+        jws::Rs256Signer::from_pkcs8_pem(&value).map(|s| std::sync::Arc::new(s) as Signer)
+    } else {
+        jws::Es256Signer::from_scalar_b64(&value).map(|s| std::sync::Arc::new(s) as Signer)
+    };
+    match signer {
+        Ok(s) => {
+            tracing::info!("loaded {alg} signing key from Secret Manager");
+            Some(s)
+        }
+        Err(e) => {
+            tracing::error!("{alg} key from Secret Manager invalid: {e}");
+            None
+        }
+    }
 }
 
 /// argv[1] が管理者用サブコマンドなら、それを実行して true を返す。サーバ起動前に呼ぶ。
@@ -809,4 +811,43 @@ async fn migrate_credentials_cmd(args: &[String]) {
         std::process::exit(1);
     }
     println!("done");
+}
+
+#[cfg(test)]
+mod production_signing_key_tests {
+    use super::*;
+
+    fn some_key() -> Signer {
+        std::sync::Arc::new(jws::Es256Signer::generate())
+    }
+
+    async fn not_read() -> Option<Signer> {
+        panic!("Secret Manager must not be read when KMS has the key")
+    }
+
+    #[tokio::test]
+    async fn without_kms_or_secret_manager_the_server_does_not_start() {
+        let r = production_signing_key("ES256", async { None }, async { None }).await;
+        assert!(r.is_err());
+    }
+
+    #[tokio::test]
+    async fn a_kms_key_is_used_without_reading_secret_manager() {
+        let key = some_key();
+        let kid = key.public_jwk()["kid"].clone();
+        let got = production_signing_key("ES256", async { Some(key) }, not_read())
+            .await
+            .unwrap();
+        assert_eq!(got.public_jwk()["kid"], kid);
+    }
+
+    #[tokio::test]
+    async fn a_secret_manager_key_is_used_when_kms_has_none() {
+        let key = some_key();
+        let kid = key.public_jwk()["kid"].clone();
+        let got = production_signing_key("ES256", async { None }, async { Some(key) })
+            .await
+            .unwrap();
+        assert_eq!(got.public_jwk()["kid"], kid);
+    }
 }
