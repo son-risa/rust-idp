@@ -1,5 +1,6 @@
 // 要件詳細（data/details.json）を、7 覧の頁に「要件詳細」の切り替えとして足す。7 覧の頁（index.html）は README の「作り直し」の台本が作るので、
 // ここでは手を入れず、site/build.sh が写すときに足す。
+// 要件詳細を付けないと決めた行（data/no_detail.json）も、理由とともに末尾に並べる。
 // node site/requirements/details.ts --page site/requirements/index.html --out site/public/requirements/index.html
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,6 +17,7 @@ const { values } = parseArgs({
     out: { type: "string" },
     lists: { type: "string", default: join(HERE, "data/lists.json") },
     details: { type: "string", default: join(HERE, "data/details.json") },
+    "no-detail": { type: "string", default: join(HERE, "data/no_detail.json") },
   },
 });
 if (!values.page || !values.out) {
@@ -24,6 +26,7 @@ if (!values.page || !values.out) {
 }
 const L: Json = JSON.parse(readFileSync(values.lists!, "utf8"));
 const RD: Detail[] = JSON.parse(readFileSync(values.details!, "utf8")).RD;
+const ND: Array<{ id: string; ja: string; en: string }> = JSON.parse(readFileSync(values["no-detail"]!, "utf8")).ND;
 
 // 7 覧の行の id → [頁の切り替えの名, 頁の中の id の頭, 行の名]。並びは頁の切り替えの順
 const rows = new Map<string, [string, string, string]>();
@@ -78,6 +81,19 @@ if (unlinked.length) {
           )
           .join(""),
       ),
+  );
+}
+if (ND.length) {
+  const link = (id: string): string => {
+    // 7 覧の行でなければ、非機能要件か手順の段（check.ts が実在を確かめる）
+    const [view, prefix] = rows.get(id) ?? (id.startsWith("NF-") ? ["nonfunctional", "nf-"] : ["steps", "tj-"]);
+    return `<a href="#${prefix}${id}" data-to="${view}" data-id="${prefix}${id}">${id}</a>`;
+  };
+  groups.push(
+    `<h2>要件詳細を付けないと決めた行 / Rows decided to have no details（${ND.length}）</h2>` +
+      `<div class="tw"><table class="lt"><thead><tr><th>id</th><th>理由</th><th>Reason</th></tr></thead><tbody>` +
+      ND.map((n) => `<tr><td class="sid">${link(n.id)}</td><td lang="ja">${esc(n.ja)}</td><td lang="en">${esc(n.en)}</td></tr>`).join("") +
+      `</tbody></table></div>`,
   );
 }
 

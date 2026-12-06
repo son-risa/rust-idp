@@ -13,6 +13,7 @@
 - `data/config.json`: 権限の列・凡例・頁の文
 - `data/lists.json`: `assemble.ts` が上の 5 つからまとめたもの（手で直さない）
 - `data/details.json`: 要件詳細（RD）。7 覧の行を細かく分けた、守るべき振る舞いの文を英語（`en`）と日本語（`ja`）で持つ。`from` は 7 覧の行の id と `formal/premises.json` の前提の id（同じ id が別のモデルにも在るものは `P-SIG(webauthn)` の形）。7 覧の行を 1 つも指さない件は `no_row` に理由を書く（上限 1 件。増やすときは `check.ts` の `NO_ROW_MAX` も直す）。番号は使い回さない
+- `data/no_detail.json`: 要件詳細を付けないと決めた行（ND）。7 覧の行（手順の段を含む）か非機能要件の id と、付けない理由を英日（`ja`・`en`）で持つ。行は 7 覧からも頁からも消さず、頁の「要件詳細」の末尾に理由とともに並べる。結びの穴には数えない。その行を `from` に持つ要件詳細が在れば `check.ts` が赤にする。付けることにしたら、要件詳細を足す PR でここから外す
 - `data/nonfunctional.json`: 非機能要件リスト（NF）。要件 7 覧の外にある別の一覧で、7 覧の行にならない要件を、種類（`level` 水準・`list` 一覧・`assurance` 保証）、IPA の非機能要求グレード 2018 の項番（`ipa`）、英日の文、確かめ方（`verify`。`how` は `ci`・`test`・`manual`、`ref` は repo の file か `workflow の file#job`）、結び（`links`。7 覧の行・要件詳細・ほかの NF の id）で持つ。番号は使い回さない
 
 ## 結びは 1 か所に置く
@@ -43,7 +44,7 @@ node site/requirements/check.ts
 node <kit>/build.ts --config site/requirements/data/config.json --lists site/requirements/data/lists.json --steps site/requirements/data/steps.json --out site/requirements
 ```
 
-`check.ts` は、`docs/routes.md` の経路が子の行にちょうど 1 回ずつ在ること、7 覧の id の結びがすべて実在すること、要件詳細の id が重ならず英日の文が揃い `from` の行と前提が在ること、非機能要件の id・英日の文・IPA の項番の形・確かめ方の file と job・結びが在ること、7 覧の元の file の `at`・`file`・`e`・`reader`・`tool` の欄に書いた実装の在処（根からの道、`:行` か `:行-行` を付け `, 行` で続けてよい。why・notes などの文の欄は見ない）の file が在り行がその file に収まることなどを確かめ、食い違えば 1 で終わります。経路を足したり消したりしたら、`data/rows.json` も同じ PR で直します。データモデルでは、実装の在処を在処の欄（結びの `at`・表の `at`・`notes_at` の note ごとの `at`）に根からの道で書き、`why`・`notes` などの文の欄には道を書きません。ほかの覧の文の欄にはまだ道が残っており、照らしていません。在処の照合は file と行の範囲だけを見て、その行の中身が文と合うかは見ません。src の file を消したり縮めたりして在処が外れたら、7 覧の元の file も同じ PR で直します（CI の doc-drift の job でも照らします）。
+`check.ts` は、`docs/routes.md` の経路が子の行にちょうど 1 回ずつ在ること、7 覧の id の結びがすべて実在すること、要件詳細の id が重ならず英日の文が揃い `from` の行と前提が在ること、非機能要件の id・英日の文・IPA の項番の形・確かめ方の file と job・結びが在ること、要件詳細を付けない行の id が 7 覧の行か非機能要件に在り、英日の理由を持ち、その行を `from` に持つ要件詳細が無いこと、7 覧の元の file の `at`・`file`・`e`・`reader`・`tool` の欄に書いた実装の在処（根からの道、`:行` か `:行-行` を付け `, 行` で続けてよい。why・notes などの文の欄は見ない）の file が在り行がその file に収まることなどを確かめ、食い違えば 1 で終わります。経路を足したり消したりしたら、`data/rows.json` も同じ PR で直します。データモデルでは、実装の在処を在処の欄（結びの `at`・表の `at`・`notes_at` の note ごとの `at`）に根からの道で書き、`why`・`notes` などの文の欄には道を書きません。ほかの覧の文の欄にはまだ道が残っており、照らしていません。在処の照合は file と行の範囲だけを見て、その行の中身が文と合うかは見ません。src の file を消したり縮めたりして在処が外れたら、7 覧の元の file も同じ PR で直します（CI の doc-drift の job でも照らします）。
 
 ## 結びの穴
 
@@ -54,6 +55,7 @@ kit の `links.ts` は、kit の側に置いたこの repo の設定（7 覧の 
   - データモデルの行は表の名で数え、`D-xxx` で指したものも同じ行とみなす
 - 7 覧に行の無い経路と、行はあるがその行に要件詳細の無い経路
 - 確かめ方の無い非機能要件と、確かめ方が手だけの非機能要件
+- `data/no_detail.json` に載せた行は穴に数えず、「要件詳細を付けないと決めた行」として別に出す
 
 ```sh
 node <kit>/links.ts --config <kit>/systems/rust-idp/links.json --root .            # Markdown
@@ -63,6 +65,6 @@ node <kit>/links.ts --config <kit>/systems/rust-idp/links.json --root . --places
 
 いまは数えるだけで、穴があっても 0 で終わります（7 覧の一覧が空のときや、要件詳細の from がどの一覧にも無いときは 1）。数えるのは kit の側の CI で、この repo の main を取り出して数えます（この repo の CI では数えません）。赤にするかは件数を見てから決めます。
 
-紹介サイトへは、`site/build.sh` が Zensical の build の後に `index.html` を `site/public/requirements/index.html` へ写します。写すときに `details.ts` が要件詳細を「要件詳細」の、`nonfunctional.ts` が非機能要件リストを「非機能要件」の切り替えとして足します（`index.html` そのものには入れません）。英語の nav の Requirements (Japanese) と日本語の nav の 要件一覧 がここを指します。
+紹介サイトへは、`site/build.sh` が Zensical の build の後に `index.html` を `site/public/requirements/index.html` へ写します。写すときに `details.ts` が要件詳細と要件詳細を付けない行を「要件詳細」の、`nonfunctional.ts` が非機能要件リストを「非機能要件」の切り替えとして足します（`index.html` そのものには入れません）。英語の nav の Requirements (Japanese) と日本語の nav の 要件一覧 がここを指します。
 
 頁には秘密・人の名前・メールアドレス・本番の client の id と名前を入れません。
