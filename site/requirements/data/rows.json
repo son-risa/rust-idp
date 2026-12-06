@@ -2457,7 +2457,7 @@
      "kind": "運用の道具（CLI）",
      "name": "disable-account",
      "at": [
-      "src/gcp.rs:573"
+      "src/gcp.rs:580"
      ],
      "why": "運用者が Firestore の資格情報で打つ。表の誰の列にも当たらない",
      "doubt": ""
@@ -2521,7 +2521,7 @@
      "kind": "運用の道具（CLI）",
      "name": "enable-account",
      "at": [
-      "src/gcp.rs:614"
+      "src/gcp.rs:621"
      ],
      "why": "運用者が打つ",
      "doubt": ""
@@ -2695,7 +2695,7 @@
      "kind": "運用の道具（CLI）",
      "name": "grant-admin",
      "at": [
-      "src/gcp.rs:475"
+      "src/gcp.rs:482"
      ],
      "why": "運用者が打つ。最初の管理者はこの道で作る",
      "doubt": ""
@@ -2760,7 +2760,7 @@
      "kind": "運用の道具（CLI）",
      "name": "revoke-admin",
      "at": [
-      "src/gcp.rs:531"
+      "src/gcp.rs:538"
      ],
      "why": "運用者が打つ",
      "doubt": ""
@@ -3208,7 +3208,7 @@
      "kind": "運用の道具（CLI）",
      "name": "revoke-client",
      "at": [
-      "src/gcp.rs:373"
+      "src/gcp.rs:380"
      ],
      "why": "運用者が打つ",
      "doubt": ""
@@ -3447,7 +3447,7 @@
      "kind": "運用の道具（CLI）",
      "name": "mint",
      "at": [
-      "src/gcp.rs:226"
+      "src/gcp.rs:233"
      ],
      "why": "運用者が打つ。profile・TTL・使い回しを引数で決める",
      "doubt": ""
@@ -4096,7 +4096,7 @@
      "kind": "運用の道具（CLI）",
      "name": "migrate-static-clients",
      "at": [
-      "src/gcp.rs:713"
+      "src/gcp.rs:720"
      ],
      "why": "運用者が打つ。コードに在る静的な client を Firestore の clients へ写す",
      "doubt": ""
@@ -4118,7 +4118,7 @@
      "kind": "運用の道具（CLI）",
      "name": "migrate-credentials",
      "at": [
-      "src/gcp.rs:777"
+      "src/gcp.rs:784"
      ],
      "why": "運用者が打つ。passkey の記録を新しい置き場へ移す",
      "doubt": ""
