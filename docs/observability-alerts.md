@@ -82,7 +82,7 @@ gcloud alpha monitoring policies create \
   --condition-filter='metric.type="logging.googleapis.com/user/rust_op_kms_sign_failed" resource.type="cloud_run_revision"' \
   --condition-threshold-value=<THRESHOLD> \
   --condition-threshold-comparison=COMPARISON_GT \
-  --condition-threshold-duration=0s \
+  --condition-threshold-duration=<DURATION> \
   --aggregation='{"alignmentPeriod":"<WINDOW>","perSeriesAligner":"ALIGN_SUM"}' \
   --notification-channels=<CHANNEL>
 ```
