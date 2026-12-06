@@ -1,5 +1,5 @@
 //! 登録と復旧のメール: 頼まれたアドレスが登録済みかで送るメールを分け、画面の応答は分けない。
-//! 復旧で passkey を足したら、持ち主に知らせる。
+//! passkey を足したら（復旧・アカウントの画面・登録し直し）、持ち主に知らせる。新規登録では知らせない。
 
 use super::*;
 use std::sync::Mutex;
@@ -186,6 +186,69 @@ async fn a_registered_address_gets_a_recovery_link_and_others_a_signup_link_with
     }
 }
 
+/// 知らせは応答の後に別の task で送るので、届くまで（届かなければ 2 秒）待ってから、その宛先へのメールを返す。
+async fn mails_to(rec: &Recorder, email: &str) -> Vec<(Kind, String)> {
+    for _ in 0..200 {
+        if !rec.to(email).is_empty() {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+    rec.to(email)
+}
+
+fn told() -> Vec<(Kind, String)> {
+    vec![(Kind::PasskeyAdded, String::new())]
+}
+
+#[tokio::test]
+async fn a_new_sign_up_does_not_send_the_passkey_notice() {
+    let (p, rec) = provider_with_recorder().await;
+    let email = format!("probe-{}@example.com", uuid::Uuid::new_v4());
+    register_test_account(&p, &email).await;
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    assert_eq!(
+        rec.to(&email),
+        vec![],
+        "新規登録で passkey の追加を知らせた"
+    );
+}
+
+#[tokio::test]
+async fn adding_a_passkey_from_the_account_page_tells_the_owner() {
+    let (p, rec) = provider_with_recorder().await;
+    let email = format!("probe-{}@example.com", uuid::Uuid::new_v4());
+    let (_, _, account_id) = register_test_account(&p, &email).await;
+    let jar = session_jar(&p, &account_id, now()).await;
+    account_add(&p, &jar, b"added-from-account")
+        .await
+        .unwrap_or_else(|r| panic!("足せない: {}", r.status()));
+    assert_eq!(
+        mails_to(&rec, &email).await,
+        told(),
+        "アカウントの画面で passkey を足したのに持ち主に知らせない"
+    );
+}
+
+#[tokio::test]
+async fn re_registering_an_existing_account_tells_the_owner() {
+    let (p, rec) = provider_with_recorder().await;
+    let fs = p.docs.as_deref().unwrap();
+    let email = format!("probe-{}@example.com", uuid::Uuid::new_v4());
+    let (_, _, first) = register_test_account(&p, &email).await;
+    // 管理者が passkey を全部消した後に、同じメールで登録し直す。
+    crate::registration::remove_all_credentials(fs, &email)
+        .await
+        .unwrap();
+    let (_, _, again) = register_test_account(&p, &email).await;
+    assert_eq!(first, again, "既にあるアカウントに足していない");
+    assert_eq!(
+        mails_to(&rec, &email).await,
+        told(),
+        "登録し直しで passkey を足したのに持ち主に知らせない"
+    );
+}
+
 #[tokio::test]
 async fn adding_a_passkey_by_recovery_tells_the_owner() {
     let (p, rec) = provider_with_recorder().await;
@@ -198,16 +261,9 @@ async fn adding_a_passkey_by_recovery_tells_the_owner() {
     recover_add(&p, &token, CookieJar::default(), b"recovered-and-told")
         .await
         .unwrap();
-    // 知らせは応答の後に別の task で送る。
-    for _ in 0..200 {
-        if !rec.to(&email).is_empty() {
-            break;
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
-    }
     assert_eq!(
-        rec.to(&email),
-        vec![(Kind::PasskeyAdded, String::new())],
+        mails_to(&rec, &email).await,
+        told(),
         "復旧で passkey を足したのに持ち主に知らせない"
     );
 }

@@ -431,7 +431,7 @@
      "via": "uid",
      "cf": "code",
      "why": "uid で interactions を引いてログインを済ませる",
-     "at": "src/registration.rs:94; src/web/mod.rs:175"
+     "at": "src/registration.rs:94; src/web/mod.rs:186"
     }
    ],
    "skip": [
@@ -444,7 +444,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/web/mod.rs:195"
+    "src/web/mod.rs:206"
    ]
   },
   {
@@ -2256,7 +2256,7 @@
   {
    "note": 7,
    "at": [
-    "src/web/mod.rs:940, 989, 263",
+    "src/web/mod.rs:951, 1000, 274",
     "src/web/admin.rs:22",
     "src/web/account.rs:39"
    ]
@@ -2271,7 +2271,7 @@
   {
    "note": 10,
    "at": [
-    "src/web/mod.rs:297",
+    "src/web/mod.rs:308",
     "src/fido/mod.rs:77-79"
    ]
   },

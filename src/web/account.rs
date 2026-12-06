@@ -506,6 +506,7 @@ pub(super) async fn add_verify(
         };
     }
     crate::audit_log::finish(fs, rec, Outcome::Done, "").await;
+    super::tell_passkey_added(&p, &email, None);
     (StatusCode::CREATED, Json(serde_json::json!({ "ok": true }))).into_response()
 }
 
