@@ -23,7 +23,7 @@
      "at": [
       "src/web/oidc.rs:5"
      ],
-     "why": "router から handler まで辿った（src/web/mod.rs:309）",
+     "why": "router から handler まで辿った（src/web/mod.rs:320）",
      "cells": [
       "可",
       "該当しない",
@@ -75,7 +75,7 @@
      "at": [
       "src/web/oidc.rs:64"
      ],
-     "why": "src/web/mod.rs:310",
+     "why": "src/web/mod.rs:321",
      "cells": [
       "可",
       "該当しない",
@@ -753,7 +753,7 @@
      "cond": "GET と同じ。confirm を付けた form の POST は、自分の origin から来たものだけ（違えば 403）",
      "at": [
       "src/web/oidc.rs:815-827",
-      "src/web/mod.rs:530-541"
+      "src/web/mod.rs:541-552"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -859,7 +859,7 @@
      "rel": "RP の他: token を持てば通る（Bearer は持ち手を確かめない）",
      "at": [
       "src/web/oidc.rs:1095-1111",
-      "src/web/mod.rs:989-1060"
+      "src/web/mod.rs:1000-1071"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1037,11 +1037,11 @@
      "auth": "cookie（sid、確かめ済み）",
      "cond": "最近 passkey で本人と確かめたセッションで、自分の origin から来たとき。名前（name）だけを変える",
      "at": [
-      "src/web/account.rs:613-632",
+      "src/web/account.rs:614-633",
       "src/web/account.rs:79-93",
-      "src/web/mod.rs:448-454"
+      "src/web/mod.rs:459-465"
      ],
-     "why": "handler と試験（src/web/account.rs:807-842）を読んだ",
+     "why": "handler と試験（src/web/account.rs:808-843）を読んだ",
      "show": [
       1,
       3,
@@ -1733,7 +1733,7 @@
      "auth": "メールの token、passkey",
      "cond": "メールの token と登録の challenge を 1 度ずつ使い、passkey を付けてアカウントを作る",
      "at": [
-      "src/web/register.rs:877-1024"
+      "src/web/register.rs:877-1025"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1996,7 +1996,7 @@
      "auth": "cookie（sid、確かめ済み）、passkey",
      "cond": "A-033 と同じ。challenge をその人のために出したとき",
      "at": [
-      "src/web/account.rs:421-515"
+      "src/web/account.rs:421-516"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2048,7 +2048,7 @@
      "auth": "cookie（sid、確かめ済み）",
      "cond": "最後の 1 つは消せない。復旧したばかりの passkey は消せない。消したら、ほかのセッションと token を失効させる",
      "at": [
-      "src/web/account.rs:517-604"
+      "src/web/account.rs:518-605"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2234,8 +2234,8 @@
      "auth": "メールの token、passkey",
      "cond": "A-037 と同じ。新しい passkey を足し、前の passkey とセッション・token を失効させ、知らせのメールを送る",
      "at": [
-      "src/web/recover.rs:352-500",
-      "src/web/recover.rs:502-537"
+      "src/web/recover.rs:352-492",
+      "src/web/recover.rs:494-529"
      ],
      "why": "handler を読んだ",
      "doubt": "メールの受け箱を取られると passkey を替えられる（管理者を除く）。受け箱が本人の確かめの要になっている",
@@ -2439,7 +2439,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:465-500",
       "src/web/admin.rs:475-481"
      ],
@@ -2498,7 +2498,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:502-528"
      ],
      "why": "handler を読んだ",
@@ -2562,7 +2562,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:572-619"
      ],
      "why": "handler と試験（src/web/admin.rs:1715）を読んだ",
@@ -2617,7 +2617,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:530-570"
      ],
      "why": "handler と試験（src/web/admin.rs:1884）を読んだ",
@@ -2672,7 +2672,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:621-657"
      ],
      "why": "handler を読んだ",
@@ -2736,7 +2736,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:659-718",
       "src/web/admin.rs:705-710"
      ],
@@ -2855,7 +2855,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:206-221"
      ],
      "why": "handler を読んだ",
@@ -2910,7 +2910,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:225-281"
      ],
      "why": "handler を読んだ",
@@ -2965,7 +2965,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:283-463"
      ],
      "why": "handler を読んだ",
@@ -3020,7 +3020,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:720-755"
      ],
      "why": "handler を読んだ",
@@ -3075,7 +3075,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:757-789"
      ],
      "why": "handler を読んだ",
@@ -3130,7 +3130,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:791-914"
      ],
      "why": "handler を読んだ",
@@ -3185,7 +3185,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1074-1096"
      ],
      "why": "handler を読んだ",
@@ -3249,7 +3249,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:916-1005"
      ],
      "why": "handler を読んだ",
@@ -3281,7 +3281,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1007-1072"
      ],
      "why": "handler を読んだ",
@@ -3336,7 +3336,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1098-1176"
      ],
      "why": "handler を読んだ",
@@ -3391,7 +3391,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1202-1243"
      ],
      "why": "handler を読んだ",
@@ -3423,7 +3423,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1245-1378",
       "src/web/admin.rs:1351-1361"
      ],
@@ -3488,7 +3488,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:398-446（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1178-1200"
      ],
      "why": "handler を読んだ",
@@ -3677,7 +3677,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:478-484"
+      "src/web/mod.rs:489-495"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -3706,7 +3706,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:485-491"
+      "src/web/mod.rs:496-502"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -3863,7 +3863,7 @@
      "cond": "FIDO_CONFORMANCE_ENABLED=1 のときだけ道が在る（本番では置かない）",
      "at": [
       "src/fido/mod.rs:151",
-      "src/web/mod.rs:272-280"
+      "src/web/mod.rs:283-291"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -3945,7 +3945,7 @@
      "cond": "FIDO_CONFORMANCE_ENABLED=1 のときだけ道が在る（本番では置かない）",
      "at": [
       "src/fido/mod.rs:153",
-      "src/web/mod.rs:272-280"
+      "src/web/mod.rs:283-291"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -4027,7 +4027,7 @@
      "cond": "FIDO_CONFORMANCE_ENABLED=1 のときだけ道が在る（本番では置かない）",
      "at": [
       "src/fido/mod.rs:156",
-      "src/web/mod.rs:272-280"
+      "src/web/mod.rs:283-291"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -4172,11 +4172,14 @@
    "via": "親",
    "mid": "",
    "status": "内部のきっかけで動く",
-   "note": "登録（A-026）・復旧（A-036・A-038）の中で送る。招待（A-039）はリンクを返すだけでメールは送らない（src/web/register.rs:527-590）",
+   "note": "登録（A-026）・復旧（A-036・A-038）の中で送る。passkey が足された知らせは、復旧（A-038）・アカウントの画面からの追加（A-034）・既にあるアカウントへの登録し直し（A-029）で送る。招待（A-039）はリンクを返すだけでメールは送らない（src/web/register.rs:527-590）",
    "at": [
     "src/web/register.rs:66-113",
     "src/web/recover.rs:245-294",
-    "src/web/recover.rs:452"
+    "src/web/recover.rs:448",
+    "src/web/account.rs:509",
+    "src/web/register.rs:988",
+    "src/web/mod.rs:162-171"
    ],
    "children": []
   },
@@ -5121,7 +5124,7 @@
    "kind": "infra",
    "default": "読み口の行に無し（無ければ PORT、さらに無ければ \"8080\"）",
    "effect": "ローカル実行（K_SERVICE 無し）で待ち受ける port を、値の末尾の :port から決める。",
-   "reader": "src/main.rs:127",
+   "reader": "src/main.rs:126",
    "parent": null
   },
   {
@@ -5130,7 +5133,7 @@
    "kind": "core",
    "default": "読み口の行に無し",
    "effect": "AASA の appID（Team ID と bundle id）を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
-   "reader": "src/main.rs:189",
+   "reader": "src/main.rs:204",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -5143,7 +5146,7 @@
    "kind": "core",
    "default": "読み口の行に無し",
    "effect": "Android でアプリを開く intent の package を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
-   "reader": "src/main.rs:188",
+   "reader": "src/main.rs:203",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -5156,7 +5159,7 @@
    "kind": "core",
    "default": "読み口の行に無し",
    "effect": "登録の画面に出すアプリの名を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
-   "reader": "src/main.rs:186",
+   "reader": "src/main.rs:201",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -5169,7 +5172,7 @@
    "kind": "core",
    "default": "読み口の行に無し",
    "effect": "アプリを開く custom scheme を決める。APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃うときだけ、登録の passkey を作る画面にアプリで開く誘導を出し、AASA（/.well-known/apple-app-site-association）の applinks と webcredentials にそのアプリを載せる。揃わなければモバイルでも Web で登録し、applinks にはアプリを載せない（PASSKEY_APPLE_APP_IDS も空なら AASA は 404）。",
-   "reader": "src/main.rs:187",
+   "reader": "src/main.rs:202",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者",
@@ -5212,7 +5215,7 @@
    "kind": "connect",
    "default": "OpenID 認定スイートの公開の callback の URL",
    "effect": "FAPI 認定用の静的 client（fapi-1・fapi-2）の redirect_uri を変える。",
-   "reader": "src/main.rs:243",
+   "reader": "src/main.rs:258",
    "parent": null
   },
   {
@@ -5225,7 +5228,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-1 の公開鍵（EC の kid）を与える。FAPI1_X・FAPI1_Y・FAPI1_KID の 3 つが揃うときだけ fapi-1 を静的に登録する。",
-   "reader": "src/main.rs:239",
+   "reader": "src/main.rs:254",
    "parent": null
   },
   {
@@ -5238,7 +5241,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-1 の公開鍵（EC の x）を与える。FAPI1_X・FAPI1_Y・FAPI1_KID の 3 つが揃うときだけ fapi-1 を静的に登録する。",
-   "reader": "src/main.rs:237",
+   "reader": "src/main.rs:252",
    "parent": null
   },
   {
@@ -5251,7 +5254,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-1 の公開鍵（EC の y）を与える。FAPI1_X・FAPI1_Y・FAPI1_KID の 3 つが揃うときだけ fapi-1 を静的に登録する。",
-   "reader": "src/main.rs:238",
+   "reader": "src/main.rs:253",
    "parent": null
   },
   {
@@ -5264,7 +5267,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-2 の公開鍵（EC の kid）を与える。FAPI2_X・FAPI2_Y・FAPI2_KID の 3 つが揃うときだけ fapi-2 を静的に登録する。",
-   "reader": "src/main.rs:239",
+   "reader": "src/main.rs:254",
    "parent": null
   },
   {
@@ -5277,7 +5280,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-2 の公開鍵（EC の x）を与える。FAPI2_X・FAPI2_Y・FAPI2_KID の 3 つが揃うときだけ fapi-2 を静的に登録する。",
-   "reader": "src/main.rs:237",
+   "reader": "src/main.rs:252",
    "parent": null
   },
   {
@@ -5290,7 +5293,7 @@
    "kind": "connect",
    "default": "読み口の行に無し",
    "effect": "FAPI 認定スイートの client fapi-2 の公開鍵（EC の y）を与える。FAPI2_X・FAPI2_Y・FAPI2_KID の 3 つが揃うときだけ fapi-2 を静的に登録する。",
-   "reader": "src/main.rs:238",
+   "reader": "src/main.rs:253",
    "parent": null
   },
   {
@@ -5303,7 +5306,7 @@
    "kind": "core",
    "default": "読み口の行に無し（未設定は無効。\"1\" か \"true\" のときだけ有効）",
    "effect": "FIDO2 Conformance 用の /fido/* の道を載せるかを決める。",
-   "reader": "src/web/mod.rs:275",
+   "reader": "src/web/mod.rs:286",
    "parent": null
   },
   {
@@ -5459,7 +5462,7 @@
    "kind": "infra",
    "default": "読み口の行に無し",
    "effect": "Cloud Run で動いていることを示し、構造化 JSON のログ・0.0.0.0:PORT の待ち受け・Firestore と KMS／Secret Manager の鍵と Resend の配線・正規の鍵が無ければ起動しない守りを入れる。",
-   "reader": "src/main.rs:16; src/main.rs:80; src/main.rs:116; src/gcp.rs:24; src/gcp.rs:27; src/fido/mod.rs:76",
+   "reader": "src/main.rs:16; src/main.rs:80; src/main.rs:115; src/gcp.rs:24; src/gcp.rs:27; src/fido/mod.rs:76",
    "parent": null
   },
   {
@@ -5472,7 +5475,7 @@
    "kind": "core",
    "default": "空（unwrap_or_default。転送しない）",
    "effect": "Host が名指した古いホストの要求を、AASA を除いて ORIGIN の同じ path へ 308 で送る。",
-   "reader": "src/web/mod.rs:285",
+   "reader": "src/web/mod.rs:296",
    "parent": null
   },
   {
@@ -5485,7 +5488,7 @@
    "kind": "core",
    "default": "空（unwrap_or_default）",
    "effect": "ログに出す sub の擬似化トークンに混ぜる salt を変える。",
-   "reader": "src/web/mod.rs:800",
+   "reader": "src/web/mod.rs:811",
    "parent": null
   },
   {
@@ -5524,7 +5527,7 @@
    "kind": "infra",
    "default": "\"8080\"",
    "effect": "Cloud Run では 0.0.0.0 で待ち受ける port、ローカルでは ADDR が無いときの port を決める。",
-   "reader": "src/main.rs:118; src/main.rs:130",
+   "reader": "src/main.rs:117; src/main.rs:129",
    "parent": null
   },
   {
@@ -5574,9 +5577,9 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "core",
-   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:281-284, 620-631）",
-   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:286, 620-631, 911-925）。",
-   "reader": "src/web/mod.rs:281",
+   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:292-295, 631-642）",
+   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:297, 631-642, 922-936）。",
+   "reader": "src/web/mod.rs:292",
    "parent": null
   },
   {
@@ -5587,8 +5590,8 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "core",
-   "default": "空（client_ids_from_env の unwrap_or_default。webcredentials に足すアプリが無い。src/main.rs:173-180）",
-   "effect": "カンマ区切りの Apple の appID（Team ID と bundle id）を、AASA（/.well-known/apple-app-site-association）の webcredentials だけに足す（applinks には載せない）。1 つでも在れば、APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃わなくても AASA を 200 で返す（src/web/register.rs:405-428）。形の違う appID が混じれば起動しない（src/main.rs:195-203）。",
+   "default": "空（client_ids_from_env の unwrap_or_default。webcredentials に足すアプリが無い。src/main.rs:188-195）",
+   "effect": "カンマ区切りの Apple の appID（Team ID と bundle id）を、AASA（/.well-known/apple-app-site-association）の webcredentials だけに足す（applinks には載せない）。1 つでも在れば、APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID の 4 つが揃わなくても AASA を 200 で返す（src/web/register.rs:405-428）。形の違う appID が混じれば起動しない（src/main.rs:210-218）。",
    "reader": "src/main.rs:62",
    "parent": null
   },
@@ -5600,8 +5603,8 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "connect",
-   "default": "読み口の行に無し（無ければ保存先をメモリに置き、process を止めると消える。src/main.rs:105-112）",
-   "effect": "gcp の feature 無しで build した binary で、利用者・passkey・セッションとトークン・CIBA の保存先をこの SQLite の file にする（src/main.rs:100-104, 151-163）。開けなければ起動しない。sqlite の feature 無しの binary では、在ると起動しない（src/main.rs:165-170）。gcp の feature の binary では警告を出すだけで使わない（src/main.rs:93-95）。",
+   "default": "読み口の行に無し（無ければ保存先をメモリに置き、process を止めると消える。src/main.rs:159, 163-171）",
+   "effect": "gcp の feature 無しで build した binary で、利用者・passkey・セッションとトークン・CIBA の保存先をこの SQLite の file にする（src/main.rs:100-112, 150-179）。開けなければ起動しない。sqlite の feature 無しの binary では、在ると起動しない（src/main.rs:181-185）。gcp の feature の binary では警告を出すだけで使わない（src/main.rs:93-95）。",
    "reader": "src/main.rs:103; src/main.rs:93",
    "parent": null
   }
@@ -5789,35 +5792,35 @@
    "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:183-191; src/web/register.rs:405-428"
+   "e": "src/main.rs:198-206; src/web/register.rs:405-428"
   },
   "ST-003": {
    "n": "env:APP_ANDROID_PACKAGE",
    "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:183-191; src/web/register.rs:405-428"
+   "e": "src/main.rs:198-206; src/web/register.rs:405-428"
   },
   "ST-004": {
    "n": "env:APP_NAME",
    "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:183-191; src/web/register.rs:405-428"
+   "e": "src/main.rs:198-206; src/web/register.rs:405-428"
   },
   "ST-005": {
    "n": "env:APP_SCHEME",
    "w": "4 つが揃うときだけ AASA の applinks にアプリを載せる。揃わなければ applinks にアプリを載せず、PASSKEY_APPLE_APP_IDS も空なら 404",
    "b": "applinks 無し（PASSKEY_APPLE_APP_IDS も空なら 404）→ applinks に載る（200）",
    "s": "確か",
-   "e": "src/main.rs:183-191; src/web/register.rs:405-428"
+   "e": "src/main.rs:198-206; src/web/register.rs:405-428"
   },
   "ST-015": {
    "n": "env:FIDO_CONFORMANCE_ENABLED",
    "w": "\"1\" か \"true\" のとき /fido/* の 6 本の道が載り、未設定なら道が無く 404 になる",
    "b": "道が無い（404）→ 道が在る",
    "s": "確か",
-   "e": "src/web/mod.rs:275; src/web/mod.rs:297; src/web/mod.rs:471; src/fido/mod.rs:151"
+   "e": "src/web/mod.rs:286; src/web/mod.rs:308; src/web/mod.rs:482; src/fido/mod.rs:151"
   },
   "ST-023": {
    "n": "env:INTROSPECTION_CLIENT_IDS",
@@ -5838,7 +5841,7 @@
    "w": "1 つでも在れば、APP_* の 4 つが揃わなくても AASA を webcredentials だけで 200 で返す。形の違う appID が混じれば起動しない",
    "b": "404 → 200（APP_* の 4 つが揃わないとき）",
    "s": "確か",
-   "e": "src/main.rs:62; src/main.rs:195-203; src/web/register.rs:405-418"
+   "e": "src/main.rs:62; src/main.rs:210-218; src/web/register.rs:405-418"
   }
  },
  "GPID": {
@@ -5938,7 +5941,7 @@
     "env:PORT"
    ],
    "order": "ローカルでは ADDR が勝つ（Cloud Run では PORT だけを見る）",
-   "how": "src/main.rs:127; src/main.rs:130; src/main.rs:118"
+   "how": "src/main.rs:126; src/main.rs:129; src/main.rs:117"
   },
   {
    "names": [
@@ -5946,7 +5949,7 @@
     "Dockerfile の ENV PORT"
    ],
    "order": "設定 file から作る（Dockerfile の ENV が env の PORT を作る）",
-   "how": "Dockerfile:26; src/main.rs:118"
+   "how": "Dockerfile:26; src/main.rs:117"
   },
   {
    "names": [
@@ -6189,7 +6192,7 @@
      "at": "scripts/demo-dpop-mandate.mjs:241-250"
     }
    ],
-   "note": "横断に近い（表の 66 の操作のうち 60 が通る）。通らないのは A-001・A-002・A-060・A-061・A-063・A-066。FIRESTORE_EMULATOR_HOST が在ればエミュレータへ向き、認証は無い（src/firestore.rs:302-304, 344-349）。FIDO の適合試験の道は FidoState が別の Firestore の接続を作る（src/fido/mod.rs:76-80。project は本体と同じ）。gcp の feature 無しで build した binary は、同じ集まりを SQLITE_PATH があれば SQLite の file に、無ければメモリ（MemoryDocumentStore、src/document_store.rs:102）に置き、Firestore へは出ない（src/main.rs:100-113）。本体の binary の管理者用の副命令（mint・grant-admin など、src/gcp.rs:203-221）も同じ出口を通るが、表の操作ではない。集まりごとの中身はデータモデルの一覧に任せる。"
+   "note": "横断に近い（表の 66 の操作のうち 60 が通る）。通らないのは A-001・A-002・A-060・A-061・A-063・A-066。FIRESTORE_EMULATOR_HOST が在ればエミュレータへ向き、認証は無い（src/firestore.rs:302-304, 344-349）。FIDO の適合試験の道は FidoState が別の Firestore の接続を作る（src/fido/mod.rs:76-80。project は本体と同じ）。gcp の feature 無しで build した binary は、同じ集まりを SQLITE_PATH があれば SQLite の file に、無ければメモリ（MemoryDocumentStore、src/document_store.rs:102）に置き、Firestore へは出ない（src/main.rs:100-112, 150-171）。本体の binary の管理者用の副命令（mint・grant-admin など、src/gcp.rs:203-221）も同じ出口を通るが、表の操作ではない。集まりごとの中身はデータモデルの一覧に任せる。"
   },
   {
    "id": "X-04",
@@ -6350,13 +6353,15 @@
    ],
    "parents": [
     "A-026",
+    "A-029",
+    "A-034",
     "A-036",
     "A-038",
     "A-071"
    ],
    "fail": {
     "look": "黙って落ちる",
-    "what": "送れなくても記録だけ残し、画面には「送った」と返す。RESEND_API_KEY が無いか、Cloud Run の外で MAIL_FROM が無ければ送らずに宛先と URL を記録に出す LogMailer のまま動く（src/provider.rs:122, src/mailer.rs:180-206）。握りつぶす所: src/web/register.rs:92-94, src/web/register.rs:96, src/web/register.rs:107-109, src/web/recover.rs:452-453"
+    "what": "送れなくても記録だけ残し、画面には「送った」と返す。RESEND_API_KEY が無いか、Cloud Run の外で MAIL_FROM が無ければ送らずに宛先と URL を記録に出す LogMailer のまま動く（src/provider.rs:122, src/mailer.rs:180-206）。握りつぶす所: src/web/register.rs:92-94, src/web/register.rs:96, src/web/register.rs:107-109, src/web/mod.rs:166-168"
    },
    "exits": [
     {
@@ -6441,7 +6446,7 @@
     }
    ],
    "outside": [],
-   "note": "FIDO_CONFORMANCE_ENABLED が 1 か true の時だけ道が在る（src/web/mod.rs:273-278, 297-301）。試験の時だけの面なので、宛先の URL を絞る検査が無く、時間の上限も無い。"
+   "note": "FIDO_CONFORMANCE_ENABLED が 1 か true の時だけ道が在る（src/web/mod.rs:284-289, 308-312）。試験の時だけの面なので、宛先の URL を絞る検査が無く、時間の上限も無い。"
   },
   {
    "id": "X-09",
@@ -6472,7 +6477,7 @@
    "exits": [
     {
      "entry": "0.0.0.0:{PORT} で待ち受ける（受け口。外へ出る出口ではない）",
-     "at": "src/main.rs:116-123"
+     "at": "src/main.rs:115-122"
     },
     {
      "entry": "K_SERVICE が在れば記録を JSON で標準出力へ出す",
@@ -6506,7 +6511,7 @@
    "system_name": "Cloud KMS（署名鍵）",
    "object": "署名鍵の版（cryptoKeyVersion）",
    "verb": "署名する",
-   "tool": "src/kms.rs:64（kms_sign）← src/grants.rs:95 ← POST /token（src/web/mod.rs:323）",
+   "tool": "src/kms.rs:64（kms_sign）← src/grants.rs:95 ← POST /token（src/web/mod.rs:334）",
    "gate": "A-009 で client 認証と grant の検査を通った時。K_SERVICE かつ KMS_ES256_KEY・KMS_RS256_KEY が在る時だけ KMS で、無ければ Secret Manager の鍵でプロセスの中で署名する。alg は client の id_token_signed_response_alg で選び、登録の無い alg は断る（src/provider.rs:279-285）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に鍵の署名の役（cloudkms.signerVerifier 相当）が要る見込み",
    "destination": "入らない（署名は ID token として要求した client へ返し、本体の保存先には残さない）",
@@ -6694,7 +6699,7 @@
    "system_name": "Firestore",
    "object": "SSO のセッションの文書（sessions）",
    "verb": "追加",
-   "tool": "src/firestore_store.rs:182（save_session）← src/web/mod.rs:237（start_session）",
+   "tool": "src/firestore_store.rs:182（save_session）← src/web/mod.rs:248（start_session）",
    "gate": "passkey でログイン・サインイン・登録・復旧の検証を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。持ち主は利用者本人で cookie の sid で引く",
@@ -6712,7 +6717,7 @@
    "system_name": "Firestore",
    "object": "SSO のセッションの文書（sessions）",
    "verb": "取得",
-   "tool": "src/firestore_store.rs:191（get_session）← src/web/oidc.rs:216, 908, src/web/account.rs:47, src/web/mod.rs:132, 267",
+   "tool": "src/firestore_store.rs:191（get_session）← src/web/oidc.rs:216, 908, src/web/account.rs:47, src/web/mod.rs:132, 278",
    "gate": "cookie の sid が在る時。管理画面はこの文書から account_id を引いて管理者かを見る（src/web/admin.rs:7-60）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -6750,7 +6755,7 @@
    "system_name": "Firestore",
    "object": "SSO のセッションの文書（sessions）",
    "verb": "削除",
-   "tool": "src/firestore_store.rs:205（delete_session）← src/web/oidc.rs:937, src/web/account.rs:368, src/web/recover.rs:469, src/web/register.rs:1002。src/firestore_store.rs:544（Store::revoke_account）← src/account_admin.rs:108, 198, 252, src/web/account.rs:555, src/web/recover.rs:519",
+   "tool": "src/firestore_store.rs:205（delete_session）← src/web/oidc.rs:937, src/web/account.rs:368, src/web/recover.rs:461, src/web/register.rs:1003。src/firestore_store.rs:544（Store::revoke_account）← src/account_admin.rs:108, 198, 252, src/web/account.rs:556, src/web/recover.rs:511",
    "gate": "ログアウト、別の人でのサインインの前、passkey を消した時と復旧の時の他の端末のセッション、アカウントを止める・消す時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -6819,7 +6824,7 @@
    "system_name": "Firestore",
    "object": "access token の文書（accessTokens）",
    "verb": "取得",
-   "tool": "src/firestore_store.rs:337（get_access_token）← src/web/oidc.rs:636, 663, 728, src/web/mod.rs:989（authenticate_token）",
+   "tool": "src/firestore_store.rs:337（get_access_token）← src/web/oidc.rs:636, 663, 728, src/web/mod.rs:1000（authenticate_token）",
    "gate": "introspect・consume・revoke は client 認証を通った時（introspect と consume は、token が呼び手に出たものか、呼び手が INTROSPECTION_CLIENT_IDS に載っている時だけ中身を返す・使い切る）、userinfo・profile・CIBA の画面は access token（DPoP 束縛なら DPoP の証明）を出した時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7245,7 +7250,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "追加",
-   "tool": "src/registration.rs:599（save_credential）← src/web/register.rs:979, src/web/account.rs:485, src/web/recover.rs:512",
+   "tool": "src/registration.rs:599（save_credential）← src/web/register.rs:979, src/web/account.rs:485, src/web/recover.rs:504",
    "gate": "登録・足す・復旧で WebAuthn の検証を通った時。足すのはサインイン中の本人だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。持ち主は利用者本人",
@@ -7300,7 +7305,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "削除",
-   "tool": "src/registration.rs:722（remove_credential）← src/web/account.rs:565。src/account_admin.rs:231（delete_passkeys）、src/account_admin.rs:177（delete_account）",
+   "tool": "src/registration.rs:722（remove_credential）← src/web/account.rs:566。src/account_admin.rs:231（delete_passkeys）、src/account_admin.rs:177（delete_account）",
    "gate": "本人がサインイン中に消す（最後の 1 本は残す）か、管理者が消す",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7429,7 +7434,7 @@
    "system_name": "Firestore",
    "object": "profile の文書（profiles）",
    "verb": "更新",
-   "tool": "src/registration.rs:1074（save_profile）← src/web/oidc.rs:1157, src/web/account.rs:625, src/web/register.rs:991",
+   "tool": "src/registration.rs:1074（save_profile）← src/web/oidc.rs:1157, src/web/account.rs:626, src/web/register.rs:992",
    "gate": "access token かサインイン中の本人。登録の時は名を添えた時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7687,7 +7692,7 @@
    "system_name": "Firestore",
    "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
    "verb": "削除",
-   "tool": "src/fcm.rs:236-240（send_ciba_request）← src/web/ciba.rs:367 ← POST /backchannel-authentication（src/web/mod.rs:339）",
+   "tool": "src/fcm.rs:236-240（send_ciba_request）← src/web/ciba.rs:367 ← POST /backchannel-authentication（src/web/mod.rs:350）",
    "gate": "A-019 で CIBA の要求を作り、FCM（X-05）への送信に 404（token を知らない）が返った時。fcmDevices は持ち主が宛先のアカウントのままのときだけ消し、古い形の fcmTokens は宛先のアカウントの文書を消す。gcp の feature の binary だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7737,7 +7742,7 @@
    "system_name": "Firestore",
    "object": "監査の記録の文書（auditLog）",
    "verb": "追加",
-   "tool": "src/audit_log.rs:59（begin）← src/web/admin.rs:631, 669, 969, 1046, 1084, 1189, 1324, src/web/account.rs:470, 541, src/web/recover.rs:407, src/web/register.rs:958, src/account_admin.rs:94, 147, 190, 243, src/gcp.rs:381, 429, 499, 537, 596, 810, 834。src/audit_log.rs:88（finish）が同じ文書に結果を足す",
+   "tool": "src/audit_log.rs:59（begin）← src/web/admin.rs:631, 669, 969, 1046, 1084, 1189, 1324, src/web/account.rs:470, 542, src/web/recover.rs:407, src/web/register.rs:958, src/account_admin.rs:94, 147, 190, 243, src/gcp.rs:381, 429, 499, 537, 596, 810, 834。src/audit_log.rs:88（finish）が同じ文書に結果を足す",
    "gate": "記録する操作が状態を変える前",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。読むのは管理者だけ",
@@ -7814,7 +7819,7 @@
    "system_name": "Firebase Cloud Messaging（FCM）",
    "object": "端末への通知の message",
    "verb": "送る",
-   "tool": "src/fcm.rs:215（send_ciba_request）← src/web/ciba.rs:367 ← POST /backchannel-authentication（src/web/mod.rs:339）",
+   "tool": "src/fcm.rs:215（send_ciba_request）← src/web/ciba.rs:367 ← POST /backchannel-authentication（src/web/mod.rs:350）",
    "gate": "A-019 で client 認証・login_hint の解決・速さの制限を通り、CIBA の要求を作れた時。宛先の端末の token が fcmDevices（か古い形の fcmTokens）に在る時だけ。gcp の feature の binary だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に FCM の送信の役（firebase の messaging 相当）が要る見込み",
    "destination": "入らない（通知は利用者の端末へ届き、本体には残らない）。通知の表書きには client_id、data には type と auth_req_id だけが入る（scope・binding_message・authorization_details は入れず、アプリが GET /ciba/pending で取り直す）",
@@ -7866,11 +7871,13 @@
    "system_name": "Resend（メールの送り手）",
    "object": "passkey が足された知らせのメール",
    "verb": "送る",
-   "tool": "src/mailer.rs:174（send_passkey_added）← src/web/recover.rs:452",
-   "gate": "A-038 で復旧の token を使い切り、passkey の検証を通って足した後",
+   "tool": "src/mailer.rs:174（send_passkey_added）← src/web/mod.rs:166（tell_passkey_added）← src/web/recover.rs:448; src/web/account.rs:509; src/web/register.rs:988",
+   "gate": "passkey の検証を通って足した後。A-038 の復旧、A-034 のアカウントの画面からの追加、A-029 の既にあるアカウントへの登録し直し（新しいアカウントの登録では送らない）",
    "external_gate": "配備の API の鍵（RESEND_API_KEY）を Bearer で付ける",
    "destination": "入らない（メールは宛先の本人へ）",
    "a_ops": [
+    "A-029",
+    "A-034",
     "A-038",
     "A-071"
    ],
@@ -7882,7 +7889,7 @@
    "system_name": "client の jwks_uri（RP の公開鍵の置き場）",
    "object": "client の公開鍵の集まり（JWK Set）",
    "verb": "取得",
-   "tool": "src/jwks_resolver.rs:44（JwksResolver::resolve）← src/client_auth.rs:183 ← authenticate_client（src/web/mod.rs:940）",
+   "tool": "src/jwks_resolver.rs:44（JwksResolver::resolve）← src/client_auth.rs:183 ← authenticate_client（src/web/mod.rs:951）",
    "gate": "client が private_key_jwt で、client_assertion の kid が登録の jwks に無く、jwks_uri が登録されている時。https に限り、名を解いた先が内向きなら出ない",
    "external_gate": "認証なし（client が公開する URL をそのまま取る）",
    "destination": "プロセスのメモリに jwks_uri ごとに 300 秒持つ。保存先には書かない",
@@ -8045,7 +8052,8 @@
   ],
   "A-029": [
    "X-03",
-   "X-04"
+   "X-04",
+   "X-06"
   ],
   "A-030": [
    "X-03",
@@ -8065,7 +8073,8 @@
   ],
   "A-034": [
    "X-03",
-   "X-04"
+   "X-04",
+   "X-06"
   ],
   "A-035": [
    "X-03",
@@ -8721,7 +8730,7 @@
      "via": "uid",
      "cf": "code",
      "why": "uid で interactions を引いてログインを済ませる",
-     "at": "src/registration.rs:94; src/web/mod.rs:175"
+     "at": "src/registration.rs:94; src/web/mod.rs:186"
     }
    ],
    "skip": [
@@ -8734,7 +8743,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/web/mod.rs:195"
+    "src/web/mod.rs:206"
    ]
   },
   {

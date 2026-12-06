@@ -159,6 +159,17 @@ fn fill_switch_notice(html: String, current: &str, target: &str) -> String {
     )
 }
 
+/// passkey を足したことを持ち主に知らせる。応答を待たせないよう別の task で送り、送れなくても足した操作は通す。
+/// `lang` は要求のブラウザの言語。分からなければ None（両言語で送る）。
+fn tell_passkey_added(p: &Arc<Provider>, email: &str, lang: Option<Lang>) {
+    let (p, email) = (p.clone(), email.to_string());
+    tokio::spawn(async move {
+        if let Err(e) = p.mailer.send_passkey_added(&email, lang).await {
+            tracing::error!("send_passkey_added failed: {e}");
+        }
+    });
+}
+
 /// メールのリンクで passkey を作り終えた後の行き先。
 /// 同じブラウザで元の interaction が生きていれば、そのログインを済ませて RP への続き（resume）へ。
 /// でなければ /account。client_id を添え、その client の入口があれば /account がボタンを出す。

@@ -985,6 +985,7 @@ pub(super) async fn register_passkey_verify(
     }
     if let Some(rec) = rec {
         crate::audit_log::finish(fs, rec, crate::audit_log::Outcome::Done, "").await;
+        super::tell_passkey_added(&p, &email1, None);
     }
     if let Some(name) = name {
         let updates = HashMap::from([("name".to_string(), name)]);

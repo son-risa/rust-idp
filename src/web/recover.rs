@@ -445,15 +445,7 @@ pub(super) async fn recover_verify(
         Ok(Err(e)) => return internal("recover_verify", &e),
         Err(e) => return internal("recover_verify: task", &e.to_string()),
     };
-    {
-        let p = p.clone();
-        let (email, lang) = (email.clone(), Lang::from_headers(&headers));
-        tokio::spawn(async move {
-            if let Err(e) = p.mailer.send_passkey_added(&email, Some(lang)).await {
-                tracing::error!("send_passkey_added failed: {e}");
-            }
-        });
-    }
+    super::tell_passkey_added(&p, &email, Some(Lang::from_headers(&headers)));
     // passkey の保存も token の消費も済んでいる。ほかの端末のログインが残っているかもしれないので
     // 成功とは返さず、もう一度ログインしてもらう（ログインし直しても失効はし直さない。残りは期限で切れる）。
     if !revoked.complete() {
