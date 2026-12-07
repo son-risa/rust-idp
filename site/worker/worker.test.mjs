@@ -8,6 +8,9 @@ globalThis.fetch = async (url) => {
   if (url.endsWith("/rust-idp/ja")) {
     return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/rust-idp/ja/" } });
   }
+  if (url.endsWith("/amate-apple/ja")) {
+    return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/amate-apple/ja/" } });
+  }
   return new Response("x", { status: 200, headers: { "content-type": "text/html" } });
 };
 const get = (path, method = "GET") => worker.fetch(new Request("https://docs.amate.ai" + path, { method }));
@@ -30,6 +33,25 @@ assert.equal(r.headers.get("x-content-type-options"), "nosniff");
 r = await get("/idp/ja");
 assert.equal(r.status, 301);
 assert.equal(r.headers.get("location"), "https://docs.amate.ai/idp/ja/");
+
+r = await get("/apple");
+assert.equal(r.status, 301);
+assert.equal(r.headers.get("location"), "https://docs.amate.ai/apple/");
+
+r = await get("/apple/en/privacy/?x=1");
+assert.equal(r.status, 200);
+assert.equal(calls.at(-1), "https://son-risa.github.io/amate-apple/en/privacy/?x=1");
+
+r = await get("/apple/ja");
+assert.equal(r.status, 301);
+assert.equal(r.headers.get("location"), "https://docs.amate.ai/apple/ja/");
+
+const before = calls.length;
+r = await get("/applex/");
+assert.equal(r.status, 404);
+r = await get("/amate-apple/");
+assert.equal(r.status, 404);
+assert.equal(calls.length, before);
 
 r = await get("/idp/", "POST");
 assert.equal(r.status, 405);
