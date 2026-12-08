@@ -6,6 +6,16 @@ docs.amate.ai の道の頭ごとに、GitHub Pages の紹介サイトへ回す C
 - `worker.test.mjs`: `node site/worker/worker.test.mjs` で回す。上流へは出ない。
 - `deploy.sh`: 試験を回してから、Worker `docs-amate-ai` を上げる。`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が要る。
 
+上げ方（macOS の keychain に鍵を入れてある Mac で）。鍵の値は画面に出さず、keychain から直に渡す:
+
+```
+CLOUDFLARE_API_TOKEN=$(security find-generic-password -s cloudflare-workers-token -w) \
+CLOUDFLARE_ACCOUNT_ID=$(security find-generic-password -s cloudflare-account-id -w) \
+bash site/worker/deploy.sh
+```
+
+`cloudflare-workers-token` は Workers のスクリプトの編集だけを許すトークン。DNS 用のトークンとは分けてある。
+
 Cloudflare の側で一度だけ設定したもの（この repo からは変えない）:
 
 - route `docs.amate.ai/*` → Worker `docs-amate-ai`
