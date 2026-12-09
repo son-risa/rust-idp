@@ -1,0 +1,2851 @@
+{
+ "_schema": 2,
+ "_why": [
+  "rust-idp の約束（2026-11-25 に作った）。**この台帳の形と中身を公開の場（rust-idp の repo・PR・issue・紹介サイト）に出さない**（2026-10-02 の決め A1）。例外は有効な約束の文だけで、rust-idp の要件詳細として出す（2026-12-04 のマサさんの決め）",
+  "detail は文の原本の在りか: rust-idp の site/requirements/data/details.json の RD-<同じ数>（英日）。有効な約束は text を持たない。引退した約束は公開側に出さないので、text を台帳に残す。番号は使い回さない",
+  "由来（from）は、rust-idp の要件の 7 覧の行（A-xxx は操作、X-xx は外部）、形式の検証の前提（P-xxx。formal/premises.json の id。同じ id が別のモデルにも在るものは括弧で分けた）、Kani の harness（kani:名前）",
+  "category は約束の種類（一度きり・失効・結び・照合・漏らさない・認可・保存先）。check は約束を言い表す試験 1 本、ほかの試験は tests.json の promises で約束を指す。break は壊し方の文。実際に当てる的は mutations.json",
+  "gap が在る約束は、守る試験が rust-idp に無い（台帳を作った時点）。試験を足すのは rust-idp の側の別の PR",
+  "origin は約束が入った commit ではなく、台帳を作った時の main を書いた（約束ごとに入った commit を調べていない）",
+  "保存先の約束は DocumentStore / Store の trait の上に書いた。実装ごと（メモリ・Firestore の fake）に別の試験が守っているので、Postgres を足すときは、同じ約束をその実装にも結ぶ"
+ ],
+ "PRM-1": {
+  "detail": "RD-1",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "一度きり",
+  "from": [
+   "A-009",
+   "P-SINGLEUSE"
+  ],
+  "check": "grants::tests::authorization_code::contract::redeems_once",
+  "break": "take_code が使用済みでも Fresh を返す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-2": {
+  "text": "refresh token は 1 度だけ回せる（使用済みの印は CAS で 1 回だけ立つ。並走でも 1 本だけ通る）",
+  "state": "retired",
+  "retirement": {
+   "reason": "「並走でも 1 本だけ通る」が rust-idp の今の振る舞いと食い違った。2 台からの同時の取り直しは盗難の疑いとして系列を失効させる設計（9b4a077）で、同時に届けば両方とも断り、通るのが 0 本になることがある。2 本通らないことは変わらない。「多くても 1 本」に直した文を PRM-136 に引き継いだ",
+   "date": "2026-12-04",
+   "approval": {
+    "kind": "expert",
+    "by": "利用者",
+    "reason": "2026-12-04 にマサさんが承認（「引退と追加で、文を『多くても 1 回だけ通る（同時に届けば両方とも断ることがある）』に直す」という説明に「おすすめで進めてください」）。同時の取り直しで系列を失効させる設計に合わせる。二重に通らないことは変わらない"
+   },
+   "successors": [
+    "PRM-136"
+   ]
+  },
+  "no_target": "引退した。的 1 と試験 TST-4・5・6・7 は PRM-136 へ移した（2026-12-04）",
+  "kind": "expert",
+  "source": "expert",
+  "category": "一度きり",
+  "from": [
+   "A-009",
+   "P-RSINGLE"
+  ],
+  "check": "store::tests::contract::mark_refresh_used_is_single_use",
+  "break": "mark_refresh_used が used を見ない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-3": {
+  "detail": "RD-3",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "一度きり",
+  "from": [
+   "A-029",
+   "A-040",
+   "P-ISINGLE"
+  ],
+  "check": "registration::tests::invite_token_is_consumed_once",
+  "break": "consume_token が take_doc でなく get_doc で読む",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-4": {
+  "detail": "RD-4",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "一度きり",
+  "from": [
+   "A-012"
+  ],
+  "check": "web::flow_tests::a_single_use_initial_access_token_registers_only_once",
+  "break": "登録の口（web/oidc.rs）で consume_iat を呼ばない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-5": {
+  "detail": "RD-5",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "一度きり",
+  "from": [
+   "A-011",
+   "P-MSINGLE"
+  ],
+  "check": "store::tests::contract::consume_mandate_is_single_use",
+  "break": "consume_mandate_if_unused が mandate_consumed を見ない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-6": {
+  "detail": "RD-6",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "一度きり",
+  "from": [
+   "A-009",
+   "P-MSINGLE"
+  ],
+  "check": "ciba::tests::memory::contract::consume_if_approved_is_single_use",
+  "break": "consume_if_approved が要求を消さずに返す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-7": {
+  "detail": "RD-7",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "一度きり",
+  "from": [
+   "A-008",
+   "A-029",
+   "P-CHAL"
+  ],
+  "check": "registration::tests::webauthn_challenge_is_consumed_once",
+  "break": "consume_webauthn_challenge が take_doc でなく get_doc で読む",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-8": {
+  "detail": "RD-8",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "一度きり",
+  "from": [
+   "A-009",
+   "A-016",
+   "P-JTI"
+  ],
+  "check": "dpop::tests::memory::contract::rejects_jti_replay",
+  "break": "NonceStore::claim（メモリ）が既に在る鍵を見ない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-9": {
+  "detail": "RD-9",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "一度きり",
+  "from": [
+   "A-009",
+   "A-015",
+   "P-AJTI"
+  ],
+  "check": "client_auth::tests::pkjwt_rejects_jti_replay",
+  "break": "claim の鍵に毎回違う値を混ぜる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-10": {
+  "detail": "RD-10",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "一度きり",
+  "from": [
+   "A-004"
+  ],
+  "check": "store::tests::contract::an_interaction_is_completed_only_while_it_exists_and_consumed_once",
+  "break": "consume_interaction が消さずに読む",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-11": {
+  "detail": "RD-11",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "一度きり",
+  "from": [
+   "A-015"
+  ],
+  "check": "par::tests::consume_makes_request_uri_unusable",
+  "break": "par::consume が take_doc でなく get_doc で読む",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-12": {
+  "detail": "RD-12",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "一度きり",
+  "from": [
+   "A-057",
+   "A-059"
+  ],
+  "check": "web::flow_tests::admin_mint_iat_flash_is_shown_once",
+  "break": "flash の文書を見せた後に消さない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-13": {
+  "detail": "RD-13",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "一度きり",
+  "from": [
+   "A-012",
+   "A-057",
+   "P-SECRETCMP"
+  ],
+  "check": "dcr::tests::iat_is_random_hashed_and_not_stored_raw",
+  "break": "保存する前のハッシュを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-14": {
+  "detail": "RD-14",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "一度きり",
+  "from": [
+   "A-027",
+   "A-028",
+   "A-040"
+  ],
+  "check": "web::flow_tests::leftover_signup_token_is_refused_once_registered",
+  "break": "登録済みかの確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-15": {
+  "detail": "RD-15",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-013"
+  ],
+  "check": "store::tests::contract::an_access_token_is_saved_read_and_revoked",
+  "break": "MemoryStore::revoke_access_token が何もしない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-16": {
+  "detail": "RD-16",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-013"
+  ],
+  "check": "web::oidc::tests::revoke_does_not_remove_another_clients_tokens",
+  "break": "revoke_own_token の client_id の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-17": {
+  "detail": "RD-17",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "失効",
+  "from": [
+   "A-009",
+   "P-RFAMILY",
+   "kani:refresh_family_walk_terminates"
+  ],
+  "check": "grants::tests::refresh_reuse_detected_revokes_family",
+  "break": "再利用を見つけても revoke_refresh_family を呼ばない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-18": {
+  "detail": "RD-18",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-009"
+  ],
+  "check": "grants::tests::a_leaked_used_code_cannot_revoke_the_owners_refresh_token_in_memory",
+  "break": "照合の前に revoke_code_tokens を呼ぶ",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-19": {
+  "detail": "RD-19",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-041"
+  ],
+  "check": "account_admin::tests::disable_revokes_sessions_access_and_refresh_tokens_but_not_other_accounts",
+  "break": "disable で revoke_account を呼ばない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-20": {
+  "detail": "RD-20",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-008",
+   "A-009",
+   "A-024"
+  ],
+  "check": "grants::tests::authorization_code::contract::gives_no_tokens_to_a_disabled_or_deleted_account",
+  "break": "grants の止めたアカウントの確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-21": {
+  "detail": "RD-21",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-035"
+  ],
+  "check": "web::flow_tests::removing_a_passkey_signs_out_the_other_devices",
+  "break": "削除の後の revoke_account を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-22": {
+  "detail": "RD-22",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-038"
+  ],
+  "check": "web::flow_tests::recovery_adds_a_passkey_keeps_the_others_and_signs_out_everywhere_else",
+  "break": "復旧の後の revoke_account を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-23": {
+  "detail": "RD-23",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-009"
+  ],
+  "check": "grants::tests::refresh_past_the_absolute_lifetime_is_refused",
+  "break": "絶対の寿命の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-24": {
+  "detail": "RD-24",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-054"
+  ],
+  "check": "dcr_store::tests::revoke_client_deletes_and_reports_existence",
+  "break": "revoke_client が消さない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-25": {
+  "detail": "RD-25",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-013"
+  ],
+  "check": "web::oidc::tests::revoke_answers_503_when_the_token_could_not_be_removed",
+  "break": "消せなかった誤りを捨てて 200 を返す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-26": {
+  "detail": "RD-26",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-009",
+   "P-VERIFIER"
+  ],
+  "check": "grants::tests::authorization_code::contract::refuses_any_altered_value",
+  "break": "verifier と challenge の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-27": {
+  "detail": "RD-27",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-003",
+   "P-VERIFIER",
+   "kani:pkce_method_no_downgrade"
+  ],
+  "check": "auth_checks::tests::check_pkce_refuses_a_challenge_without_method",
+  "break": "method の既定を S256 にする",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-28": {
+  "detail": "RD-28",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-016",
+   "A-017",
+   "P-CNF"
+  ],
+  "check": "web::token_auth_tests::bound_token_needs_a_proof_from_the_key_it_was_bound_to",
+  "break": "authenticate_token が jkt を比べない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-29": {
+  "detail": "RD-29",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-009",
+   "A-015"
+  ],
+  "check": "grants::tests::auth_code_dpop_jkt_binding_enforced",
+  "break": "dpop_jkt の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-30": {
+  "detail": "RD-30",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-009"
+  ],
+  "check": "grants::tests::regression_stolen_refresh_token_cannot_rebind_to_attacker_key",
+  "break": "refresh で jkt を比べない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-31": {
+  "detail": "RD-31",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-009",
+   "A-016",
+   "P-PROOFSIG"
+  ],
+  "check": "dpop::tests::memory::contract::rejects_a_signature_the_embedded_key_did_not_make",
+  "break": "Es256Dpop::verify の署名の検証を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-32": {
+  "detail": "RD-32",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-009",
+   "P-CAUTH",
+   "kani:exp_in_window_spec"
+  ],
+  "check": "client_auth::tests::pkjwt_rejects_iss_sub_mismatch",
+  "break": "iss と sub の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-33": {
+  "detail": "RD-33",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-009",
+   "P-SECRETCMP",
+   "P-REG"
+  ],
+  "check": "client_auth::tests::client_secret_basic::contract::refuses_forged_material",
+  "break": "secret_eq がいつも true を返す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-34": {
+  "detail": "RD-34",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-009"
+  ],
+  "check": "client_auth::tests::none::contract::refuses_a_client_registered_for_another_method",
+  "break": "none 認証の confidential の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-35": {
+  "detail": "RD-35",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-009"
+  ],
+  "check": "grants::tests::authorization_code::contract::refuses_what_was_issued_to_another_client",
+  "break": "code の client_id の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-36": {
+  "detail": "RD-36",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-024",
+   "P-BIND"
+  ],
+  "check": "grants::tests::ciba_token_carries_the_mandate_stored_with_the_request",
+  "break": "token に要求と違う mandate を載せる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-37": {
+  "detail": "RD-37",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-024",
+   "P-BIND"
+  ],
+  "check": "web::ciba::tests::a_challenge_issued_for_another_request_cannot_approve_this_one",
+  "break": "challenge の auth_req_id の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-38": {
+  "detail": "RD-38",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-004",
+   "A-005",
+   "A-006",
+   "A-008"
+  ],
+  "check": "web::login::tests::a_sign_in_completes_only_in_the_browser_that_started_it",
+  "break": "印の cookie の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-39": {
+  "detail": "RD-39",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-015"
+  ],
+  "check": "web::oidc::tests::a_request_uri_cannot_be_used_by_another_client",
+  "break": "request_uri の client_id の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-40": {
+  "detail": "RD-40",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-027",
+   "A-033",
+   "A-037"
+  ],
+  "check": "web::flow_tests::recovery_and_signup_tokens_are_not_interchangeable",
+  "break": "challenge の種類の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-41": {
+  "detail": "RD-41",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-008",
+   "A-032"
+  ],
+  "check": "web::flow_tests::a_passkey_logs_in_only_its_own_account",
+  "break": "userHandle とアカウントの照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-42": {
+  "detail": "RD-42",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-008",
+   "P-SIG(webauthn)"
+  ],
+  "check": "webauthn::tests::authentication_rejects_signature_from_other_key",
+  "break": "署名の検証の結果を捨てる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-43": {
+  "detail": "RD-43",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "結び",
+  "from": [
+   "A-008",
+   "A-029",
+   "P-ORIGIN"
+  ],
+  "check": "fido::verify::tests::check_client_data_validates_all_fields",
+  "break": "origin の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-44": {
+  "detail": "RD-44",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-008"
+  ],
+  "check": "webauthn::tests::authentication_rejects_clone_signcount_not_increasing",
+  "break": "sign count の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-45": {
+  "detail": "RD-45",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "A-015",
+   "A-019"
+  ],
+  "check": "request_object::tests::rejects_signature_from_other_key",
+  "break": "aud の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-46": {
+  "detail": "RD-46",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-003",
+   "kani:redirect_uri_match_is_exact"
+  ],
+  "check": "auth_checks::tests::resolve_addressee_refuses_uris_that_only_start_with_the_registered_one",
+  "break": "前方一致にする",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-47": {
+  "detail": "RD-47",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-009"
+  ],
+  "check": "grants::tests::authorization_code::contract::refuses_any_altered_value",
+  "break": "redirect_uri の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-48": {
+  "detail": "RD-48",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "照合",
+  "from": [
+   "A-009",
+   "P-AUD",
+   "P-ISS"
+  ],
+  "check": "grants::tests::id_token_names_the_issuer_the_client_and_the_request_nonce",
+  "break": "aud に issuer を入れる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-49": {
+  "detail": "RD-49",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "照合",
+  "from": [
+   "A-009",
+   "P-NONCE"
+  ],
+  "check": "grants::tests::id_token_names_the_issuer_the_client_and_the_request_nonce",
+  "break": "nonce を載せない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-50": {
+  "detail": "RD-50",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-009"
+  ],
+  "check": "provider::tests::signer_for_rejects_unregistered_alg_instead_of_fallback",
+  "break": "signer_for が既定の鍵を返す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-51": {
+  "detail": "RD-51",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "照合",
+  "from": [
+   "A-002",
+   "P-SIG(id_token)",
+   "XO-002"
+  ],
+  "check": "jws::tests::es256::contract::a_signature_verifies_with_the_published_jwk",
+  "break": "kid を別の値にする",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-52": {
+  "detail": "RD-52",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-014"
+  ],
+  "check": "web::oidc::tests::end_session_redirects_only_to_the_clients_own_registered_uri",
+  "break": "戻り先の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-53": {
+  "detail": "RD-53",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-014"
+  ],
+  "check": "web::oidc::tests::rp_initiated_logout::a_hint_that_fails_verification_does_not_skip_the_question",
+  "break": "hint の sub の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-54": {
+  "detail": "RD-54",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-012"
+  ],
+  "check": "dcr::tests::rejects_http_redirect",
+  "break": "host の許可の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-55": {
+  "detail": "RD-55",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-012"
+  ],
+  "check": "dcr::tests::rejects_disallowed_grant_type",
+  "break": "grant の許可の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-56": {
+  "detail": "RD-56",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-012",
+   "A-055"
+  ],
+  "check": "dcr::tests::post_logout_redirect_uri_host_must_be_allowed",
+  "break": "host の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-57": {
+  "detail": "RD-57",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-039"
+  ],
+  "check": "web::register::invite_tests::return_to_must_stay_under_a_registered_origin",
+  "break": "return_to の origin の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-58": {
+  "detail": "RD-58",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-009",
+   "A-012"
+  ],
+  "check": "jwks_resolver::tests::non_https_schemes_are_rejected_for_ssrf",
+  "break": "内部アドレスの確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-59": {
+  "detail": "RD-59",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-003"
+  ],
+  "check": "auth_checks::tests::check_response_type_code_only",
+  "break": "openid の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-60": {
+  "detail": "RD-60",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-009"
+  ],
+  "check": "grants::tests::refresh_scope_widening_rejected_narrowing_ok",
+  "break": "scope の部分集合の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-61": {
+  "detail": "RD-61",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "漏らさない",
+  "from": [
+   "A-007"
+  ],
+  "check": "web::flow_tests::login_options_do_not_reveal_whether_an_email_is_registered",
+  "break": "allowCredentials に値を入れる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-62": {
+  "detail": "RD-62",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "漏らさない",
+  "from": [
+   "A-036"
+  ],
+  "check": "web::flow_tests::the_recovery_page_names_the_account_and_the_request_page_does_not_tell_who_is_registered",
+  "break": "登録の無いアドレスに別の文を出す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-63": {
+  "detail": "RD-63",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "漏らさない",
+  "from": [
+   "A-010"
+  ],
+  "check": "web::oidc::tests::only_the_token_holder_and_listed_resource_servers_may_inspect_a_token",
+  "break": "may_inspect がいつも true を返す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-64": {
+  "detail": "RD-64",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "漏らさない",
+  "from": [
+   "A-010",
+   "A-011"
+  ],
+  "check": "web::oidc::tests::introspect_requires_confidential_client",
+  "break": "confidential の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-65": {
+  "detail": "RD-65",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "漏らさない",
+  "from": [
+   "A-011"
+  ],
+  "break": "consume の may_inspect を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  },
+  "check": "web::oidc::tests::the_token_holder_consumes_its_mandate_once_and_a_caller_without_credentials_cannot"
+ },
+ "PRM-66": {
+  "detail": "RD-66",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "漏らさない",
+  "from": [
+   "A-016"
+  ],
+  "check": "claims::tests::profile_email_release_their_claims",
+  "break": "scope に無い claim も返す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-67": {
+  "detail": "RD-67",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "漏らさない",
+  "from": [
+   "A-009",
+   "ST-029"
+  ],
+  "check": "web::obs_tests::pseudonymize_sub_is_stable_and_not_plaintext",
+  "break": "pseudonymize_sub が sub をそのまま返す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-68": {
+  "detail": "RD-68",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "漏らさない",
+  "from": [
+   "X-03"
+  ],
+  "check": "firestore::tests::get_doc_transport_error_does_not_carry_the_document_id",
+  "break": "without_url を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-69": {
+  "detail": "RD-69",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "漏らさない",
+  "from": [
+   "A-009",
+   "P-NOCREDLOG"
+  ],
+  "break": "記録の層で見出しを書き出す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  },
+  "check": "web::obs_tests::the_authorization_header_value_never_reaches_the_log"
+ },
+ "PRM-70": {
+  "detail": "RD-70",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-041",
+   "A-042",
+   "A-043",
+   "A-044",
+   "A-045",
+   "A-046",
+   "A-054",
+   "A-055",
+   "A-057",
+   "A-058"
+  ],
+  "check": "web::browser_guard_tests::an_admin_post_from_another_origin_is_refused",
+  "break": "from_own_origin が Origin の値を比べない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-71": {
+  "detail": "RD-71",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-047",
+   "A-048",
+   "A-049",
+   "A-050",
+   "A-051",
+   "A-052",
+   "A-053",
+   "A-056",
+   "A-057"
+  ],
+  "check": "web::admin::tests::require_admin_403_when_logged_in_but_not_admin",
+  "break": "管理者でないときも通す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-72": {
+  "detail": "RD-72",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-046"
+  ],
+  "check": "admin_store::tests::revoke_last_admin_is_refused",
+  "break": "残りが 1 人でも外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-73": {
+  "detail": "RD-73",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-044"
+  ],
+  "check": "web::admin::tests::delete_passkeys_refuses_self_and_admins",
+  "break": "自分・管理者の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-74": {
+  "detail": "RD-74",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-041"
+  ],
+  "break": "自分かの確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  },
+  "check": "web::admin::tests::an_admin_cannot_disable_their_own_account"
+ },
+ "PRM-75": {
+  "detail": "RD-75",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-043"
+  ],
+  "check": "web::admin::tests::user_delete_needs_a_frozen_non_admin_account_and_returns_to_the_list",
+  "break": "disabled の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-76": {
+  "detail": "RD-76",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "認可",
+  "from": [
+   "A-039",
+   "A-041",
+   "P-ICLIENT"
+  ],
+  "check": "web::register::invite_tests::clients_outside_the_allow_list_are_refused",
+  "break": "許可の一覧の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-77": {
+  "detail": "RD-77",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-041"
+  ],
+  "check": "web::register::invite_tests::an_idp_admin_is_never_frozen_through_the_rp_door",
+  "break": "管理者の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-78": {
+  "detail": "RD-78",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-037"
+  ],
+  "check": "web::flow_tests::recovery_is_not_offered_to_admins_or_disabled_accounts",
+  "break": "管理者の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-79": {
+  "detail": "RD-79",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-035"
+  ],
+  "check": "web::flow_tests::removing_two_passkeys_at_once_leaves_one",
+  "break": "残りが空でも消す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-80": {
+  "detail": "RD-80",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-035"
+  ],
+  "check": "web::flow_tests::passkeys_from_before_a_recovery_cannot_be_removed_for_a_day",
+  "break": "日の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-81": {
+  "detail": "RD-81",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-018",
+   "A-033",
+   "A-034",
+   "A-035"
+  ],
+  "check": "web::flow_tests::adding_needs_a_recent_confirmation",
+  "break": "確かめの時刻の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-82": {
+  "detail": "RD-82",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-018"
+  ],
+  "check": "web::account::tests::a_post_from_another_origin_or_from_nowhere_is_refused",
+  "break": "origin の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-83": {
+  "detail": "RD-83",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-033"
+  ],
+  "check": "web::flow_tests::at_most_ten_passkeys",
+  "break": "上限の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-84": {
+  "detail": "RD-84",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-023",
+   "A-025"
+  ],
+  "check": "web::ciba::tests::only_the_addressed_user_can_reject",
+  "break": "宛先の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-85": {
+  "detail": "RD-85",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "認可",
+  "from": [
+   "A-024",
+   "P-UAUTH"
+  ],
+  "check": "web::ciba::tests::approval_needs_the_users_passkey",
+  "break": "passkey の持ち主の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-86": {
+  "detail": "RD-86",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-009",
+   "A-019"
+  ],
+  "break": "allows_grant の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  },
+  "check": "web::oidc::tests::the_token_endpoint_refuses_a_grant_type_the_client_was_not_given"
+ },
+ "PRM-87": {
+  "detail": "RD-87",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "認可",
+  "from": [
+   "A-009",
+   "P-NOLEGACYSECRET"
+  ],
+  "break": "（守るコードがまだ無い）",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  },
+  "check": "client_auth::tests::secret_basic_accepts_an_unset_method"
+ },
+ "PRM-88": {
+  "detail": "RD-88",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-064",
+   "A-065",
+   "A-066"
+  ],
+  "break": "設定によらず道を置く",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  },
+  "check": "the_fido_conformance_routes_exist_only_when_enabled"
+ },
+ "PRM-89": {
+  "detail": "RD-89",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-012"
+  ],
+  "break": "上限の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  },
+  "check": "web::flow_tests::registration_with_initial_access_tokens_is_rate_limited_per_ip"
+ },
+ "PRM-90": {
+  "detail": "RD-90",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-026",
+   "A-036"
+  ],
+  "break": "上限の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  },
+  "check": "web::flow_tests::recovery_emails_are_rate_limited_per_ip_and_per_address"
+ },
+ "PRM-91": {
+  "detail": "RD-91",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-026",
+   "A-036",
+   "ST-036"
+  ],
+  "check": "web::client_ip_tests::the_sender_cannot_choose_its_own_ip",
+  "break": "X-Forwarded-For の先頭を信じる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-92": {
+  "detail": "RD-92",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-001"
+  ],
+  "check": "web::routes_tests::every_documented_route_is_served_with_exactly_the_documented_methods_and_gate",
+  "break": "道の門を 1 つ外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-93": {
+  "detail": "RD-93",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-008",
+   "A-032"
+  ],
+  "check": "web::flow_tests::the_session_cookie_is_lax_httponly_and_secure",
+  "break": "Secure を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-94": {
+  "detail": "RD-94",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-001"
+  ],
+  "check": "web::browser_guard_tests::html_gets_hsts_and_a_frame_ban_and_json_gets_only_hsts",
+  "break": "frame の禁止を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-95": {
+  "detail": "RD-95",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-003"
+  ],
+  "check": "interaction_policy::tests::prompt_none_without_session_is_login_required",
+  "break": "max_age の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-96": {
+  "detail": "RD-96",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "X-03",
+   "P-SINGLEUSE",
+   "P-ISINGLE"
+  ],
+  "check": "document_store::tests::contract::racing_single_use_operations_let_one_through",
+  "break": "在るかを見ずに書く",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-97": {
+  "detail": "RD-97",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-055"
+  ],
+  "check": "document_store::tests::contract::set_doc_if_unchanged_loses_on_a_stale_update_time",
+  "break": "版の比べを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-98": {
+  "detail": "RD-98",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-012",
+   "A-058"
+  ],
+  "check": "firestore::tests::contract::delete_doc_if_unchanged_loses_on_a_stale_update_time",
+  "break": "版の条件を付けずに消す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-99": {
+  "detail": "RD-99",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "X-03",
+   "P-CHAL",
+   "P-ISINGLE"
+  ],
+  "check": "registration::tests::two_concurrent_consumes_of_one_invite_let_only_one_through",
+  "break": "消さずに返す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-100": {
+  "detail": "RD-100",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "X-03"
+  ],
+  "check": "document_store::tests::contract::partial_writes_keep_other_fields_and_update_needs_the_doc",
+  "break": "update で文書を作る",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-101": {
+  "detail": "RD-101",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "X-03"
+  ],
+  "check": "document_store::tests::contract::query_eq_returns_only_matching_docs_of_the_collection",
+  "break": "並びを逆にする",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-102": {
+  "detail": "RD-102",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "X-03"
+  ],
+  "break": "（契約の試験を実装ごとに書き分けている。同じ試験を両方に当てる形が無い）",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  },
+  "check": "firestore::tests::contract::create_if_absent_wins_once"
+ },
+ "PRM-103": {
+  "detail": "RD-103",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-010",
+   "A-016"
+  ],
+  "check": "store::tests::expired_access_token_is_none_on_get",
+  "break": "期限の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-104": {
+  "detail": "RD-104",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-010",
+   "A-016"
+  ],
+  "check": "web::oidc::tests::an_expired_access_token_is_inactive_on_firestore",
+  "break": "doc_expired の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-105": {
+  "detail": "RD-105",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-015"
+  ],
+  "check": "par::tests::peek_rejects_expired_request",
+  "break": "期限の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-106": {
+  "detail": "RD-106",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-069"
+  ],
+  "check": "store::tests::store_ttl_is_per_record_type",
+  "break": "sweep が生きたものも消す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-107": {
+  "detail": "RD-107",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-012",
+   "A-029"
+  ],
+  "check": "registration::tests::a_credential_id_belongs_to_one_account",
+  "break": "create_if_absent でなく set_doc で書く",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-108": {
+  "detail": "RD-108",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-004",
+   "A-009",
+   "X-03"
+  ],
+  "check": "firestore_store::tests::rotation_fails_closed_when_the_store_errs",
+  "break": "誤りを成功と読む",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-109": {
+  "detail": "RD-109",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "X-03"
+  ],
+  "check": "firestore::tests::a_rejected_request_is_an_error_not_a_lost_race",
+  "break": "拒否を false に読む",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-110": {
+  "detail": "RD-110",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-009",
+   "P-RFAMILY"
+  ],
+  "check": "firestore_store::revoke_family_tests::a_rotation_between_the_read_and_the_delete_does_not_let_the_new_rt_survive",
+  "break": "消し損ねを試し直さない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-111": {
+  "detail": "RD-111",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [
+   "A-009",
+   "P-RSINGLE",
+   "P-RFAMILY"
+  ],
+  "check": "grants::tests::rotation_losing_the_cas_leaves_no_new_rt_in_memory",
+  "break": "負けたときに新しい RT を消さない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-112": {
+  "detail": "RD-112",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "保存先",
+  "from": [],
+  "check": "formal_ledger_tests::every_premise_row_points_at_things_that_exist",
+  "break": "台帳の行の確かめを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "bd44209",
+   "date": "2026-11-25",
+   "subject": "台帳を作った時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-113": {
+  "detail": "RD-113",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "照合",
+  "from": [
+   "A-003"
+  ],
+  "check": "response_mode::tests::contract::delivers_every_param_unchanged",
+  "break": "値を符号化せずに載せる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "66aed10",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-114": {
+  "detail": "RD-114",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-003"
+  ],
+  "check": "response_mode::tests::contract::keeps_the_query_of_the_redirect_uri",
+  "break": "区切りをいつも ? にする",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "66aed10",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-115": {
+  "detail": "RD-115",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-003"
+  ],
+  "check": "response_mode::tests::contract::sends_to_the_given_redirect_uri_only",
+  "break": "末尾の / を落とす",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "66aed10",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-116": {
+  "detail": "RD-116",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "照合",
+  "from": [
+   "A-003"
+  ],
+  "check": "auth_checks::tests::scope::contract::answers_the_same_whatever_ran_before",
+  "break": "回した数で答えを変える",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "66aed10",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-117": {
+  "detail": "RD-117",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-003"
+  ],
+  "check": "auth_checks::tests::response_type::contract::refuses_only_with_authorization_response_errors",
+  "break": "誤りの種類を invalid_client に変える",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "66aed10",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-118": {
+  "detail": "RD-118",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-012",
+   "A-019",
+   "A-026",
+   "A-036"
+  ],
+  "check": "web::flow_tests::two_instances::signup_email_limit_is_one_across_two_instances",
+  "break": "数を台ごとに分ける・前提条件つきの書き込みを外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "de37891",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-119": {
+  "text": "認可コード・refresh token・承認された CIBA の要求・DPoP proof の jti は、同じ保存先を使う 2 台から同時に来ても 1 回だけ通る",
+  "state": "retired",
+  "retirement": {
+   "reason": "refresh token の部分が rust-idp の今の振る舞いと食い違った。2 台からの同時の取り直しは盗難の疑いとして系列を失効させる設計（9b4a077）で、両方とも断って 0 回になることがあり、試験も「多くても 1 回」に変わった。2 回通らないことは変わらない。認可コード・CIBA・DPoP の jti の「1 回だけ」は変えず、refresh token を「多くても 1 回」にした文を PRM-137 に引き継いだ",
+   "date": "2026-12-04",
+   "approval": {
+    "kind": "own",
+    "by": "利用者"
+   },
+   "successors": [
+    "PRM-137"
+   ]
+  },
+  "no_target": "引退した。的 120 と試験 TST-264・265・266・267 は PRM-137 へ移した（2026-12-04）。承認は 2026-12-04 にマサさん（「おすすめで進めてください」）",
+  "kind": "own",
+  "source": "requirement",
+  "category": "一度きり",
+  "from": [
+   "A-009",
+   "P-SINGLEUSE",
+   "P-RSINGLE",
+   "P-MSINGLE",
+   "P-JTI"
+  ],
+  "check": "web::flow_tests::two_instances::a_code_is_redeemed_once_across_two_instances",
+  "break": "使用済みの印を前提条件なしで書く",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "de37891",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-120": {
+  "detail": "RD-120",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-013",
+   "A-014",
+   "A-041"
+  ],
+  "check": "web::flow_tests::two_instances::a_token_revoked_on_one_instance_is_refused_on_the_other",
+  "break": "失効を保存先に書かない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "de37891",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-121": {
+  "text": "保存先が答えないとき、回数の上限のある口（登録・復旧のメール、DCR、CIBA の要求）と一度きりの引き換え（認可コード・refresh token・CIBA）は通さずに拒み、session・ログインの途中の状態・access token は無いものとして扱う。ログアウトで session を消す書き込みの失敗は範囲の外（今は誤りを捨てて成功を返す）",
+  "state": "retired",
+  "retirement": {
+   "reason": "文が rust-idp の今のコードと食い違った。session は #165 から「無いもの」でなく誤り（500）として扱い、ログアウトで消せない失敗も #161 から誤りを返す。access token も「無いもの」ではなく 503 で断る。session の部分は PRM-124、残りの主張（回数の上限のある口・一度きりの引き換え・interaction・access token を通さない）は PRM-126 に分けて引き継いだ",
+   "date": "2026-11-27",
+   "approval": {
+    "kind": "own",
+    "by": "利用者"
+   },
+   "successors": [
+    "PRM-124",
+    "PRM-126"
+   ]
+  },
+  "no_target": "引退した。的 122 と試験 TST-271・272・273 は PRM-126 へ移した（2026-11-27）",
+  "kind": "own",
+  "source": "requirement",
+  "category": "保存先",
+  "from": [
+   "A-009",
+   "A-010",
+   "A-012",
+   "A-019",
+   "A-026",
+   "A-036"
+  ],
+  "check": "web::flow_tests::two_instances::rate_limited_paths_refuse_when_the_counts_cannot_be_read",
+  "break": "数を読めないときに通す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "de37891",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-122": {
+  "detail": "RD-122",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "保存先",
+  "from": [
+   "A-003",
+   "A-004",
+   "A-007",
+   "A-008",
+   "A-009",
+   "A-016"
+  ],
+  "check": "web::flow_tests::two_instances::a_sign_in_survives_instances_being_replaced",
+  "break": "ログインの途中の状態を保存先に書かない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "de37891",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-123": {
+  "detail": "RD-123",
+  "state": "active",
+  "kind": "expert",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-009",
+   "A-014",
+   "A-015",
+   "P-ISS",
+   "P-AUD"
+  ],
+  "check": "web::oidc::tests::rp_initiated_logout::a_hint_that_fails_verification_does_not_skip_the_question",
+  "break": "id_token_hint の iss の照合を外す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "de37891",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-124": {
+  "detail": "RD-124",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "保存先",
+  "from": [
+   "A-003",
+   "A-008",
+   "A-014",
+   "A-024",
+   "A-029",
+   "A-030",
+   "A-031",
+   "A-032",
+   "A-034",
+   "A-038",
+   "A-040",
+   "A-062"
+  ],
+  "check": "web::flow_tests::two_instances::session_reads_and_writes_refuse_when_sessions_are_down",
+  "break": "session を読めないときに、無いものとして扱う",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "fb7ea8e",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-125": {
+  "detail": "RD-125",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-035",
+   "A-038",
+   "A-041",
+   "A-043",
+   "A-044"
+  ],
+  "check": "account_admin::tests::a_session_that_could_not_be_revoked_fails_the_operation",
+  "break": "消せなかった件数を数えない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "fb7ea8e",
+   "date": "2026-11-26",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-126": {
+  "detail": "RD-126",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "保存先",
+  "from": [
+   "A-004",
+   "A-009",
+   "A-010",
+   "A-012",
+   "A-019",
+   "A-026",
+   "A-036"
+  ],
+  "check": "web::flow_tests::two_instances::rate_limited_paths_refuse_when_the_counts_cannot_be_read",
+  "break": "数を読めないときに通す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "2f6d135",
+   "date": "2026-11-27",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-127": {
+  "detail": "RD-127",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "認可",
+  "from": [
+   "A-003",
+   "A-009",
+   "A-015",
+   "A-019"
+  ],
+  "check": "auth_checks::tests::a_restricted_scope_needs_the_clients_registration",
+  "break": "登録の scope を見ずに ciba:approve を通す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-128": {
+  "detail": "RD-128",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "認可",
+  "from": [
+   "A-020",
+   "A-021",
+   "A-022",
+   "A-023",
+   "A-025",
+   "A-073"
+  ],
+  "check": "web::ciba::tests::only_tokens_with_the_approve_scope_of_an_allowed_client_reach_the_approval_endpoints",
+  "break": "承認の口で token の scope か今の登録を見ない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-129": {
+  "detail": "RD-129",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "漏らさない",
+  "from": [
+   "A-020",
+   "A-021"
+  ],
+  "check": "ciba::tests::memory::contract::list_pending_returns_only_that_accounts_pending",
+  "break": "承認待ちの一覧を宛先で絞らない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-130": {
+  "detail": "RD-130",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "漏らさない",
+  "from": [
+   "A-019",
+   "A-070"
+  ],
+  "check": "web::flow_tests::ciba_push_data_carries_only_the_request_id",
+  "break": "push の data に依頼の中身を載せる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-131": {
+  "detail": "RD-131",
+  "state": "active",
+  "hole": "2026-12-04 の変異（的 159: 送り先を選ぶ targets で、古い形の token が別の利用者の端末として登録し直されていても送る）が赤にならなかった。狙いの試験 TST-301 は、別の利用者が save_token で同じ token を登録する形で場面を作るが、save_token の drop_other_legacy が先に古い形の文書を消すので、targets の確かめまで届かない。古い形の文書が残ったまま（drop_other_legacy の前に書かれた・消すのに失敗した）別の利用者の端末に同じ token が在るときに送らないことを見る試験（devices と legacy の文書を直接書いてから send する）が無い",
+  "kind": "own",
+  "source": "code",
+  "category": "漏らさない",
+  "from": [
+   "A-022",
+   "A-043",
+   "A-070"
+  ],
+  "check": "fcm::store_tests::a_token_moves_to_the_account_that_registered_it_last",
+  "break": "別の利用者が登録し直した token へ、前の利用者宛ての知らせを送る",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-132": {
+  "detail": "RD-132",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "漏らさない",
+  "from": [
+   "A-073"
+  ],
+  "check": "web::ciba::tests::deleting_an_fcm_token_removes_only_the_callers_own",
+  "break": "持ち主を見ずに端末の token を消す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-133": {
+  "detail": "RD-133",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "漏らさない",
+  "from": [
+   "A-015"
+  ],
+  "check": "web::oidc::tests::par_does_not_store_the_client_assertion",
+  "break": "/par で client_assertion を除かずに保存する",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-134": {
+  "detail": "RD-134",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "照合",
+  "from": [
+   "A-003",
+   "A-015",
+   "P-REQUIREPAR",
+   "P-PARSTORED"
+  ],
+  "check": "web::oidc::tests::a_client_that_requires_par_is_refused_without_a_pushed_request",
+  "break": "require_par の client の、PAR を経ない要求を通す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-135": {
+  "detail": "RD-135",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "漏らさない",
+  "from": [
+   "A-063"
+  ],
+  "check": "web::legacy_host_tests::aasa_lists_passkey_only_apps_in_webcredentials",
+  "break": "passkey だけのアプリを applinks にも載せる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-136": {
+  "detail": "RD-136",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "一度きり",
+  "from": [
+   "A-009",
+   "P-RSINGLE"
+  ],
+  "check": "store::tests::contract::mark_refresh_used_is_single_use",
+  "break": "mark_refresh_used が used を見ない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "PRM-2 の後継を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-137": {
+  "detail": "RD-137",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "一度きり",
+  "from": [
+   "A-009",
+   "P-SINGLEUSE",
+   "P-RSINGLE",
+   "P-MSINGLE",
+   "P-JTI"
+  ],
+  "check": "web::flow_tests::two_instances::a_code_is_redeemed_once_across_two_instances",
+  "break": "使用済みの印を前提条件なしで書く",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "5d3c85b",
+   "date": "2026-12-04",
+   "subject": "PRM-119 の後継を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-138": {
+  "detail": "RD-138",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "ST-028",
+   "ST-031"
+  ],
+  "check": "web::legacy_host_tests::get_on_a_legacy_host_goes_to_the_origin_with_the_same_path_and_query",
+  "break": "LEGACY_HOSTS に載せたホストへの要求を ORIGIN へ送らず、古いホストのまま処理する",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "b29778b",
+   "date": "2026-12-06",
+   "subject": "約束を足した時の main（約束が入った commit ではない）"
+  }
+ },
+ "PRM-139": {
+  "detail": "RD-139",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-061"
+  ],
+  "check": "web::base_path_redirect_tests::the_host_root_goes_to_the_base_path",
+  "break": "BASE_PATH を置いた配備で、host の直下 / を BASE_PATH へ送らない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "b29778b",
+   "date": "2026-12-06",
+   "subject": "約束を足した時の main（約束が入った commit ではない）。試験は rust-idp の下書き PR の枝 details-legacy-and-base-path で足した"
+  }
+ },
+ "PRM-140": {
+  "detail": "RD-140",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "ST-025",
+   "ST-026",
+   "ST-027",
+   "X-01",
+   "X-02",
+   "XO-003"
+  ],
+  "check": "gcp::production_signing_key_tests::without_kms_or_secret_manager_the_server_does_not_start",
+  "break": "本番で KMS からも Secret Manager からも署名の鍵を読めないとき、その場で作った鍵で起動を続ける",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "b29778b",
+   "date": "2026-12-06",
+   "subject": "約束を足した時の main（約束が入った commit ではない）。鍵を選ぶ判断の切り出しと試験は rust-idp の下書き PR の枝 details-signing-key-required で足した"
+  }
+ },
+ "PRM-141": {
+  "detail": "RD-141",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-048",
+   "A-060"
+  ],
+  "check": "web::flow_tests::a_sign_in_sent_from_the_admin_console_returns_to_it_when_it_succeeds",
+  "break": "管理画面から入口へ送ったサインインが済んでも、管理画面へ戻さない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "9093f9f",
+   "date": "2026-12-06",
+   "subject": "約束を足した時の main（約束が入った commit ではない）。試験は rust-idp の下書き PR の枝 details-admin-login-return で足した"
+  }
+ },
+ "PRM-142": {
+  "detail": "RD-142",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "保存先",
+  "from": [
+   "A-072",
+   "XO-064"
+  ],
+  "check": "web::flow_tests::audit::a_change_is_refused_and_nothing_changes_when_the_audit_record_cannot_be_written",
+  "break": "監査の記録を書けなくても、状態を変える操作を通す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "f70c39a",
+   "date": "2026-12-06",
+   "subject": "約束を足した時の main（約束が入った commit ではない）。記録を変更の前に書く形と試験は rust-idp の下書き PR #213（枝 details-audit-every-change）で足した"
+  }
+ },
+ "PRM-143": {
+  "detail": "RD-143",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "漏らさない",
+  "from": [
+   "A-071"
+  ],
+  "check": "web::flow_tests::mail::a_registered_address_gets_a_recovery_link_and_others_a_signup_link_with_the_same_response",
+  "break": "登録・復旧のメールを頼まれたとき、登録の有無で送るメールを分けず、または画面とアプリへの応答を分ける",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "ad1da9c",
+   "date": "2026-12-07",
+   "subject": "要件詳細と試験が入った #218 の merge"
+  }
+ },
+ "PRM-144": {
+  "detail": "RD-144",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "SC-008",
+   "SC-009"
+  ],
+  "check": "web::flow_tests::recovery_in_another_browser_offers_the_apps_entry_instead",
+  "break": "ログインを始めたのと別のブラウザでメールのリンクを開いても、元のサインインを済ませて続ける",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "ad1da9c",
+   "date": "2026-12-07",
+   "subject": "要件詳細が入った #218 の merge（試験は前からある）"
+  }
+ },
+ "PRM-145": {
+  "detail": "RD-145",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "SC-013"
+  ],
+  "check": "web::flow_tests::recovery_in_another_browser_offers_the_apps_entry_instead",
+  "break": "入口（initiate_login_uri）の無い client にも、アカウントの画面で「アプリに戻る」を出す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "ad1da9c",
+   "date": "2026-12-07",
+   "subject": "要件詳細が入った #218 の merge（試験は前からある）"
+  }
+ },
+ "PRM-146": {
+  "detail": "RD-146",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "保存先",
+  "from": [
+   "ST-038"
+  ],
+  "check": "storage_tests::an_unopenable_storage_file_stops_the_server",
+  "break": "SQLITE_PATH の file を開けなくても、メモリの保存先で起動を続ける",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "ad1da9c",
+   "date": "2026-12-07",
+   "subject": "要件詳細と試験が入った #218 の merge"
+  }
+ }
+}

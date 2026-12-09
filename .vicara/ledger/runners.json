@@ -1,0 +1,33 @@
+{
+ "_why": [
+  "cargo: lib の試験を全部走らせ、cargo-tap.sh が結果の行を tap の形に訳す。build が落ちた回は tap の集計の行が出ず、ratchet は died と読む（赤と分ける）",
+  "試験の全体は 10 秒前後（2026-11-25、506 本）。写しごとに rust-idp の crate を作り直すので 1 本 1〜2 分。時間の上限はその数倍に置いた（測った上限ではない）",
+  "CARGO_TARGET_DIR は run.sh が作業木の外に置く。写しの中に target を置くと、写しごとに依存の crate まで作り直し、ディスクも食う",
+  "cargo-it: tests/ の結合試験 fido_conformance_gate だけを走らせる（2026-11-26）。環境変数を書き換える試験なので binary が分かれ、--lib の cargo からは見えない。この走らせ役を待つ的だけが使う",
+  "cargo-bin: src/main.rs の bin の試験を、gcp 無し・sqlite 付きで走らせる（2026-12-07）。storage_tests は gcp 無しの binary でだけ組まれ、--features gcp --lib の cargo からは見えない。sqlite 無しの側の試験（a_storage_file_without_the_sqlite_feature_stops_the_server）はこの build に無い"
+ ],
+ "cargo": {
+  "cmd": [
+   "bash",
+   ".ratchet-ledger/cargo-tap.sh"
+  ],
+  "timeout_s": 900,
+  "output": "tap"
+ },
+ "cargo-it": {
+  "cmd": [
+   "bash",
+   ".ratchet-ledger/cargo-it-tap.sh"
+  ],
+  "timeout_s": 900,
+  "output": "tap"
+ },
+ "cargo-bin": {
+  "cmd": [
+   "bash",
+   ".ratchet-ledger/cargo-bin-tap.sh"
+  ],
+  "timeout_s": 900,
+  "output": "tap"
+ }
+}

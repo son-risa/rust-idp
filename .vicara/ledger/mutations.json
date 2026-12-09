@@ -1,0 +1,2249 @@
+[
+ {
+  "file": "src/store.rs",
+  "find": "        if rec.used {\n            return Ok(CodeTake::Reused",
+  "replace": "        if false && rec.used {\n            return Ok(CodeTake::Reused",
+  "expect_red": [
+   "TST-2",
+   "TST-1"
+  ],
+  "why": "使用済みのコードを Fresh と返す（メモリ）",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-1"
+ },
+ {
+  "file": "src/store.rs",
+  "find": "Some(e) if e.alive() && !e.value.used =>",
+  "replace": "Some(e) if e.alive() =>",
+  "expect_red": [
+   "TST-4",
+   "TST-5"
+  ],
+  "why": "使用済みの RT をもう一度 used にできる（メモリ）",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-136"
+ },
+ {
+  "file": "src/registration.rs",
+  "find": "        .take_doc(\"emailChallenges\", token)",
+  "replace": "        .get_doc(\"emailChallenges\", token)",
+  "expect_red": [
+   "TST-8"
+  ],
+  "why": "招待・メールの token を消さずに読む",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-3"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    if !iat.reusable {\n        match crate::dcr_store::consume_iat",
+  "replace": "    if false && !iat.reusable {\n        match crate::dcr_store::consume_iat",
+  "expect_red": [
+   "TST-13",
+   "TST-219"
+  ],
+  "why": "登録の口で使い捨ての IAT を消費しない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-4"
+ },
+ {
+  "file": "src/store.rs",
+  "find": "Some(e) if e.alive() && !e.value.mandate_consumed =>",
+  "replace": "Some(e) if e.alive() =>",
+  "expect_red": [
+   "TST-14"
+  ],
+  "why": "使い切った mandate をまた使える（メモリ）",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-5"
+ },
+ {
+  "file": "src/ciba.rs",
+  "find": "Some(req) if req.status == CibaStatus::Approved => Ok(map.remove(auth_req_id)),",
+  "replace": "Some(req) if req.status == CibaStatus::Approved => Ok(map.get(auth_req_id).cloned()),",
+  "expect_red": [
+   "TST-15",
+   "TST-16"
+  ],
+  "why": "承認済みの要求を消さずに返す（メモリ）",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-6"
+ },
+ {
+  "file": "src/registration.rs",
+  "find": "let Some(fields) = fs.take_doc(\"webauthnChallenges\", challenge).await? else {",
+  "replace": "let Some(fields) = fs.get_doc(\"webauthnChallenges\", challenge).await? else {",
+  "expect_red": [
+   "TST-18"
+  ],
+  "why": "challenge を消さずに読む",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-7"
+ },
+ {
+  "file": "src/nonce.rs",
+  "find": "                if g.contains_key(key) {",
+  "replace": "                if false && g.contains_key(key) {",
+  "expect_red": [
+   "TST-21",
+   "TST-20"
+  ],
+  "why": "メモリの nonce が既に在る鍵も受ける",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-8"
+ },
+ {
+  "file": "src/client_auth.rs",
+  "find": "if !self.jti.claim(&format!(\"cjwt:{jti}\"), jti_ttl).await {",
+  "replace": "if !self.jti.claim(&format!(\"cjwt:{jti}:{}\", uuid::Uuid::new_v4()), jti_ttl).await {",
+  "expect_red": [
+   "TST-23"
+  ],
+  "why": "jti の鍵に毎回違う値を混ぜ、リプレイを見逃す",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-9"
+ },
+ {
+  "file": "src/par.rs",
+  "find": "Ok(fs.take_doc(COL, id).await?.is_some())",
+  "replace": "Ok(fs.get_doc(COL, id).await?.is_some())",
+  "expect_red": [
+   "TST-27",
+   "TST-28"
+  ],
+  "why": "request_uri を消さずに読む",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-11"
+ },
+ {
+  "file": "src/store.rs",
+  "find": "    async fn revoke_access_token(&self, token: &str) -> StoreResult<()> {\n        self.access_tokens.lock().unwrap().remove(token);",
+  "replace": "    async fn revoke_access_token(&self, token: &str) -> StoreResult<()> {\n        let _ = token;",
+  "expect_red": [
+   "TST-38"
+  ],
+  "why": "失効させても消さない（メモリ）",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-15"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    if let Some(at) = p.store.get_access_token(token).await?\n        && at.client_id == client.client_id\n",
+  "replace": "    if let Some(_at) = p.store.get_access_token(token).await?\n",
+  "expect_red": [
+   "TST-39",
+   "TST-220"
+  ],
+  "why": "ほかの client に出た access token も消す",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-16"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "            p.store.revoke_refresh_family(&pre.family_id, rt_val).await;\n            return Err(OAuthError::InvalidGrant(\n                \"refresh token reuse detected",
+  "replace": "            return Err(OAuthError::InvalidGrant(\n                \"refresh token reuse detected",
+  "expect_red": [
+   "TST-40"
+  ],
+  "why": "再利用を見つけても系列を失効させない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-17"
+ },
+ {
+  "file": "src/account_admin.rs",
+  "find": "    let counts = store.revoke_account(&cred.account_id, \"\").await;\n    let result = if counts.complete() {",
+  "replace": "    let counts = crate::store::RevocationCounts::default();\n    let result = if counts.complete() {",
+  "expect_red": [
+   "TST-46"
+  ],
+  "why": "止めてもセッションと token を失効させない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-19"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "    if found.is_empty()\n        || found",
+  "replace": "    if found.is_empty()\n        || false && found",
+  "expect_red": [
+   "TST-47"
+  ],
+  "why": "止めたアカウントにも token を出す",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-20"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "        if &computed != challenge {",
+  "replace": "        if false && &computed != challenge {",
+  "expect_red": [
+   "TST-54"
+  ],
+  "why": "PKCE の verifier を確かめない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-26"
+ },
+ {
+  "file": "src/auth_checks.rs",
+  "find": "method.unwrap_or(\"plain\") == \"S256\"",
+  "replace": "method.unwrap_or(\"S256\") == \"S256\"",
+  "expect_red": [
+   "TST-55",
+   "TST-221"
+  ],
+  "why": "method の省略を S256 とみなす（plain への格下げ）",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-27"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "            Ok(got) if &got == jkt => {}",
+  "replace": "            Ok(_) => {}",
+  "expect_red": [
+   "TST-56"
+  ],
+  "why": "RS の口で proof の鍵と cnf.jkt を比べない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-28"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "            Some(got) if got == want_jkt => {}",
+  "replace": "            Some(_) => {}",
+  "expect_red": [
+   "TST-58"
+  ],
+  "why": "token の口で dpop_jkt を比べない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-29"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "    if code.client_id != client.client_id {",
+  "replace": "    if false && code.client_id != client.client_id {",
+  "expect_red": [
+   "TST-80"
+  ],
+  "why": "ほかの client に出たコードを換える",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-35"
+ },
+ {
+  "file": "src/auth_checks.rs",
+  "find": "registered.iter().any(|u| u == requested)",
+  "replace": "registered.iter().any(|u| requested.starts_with(u.as_str()))",
+  "expect_red": [
+   "TST-108",
+   "TST-222"
+  ],
+  "why": "redirect_uri を前方一致で受ける",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-46"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "    if *redirect_uri != code.redirect_uri {",
+  "replace": "    if false && *redirect_uri != code.redirect_uri {",
+  "expect_red": [
+   "TST-109"
+  ],
+  "why": "token の redirect_uri を比べない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-47"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "        \"aud\": client_id,",
+  "replace": "        \"aud\": p.issuer,",
+  "expect_red": [
+   "TST-110"
+  ],
+  "why": "id_token の aud を issuer にする",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-48"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "        claims[\"nonce\"] = serde_json::json!(n);",
+  "replace": "        let _ = n;",
+  "expect_red": [
+   "TST-110"
+  ],
+  "why": "id_token に nonce を載せない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-49"
+ },
+ {
+  "file": "src/web/login.rs",
+  "find": "        \"allowCredentials\": [],",
+  "replace": "        \"allowCredentials\": [uid],",
+  "expect_red": [
+   "TST-139"
+  ],
+  "why": "ログインの options の allowCredentials を空にしない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-61"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    at.client_id == caller.client_id\n        || p.introspection_clients",
+  "replace": "    true\n        || p.introspection_clients",
+  "expect_red": [
+   "TST-141"
+  ],
+  "why": "誰にでも token の中身を見せる",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-63"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "return o.to_str().is_ok_and(|o| o == origin);",
+  "replace": "return o.to_str().is_ok();",
+  "expect_red": [
+   "TST-149"
+  ],
+  "why": "Origin の値を比べない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-70"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "match crate::admin_store::is_admin(fs, &account_id).await {\n        Ok(true) => Ok(account_id),",
+  "replace": "match crate::admin_store::is_admin(fs, &account_id).await.map(|_| true) {\n        Ok(true) => Ok(account_id),",
+  "expect_red": [
+   "TST-151"
+  ],
+  "why": "管理者でない人も管理画面に通す",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-71"
+ },
+ {
+  "file": "src/admin_store.rs",
+  "find": "    } else if entries.len() <= 1 {",
+  "replace": "    } else if entries.len() < 1 {",
+  "expect_red": [
+   "TST-154"
+  ],
+  "why": "最後の管理者も外す",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-72"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "    if client.is_public() || !p.invite_clients.iter().any(|id| id == &client.client_id) {",
+  "replace": "    if client.is_public() {",
+  "expect_red": [
+   "TST-159"
+  ],
+  "why": "INVITE_CLIENT_IDS に無い client の招待も受ける",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-76"
+ },
+ {
+  "file": "src/registration.rs",
+  "find": "    if rest.is_empty() {\n        return Ok(RemoveOutcome::LastOne);",
+  "replace": "    if false && rest.is_empty() {\n        return Ok(RemoveOutcome::LastOne);",
+  "expect_red": [
+   "TST-163"
+  ],
+  "why": "最後の passkey も消す",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-79"
+ },
+ {
+  "file": "src/document_store.rs",
+  "find": "        if g.docs.contains_key(&key(col, id)) {\n            return Ok(false);",
+  "replace": "        if false && g.docs.contains_key(&key(col, id)) {\n            return Ok(false);",
+  "expect_red": [
+   "TST-181"
+  ],
+  "why": "メモリの create_if_absent が在る文書を上書きする",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-96"
+ },
+ {
+  "file": "src/firestore.rs",
+  "find": "            .query(&[(\"currentDocument.exists\", \"false\")])\n",
+  "replace": "",
+  "expect_red": [
+   "TST-182"
+  ],
+  "why": "Firestore の create_if_absent が在るかの前提を付けない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-96"
+ },
+ {
+  "file": "src/document_store.rs",
+  "find": ".is_some_and(|d| version_str(d.version) == update_time)",
+  "replace": ".is_some()",
+  "expect_red": [
+   "TST-239"
+  ],
+  "why": "メモリの版の比べを外す（set と delete の両方に効く）",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-97"
+ },
+ {
+  "file": "src/firestore.rs",
+  "find": "            .delete(self.doc_url(col, id))\n            .query(&[(\"currentDocument.updateTime\", update_time)])",
+  "replace": "            .delete(self.doc_url(col, id))",
+  "expect_red": [
+   "TST-185",
+   "TST-12"
+  ],
+  "why": "Firestore の条件付き削除が版を見ない",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-98"
+ },
+ {
+  "file": "src/document_store.rs",
+  "find": "Ok(self.lock().docs.remove(&key(col, id)).map(|d| d.fields))",
+  "replace": "Ok(self.lock().docs.get(&key(col, id)).map(|d| d.fields.clone()))",
+  "expect_red": [
+   "TST-181"
+  ],
+  "why": "メモリの take_doc が消さずに返す",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-99"
+ },
+ {
+  "file": "src/store.rs",
+  "find": "        let mut map = self.access_tokens.lock().unwrap();\n        Ok(match map.get(token) {\n            Some(e) if e.alive() => Some(e.value.clone()),",
+  "replace": "        let mut map = self.access_tokens.lock().unwrap();\n        Ok(match map.get(token) {\n            Some(e) => Some(e.value.clone()),",
+  "expect_red": [
+   "TST-191"
+  ],
+  "why": "メモリで期限切れの access token を返す",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-103"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "        if doc_expired(&f) {\n            return Ok(None);\n        }\n        Ok(Some(AccessToken {",
+  "replace": "        if false && doc_expired(&f) {\n            return Ok(None);\n        }\n        Ok(Some(AccessToken {",
+  "expect_red": [
+   "TST-191",
+   "TST-223"
+  ],
+  "why": "Firestore で期限切れの access token を返す",
+  "by": "ledger-2026-11-25",
+  "promise": "PRM-104"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "ここでも再チェックする。\n    if account_id == viewer {",
+  "replace": "ここでも再チェックする。\n    if false && account_id == viewer {",
+  "expect_red": [
+   "TST-226"
+  ],
+  "why": "管理者が自分を止められる",
+  "by": "ledger-2026-11-26",
+  "promise": "PRM-74"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    if !client.allows_grant(&grant_type) {",
+  "replace": "    if false && !client.allows_grant(&grant_type) {",
+  "expect_red": [
+   "TST-227"
+  ],
+  "why": "許されていない grant を通す",
+  "by": "ledger-2026-11-26",
+  "promise": "PRM-86"
+ },
+ {
+  "file": "src/client_auth.rs",
+  "find": "            \"client_secret_basic\" | \"\"",
+  "replace": "            _",
+  "expect_red": [
+   "TST-228",
+   "TST-229",
+   "TST-230",
+   "TST-231"
+  ],
+  "why": "Basic が登録の方式を見ない",
+  "by": "ledger-2026-11-26",
+  "promise": "PRM-87"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "    if !p.register_ip_rate.check_and_record(fs, \"ip\", ip).await?",
+  "replace": "    if false && !p.register_ip_rate.check_and_record(fs, \"ip\", ip).await?",
+  "expect_red": [
+   "TST-233",
+   "TST-234"
+  ],
+  "why": "signup・復旧のメールの IP ごとの上限を外す",
+  "by": "ledger-2026-11-26",
+  "promise": "PRM-90"
+ },
+ {
+  "file": "src/store.rs",
+  "find": "        match self.interactions.lock().unwrap().remove(uid) {",
+  "replace": "        match self.interactions.lock().unwrap().get(uid) {",
+  "expect_red": [
+   "TST-24",
+   "TST-26"
+  ],
+  "why": "MemoryStore の consume_interaction が消さずに読むだけにする",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-10"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "            fs.delete_doc_if_unchanged(\"adminIatFlash\", &flash_id, &update_time)",
+  "replace": "            std::future::ready(Ok::<bool, String>(true))",
+  "expect_red": [
+   "TST-30",
+   "TST-32"
+  ],
+  "why": "flash の文書を消さずに、勝ったことにして見せる",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-12"
+ },
+ {
+  "file": "src/dcr.rs",
+  "find": "    let hash = hash_token(&token);",
+  "replace": "    let hash = token.clone();",
+  "expect_red": [
+   "TST-33",
+   "TST-34",
+   "TST-13"
+  ],
+  "why": "gen_random_token が保存用に生の値をそのまま返す（ハッシュを外す）",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-13"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "        Ok(true) => Some((StatusCode::CONFLICT, \"already registered\").into_response()),",
+  "replace": "        Ok(true) => None,",
+  "expect_red": [
+   "TST-36",
+   "TST-37"
+  ],
+  "why": "refuse_token_for_registered が登録済みでも断らない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-14"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "            CodeTake::Reused(c) => (c, true),",
+  "replace": "            CodeTake::Reused(c) => { p.store.revoke_code_tokens(code_val).await; (c, true) }",
+  "expect_red": [
+   "TST-44",
+   "TST-45"
+  ],
+  "why": "使用済みのコードを見た時点で、照合の前に revoke_code_tokens を呼ぶ",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-18"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "    let c = p.store.revoke_account(&a.account_id, &me.sid).await;\n    let detail = format!(\n        \"other_sessions={} access_tokens={} refresh_tokens={} query_errors={:?} delete_errors={}\",\n        c.sessions, c.access_tokens, c.refresh_tokens, c.query_errors, c.delete_errors\n    );\n    if !c.complete() {\n        let detail = format!(\"{detail} removed=false\");\n        crate::audit_log::finish(fs, rec, Outcome::Failed, &detail).await;\n        return internal(\"delete_passkey: revocation incomplete\", &detail);\n    }\n    match registration::remove_credential(fs, &a.email, &req.id).await {\n        Ok(RemoveOutcome::Removed) => {}\n        Ok(RemoveOutcome::NotFound) => {\n            crate::audit_log::finish(fs, rec, Outcome::Unchanged, &format!(\"{detail} not_found\"))\n                .await;\n            return (StatusCode::NOT_FOUND, \"passkey not found\").into_response();\n        }\n        Ok(RemoveOutcome::LastOne) => {\n            crate::audit_log::finish(fs, rec, Outcome::Refused, &format!(\"{detail} last_passkey\"))\n                .await;\n            return (StatusCode::CONFLICT, \"last passkey\").into_response();\n        }\n        Err(e) => {\n            crate::audit_log::finish(fs, rec, Outcome::Failed, &format!(\"{detail} removed=false\"))\n                .await;\n            return internal(\"delete_passkey: remove_credential\", &e);\n        }\n    }\n    // 1 回目の失効から消すまでの間に、消す passkey でログインした session を閉じる。\n    let c = p.store.revoke_account(&a.account_id, &me.sid).await;",
+  "replace": "    let c = crate::store::RevocationCounts::default();\n    let detail = format!(\n        \"other_sessions={} access_tokens={} refresh_tokens={} query_errors={:?} delete_errors={}\",\n        c.sessions, c.access_tokens, c.refresh_tokens, c.query_errors, c.delete_errors\n    );\n    if !c.complete() {\n        let detail = format!(\"{detail} removed=false\");\n        crate::audit_log::finish(fs, rec, Outcome::Failed, &detail).await;\n        return internal(\"delete_passkey: revocation incomplete\", &detail);\n    }\n    match registration::remove_credential(fs, &a.email, &req.id).await {\n        Ok(RemoveOutcome::Removed) => {}\n        Ok(RemoveOutcome::NotFound) => {\n            crate::audit_log::finish(fs, rec, Outcome::Unchanged, &format!(\"{detail} not_found\"))\n                .await;\n            return (StatusCode::NOT_FOUND, \"passkey not found\").into_response();\n        }\n        Ok(RemoveOutcome::LastOne) => {\n            crate::audit_log::finish(fs, rec, Outcome::Refused, &format!(\"{detail} last_passkey\"))\n                .await;\n            return (StatusCode::CONFLICT, \"last passkey\").into_response();\n        }\n        Err(e) => {\n            crate::audit_log::finish(fs, rec, Outcome::Failed, &format!(\"{detail} removed=false\"))\n                .await;\n            return internal(\"delete_passkey: remove_credential\", &e);\n        }\n    }\n    // 1 回目の失効から消すまでの間に、消す passkey でログインした session を閉じる。\n    let c = crate::store::RevocationCounts::default();",
+  "expect_red": [
+   "TST-50"
+  ],
+  "why": "passkey 削除の前と後の 2 回の revoke_account を、どちらも呼ばない",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-21",
+  "wide": "rust-idp の 3fc0c8a で、失効が「消す前」と「消した後」の 2 回になった。片方だけ外すと、もう片方がほかの端末を失効させ、約束は壊れない（同じ引数で呼ぶので、ほかの端末の session と token はどちらでも消える）。2 回を 1 つの find に収めるため、2 つの呼び出しを両端に、38 行を探す。前の find は 2 回のどちらにも当たらなくなっていた（字下げが変わった）。rust-idp の f16d841 で記録の書き方（begin・finish）が変わり、間の行を今のコードに合わせた（2 つの呼び出しを両端に、30 行）"
+ },
+ {
+  "file": "src/web/recover.rs",
+  "find": "    let c = p.store.revoke_account(account_id, \"\").await;",
+  "replace": "    let c = crate::store::RevocationCounts::default();",
+  "expect_red": [
+   "TST-51"
+  ],
+  "why": "復旧の後の revoke_account を呼ばない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-22"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "            .is_some_and(|t| t.saturating_add(crate::store::REFRESH_ABSOLUTE_MAX_SECS) < now())",
+  "replace": "            .is_some_and(|t| false && t.saturating_add(crate::store::REFRESH_ABSOLUTE_MAX_SECS) < now())",
+  "expect_red": [
+   "TST-52"
+  ],
+  "why": "refresh の絶対の寿命の比べを殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-23"
+ },
+ {
+  "file": "src/dcr_store.rs",
+  "find": "    if existed {",
+  "replace": "    if false && existed {",
+  "expect_red": [
+   "TST-53"
+  ],
+  "why": "revoke_client が存在を報告するだけで消さない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-24"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "        p.store.revoke_access_token(token).await?;",
+  "replace": "        let _ = p.store.revoke_access_token(token).await;",
+  "expect_red": [
+   "TST-39"
+  ],
+  "why": "access token を消せなかった誤りを捨てて 200 を返す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-25"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "            (Some(bound), Some(got)) if bound == got => {}",
+  "replace": "            (Some(_), Some(_)) => {}",
+  "expect_red": [
+   "TST-60"
+  ],
+  "why": "refresh で束縛の jkt と proof の jkt を比べない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-30"
+ },
+ {
+  "file": "src/dpop.rs",
+  "find": "            .map_err(|_| \"invalid proof signature\".to_string())?;",
+  "replace": "            .map_err(|_| \"invalid proof signature\".to_string()).ok();",
+  "expect_red": [
+   "TST-63",
+   "TST-64"
+  ],
+  "why": "Es256Dpop::verify の署名検証の結果を捨てる",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-31"
+ },
+ {
+  "file": "src/client_auth.rs",
+  "find": "        if sub.is_empty() || sub != iss {",
+  "replace": "        if sub.is_empty() {",
+  "expect_red": [
+   "TST-71"
+  ],
+  "why": "private_key_jwt の iss と sub の照合を外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-32"
+ },
+ {
+  "file": "src/client_auth.rs",
+  "find": "    a.as_bytes().ct_eq(b.as_bytes()).into()",
+  "replace": "    true",
+  "expect_red": [
+   "TST-75",
+   "TST-78"
+  ],
+  "why": "secret_eq がいつも true を返す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-33"
+ },
+ {
+  "file": "src/client_auth.rs",
+  "find": "        if !client.is_public() {",
+  "replace": "        if false && !client.is_public() {",
+  "expect_red": [
+   "TST-79"
+  ],
+  "why": "none 認証で confidential client を断る確かめを殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-34"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "                    req.authorization_details.as_deref(),",
+  "replace": "                    Some(r#\"[{\"type\":\"payment_initiation\",\"amount\":\"999\"}]\"#),",
+  "expect_red": [
+   "TST-83"
+  ],
+  "why": "CIBA の access token に要求と違う mandate を載せる",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-36"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "    if kind != crate::registration::ChallengeKind::CibaApprove || uid != auth_req_id {",
+  "replace": "    if kind != crate::registration::ChallengeKind::CibaApprove {",
+  "expect_red": [
+   "TST-84"
+  ],
+  "why": "CIBA 承認で challenge の auth_req_id の照合を外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-37"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    jar.get(&browser_cookie_name(&i.uid)).is_some_and(|c| {",
+  "replace": "    true || jar.get(&browser_cookie_name(&i.uid)).is_some_and(|c| {",
+  "expect_red": [
+   "TST-85",
+   "TST-86"
+  ],
+  "why": "started_in_this_browser が印の cookie を照らさず通す（印の無い interaction は従来どおり断る）",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-38"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "        && req_cid != creator",
+  "replace": "        && false && req_cid != creator",
+  "expect_red": [
+   "TST-88"
+  ],
+  "why": "PAR の request_uri の発行先 client_id の照合を殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-39"
+ },
+ {
+  "file": "src/registration.rs",
+  "find": "    if is_recovery != recovery {",
+  "replace": "    if false && is_recovery != recovery {",
+  "expect_red": [
+   "TST-89"
+  ],
+  "why": "email の token の種類（登録か復旧か）の照合を殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-40"
+ },
+ {
+  "file": "src/registration.rs",
+  "find": "        .filter(|f| firestore::field_str(f, \"accountId\") == Some(account.account_id.as_str()))",
+  "replace": "        .filter(|_f| true)",
+  "expect_red": [
+   "TST-93",
+   "TST-94"
+  ],
+  "why": "find_credential が credential の accountId とアカウントを照らさない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-41"
+ },
+ {
+  "file": "src/fido/verify.rs",
+  "find": "    key.verify(&signed, signature)\n}",
+  "replace": "    key.verify(&signed, signature).or(Ok(()))\n}",
+  "expect_red": [
+   "TST-95",
+   "TST-96"
+  ],
+  "why": "verify_assertion が署名検証の結果を捨てて Ok を返す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-42"
+ },
+ {
+  "file": "src/fido/verify.rs",
+  "find": "    if v.get(\"origin\").and_then(|x| x.as_str()) != Some(origin) {",
+  "replace": "    if false && v.get(\"origin\").and_then(|x| x.as_str()) != Some(origin) {",
+  "expect_red": [
+   "TST-97",
+   "TST-99"
+  ],
+  "why": "clientData の origin の比べを殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-43"
+ },
+ {
+  "file": "src/webauthn.rs",
+  "find": "    if ad.sign_count != 0 && ad.sign_count <= stored_sign_count {",
+  "replace": "    if false && ad.sign_count != 0 && ad.sign_count <= stored_sign_count {",
+  "expect_red": [
+   "TST-100"
+  ],
+  "why": "sign count の単調増加の比べを殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-44"
+ },
+ {
+  "file": "src/request_object.rs",
+  "find": "    if !aud_ok {",
+  "replace": "    if false && !aud_ok {",
+  "expect_red": [
+   "TST-103"
+  ],
+  "why": "aud が issuer を含むかの照合を殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-45"
+ },
+ {
+  "file": "src/provider.rs",
+  "find": "            Some(a) if a == self.signer.alg() => Ok(&self.signer),",
+  "replace": "            Some(_) => Ok(&self.signer),",
+  "expect_red": [
+   "TST-111"
+  ],
+  "why": "どの alg でも既定の鍵を返す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-50"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "                    Some(c) => c.post_logout_redirect_uris.iter().any(|u| u == uri),",
+  "replace": "                    Some(_c) => true,",
+  "expect_red": [
+   "TST-115",
+   "TST-116"
+  ],
+  "why": "client が引ければ戻り先を照合せず登録済みとみなす",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-52"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "            .is_some_and(|s| unregistered || hint.as_ref().is_none_or(|h| h.sub != s.account_id));",
+  "replace": "            .is_some_and(|s| unregistered || hint.as_ref().is_none_or(|_h| false));",
+  "expect_red": [
+   "TST-118"
+  ],
+  "why": "hint の sub と今の本人の照合を外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-53"
+ },
+ {
+  "file": "src/dcr.rs",
+  "find": "            return Err(DcrError::RedirectHostNotAllowed(host.to_string()));",
+  "replace": "            let _ = host;",
+  "expect_red": [
+   "TST-121"
+  ],
+  "why": "redirect_uri の host が許可に無くても断らない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-54"
+ },
+ {
+  "file": "src/dcr.rs",
+  "find": "            if !c.allowed_grant_types.iter().any(|a| a == g) {",
+  "replace": "            if false && !c.allowed_grant_types.iter().any(|a| a == g) {",
+  "expect_red": [
+   "TST-125"
+  ],
+  "why": "grant の許可の確かめを殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-55"
+ },
+ {
+  "file": "src/dcr.rs",
+  "find": "            return Err(DcrError::PostLogoutRedirectHostNotAllowed(host.to_string()));",
+  "replace": "            let _ = host;",
+  "expect_red": [
+   "TST-128"
+  ],
+  "why": "post_logout_redirect_uri の host が許可に無くても断らない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-56"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "            .any(|r| url_origin(r).as_deref() == Some(origin.as_str()))",
+  "replace": "            .any(|_r| true)",
+  "expect_red": [
+   "TST-131"
+  ],
+  "why": "return_to の origin と登録の origin の照合を外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-57"
+ },
+ {
+  "file": "src/jwks_resolver.rs",
+  "find": "    if addrs.is_empty() || addrs.iter().any(|a| is_internal(a.ip())) {",
+  "replace": "    if addrs.is_empty() {",
+  "expect_red": [
+   "TST-133"
+  ],
+  "why": "名前を解いた後の内部アドレスの確かめを外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-58"
+ },
+ {
+  "file": "src/auth_checks.rs",
+  "find": "        if !scope.split_whitespace().any(|s| s == \"openid\") {",
+  "replace": "        if false && !scope.split_whitespace().any(|s| s == \"openid\") {",
+  "expect_red": [
+   "TST-137"
+  ],
+  "why": "scope の openid の確かめを殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-59"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "                if req.split_whitespace().all(|s| original.contains(&s)) {",
+  "replace": "                if true || req.split_whitespace().all(|s| original.contains(&s)) {",
+  "expect_red": [
+   "TST-138"
+  ],
+  "why": "refresh の scope の部分集合の確かめを外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-60"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "            let token = crate::registration::create_email_challenge_from(fs, email, from).await?;",
+  "replace": "            let token: String = return Err(\"no account\".into());",
+  "expect_red": [
+   "TST-140"
+  ],
+  "why": "登録の無いアドレスだけ誤り（500 と別の文）を返す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-62"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    if client.is_public() {",
+  "replace": "    if false && client.is_public() {",
+  "expect_red": [
+   "TST-142"
+  ],
+  "why": "require_confidential が public client を通す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-64"
+ },
+ {
+  "file": "src/claims.rs",
+  "find": "            \"profile\" => out.extend_from_slice(PROFILE),",
+  "replace": "            \"profile\" => { out.extend_from_slice(PROFILE); out.extend_from_slice(EMAIL) }",
+  "expect_red": [
+   "TST-143"
+  ],
+  "why": "profile の scope で email の claim も返す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-66"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    format!(\"h:{}\", &crate::es256::b64url_encode(digest)[..16])",
+  "replace": "    format!(\"h:{sub}\")",
+  "expect_red": [
+   "TST-147"
+  ],
+  "why": "pseudonymize_sub が sub を平文のまま返す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-67"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    let path = req.uri().path().to_string(); // query は付けない（秘密が乗りうる）",
+  "replace": "    let path = format!(\"{} {:?}\", req.uri().path(), req.headers().get(\"authorization\"));",
+  "expect_red": [
+   "TST-225"
+  ],
+  "why": "http_request の記録の path に Authorization の値を書き出す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-69"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "    // 管理者の passkey は消さない（0 本のアカウントには招待で登録し直せるので、管理者の権限ごと引き継がれうる）。\n    match crate::admin_store::is_admin(fs, &account_id).await {",
+  "replace": "    // 管理者の passkey は消さない（0 本のアカウントには招待で登録し直せるので、管理者の権限ごと引き継がれうる）。\n    match Ok::<bool, String>(false) {",
+  "expect_red": [
+   "TST-156"
+  ],
+  "why": "passkey 消去で管理者の確かめを外す（自分の確かめだけでは、自分も管理者なので試験が赤にならないため、管理者の側を壊す）",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-73"
+ },
+ {
+  "file": "src/account_admin.rs",
+  "find": "    if !cred.disabled {\n        return Ok(DeleteOutcome::NotDisabled);",
+  "replace": "    if false && !cred.disabled {\n        return Ok(DeleteOutcome::NotDisabled);",
+  "expect_red": [
+   "TST-157",
+   "TST-158"
+  ],
+  "why": "delete_account の disabled の確かめを殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-75"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "        Ok(Some(account)) => match crate::admin_store::is_admin(fs, &account.account_id).await {",
+  "replace": "        Ok(Some(_account)) => match Ok::<bool, String>(false) {",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "RP の口の凍結で管理者の確かめを外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-77"
+ },
+ {
+  "file": "src/web/recover.rs",
+  "find": "    if crate::admin_store::is_admin(fs, &a.account_id).await? {",
+  "replace": "    if false && crate::admin_store::is_admin(fs, &a.account_id).await? {",
+  "expect_red": [
+   "TST-162"
+  ],
+  "why": "recovery_for の管理者の確かめを殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-78"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "const RECOVERY_HOLD_SECS: u64 = 24 * 60 * 60;",
+  "replace": "const RECOVERY_HOLD_SECS: u64 = 0;",
+  "expect_red": [
+   "TST-164"
+  ],
+  "why": "復旧後の保留を 0 秒にして日の比べを常に偽にする（比べを丸ごと外すと保留が永久になり試験は赤にならないため）",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-80"
+ },
+ {
+  "file": "src/jws.rs",
+  "find": "        let header = serde_json::json!({ \"alg\": \"ES256\", \"typ\": \"JWT\", \"kid\": self.kid });",
+  "replace": "        let header = serde_json::json!({ \"alg\": \"ES256\", \"typ\": \"JWT\", \"kid\": \"other\" });",
+  "expect_red": [
+   "TST-112"
+  ],
+  "why": "ES256 の header の kid を JWK の thumbprint と違う値にする",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-51"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "    if !me.confirmed_recently() {",
+  "replace": "    if false && !me.confirmed_recently() {",
+  "expect_red": [
+   "TST-165",
+   "TST-166"
+  ],
+  "why": "me_confirmed で確かめの時刻の比べを殺し、古いセッションでも足す・名前の保存を通す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-81"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "        .merge(account_forms)",
+  "replace": "        .merge(Router::new().route(\"/account/profile\", post(account::save_name)))",
+  "expect_red": [
+   "TST-167"
+  ],
+  "why": "/account/profile を origin の門の無い router で置き、門の付いた account_forms を捨てる",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-82"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "const MAX_PASSKEYS: usize = 10;",
+  "replace": "const MAX_PASSKEYS: usize = usize::MAX;",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "上限を無限にして、options と verify の両方の上限の比べを無効にする",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-83"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "        Ok(Some(r)) if r.account == account => Ok(r),",
+  "replace": "        Ok(Some(r)) => Ok(r),",
+  "expect_red": [
+   "TST-169",
+   "TST-170"
+  ],
+  "why": "own_request で要求の宛先と名乗った利用者の照合を外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-84"
+ },
+ {
+  "file": "src/registration.rs",
+  "find": "        .filter(|f| firestore::field_str(f, \"accountId\") == Some(account.account_id.as_str()))",
+  "replace": "        .filter(|f| true || firestore::field_str(f, \"accountId\") == Some(account.account_id.as_str()))",
+  "expect_red": [
+   "TST-172"
+  ],
+  "why": "find_credential で passkey の持ち主の照合を外し、他人の passkey で承認を通す（TST-171 は同じ id を別の鍵で署名するので署名の検証で止まる）",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-85"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    if !iat.reusable {\n        match p\n",
+  "replace": "    if false && !iat.reusable {\n        match p\n",
+  "expect_red": [
+   "TST-232"
+  ],
+  "why": "register で IP ごとの回数の上限の確かめを殺す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-89"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    xff.rsplit(',')",
+  "replace": "    xff.split(',')",
+  "expect_red": [
+   "TST-173"
+  ],
+  "why": "client_ip が X-Forwarded-For の末尾でなく先頭（送り手が書いた値）を使う",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-91"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "        && !from_own_origin(req.headers(), &p.origin())",
+  "replace": "        && false && !from_own_origin(req.headers(), &p.origin())",
+  "expect_red": [
+   "TST-174"
+  ],
+  "why": "admin_same_origin の門が何も断らなくなり、表で門ありの道が 403 を返さない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-92"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "        .secure(true)",
+  "replace": "        .secure(false)",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "start_session のセッション cookie から Secure を外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-93"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    if is_html && !h.contains_key(header::CONTENT_SECURITY_POLICY) {",
+  "replace": "    if false && is_html && !h.contains_key(header::CONTENT_SECURITY_POLICY) {",
+  "expect_red": [
+   "TST-177"
+  ],
+  "why": "security_headers が HTML に frame-ancestors 'none' の CSP を付けない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-94"
+ },
+ {
+  "file": "src/interaction_policy.rs",
+  "find": "        Some(ma) => now.saturating_sub(session.auth_time) <= ma,",
+  "replace": "        Some(_) => true,",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "fresh_enough で max_age の比べを外し、古いセッションでも使い続ける",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-95"
+ },
+ {
+  "file": "src/document_store.rs",
+  "find": "        if !g.docs.contains_key(&key(col, id)) {",
+  "replace": "        if false && !g.docs.contains_key(&key(col, id)) {",
+  "expect_red": [
+   "TST-186"
+  ],
+  "why": "メモリの update_fields が、文書が無くても誤りにせず作る",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-100"
+ },
+ {
+  "file": "src/document_store.rs",
+  "find": "                .cmp(&sort_key(&a.1, order_field))",
+  "replace": "                .cmp(&sort_key(&a.1, order_field)).reverse()",
+  "expect_red": [
+   "TST-189"
+  ],
+  "why": "メモリの list_recent_ordered の時刻の並びを古い順に逆にする",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-101"
+ },
+ {
+  "file": "src/document_store.rs",
+  "find": "        if g.docs.contains_key(&key(col, id)) {",
+  "replace": "        if false && g.docs.contains_key(&key(col, id)) {",
+  "expect_red": [
+   "TST-235"
+  ],
+  "why": "メモリの実装だけ create_if_absent が既存を上書きし、共通の契約の試験から外れる",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-102"
+ },
+ {
+  "file": "src/par.rs",
+  "find": "    if expires < now() {",
+  "replace": "    if false && expires < now() {",
+  "expect_red": [
+   "TST-194"
+  ],
+  "why": "PAR の peek で期限の確かめを外す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-105"
+ },
+ {
+  "file": "src/store.rs",
+  "find": "    map.retain(|_, e| e.expires_at > cutoff);",
+  "replace": "    map.retain(|_, _| false);",
+  "expect_red": [
+   "TST-197"
+  ],
+  "why": "sweep が期限によらず全部を消す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-106"
+ },
+ {
+  "file": "src/dcr_store.rs",
+  "find": "        Err(format!(\"client {} already exists\", client.client_id))",
+  "replace": "        Ok(())",
+  "expect_red": [
+   "TST-200"
+  ],
+  "why": "save_client が client_id の衝突を成功として返す。credential id 側は先の holders の照合と create_if_absent の二重の守りで 1 か所では赤にできないので、client_id で作る",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-107"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "            .set_doc_if_unchanged(\"refreshTokens\", token, f, &ut)\n            .await?)",
+  "replace": "            .set_doc_if_unchanged(\"refreshTokens\", token, f, &ut)\n            .await.unwrap_or(true))",
+  "expect_red": [
+   "TST-203"
+  ],
+  "why": "mark_refresh_used で書き込みの誤り（PATCH の 503）を回転の成功と読む",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-108"
+ },
+ {
+  "file": "src/firestore.rs",
+  "find": "        other => Err(format!(\"{what} {code} {}\", other.unwrap_or(\"-\"))),",
+  "replace": "        _ => Ok(false),",
+  "expect_red": [
+   "TST-207"
+  ],
+  "why": "precondition_lost が不正な要求の拒否も競争の負け（false）に読む",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-109"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "            if failed.is_empty() || round == REVOKE_RETRIES {",
+  "replace": "            if true || failed.is_empty() || round == REVOKE_RETRIES {",
+  "expect_red": [
+   "TST-210"
+  ],
+  "why": "revoke_refresh_family が消し損ねた RT を試し直さずに抜ける",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-110"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "        if !marked || revoked {\n            unissued(p).await;",
+  "replace": "        if !marked || revoked {\n            // unissued(p).await;",
+  "expect_red": [
+   "TST-213",
+   "TST-214"
+  ],
+  "why": "CAS に負けたとき、先に保存した新しい RT を消さない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-111"
+ },
+ {
+  "file": "src/auth_checks.rs",
+  "find": "pub(crate) fn pkce_method_is_s256(method: Option<&str>) -> bool {",
+  "replace": "pub(crate) fn pkce_method_is_s256 (method: Option<&str>) -> bool {",
+  "expect_red": [
+   "TST-217"
+  ],
+  "why": "台帳の guard（src/auth_checks.rs: pkce_method_is_s256）が文字の上で見つからなくなる。build は通る。試験の側の確かめを外しても赤にならないので、台帳が指す先を壊す",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-112"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "        Ok(Some(at)) if may_inspect(&p, &client, &at) => {}",
+  "replace": "        Ok(Some(at)) if true || may_inspect(&p, &client, &at) => {}",
+  "expect_red": [
+   "TST-237"
+  ],
+  "why": "mandate の消費で、呼び手が token を受けた client か挙げた RS かを見ない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-65"
+ },
+ {
+  "file": "src/firestore.rs",
+  "find": "    pub async fn get_doc(&self, col: &str, id: &str) -> Result<Option<Value>, String> {\n        let tok = self.token().await?;\n        let r = self\n            .http\n            .get(self.doc_url(col, id))\n            .bearer_auth(tok)\n            .send()\n            .await\n            .map_err(|e| format!(\"get: {}\", e.without_url()))?;",
+  "replace": "    pub async fn get_doc(&self, col: &str, id: &str) -> Result<Option<Value>, String> {\n        let tok = self.token().await?;\n        let r = self\n            .http\n            .get(self.doc_url(col, id))\n            .bearer_auth(tok)\n            .send()\n            .await\n            .map_err(|e| format!(\"get: {}\", e))?;",
+  "expect_red": [
+   "TST-238"
+  ],
+  "why": "get_doc の送受信の誤りの文から URL を落とさない",
+  "by": "ledger-2026-11-26b",
+  "promise": "PRM-68",
+  "wide": "同じ形の map_err の行が get_doc_with_update_time にもあり、get_doc の 1 か所に絞るため関数の頭から含める。変えるのは最後の 1 行だけ"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "        Ok(\"1\") | Ok(\"true\")",
+  "replace": "        _",
+  "expect_red": [
+   "TST-241"
+  ],
+  "why": "設定によらず FIDO の適合試験の道を置く",
+  "by": "ledger-2026-11-26c",
+  "promise": "PRM-88"
+ },
+ {
+  "file": "src/response_mode.rs",
+  "find": "        let qs = serde_urlencoded::to_string(params).unwrap_or_default();",
+  "replace": "        let qs = params.iter().map(|(k, v)| format!(\"{k}={v}\")).collect::<Vec<_>>().join(\"&\");",
+  "expect_red": [
+   "TST-250"
+  ],
+  "why": "query の値を符号化せずに載せる",
+  "by": "ledger-2026-11-26d",
+  "promise": "PRM-113"
+ },
+ {
+  "file": "src/response_mode.rs",
+  "find": "        let sep = if redirect_uri.contains('?') { '&' } else { '?' };",
+  "replace": "        let sep = '?';",
+  "expect_red": [
+   "TST-251"
+  ],
+  "why": "redirect_uri に query があっても区切りを ? にする",
+  "by": "ledger-2026-11-26d",
+  "promise": "PRM-114"
+ },
+ {
+  "file": "src/response_mode.rs",
+  "find": "Redirect::to(&format!(\"{redirect_uri}{sep}{qs}\"))",
+  "replace": "Redirect::to(&format!(\"{}{sep}{qs}\", redirect_uri.trim_end_matches('/')))",
+  "expect_red": [
+   "TST-252"
+  ],
+  "why": "届け先の末尾の / を落とす",
+  "by": "ledger-2026-11-26d",
+  "promise": "PRM-115"
+ },
+ {
+  "file": "src/auth_checks.rs",
+  "find": "        let scope = req.params.scope.as_deref().unwrap_or(\"\");",
+  "replace": "        thread_local!(static N: std::cell::Cell<usize> = const { std::cell::Cell::new(0) });\n        let scope = if N.replace(N.get() + 1) < 5 { \"openid\" } else { req.params.scope.as_deref().unwrap_or(\"\") };",
+  "expect_red": [
+   "TST-254"
+  ],
+  "why": "scope の確かめが、同じ thread で回した数が 5 回に満たない間は openid を見ずに通す",
+  "by": "ledger-2026-11-26d",
+  "promise": "PRM-116"
+ },
+ {
+  "file": "src/auth_checks.rs",
+  "find": "            Some(other) => Err(OAuthError::UnsupportedResponseType(other.into())),",
+  "replace": "            Some(other) => Err(OAuthError::InvalidClient(other.into())),",
+  "expect_red": [
+   "TST-256"
+  ],
+  "why": "code でない response_type を invalid_client で断る",
+  "by": "ledger-2026-11-26d",
+  "promise": "PRM-117"
+ },
+ {
+  "file": "src/rate_limit.rs",
+  "find": "        let id = self.doc_id(scope, key);",
+  "replace": "        let id = format!(\"{}-{:p}\", self.doc_id(scope, key), self);",
+  "expect_red": [
+   "TST-259",
+   "TST-260"
+  ],
+  "why": "数の文書を台（Provider の limiter）ごとに分け、台ごとに数える",
+  "by": "ledger-2026-11-26e",
+  "promise": "PRM-118"
+ },
+ {
+  "file": "src/rate_limit.rs",
+  "find": "                    docs.set_doc_if_unchanged(COLLECTION, &id, self.fields(&hits), &update_time)\n                        .await?",
+  "replace": "                    { let _ = &update_time; docs.set_doc(COLLECTION, &id, self.fields(&hits)).await?; true }",
+  "expect_red": [
+   "TST-261"
+  ],
+  "why": "数を足す書き込みから前提条件（読んだ版）を外す",
+  "by": "ledger-2026-11-26e",
+  "promise": "PRM-118"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "            .set_doc_if_unchanged(\"authCodes\", code, f.clone(), &update_time)\n            .await?",
+  "replace": "            .set_doc(\"authCodes\", code, f.clone()).await.map(|_| { let _ = &update_time; true })?",
+  "expect_red": [
+   "TST-264"
+  ],
+  "why": "Firestore で認可コードの使用済みの印を前提条件なしで書く（同時に来た台がどれも Fresh になる）",
+  "by": "ledger-2026-11-26e",
+  "promise": "PRM-137"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "        Ok(self.fs.delete_doc(\"sessions\", sid).await?)",
+  "replace": "        let _ = sid;\n        Ok(())",
+  "expect_red": [
+   "TST-269"
+  ],
+  "why": "ログアウトで session を保存先から消さない（消したのはその台の手元だけ）",
+  "by": "ledger-2026-11-26e",
+  "promise": "PRM-120"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "    if !p.register_ip_rate.check_and_record(fs, \"ip\", ip).await?\n        || !p.register_rate.check_and_record(fs, \"email\", email).await?",
+  "replace": "    if !p.register_ip_rate.check_and_record(fs, \"ip\", ip).await.unwrap_or(true)\n        || !p.register_rate.check_and_record(fs, \"email\", email).await.unwrap_or(true)",
+  "expect_red": [
+   "TST-271"
+  ],
+  "why": "登録・復旧のメールで、数を読めないときに通す",
+  "by": "ledger-2026-11-26e",
+  "promise": "PRM-126"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "        let _ = self.fs.set_doc(\"interactions\", &i.uid, f).await;",
+  "replace": "        let _ = (&i.uid, f);",
+  "expect_red": [
+   "TST-274"
+  ],
+  "why": "ログインの途中の状態（interaction）を保存先に書かない",
+  "by": "ledger-2026-11-26e",
+  "promise": "PRM-122"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    if claims.get(\"iss\")?.as_str()? != p.issuer {",
+  "replace": "    if false && claims.get(\"iss\")?.as_str()? != p.issuer {",
+  "expect_red": [
+   "TST-117"
+  ],
+  "why": "id_token_hint の iss が自分の issuer かを見ない",
+  "by": "ledger-2026-11-26e",
+  "promise": "PRM-123"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "        let Some(f) = self.fs.get_doc(\"sessions\", sid).await? else {",
+  "replace": "        let Some(f) = self.fs.get_doc(\"sessions\", sid).await.ok().flatten() else {",
+  "expect_red": [
+   "TST-276",
+   "TST-272",
+   "TST-277"
+  ],
+  "why": "Firestore で session を読めないときに None（無い）を返す",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "        Ok(self.fs.set_doc(\"sessions\", &s.sid, f).await?)",
+  "replace": "        let _ = self.fs.set_doc(\"sessions\", &s.sid, f).await;\n        Ok(())",
+  "expect_red": [
+   "TST-276"
+  ],
+  "why": "Firestore で session を書けない誤りを捨てる",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "        Ok(self.fs.delete_doc(\"sessions\", sid).await?)",
+  "replace": "        let _ = self.fs.delete_doc(\"sessions\", sid).await;\n        Ok(())",
+  "expect_red": [
+   "TST-286"
+  ],
+  "why": "Firestore で session を消せない誤りを捨てる（ログアウトを成功と返す）",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "        Some(sid) => match p.store.get_session(&sid).await {",
+  "replace": "        Some(sid) => match p.store.get_session(&sid).await.or_else(|_| Ok::<_, crate::store::StoreError>(None)) {",
+  "expect_red": [
+   "TST-276"
+  ],
+  "why": "/authorize で session を読めないときに、無いものとしてログインの画面へ送る",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "        Some(s) => match p.store.get_session(s).await {",
+  "replace": "        Some(s) => match p.store.get_session(s).await.or_else(|_| Ok::<_, crate::store::StoreError>(None)) {",
+  "expect_red": [
+   "TST-277"
+  ],
+  "why": "ログアウトで session を読めないときに、無いものとして確かめを飛ばす",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    let Some(session) = p.store.get_session(c.value()).await? else {",
+  "replace": "    let Some(session) = p.store.get_session(c.value()).await.ok().flatten() else {",
+  "expect_red": [
+   "TST-276"
+  ],
+  "why": "別のアカウントでログイン中かの確かめで、session を読めないときに確かめを出さずに進む",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "        crate::registration::find_email_by_account_id(fs, &session.account_id).await?",
+  "replace": "        crate::registration::find_email_by_account_id(fs, &session.account_id).await.ok().flatten()",
+  "expect_red": [
+   "TST-278"
+  ],
+  "why": "別のアカウントでログイン中かの確かめで、ログイン中のメールアドレスを引けないときに確かめを出さずに進む",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "    if !matches!(alive, Ok(Some(_))) {",
+  "replace": "    if matches!(alive, Ok(None)) {",
+  "expect_red": [
+   "TST-279"
+  ],
+  "why": "passkey を足した後の確かめで、session を読めないのを生きていると扱う",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "                tracing::error!(\"ciba {action}: get_session: {e}\");\n                return Err((StatusCode::INTERNAL_SERVER_ERROR, \"error\").into_response());",
+  "replace": "                tracing::error!(\"ciba {action}: get_session: {e}\");\n                return Err((StatusCode::UNAUTHORIZED, \"sign-in required\").into_response());",
+  "expect_red": [
+   "TST-276"
+  ],
+  "why": "CIBA の承認・拒否で session を読めないときに、ログインしていない（401）と扱う",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "                                counts.delete_errors += 1;",
+  "replace": "                                counts.delete_errors += 0;",
+  "expect_red": [
+   "TST-280"
+  ],
+  "why": "失効で消せなかった件数を数えない",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-125"
+ },
+ {
+  "file": "src/store.rs",
+  "find": "        self.query_errors.is_empty() && self.delete_errors == 0",
+  "replace": "        self.query_errors.is_empty()",
+  "expect_red": [
+   "TST-280"
+  ],
+  "why": "消せなかったものがあっても、失効を完了とみなす",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-125"
+ },
+ {
+  "file": "src/account_admin.rs",
+  "find": "    // 完了とは返さない。もう一度の実行（AlreadyDisabled）で失効し直す。\n    if !counts.complete() {\n        return Err(OpError::RevocationIncomplete(counts));",
+  "replace": "    // 完了とは返さない。もう一度の実行（AlreadyDisabled）で失効し直す。\n    if false && !counts.complete() {\n        return Err(OpError::RevocationIncomplete(counts));",
+  "expect_red": [
+   "TST-280"
+  ],
+  "why": "凍結で失効しきれなくても成功を返す",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-125"
+ },
+ {
+  "file": "src/account_admin.rs",
+  "find": "    if !counts.complete() {\n        audit_log::finish(fs, rec, Outcome::Failed, &format!(\"{detail} deleted=false\")).await;",
+  "replace": "    if false && !counts.complete() {\n        audit_log::finish(fs, rec, Outcome::Failed, &format!(\"{detail} deleted=false\")).await;",
+  "expect_red": [
+   "TST-280"
+  ],
+  "why": "アカウントの削除で失効しきれなくても、アカウントを消す",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-125"
+ },
+ {
+  "file": "src/account_admin.rs",
+  "find": "    let after = store.revoke_account(&a.account_id, \"\").await;",
+  "replace": "    let after = crate::store::RevocationCounts::default();",
+  "expect_red": [
+   "TST-281"
+  ],
+  "why": "管理画面の passkey の全削除で、消した後にもう一度失効しない",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-125"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "    if !c.complete() {\n        let detail = format!(\"{detail} removed=false\");",
+  "replace": "    if false && !c.complete() {\n        let detail = format!(\"{detail} removed=false\");",
+  "expect_red": [
+   "TST-282"
+  ],
+  "why": "アカウントの画面の passkey の削除で、1 回目の失効しきれなくても止めずに消す",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-125"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "    // 1 回目の失効から消すまでの間に、消す passkey でログインした session を閉じる。\n    let c = p.store.revoke_account(&a.account_id, &me.sid).await;",
+  "replace": "    let c = crate::store::RevocationCounts::default();",
+  "expect_red": [
+   "TST-284"
+  ],
+  "why": "アカウントの画面の passkey の削除で、消した後にもう一度失効しない",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-125"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "        Err(e) => {\n            crate::audit_log::finish(fs, rec, Outcome::Failed, &format!(\"{detail} removed=false\"))\n                .await;\n            return internal(\"delete_passkey: remove_credential\", &e);",
+  "replace": "        Err(e) => {\n            return internal(\"delete_passkey: remove_credential\", &e);",
+  "expect_red": [
+   "TST-285"
+  ],
+  "why": "passkey を消せなかったときに、監査ログに結果（removed=false と失効の数）を残さない",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-125",
+  "wide": "監査ログに結果を足す 1 つの呼び出し（2 行）を丸ごと除く。rust-idp の f16d841 で、記録は変更の前に started で書き、結果は finish で足す形になった。除いても started の記録は残るので、壊し方は「結果を残さない」になる"
+ },
+ {
+  "file": "src/web/recover.rs",
+  "find": "    if !revoked.complete() {\n        return super::passkey_saved_sign_in_again(",
+  "replace": "    if false && !revoked.complete() {\n        return super::passkey_saved_sign_in_again(",
+  "expect_red": [
+   "TST-283"
+  ],
+  "why": "passkey の回復で失効しきれなくても成功を返す",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-125"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    Ok(p.store.get_session(c.value()).await?.map(|s| s.account_id))",
+  "replace": "    Ok(p.store.get_session(c.value()).await.ok().flatten().map(|s| s.account_id))",
+  "expect_red": [
+   "TST-276"
+  ],
+  "why": "CIBA の承認画面・管理画面で session を読めないときに、ログインしていないと扱う",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "    let Some(s) = p.store.get_session(&sid).await.map_err(|e| e.to_string())? else {",
+  "replace": "    let Some(s) = p.store.get_session(&sid).await.ok().flatten() else {",
+  "expect_red": [
+   "TST-276"
+  ],
+  "why": "アカウントの画面で session を読めないときに、ログインしていない画面を出す",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "        .await?;\n    let cookie = Cookie::build((SID_COOKIE, sid))",
+  "replace": "        .await\n        .ok();\n    let cookie = Cookie::build((SID_COOKIE, sid))",
+  "expect_red": [
+   "TST-276"
+  ],
+  "why": "session を書けなくても sid cookie を渡す（ログイン・サインイン・登録・回復の共通の所）",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "        && let Err(e) = p.store.delete_session(&old).await\n    {\n        return internal(\"signin_verify: delete old session\"",
+  "replace": "        && let Err(e) = p.store.delete_session(&old).await.or(Ok::<(), crate::store::StoreError>(()))\n    {\n        return internal(\"signin_verify: delete old session\"",
+  "expect_red": [
+   "TST-287"
+  ],
+  "why": "アカウントの画面のサインインで、前の session を消せない誤りを捨てる",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "            && let Err(e) = p.store.delete_session(&old).await\n",
+  "replace": "            && let Err(e) = p.store.delete_session(&old).await.or(Ok::<(), crate::store::StoreError>(()))\n",
+  "expect_red": [
+   "TST-288"
+  ],
+  "why": "登録の完了で、前の session を消せない誤りを捨てる",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/recover.rs",
+  "find": "        && let Err(e) = p.store.delete_session(&old).await\n",
+  "replace": "        && let Err(e) = p.store.delete_session(&old).await.or(Ok::<(), crate::store::StoreError>(()))\n",
+  "expect_red": [
+   "TST-289"
+  ],
+  "why": "passkey の回復で、前の session を消せない誤りを捨てる",
+  "by": "ledger-2026-11-26f",
+  "promise": "PRM-124"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "        .check_and_record(fs, &client.client_id, &login_hint)\n        .await\n    {\n        Ok(true) => {}",
+  "replace": "        .check_and_record(fs, &client.client_id, &login_hint)\n        .await\n    {\n        Ok(true) | Err(_) => {}",
+  "expect_red": [
+   "TST-271"
+  ],
+  "why": "CIBA の要求で、数を読めないときに通す",
+  "by": "ledger-2026-11-27",
+  "promise": "PRM-126"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "            .check_and_record(fs, \"dcr-register\", &client_ip(&headers))\n            .await\n        {\n            Ok(true) => {}",
+  "replace": "            .check_and_record(fs, \"dcr-register\", &client_ip(&headers))\n            .await\n        {\n            Ok(true) | Err(_) => {}",
+  "expect_red": [
+   "TST-271"
+  ],
+  "why": "DCR で、数を読めないときに通す",
+  "by": "ledger-2026-11-27",
+  "promise": "PRM-126"
+ },
+ {
+  "file": "src/rate_limit.rs",
+  "find": "            let written = match docs.get_doc_with_update_time(COLLECTION, &id).await? {",
+  "replace": "            let written = match match docs.get_doc_with_update_time(COLLECTION, &id).await { Ok(x) => x, Err(_) => return Ok(true) } {",
+  "expect_red": [
+   "TST-273",
+   "TST-271"
+  ],
+  "why": "数えの中心で、数を読めないときに通す",
+  "by": "ledger-2026-11-27",
+  "promise": "PRM-126"
+ },
+ {
+  "file": "src/firestore_store.rs",
+  "find": "        matches!(self.fs.take_doc(\"interactions\", uid).await, Ok(Some(_)))",
+  "replace": "        !matches!(self.fs.take_doc(\"interactions\", uid).await, Ok(None))",
+  "expect_red": [
+   "TST-272"
+  ],
+  "why": "Firestore で interaction を消費できないときに、消費できたとみなす",
+  "by": "ledger-2026-11-27",
+  "promise": "PRM-126"
+ },
+ {
+  "file": "src/auth_checks.rs",
+  "find": "        if let Some(s) = req.client.forbidden_scope(scope) {",
+  "replace": "        if let Some(s) = req.client.forbidden_scope(\"\") {",
+  "expect_red": [
+   "TST-290"
+  ],
+  "why": "/authorize の scope の確かめで、登録の scope を見ない",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-127"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "    if let Some(s) = client.forbidden_scope(&scope) {",
+  "replace": "    if let Some(s) = client.forbidden_scope(\"\") {",
+  "expect_red": [
+   "TST-291"
+  ],
+  "why": "CIBA の要求で、登録の scope を見ない",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-127"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "    let has_scope = at.scope.split_whitespace().any(|s| s == APPROVE_SCOPE);",
+  "replace": "    let has_scope = !at.scope.is_empty();",
+  "expect_red": [
+   "TST-293"
+  ],
+  "why": "承認の口で、token の scope に ciba:approve があるかを見ない",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-128"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "            .is_some_and(|c| c.forbidden_scope(APPROVE_SCOPE).is_none());",
+  "replace": "            .is_some();",
+  "expect_red": [
+   "TST-293"
+  ],
+  "why": "承認の口で、client の今の登録が ciba:approve を許すかを見ない",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-128"
+ },
+ {
+  "file": "src/ciba.rs",
+  "find": "            .filter(|r| r.account == account && r.status == CibaStatus::Pending && !r.expired())",
+  "replace": "            .filter(|r| !account.is_empty() && r.status == CibaStatus::Pending && !r.expired())",
+  "expect_red": [
+   "TST-294"
+  ],
+  "why": "承認待ちの一覧を宛先で絞らない（メモリ）",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-129"
+ },
+ {
+  "file": "src/fcm.rs",
+  "find": "    let data = json!({ \"type\": \"ciba_request\", \"auth_req_id\": auth_req_id });",
+  "replace": "    let data = json!({ \"type\": \"ciba_request\", \"auth_req_id\": auth_req_id, \"client_id\": client_id });",
+  "expect_red": [
+   "TST-298"
+  ],
+  "why": "push の data に依頼の中身（client_id）を足す",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-130"
+ },
+ {
+  "file": "src/fcm.rs",
+  "find": "        .is_some_and(|d| firestore::field_str(&d, \"accountId\") != Some(account_id));",
+  "replace": "        .is_some_and(|_| false);",
+  "expect_red": [
+   "TST-301"
+  ],
+  "why": "古い形の token が別の利用者の端末として登録し直されていても送る",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-131"
+ },
+ {
+  "file": "src/fcm.rs",
+  "find": "        if other != account_id {",
+  "replace": "        if other != account_id && false {",
+  "expect_red": [
+   "TST-300",
+   "TST-302"
+  ],
+  "why": "登録で、同じ token を古い形で持つ別の利用者の文書を残す",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-131"
+ },
+ {
+  "file": "src/fcm.rs",
+  "find": "    if firestore::field_str(&f, \"accountId\") == Some(account_id) {",
+  "replace": "    if firestore::field_str(&f, \"accountId\").is_some() {",
+  "expect_red": [
+   "TST-307",
+   "TST-309"
+  ],
+  "why": "端末の token を、持ち主を見ずに消す",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-132"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "            tracing::error!(\"fcm delete_token: {e}\");\n            (StatusCode::INTERNAL_SERVER_ERROR, \"error\").into_response()",
+  "replace": "            tracing::error!(\"fcm delete_token: {e}\");\n            StatusCode::NO_CONTENT.into_response()",
+  "expect_red": [
+   "TST-308"
+  ],
+  "why": "端末の置き場が落ちていても、消したと 204 を返す",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-132"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "                        \"client_assertion\" | \"client_assertion_type\" | \"client_secret\"",
+  "replace": "                        \"client_assertion_type\" | \"client_secret\"",
+  "expect_red": [
+   "TST-312"
+  ],
+  "why": "/par で client_assertion を除かずに保存する",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-133"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    if req.client.require_par && !par_used {",
+  "replace": "    if req.client.require_par && !par_used && false {",
+  "expect_red": [
+   "TST-314"
+  ],
+  "why": "require_par の client の、PAR を経ない要求を通す",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-134"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "                        par_request_uri = Some(request_uri.clone());\n                        params\n",
+  "replace": "                        par_request_uri = Some(request_uri.clone());\n                        { let mut m: Vec<(String, String)> = serde_urlencoded::from_str(&params).unwrap_or_default(); if let Some(c) = q0.get(\"code_challenge\") { m.retain(|(k, _)| k != \"code_challenge\"); m.push((\"code_challenge\".into(), c.clone())); } serde_urlencoded::to_string(&m).unwrap_or_default() }\n",
+  "expect_red": [
+   "TST-315"
+  ],
+  "why": "request_uri で来た要求の code_challenge を、預けた値でなくフロントチャネルの値で上書きする",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-134"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "        \"applinks\": {\"apps\": [], \"details\": details},",
+  "replace": "        \"applinks\": {\"apps\": [], \"details\": apps.iter().map(|a| serde_json::json!({\"appID\": a, \"paths\": [\"/r\", \"/r?*\"]})).collect::<Vec<_>>()},",
+  "expect_red": [
+   "TST-316",
+   "TST-317"
+  ],
+  "why": "passkey だけのアプリを applinks にも載せる",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-135"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    if let Some(creator) = &par_creator\n        && &req.client.client_id != creator",
+  "replace": "    if let Some(creator) = &par_creator\n        && &req.client.client_id != creator\n        && false",
+  "expect_red": [
+   "TST-319"
+  ],
+  "why": "フロントチャネルが client_id を省いたとき、code の宛先と PAR を作った client を比べない",
+  "by": "ledger-2026-12-04",
+  "promise": "PRM-39"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    let is_legacy = host.as_ref().is_some_and(|h| l.hosts.contains(h));",
+  "replace": "    let is_legacy = host.as_ref().is_some_and(|h| l.hosts.contains(h)) && false;",
+  "expect_red": [
+   "TST-322"
+  ],
+  "why": "LEGACY_HOSTS に載せたホストへの要求を ORIGIN へ送らず、古いホストのまま処理する",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-138"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    let pq = req.uri().path_and_query().map_or(\"/\", |pq| pq.as_str());",
+  "replace": "    let pq = req.uri().path();",
+  "expect_red": [
+   "TST-322"
+  ],
+  "why": "古いホストからの転送で query を落とす",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-138"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    Redirect::permanent(&format!(\"{}{pq}\", l.origin)).into_response()",
+  "replace": "    Redirect::to(&format!(\"{}{pq}\", l.origin)).into_response()",
+  "expect_red": [
+   "TST-323"
+  ],
+  "why": "古いホストからの転送を 308 でなく 303 にする（POST の本文が GET に変わって落ちる）",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-138"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    if !is_legacy || req.uri().path() == \"/.well-known/apple-app-site-association\" {",
+  "replace": "    if !is_legacy {",
+  "expect_red": [
+   "TST-327"
+  ],
+  "why": "古いホストのアプリの関連づけ（AASA）も転送する",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-138"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "                \"/\",\n                get(move || {\n                    let t = t_root.clone();",
+  "replace": "                \"/__none\",\n                get(move || {\n                    let t = t_root.clone();",
+  "expect_red": [
+   "TST-328"
+  ],
+  "why": "BASE_PATH を置いた配備で、host の直下 / を BASE_PATH へ送らない",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-139"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "                &format!(\"{base_path}/\"),",
+  "replace": "                &format!(\"{base_path}/__none\"),",
+  "expect_red": [
+   "TST-329"
+  ],
+  "why": "BASE_PATH を置いた配備で、{BASE_PATH}/ を BASE_PATH へ送らない",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-139"
+ },
+ {
+  "file": "src/gcp.rs",
+  "find": "    secret_manager.await.ok_or_else(|| {",
+  "replace": "    secret_manager.await.or_else(|| Some(std::sync::Arc::new(jws::Es256Signer::generate()) as Signer)).ok_or_else(|| {",
+  "expect_red": [
+   "TST-330"
+  ],
+  "why": "本番で KMS からも Secret Manager からも署名の鍵を読めないとき、その場で作った鍵で起動を続ける",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-140"
+ },
+ {
+  "file": "src/gcp.rs",
+  "find": "    secret_manager.await.ok_or_else(|| {",
+  "replace": "    secret_manager.await.filter(|_| false).ok_or_else(|| {",
+  "expect_red": [
+   "TST-332"
+  ],
+  "why": "KMS が読めず Secret Manager の鍵が読めるときにも、起動を止める",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-140"
+ },
+ {
+  "file": "src/gcp.rs",
+  "find": "    let rs256 = rs256.await?;",
+  "replace": "    let rs256 = rs256.await.unwrap_or_else(|_| es256.clone());",
+  "expect_red": [
+   "TST-333"
+  ],
+  "why": "RS256 の鍵が読めないときの Err を握りつぶし、ES256 の鍵だけで起動を続ける",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-140"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "            Redirect::to(&format!(\"{}?next=admin\", sign_in_page(p))).into_response()",
+  "replace": "            Redirect::to(&sign_in_page(p)).into_response()",
+  "expect_red": [
+   "TST-334"
+  ],
+  "why": "ログインしていない人を、?next=admin を付けずに入口へ送る",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-141"
+ },
+ {
+  "file": "src/web/pages.rs",
+  "find": "if(new URLSearchParams(location.search).get('next')==='admin')sessionStorage.setItem('next','admin');",
+  "replace": "",
+  "expect_red": [
+   "TST-334"
+  ],
+  "why": "入口の画面が ?next=admin の印を残さない",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-141"
+ },
+ {
+  "file": "src/web/pages.rs",
+  "find": "    if(sessionStorage.getItem('next')==='admin'){sessionStorage.removeItem('next');location.replace(ISSUER+'/admin');return;}",
+  "replace": "",
+  "expect_red": [
+   "TST-335"
+  ],
+  "why": "サインインが済んで code が届いても、管理画面へ戻さない",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-141"
+ },
+ {
+  "file": "src/web/pages.rs",
+  "find": "  if(q.get('error')){sessionStorage.removeItem('next');}",
+  "replace": "  if(q.get('error')&&sessionStorage.getItem('next')==='admin'){location.replace(ISSUER+'/admin');return;}\n  if(q.get('error')){sessionStorage.removeItem('next');}",
+  "expect_red": [
+   "TST-336"
+  ],
+  "why": "サインインが誤りで終わっても、管理画面へ戻す",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-141"
+ },
+ {
+  "file": "src/audit_log.rs",
+  "find": "    match fs.create_if_absent(\"auditLog\", &id, fields).await {",
+  "replace": "    let _ = fields;\n    match Ok::<bool, String>(true) {",
+  "expect_red": [
+   "TST-339",
+   "TST-341"
+  ],
+  "why": "変更の前の記録を書かずに、書けたことにして操作を進める",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-142"
+ },
+ {
+  "file": "src/audit_log.rs",
+  "find": "        Err(e) => Err(format!(\"audit_log: {e}\")),",
+  "replace": "        Err(_) => Ok(Started { id, action: action.to_string(), target: target.to_string() }),",
+  "expect_red": [
+   "TST-340",
+   "TST-342"
+  ],
+  "why": "記録を書けなくても、書けたことにして操作を通す",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-142"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "    let rec = match crate::audit_log::begin(fs, &viewer, \"grant_admin\", &account_id, \"\").await {\n        Ok(r) => r,\n        Err(e) => return audit_unavailable(Lang::from_headers(&headers), \"user_grant_admin\", &e),\n    };\n    let r = crate::admin_store::grant_admin(fs, &account_id, &viewer).await;",
+  "replace": "    let r = crate::admin_store::grant_admin(fs, &account_id, &viewer).await;\n    let rec = match crate::audit_log::begin(fs, &viewer, \"grant_admin\", &account_id, \"\").await {\n        Ok(r) => r,\n        Err(e) => return audit_unavailable(Lang::from_headers(&headers), \"user_grant_admin\", &e),\n    };",
+  "expect_red": [
+   "TST-340"
+  ],
+  "why": "管理画面の管理者の付与で、変更の後に記録を書く（書けないと分かったときには付与が済んでいる）",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-142",
+  "wide": "begin の 4 行（match とその腕）と変更の 1 行の順を入れ替える。begin の 1 行だけを動かすと腕が離れて build が落ちるので、5 行を 1 つの find に収める"
+ },
+ {
+  "file": "src/gcp.rs",
+  "find": "    let rec = cli_begin(fs, \"revoke_client\", client_id, \"\").await?;\n    let r = dcr_store::revoke_client(fs, client_id).await;",
+  "replace": "    let r = dcr_store::revoke_client(fs, client_id).await;\n    let rec = cli_begin(fs, \"revoke_client\", client_id, \"\").await?;",
+  "expect_red": [
+   "TST-342"
+  ],
+  "why": "CLI の client の失効で、変更の後に記録を書く（書けないと分かったときには失効が済んでいる）",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-142"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "    let rec = if existing {",
+  "replace": "    let rec = if false && existing {",
+  "expect_red": [
+   "TST-339",
+   "TST-340"
+  ],
+  "why": "既にあるアカウントへ passkey を登録し直すときに、記録を書かずに保存する",
+  "by": "ledger-2026-12-06",
+  "promise": "PRM-142"
+ },
+ {
+  "file": "src/kms.rs",
+  "find": "let (jwk, kid) = public_jwk(kind, &fs, &http, &base, &version).await?;",
+  "replace": "let (jwk, kid) = public_jwk(kind, &fs, &http, &base, &version.replace(\"/cryptoKeyVersions/2\", \"/cryptoKeyVersions/1\")).await?;",
+  "expect_red": [
+   "TST-343"
+  ],
+  "why": "KMS の鍵の版を入れ替えた後に、署名に使う版と違う版の公開鍵を JWKS に出す",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-51"
+ },
+ {
+  "file": "src/gcp.rs",
+  "find": "jws::Es256Signer::from_scalar_b64(&value).map(|s| std::sync::Arc::new(s) as Signer)",
+  "replace": "Ok(std::sync::Arc::new(jws::Es256Signer::from_scalar_b64(&value).unwrap_or_else(|_| jws::Es256Signer::generate())) as Signer)",
+  "expect_red": [
+   "TST-344"
+  ],
+  "why": "Secret Manager の値が ES256 の鍵として読めないとき、その場で作った鍵で起動を続ける",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-140"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "let salt = std::env::var(\"LOG_PSEUDONYM_KEY\").unwrap_or_default();",
+  "replace": "let salt = String::new();",
+  "expect_red": [
+   "TST-345"
+  ],
+  "why": "LOG_PSEUDONYM_KEY を置いても鍵を混ぜず、ログの sub を鍵なしの SHA-256 にする",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-67"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "(Some(s), Some(v)) => bool::from(v.as_bytes().ct_eq(s.as_bytes())),",
+  "replace": "(Some(_), Some(_)) => true,",
+  "expect_red": [
+   "TST-346"
+  ],
+  "why": "Worker の秘密の見出しが違っていても信じ、送り手の書いた IP を X-Forwarded-For に入れる",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-91"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "    match crate::registration::has_passkey(fs, email).await? {",
+  "replace": "    match false && crate::registration::has_passkey(fs, email).await? {",
+  "expect_red": [
+   "TST-347"
+  ],
+  "why": "登録・復旧のメールを頼まれたとき、passkey のあるアドレスにも登録のリンクを送る",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-143"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "    super::tell_passkey_added(&p, &email, None);",
+  "replace": "",
+  "expect_red": [
+   "TST-349"
+  ],
+  "why": "アカウントの画面で passkey を足しても、持ち主に知らせない",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-143"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "        super::tell_passkey_added(&p, &email1, None);",
+  "replace": "",
+  "expect_red": [
+   "TST-350"
+  ],
+  "why": "既にあるアカウントへ passkey を登録し直しても、持ち主に知らせない",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-143"
+ },
+ {
+  "file": "src/web/recover.rs",
+  "find": "    super::tell_passkey_added(&p, &email, Some(Lang::from_headers(&headers)));",
+  "replace": "",
+  "expect_red": [
+   "TST-351"
+  ],
+  "why": "復旧で passkey を足しても、持ち主に知らせない",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-143"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "        super::tell_passkey_added(&p, &email1, None);\n    }",
+  "replace": "    }\n    super::tell_passkey_added(&p, &email1, None);",
+  "expect_red": [
+   "TST-348"
+  ],
+  "why": "新しいアカウントの登録でも、passkey を足したと知らせる",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-143"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "        && started_in_this_browser(jar, &i)",
+  "replace": "        && true",
+  "expect_red": [
+   "TST-353"
+  ],
+  "why": "ログインを始めたのと別のブラウザでリンクを開いても、元のサインインを済ませて続ける",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-144"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    if !started_in_this_browser(jar, &i) {\n        return none();",
+  "replace": "    if false && !started_in_this_browser(jar, &i) {\n        return none();",
+  "expect_red": [
+   "TST-354"
+  ],
+  "why": "ログインを始めたのと別のブラウザから頼んだメールにも、そのログインの続きを載せる",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-144"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    let entry = p.resolve_client(client_id).await?.initiate_login_uri?;",
+  "replace": "    let entry = p.resolve_client(client_id).await?.initiate_login_uri.unwrap_or_default();",
+  "expect_red": [
+   "TST-353"
+  ],
+  "why": "入口（initiate_login_uri）の無い client にも、アカウントの画面で「アプリに戻る」を出す",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-145"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    Some(format!(\"{entry}{sep}{iss}\"))",
+  "replace": "    let _ = (sep, iss);\n    Some(entry)",
+  "expect_red": [
+   "TST-353"
+  ],
+  "why": "「アプリに戻る」のリンクに iss を添えない",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-145"
+ },
+ {
+  "file": "src/main.rs",
+  "find": "        Some(path) => with_sqlite(provider, path),\n        None => Ok(in_memory(provider)),",
+  "replace": "        Some(_) | None => Ok(in_memory(provider)),",
+  "expect_red": [
+   "TST-356"
+  ],
+  "why": "SQLITE_PATH を置いても file を開かず、メモリの保存先で起動を続ける",
+  "by": "ledger-2026-12-07",
+  "promise": "PRM-146",
+  "wide": "with_sqlite の Err をメモリに替える形は、provider を with_sqlite に渡した後なので書けない。呼ぶ側の 1 か所で file を無視する。sqlite 無しの binary の側（with_sqlite が Err を返す方）は、走らせ役 cargo-bin が sqlite 付きで build するので当てられない"
+ }
+]

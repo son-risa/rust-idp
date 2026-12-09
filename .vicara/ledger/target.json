@@ -1,0 +1,15 @@
+{
+ "_why": [
+  "rust-idp を ratchet の走らせ役の対象にする宣言（2026-11-25）。**この台帳の形と中身を公開の場に出さない**（2026-10-02 の決め A1）",
+  "台帳は rust-idp の repo の外（req-lists の systems/rust-idp/ledger/）に置く。run-mutation は台帳を対象の repo の根からの道でしか読まない（target.ts の ledger_dir は repo の外を指せない。--ledger も走り始めの写しの中で読み直す）ので、run.sh が走らせる間だけ作業木の .ratchet-ledger/ へ写し、終わったら消す",
+  "promises.json・tests.json・mutations.json・runners.json・このファイルは手で書く（生成物は無い）",
+  "synced（2026-12-04）: 台帳を rust-idp のコードに最後に合わせた commit。check-drift.sh が、この後に src/ を変えた commit（merge を除く）を「台帳にまだ結ばれていないもの」に並べる。新しいコードを読み、約束・試験を足すか、足さないと決めたら進める。2f6d135 は約束と試験を最後に足した時（11-27 の更新）。12-04 の 7d761dc は食い違いを直しただけで、新しいコードを読んでいないので synced にしない。2026-12-04 に 5d3c85b まで読んで進めた"
+ ],
+ "name": "rust-idp",
+ "synced": {
+  "repo": "son-risa/rust-idp",
+  "commit": "ad1da9c253ce1e73a6d0d43ff2485fd837586bec",
+  "date": "2026-12-07",
+  "subject": "#218 の merge。RD-143〜146 を PRM-143〜146 として足した時の main（5d3c85b からの間の約束は PRM-136〜142 と #51 の from で写した）"
+ }
+}
