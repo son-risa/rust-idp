@@ -1,0 +1,62 @@
+name: ledger
+
+# .vicara/ledger/ holds rust-idp's promises, the tests that keep them and the mutations that check those
+# tests (see .vicara/ledger/target.json). The local gates that guard it only stop edits made on the
+# owner's machine, so a pull request from anywhere else is checked here: every file still reads as JSON,
+# no promise is deleted, and a retired promise stays retired. Changing the ledger is still allowed;
+# the job writes a notice listing what changed, so the change is read before merging.
+on:
+  pull_request:
+    paths:
+      - ".vicara/**"
+      - ".github/workflows/ledger.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 0
+      - name: Check the ledger against the base branch
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-status "$BASE" HEAD -- .vicara | while read -r status path; do
+            echo "::warning file=$path::the ledger changes in this pull request ($status); read it before merging"
+          done
+          python3 - <<'EOF'
+          import json, os, pathlib, subprocess, sys
+
+          base = os.environ["BASE"]
+          problems = []
+          for path in sorted(pathlib.Path(".vicara/ledger").glob("*.json")):
+              try:
+                  json.loads(path.read_text(encoding="utf-8"))
+              except ValueError as e:
+                  problems.append(f"{path} does not read as JSON: {e}")
+
+          def promises(rev):
+              out = subprocess.run(["git", "show", f"{rev}:.vicara/ledger/promises.json"], capture_output=True, text=True)
+              if out.returncode != 0:
+                  return None
+              return {k: v for k, v in json.loads(out.stdout).items() if k.startswith("PRM-")}
+
+          before = promises(base)
+          after = promises("HEAD") or {}
+          if before is not None:
+              for key, card in before.items():
+                  if key not in after:
+                      problems.append(f"{key} was deleted; retire a promise instead of deleting it")
+                  elif card.get("state") == "retired" and after[key].get("state") != "retired":
+                      problems.append(f"{key} was retired and is no longer")
+          for p in problems:
+              print(f"::error::{p}")
+          active = sum(1 for c in after.values() if c.get("state") == "active")
+          print(f"promises: {active} active, {len(after) - active} retired, {len(after)} in all")
+          sys.exit(1 if problems else 0)
+          EOF

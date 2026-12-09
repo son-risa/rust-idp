@@ -9,7 +9,7 @@
  "cargo": {
   "cmd": [
    "bash",
-   ".ratchet-ledger/cargo-tap.sh"
+   ".vicara/cargo-tap.sh"
   ],
   "timeout_s": 900,
   "output": "tap"
@@ -17,7 +17,7 @@
  "cargo-it": {
   "cmd": [
    "bash",
-   ".ratchet-ledger/cargo-it-tap.sh"
+   ".vicara/cargo-it-tap.sh"
   ],
   "timeout_s": 900,
   "output": "tap"
@@ -25,7 +25,7 @@
  "cargo-bin": {
   "cmd": [
    "bash",
-   ".ratchet-ledger/cargo-bin-tap.sh"
+   ".vicara/cargo-bin-tap.sh"
   ],
   "timeout_s": 900,
   "output": "tap"
