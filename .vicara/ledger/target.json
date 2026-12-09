@@ -1,0 +1,15 @@
+{
+ "_why": [
+  "rust-idp を ratchet の走らせ役の対象にする宣言（2026-11-25）。台帳は 2026-12-10 から rust-idp の repo の .vicara/ledger/ に置き、公開する",
+  "台帳は rust-idp の repo の .vicara/ledger/ に置く（2026-12-10 に req-lists の systems/rust-idp/ledger/ から移した）。vicara の器は .vicara/ledger/ を先に読む。走らせ役の script（cargo-tap.sh など）は .vicara/ に置く",
+  "promises.json・tests.json・mutations.json・runners.json・このファイルは手で書く（生成物は無い）",
+  "synced（2026-12-04）: 台帳を rust-idp のコードに最後に合わせた commit。check-drift.sh が、この後に src/ を変えた commit（merge を除く）を「台帳にまだ結ばれていないもの」に並べる。新しいコードを読み、約束・試験を足すか、足さないと決めたら進める。2f6d135 は約束と試験を最後に足した時（11-27 の更新）。12-04 の 7d761dc は食い違いを直しただけで、新しいコードを読んでいないので synced にしない。2026-12-04 に 5d3c85b まで読んで進めた"
+ ],
+ "name": "rust-idp",
+ "synced": {
+  "repo": "son-risa/rust-idp",
+  "commit": "ad1da9c253ce1e73a6d0d43ff2485fd837586bec",
+  "date": "2026-12-07",
+  "subject": "#218 の merge。RD-143〜146 を PRM-143〜146 として足した時の main（5d3c85b からの間の約束は PRM-136〜142 と #51 の from で写した）"
+ }
+}

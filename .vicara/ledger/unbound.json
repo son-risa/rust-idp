@@ -1,0 +1,10 @@
+{
+ "_why": [
+  "check-drift.sh の「台帳にまだ結ばれていないもの」から外すもの（2026-12-04）。約束にしないと決めた試験・経路を、理由と日付を付けて書く。ここに在るものは翌週から一覧に出ない",
+  "tests: 鍵は cargo test の試験の名前（tests.json の name と同じ全体の名）。`::` で終わる鍵は mod の頭で、その下の試験をまとめて外す",
+  "routes: 鍵は docs/routes.md の「置き場 method path」（例: `fido GET /fido/x`）",
+  "外した試験・経路が rust-idp から消えたら、check-drift.sh が食い違い（赤）として出す。ここからも消す"
+ ],
+ "tests": {},
+ "routes": {}
+}
