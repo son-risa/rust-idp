@@ -6,7 +6,8 @@
   "TST-286〜289（2026-11-26、PRM-124）は rust-idp の #169 の試験。session を読めて張れるが、消すところだけを落とす。的 127・146〜148 の狙いを、保存先を丸ごと落とす試験からこれらに替えた",
   "2026-11-27: PRM-121 を引退させ、TST-271・272・273 を後継の PRM-126 へ移した（TST-272 は PRM-124 にも結んだまま）",
   "TST-290〜321（2026-12-04）: rust-idp の 2f6d135 から 5d3c85b までのコードを読んで足した PRM-127〜135 の試験と、既存の PRM-9・31・39 に当たる新しい試験",
-  "TST-374〜TST-455（2026-12-10）: req-tools issue #6 の仕分けで既存の約束に結んだ試験"
+  "TST-374〜TST-455（2026-12-10）: req-tools issue #6 の仕分けで既存の約束に結んだ試験",
+  "2026-12-10（#230 の査読）: TST-248・383（PRM-87 の逆向き）と TST-379・381・385（材料が無い要求だけを見る）を外し、番号を空けたままにした。TST-446 を PRM-125 に結び直した。TST-456〜474 は、文が正の側を言う約束（PRM-1・31・35・45・53・54・55・95・131）に正の場合の試験を結んだもの"
  ],
  "TST-1": {
   "name": "grants::tests::authorization_code::contract::redeems_once",
@@ -1751,13 +1752,6 @@
    "PRM-32"
   ]
  },
- "TST-248": {
-  "name": "client_auth::tests::private_key_jwt::contract::refuses_a_client_registered_for_another_method",
-  "runner": "cargo",
-  "promises": [
-   "PRM-87"
-  ]
- },
  "TST-249": {
   "name": "client_auth::tests::client_secret_basic::contract::refuses_a_client_registered_for_another_method",
   "runner": "cargo",
@@ -2670,22 +2664,8 @@
    "PRM-6"
   ]
  },
- "TST-379": {
-  "name": "client_auth::tests::client_secret_basic::contract::refuses_requests_without_its_own_material",
-  "runner": "cargo",
-  "promises": [
-   "PRM-33"
-  ]
- },
  "TST-380": {
   "name": "client_auth::tests::private_key_jwt::contract::refuses_an_unknown_client",
-  "runner": "cargo",
-  "promises": [
-   "PRM-32"
-  ]
- },
- "TST-381": {
-  "name": "client_auth::tests::private_key_jwt::contract::refuses_requests_without_its_own_material",
   "runner": "cargo",
   "promises": [
    "PRM-32"
@@ -2698,22 +2678,8 @@
    "PRM-32"
   ]
  },
- "TST-383": {
-  "name": "client_auth::tests::private_key_jwt_firestore::contract::refuses_a_client_registered_for_another_method",
-  "runner": "cargo",
-  "promises": [
-   "PRM-87"
-  ]
- },
  "TST-384": {
   "name": "client_auth::tests::private_key_jwt_firestore::contract::refuses_an_unknown_client",
-  "runner": "cargo",
-  "promises": [
-   "PRM-32"
-  ]
- },
- "TST-385": {
-  "name": "client_auth::tests::private_key_jwt_firestore::contract::refuses_requests_without_its_own_material",
   "runner": "cargo",
   "promises": [
    "PRM-32"
@@ -3144,7 +3110,7 @@
   "name": "web::flow_tests::an_add_that_lands_after_the_admin_removed_all_passkeys_is_discarded",
   "runner": "cargo",
   "promises": [
-   "PRM-81"
+   "PRM-125"
   ]
  },
  "TST-447": {
@@ -3210,6 +3176,139 @@
   "runner": "cargo",
   "promises": [
    "PRM-142"
+  ]
+ },
+ "TST-456": {
+  "name": "fcm::store_tests::one_account_keeps_every_device",
+  "runner": "cargo",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-457": {
+  "name": "fcm::tests::send_ciba_request_finds_token_saved_under_same_account_id",
+  "runner": "cargo",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-458": {
+  "name": "interaction_policy::tests::fresh_session_reused",
+  "runner": "cargo",
+  "promises": [
+   "PRM-95"
+  ]
+ },
+ "TST-459": {
+  "name": "interaction_policy::tests::max_age_within_window_reuses_session",
+  "runner": "cargo",
+  "promises": [
+   "PRM-95"
+  ]
+ },
+ "TST-460": {
+  "name": "interaction_policy::tests::no_session_no_prompt_shows_login",
+  "runner": "cargo",
+  "promises": [
+   "PRM-95"
+  ]
+ },
+ "TST-461": {
+  "name": "interaction_policy::tests::prompt_none_with_fresh_session_uses_it",
+  "runner": "cargo",
+  "promises": [
+   "PRM-95"
+  ]
+ },
+ "TST-462": {
+  "name": "dcr::tests::allows_multiple_allowed_grants",
+  "runner": "cargo",
+  "promises": [
+   "PRM-55"
+  ]
+ },
+ "TST-463": {
+  "name": "dcr::tests::registration_with_jwks_uri_only_is_accepted",
+  "runner": "cargo",
+  "promises": [
+   "PRM-55"
+  ]
+ },
+ "TST-464": {
+  "name": "dcr::tests::allows_redirect_host_with_port_and_path",
+  "runner": "cargo",
+  "promises": [
+   "PRM-54"
+  ]
+ },
+ "TST-465": {
+  "name": "dcr::tests::allows_uppercase_host_case_insensitively",
+  "runner": "cargo",
+  "promises": [
+   "PRM-54"
+  ]
+ },
+ "TST-466": {
+  "name": "dpop::tests::firestore::contract::returns_the_thumbprint_of_the_proof_key",
+  "runner": "cargo",
+  "promises": [
+   "PRM-31"
+  ]
+ },
+ "TST-467": {
+  "name": "dpop::tests::memory::contract::returns_the_thumbprint_of_the_proof_key",
+  "runner": "cargo",
+  "promises": [
+   "PRM-31"
+  ]
+ },
+ "TST-468": {
+  "name": "request_object::tests::accepts_aud_as_array_containing_issuer",
+  "runner": "cargo",
+  "promises": [
+   "PRM-45"
+  ]
+ },
+ "TST-469": {
+  "name": "request_object::tests::valid_request_object_returns_params",
+  "runner": "cargo",
+  "promises": [
+   "PRM-45"
+  ]
+ },
+ "TST-470": {
+  "name": "web::oidc::tests::rp_initiated_logout::a_valid_hint_signs_out_without_asking_even_after_it_expired",
+  "runner": "cargo",
+  "promises": [
+   "PRM-53"
+  ]
+ },
+ "TST-471": {
+  "name": "grants::tests::auth_code_happy_path_issues_tokens",
+  "runner": "cargo",
+  "promises": [
+   "PRM-1"
+  ]
+ },
+ "TST-472": {
+  "name": "grants::tests::authorization_code::contract::redeems_what_was_issued_to_the_client",
+  "runner": "cargo",
+  "promises": [
+   "PRM-35"
+  ]
+ },
+ "TST-473": {
+  "name": "grants::tests::ciba::contract::redeems_what_was_issued_to_the_client",
+  "runner": "cargo",
+  "promises": [
+   "PRM-35"
+  ]
+ },
+ "TST-474": {
+  "name": "grants::tests::refresh_token::contract::redeems_what_was_issued_to_the_client",
+  "runner": "cargo",
+  "promises": [
+   "PRM-35"
   ]
  }
 }
