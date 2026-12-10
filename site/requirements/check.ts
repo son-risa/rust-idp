@@ -135,13 +135,28 @@ if (values.fix) {
   // 掛かれば、その鍵は何も書き換えない
   const dest = new Map<string, number>();
   const stuck = new Set<string>();
+  const nowLines = new Map<string, string[]>();
+  const nowLinesOf = (path: string): string[] => {
+    if (!nowLines.has(path)) nowLines.set(path, splitLines(readFileSync(join(ROOT, path), "utf8")));
+    return nowLines.get(path)!;
+  };
+  const nowMarks = new Map<string, Mark[]>();
+  const nowMarksOf = (path: string): Mark[] => {
+    if (!nowMarks.has(path)) nowMarks.set(path, marksOf(path, nowLinesOf(path)));
+    return nowMarks.get(path)!;
+  };
   // 印の次の行を付け直してよいのは、base の次の行が to + 1 に写るか、変えた塊の中にあってその塊の新しい側が
-  // to + 1 から始まるときだけ。始まりと次の行の間に行が足されたなら、始まりの組み方が怪しいので書き換えない
-  const nowLength = (path: string): number => splitLines(readFileSync(join(ROOT, path), "utf8")).length;
+  // to + 1 から始まるときか、始まりと次の行の間に足した行のどれもが始まりの行と別の字面のとき。足した行のどれかが
+  // 始まりと同じ字面なら、diff が足した塊の 1 行目を元の始まりと組んだ疑いがあるので書き換えない（#229 の T1:
+  // .route( の前に .route( の塊を足す形）。fn の行の後ろに引数の行を足す形は通す
   const nextFollows = (path: string, from: number, to: number): boolean => {
-    if (from + 1 > baseMarks.get(path)!.length) return to === nowLength(path);
+    const now = nowLinesOf(path);
+    if (from + 1 > baseMarks.get(path)!.length) return to === now.length;
     const n = mapperOf(path)!(from + 1);
-    if (n !== undefined) return n === to + 1;
+    if (n !== undefined) {
+      const start = masked(path, clip(now[to - 1]));
+      return now.slice(to, n - 1).every((l) => masked(path, clip(l)) !== start);
+    }
     const h = hunksOf.get(path)!.find((x) => from + 1 >= x.from && from + 1 < x.to)!;
     return h.newCount > 0 && h.newFrom === to + 1;
   };
@@ -152,8 +167,17 @@ if (values.fix) {
     const map = mapperOf(path);
     if (!map || !sameMark(path, PT[key], baseMarks.get(path)![from - 1])) continue;
     const to = map(from);
-    if (to === undefined || !nextFollows(path, from, to)) stuck.add(key);
-    else dest.set(key, to);
+    if (to !== undefined) {
+      if (nextFollows(path, from, to)) dest.set(key, to);
+      else stuck.add(key);
+      continue;
+    }
+    // 始まりが変えた塊に掛かっても、塊の新しい側の同じ位置の印が覚えた印と合う（.rs でない file は数字を伏せて）なら
+    // 動かさずに印を付け直す（Cargo.toml:38 の版の行そのものを上げる形）
+    const h = hunksOf.get(path)!.find((x) => from >= x.from && from < x.to)!;
+    const pos = h.newFrom + (from - h.from);
+    if (from - h.from < h.newCount && sameMark(path, PT[key], nowMarksOf(path)[pos - 1])) dest.set(key, pos);
+    else stuck.add(key);
   }
   for (const text of texts.values())
     for (const [path, from, to] of spansOf(text)) {
@@ -185,7 +209,6 @@ if (values.fix) {
     });
     if (out !== text) writeFileSync(f, out);
   }
-  const nowMarks = new Map<string, Mark[]>();
   const next: Record<string, Mark> = {};
   for (const [key, mark] of Object.entries(PT)) {
     const to = dest.get(key);
@@ -195,8 +218,7 @@ if (values.fix) {
     }
     if (to !== Number(key.slice(key.lastIndexOf(":") + 1))) moved++;
     const path = pathOf(key);
-    if (!nowMarks.has(path)) nowMarks.set(path, marksOf(path, splitLines(readFileSync(join(ROOT, path), "utf8"))));
-    const now = nowMarks.get(path)![to - 1]!;
+    const now = nowMarksOf(path)[to - 1]!;
     if (JSON.stringify(now) !== JSON.stringify(mark))
       restamped.push(`${key} → ${keyOf(path, to)}: 前 ${JSON.stringify(mark)}\n      いま ${JSON.stringify(now)}`);
     next[keyOf(path, to)] = now;
