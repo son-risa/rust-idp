@@ -343,6 +343,8 @@ pub struct Account {
     /// 最後にメールで passkey を足した（復旧した）時刻と、そのとき足した passkey。無ければ 0 と空。
     pub recovered_at: u64,
     pub recovered_with: String,
+    /// 全部の端末からログアウトした時刻（無ければ 0）。読めない値なら誤り（[`signed_out_before`]）。
+    pub signed_out_before: Result<u64, String>,
     migrated: bool,
     /// 移行前のアカウントが accounts のフィールドに持つ passkey。
     legacy: Option<Credential>,
@@ -387,6 +389,7 @@ fn account_from(email: &str, f: &serde_json::Value) -> Account {
         recovered_with: firestore::field_str(f, "recoveredWith")
             .unwrap_or("")
             .to_string(),
+        signed_out_before: signed_out_before(f),
         migrated,
         legacy,
     }

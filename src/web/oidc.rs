@@ -226,6 +226,17 @@ pub(super) async fn authorize(
         },
         None => None,
     };
+    let session = match unless_signed_out(&p, session).await {
+        Ok(s) => s,
+        Err(e) => {
+            tracing::error!("authorize: signed_out_before: {e}");
+            return authorize_error(
+                &p,
+                &req,
+                OAuthError::ServerError("account store unavailable".into()),
+            );
+        }
+    };
     match crate::interaction_policy::decide(&req.params, session.as_ref(), now()) {
         crate::interaction_policy::AuthDecision::UseSession {
             account_id,
