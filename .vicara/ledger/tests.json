@@ -2563,5 +2563,40 @@
   "promises": [
    "PRM-147"
   ]
+ },
+ "TST-364": {
+  "name": "grants::tests::a_rotation_racing_sign_out_everywhere_leaves_no_new_tokens",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-365": {
+  "name": "grants::tests::authorization_code::contract::gives_no_tokens_from_before_signing_out_everywhere",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-366": {
+  "name": "grants::tests::refresh_token::contract::gives_no_tokens_from_before_signing_out_everywhere",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-367": {
+  "name": "grants::tests::ciba::contract::gives_no_tokens_from_before_signing_out_everywhere",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-368": {
+  "name": "web::account::tests::signing_out_everywhere_that_could_not_delete_this_session_does_not_report_success",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
  }
 }
