@@ -1034,6 +1034,7 @@ mod tests {
             .unwrap()
             .unwrap();
         assert!(!a.disabled, "ログアウトで凍結した");
+        assert!(a.signed_out_before > 0, "ログアウトの時刻が残っていない");
         let entries =
             w.fs.query_eq("auditLog", "action", "sign_out_everywhere")
                 .await
@@ -1071,7 +1072,8 @@ mod tests {
         let w = world().await;
         let here = w.session(0).await;
         let elsewhere = w.session(0).await;
-        w.fake.fail_once("DELETE", "sessions", Some(elsewhere.as_str()));
+        w.fake
+            .fail_once("DELETE", "sessions", Some(elsewhere.as_str()));
         let r = w.sign_out_everywhere(&here, Some(ORIGIN)).await;
         assert_eq!(r.status(), StatusCode::INTERNAL_SERVER_ERROR);
         assert!(r.headers().get(header::SET_COOKIE).is_none());
@@ -1081,5 +1083,24 @@ mod tests {
         let r = w.sign_out_everywhere(&here, Some(ORIGIN)).await;
         assert_eq!(r.status(), StatusCode::SEE_OTHER);
         assert!(w.store.get_session(&elsewhere).await.unwrap().is_none());
+    }
+
+    /// ほかを消した後に、押した端末の session を消せなかったときも成功とは返さない。cookie も session も残る。
+    #[tokio::test]
+    async fn signing_out_everywhere_that_could_not_delete_this_session_does_not_report_success() {
+        use crate::store::Store;
+        let w = world().await;
+        let here = w.session(0).await;
+        let elsewhere = w.session(0).await;
+        w.fake.fail_once("DELETE", "sessions", Some(here.as_str()));
+        let r = w.sign_out_everywhere(&here, Some(ORIGIN)).await;
+        assert_eq!(r.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert!(r.headers().get(header::SET_COOKIE).is_none());
+        assert!(w.store.get_session(&here).await.unwrap().is_some());
+        assert!(w.store.get_session(&elsewhere).await.unwrap().is_none());
+
+        let r = w.sign_out_everywhere(&here, Some(ORIGIN)).await;
+        assert_eq!(r.status(), StatusCode::SEE_OTHER);
+        assert!(w.store.get_session(&here).await.unwrap().is_none());
     }
 }
