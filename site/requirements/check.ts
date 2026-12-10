@@ -146,14 +146,17 @@ if (values.fix) {
     return nowMarks.get(path)!;
   };
   // 印の次の行を付け直してよいのは、base の次の行が to + 1 に写るか、変えた塊の中にあってその塊の新しい側が
-  // to + 1 から始まるときか、始まりと次の行の間に足した塊の最後の行が始まりの行と別の字面のとき。足した塊の最後が
+  // to + 1 から始まるときか、始まりと次の行の間に足した行のどれもが始まりの行と別の字面のとき。足した行のどれかが
   // 始まりと同じ字面なら、diff が足した塊の 1 行目を元の始まりと組んだ疑いがあるので書き換えない（#229 の T1:
   // .route( の前に .route( の塊を足す形）。fn の行の後ろに引数の行を足す形は通す
   const nextFollows = (path: string, from: number, to: number): boolean => {
     const now = nowLinesOf(path);
     if (from + 1 > baseMarks.get(path)!.length) return to === now.length;
     const n = mapperOf(path)!(from + 1);
-    if (n !== undefined) return n === to + 1 || masked(path, clip(now[n - 2])) !== masked(path, clip(now[to - 1]));
+    if (n !== undefined) {
+      const start = masked(path, clip(now[to - 1]));
+      return now.slice(to, n - 1).every((l) => masked(path, clip(l)) !== start);
+    }
     const h = hunksOf.get(path)!.find((x) => from + 1 >= x.from && from + 1 < x.to)!;
     return h.newCount > 0 && h.newFrom === to + 1;
   };
