@@ -1,6 +1,7 @@
 // 7 覧のデータを確かめる。食い違いが 1 つでもあれば 1 で終わる。
 // node site/requirements/check.ts [--lists data/lists.json] [--steps data/steps.json] [--config data/config.json] [--routes docs/routes.md]
 //   [--details data/details.json] [--premises formal/premises.json] [--nonfunctional data/nonfunctional.json] [--no-detail data/no_detail.json]
+//   [--place-text data/place_text.json]
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +20,7 @@ const { values } = parseArgs({
     premises: { type: "string", default: join(HERE, "../../formal/premises.json") },
     nonfunctional: { type: "string", default: join(HERE, "data/nonfunctional.json") },
     "no-detail": { type: "string", default: join(HERE, "data/no_detail.json") },
+    "place-text": { type: "string", default: join(HERE, "data/place_text.json") },
   },
 });
 const read = (f: string): any => JSON.parse(readFileSync(f, "utf8"));
@@ -248,17 +250,18 @@ for (const n of ND) {
 const PLACE_KEYS = new Set(["at", "file", "e", "reader", "tool"]);
 const PLACE_REF =
   /(?<![\w./{}-])((?:[\w.-]+\/)*(?:[\w-]+\.(?:rs|toml|ya?ml|json|ts|mjs|sh|md|html|py)|Dockerfile))(?![\w.-])(?::(\d+(?:-\d+)?(?:, ?\d+(?:-\d+)?)*))?/g;
-const lineCount = new Map<string, number | null>();
-const linesOf = (path: string): number | null => {
-  if (!lineCount.has(path)) {
+const fileLines = new Map<string, string[] | null>();
+const textOf = (path: string): string[] | null => {
+  if (!fileLines.has(path)) {
     try {
-      lineCount.set(path, readFileSync(join(ROOT, path), "utf8").replace(/\n$/, "").split("\n").length);
+      fileLines.set(path, readFileSync(join(ROOT, path), "utf8").replace(/\n$/, "").split("\n"));
     } catch {
-      lineCount.set(path, null);
+      fileLines.set(path, null);
     }
   }
-  return lineCount.get(path)!;
+  return fileLines.get(path)!;
 };
+const linesOf = (path: string): number | null => textOf(path)?.length ?? null;
 let places = 0;
 const placeCheck = (where: string, text: string): void => {
   for (const m of text.matchAll(PLACE_REF)) {
@@ -289,6 +292,45 @@ for (const f of ["rows.json", "screens.json", "settings.json", "external.json", 
 }
 if (places === 0) fail("7 覧の元の file から在処が 1 つも読めない");
 
+// 9. 在処の始まりの行の字面。8 は file と行数しか見ないので、code に行が足されて在処が別の関数を指しても緑のまま。
+// 7 覧の元の file・steps・config の全部の欄（文の欄も）に書いた「道:行」の範囲ごとに、始まりの行の字面（前後の空白を除き
+// 先頭 TEXT_MAX 字）を data/place_text.json に「道:行」の鍵で持ち、いまの file のその行と比べる。違えば、在処を今の行に
+// 直してから place_text.json の鍵と字面を直す（字面だけ写し直すと、ずれた在処を緑にしてしまう）。
+const TEXT_MAX = 120;
+const PLACE_TEXT: Record<string, string> = read(values["place-text"]!);
+const textChecked = new Set<string>();
+const placeTextCheck = (where: string, text: string): void => {
+  for (const [, path, lines] of text.matchAll(PLACE_REF)) {
+    const src = textOf(path!);
+    if (!lines || !src) continue;
+    for (const span of lines.split(/, ?/)) {
+      const from = Number(span.split("-")[0]);
+      const key = `${path}:${from}`;
+      textChecked.add(key);
+      const now = src[from - 1]?.trim().slice(0, TEXT_MAX);
+      if (now === undefined) continue;
+      if (!(key in PLACE_TEXT)) fail(`${where}: 在処 ${key} の字面が place_text.json に無い（いまの字面 ${JSON.stringify(now)}）`);
+      else if (PLACE_TEXT[key] !== now)
+        fail(`${where}: 在処 ${key} の行が覚えた字面と違う（覚えた ${JSON.stringify(PLACE_TEXT[key])}、いま ${JSON.stringify(now)}）`);
+    }
+  }
+};
+const walkText = (x: unknown, where: string): void => {
+  if (typeof x === "string") placeTextCheck(where, x);
+  else if (Array.isArray(x)) x.forEach((v, i) => walkText(v, `${where}[${i}]`));
+  else if (x && typeof x === "object") {
+    const o = x as Json;
+    const w = typeof o.id === "string" ? `${where} ${o.id}` : where;
+    for (const [k, v] of Object.entries(o)) walkText(v, `${w}.${k}`);
+  }
+};
+for (const f of ["rows.json", "screens.json", "settings.json", "external.json", "dmodel.json"]) {
+  walkText(read(join(dirname(values.lists!), f)), f);
+}
+walkText(TJ, "steps.json");
+walkText(CFG, "config.json");
+for (const key of Object.keys(PLACE_TEXT)) if (!textChecked.has(key)) fail(`place_text.json の ${key} はどの在処も指さない`);
+
 if (errors.length) {
   for (const e of errors) process.stderr.write(`赤: ${e}\n`);
   process.stderr.write(`${errors.length} 件\n`);
@@ -300,3 +342,4 @@ process.stdout.write(
 process.stdout.write(`緑: 非機能要件 ${NF.length}\n`);
 process.stdout.write(`緑: 要件詳細を付けない行 ${ND.length}\n`);
 process.stdout.write(`緑: 実装の在処 ${places}\n`);
+process.stdout.write(`緑: 在処の字面 ${textChecked.size}\n`);
