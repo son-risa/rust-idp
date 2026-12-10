@@ -8,7 +8,9 @@
   "TST-290〜321（2026-12-04）: rust-idp の 2f6d135 から 5d3c85b までのコードを読んで足した PRM-127〜135 の試験と、既存の PRM-9・31・39 に当たる新しい試験",
   "TST-374〜TST-455（2026-12-10）: req-tools issue #6 の仕分けで既存の約束に結んだ試験",
   "2026-12-10（#230 の査読）: TST-248・383（PRM-87 の逆向き）と TST-379・381・385（材料が無い要求だけを見る）を外し、番号を空けたままにした。TST-446 を PRM-125 に結び直した。TST-456〜474 は、文が正の側を言う約束（PRM-1・31・35・45・53・54・55・95・131）に正の場合の試験を結んだもの",
-  "2026-12-10（#230 の 2 巡目の査読）: TST-446 を PRM-21 に結び直した（管理者の全削除の TST-445 と同じ）。TST-460・471 を外して番号を空けた。TST-475・476 は PRM-56 の正の場合（PRM-54 とそろえた）"
+  "2026-12-10（#230 の 2 巡目の査読）: TST-446 を PRM-21 に結び直した（管理者の全削除の TST-445 と同じ）。TST-460・471 を外して番号を空けた。TST-475・476 は PRM-56 の正の場合（PRM-54 とそろえた）",
+  "2026-12-11: PRM-148〜172 を足し、#230 の仕分けで新しい約束の候補に残した 45 本と auth_checks の 1 本を TST-477〜522 で結んだ。TST-466・467（proof の鍵の thumbprint を返す）は PRM-31 に結んだまま PRM-171（cnf.jkt）にも結んだ。TST-523 は 8d7ab33 で足した PRM-147 の試験",
+  "2026-12-11（#233 の査読）: TST-488（none の材料が無い要求を断るだけ）と TST-509（自分の設定と RP の値を script に埋める部品）を外し、番号を空けた。TST-524 は系列の失効の札の期限が RT の寿命より長いことを見る試験で、PRM-17 の「以後その系列の RT を受けない」を時間の上で支える"
  ],
  "TST-1": {
   "name": "grants::tests::authorization_code::contract::redeems_once",
@@ -3246,14 +3248,16 @@
   "name": "dpop::tests::firestore::contract::returns_the_thumbprint_of_the_proof_key",
   "runner": "cargo",
   "promises": [
-   "PRM-31"
+   "PRM-31",
+   "PRM-171"
   ]
  },
  "TST-467": {
   "name": "dpop::tests::memory::contract::returns_the_thumbprint_of_the_proof_key",
   "runner": "cargo",
   "promises": [
-   "PRM-31"
+   "PRM-31",
+   "PRM-171"
   ]
  },
  "TST-468": {
@@ -3310,6 +3314,328 @@
   "runner": "cargo",
   "promises": [
    "PRM-56"
+  ]
+ },
+ "TST-477": {
+  "name": "account_admin::tests::reregistration_preserves_disabled_flag",
+  "runner": "cargo",
+  "promises": [
+   "PRM-148"
+  ]
+ },
+ "TST-478": {
+  "name": "registration::tests::an_account_without_passkeys_keeps_its_id_and_flags",
+  "runner": "cargo",
+  "promises": [
+   "PRM-148"
+  ]
+ },
+ "TST-479": {
+  "name": "ciba::tests::auth_req_id_carries_256_random_bits",
+  "runner": "cargo",
+  "promises": [
+   "PRM-149"
+  ]
+ },
+ "TST-480": {
+  "name": "ciba::tests::firestore::contract::racing_transitions_let_one_through",
+  "runner": "cargo",
+  "promises": [
+   "PRM-150"
+  ]
+ },
+ "TST-481": {
+  "name": "ciba::tests::firestore::contract::transition_if_pending_is_first_wins",
+  "runner": "cargo",
+  "promises": [
+   "PRM-150"
+  ]
+ },
+ "TST-482": {
+  "name": "ciba::tests::memory::contract::racing_transitions_let_one_through",
+  "runner": "cargo",
+  "promises": [
+   "PRM-150"
+  ]
+ },
+ "TST-483": {
+  "name": "ciba::tests::memory::contract::transition_if_pending_is_first_wins",
+  "runner": "cargo",
+  "promises": [
+   "PRM-150"
+  ]
+ },
+ "TST-484": {
+  "name": "client_auth::tests::none::contract::refuses_an_unknown_client",
+  "runner": "cargo",
+  "promises": [
+   "PRM-151"
+  ]
+ },
+ "TST-485": {
+  "name": "auth_checks::tests::resolve_addressee_resolves_and_rejects_unknown_client",
+  "runner": "cargo",
+  "promises": [
+   "PRM-151"
+  ]
+ },
+ "TST-486": {
+  "name": "client_auth::tests::private_key_jwt::contract::refuses_a_client_registered_for_another_method",
+  "runner": "cargo",
+  "promises": [
+   "PRM-152"
+  ]
+ },
+ "TST-487": {
+  "name": "client_auth::tests::private_key_jwt_firestore::contract::refuses_a_client_registered_for_another_method",
+  "runner": "cargo",
+  "promises": [
+   "PRM-152"
+  ]
+ },
+ "TST-489": {
+  "name": "web::oidc::tests::a_client_secret_basic_client_is_refused_with_a_private_key_jwt_assertion",
+  "runner": "cargo",
+  "promises": [
+   "PRM-152"
+  ]
+ },
+ "TST-490": {
+  "name": "dcr::tests::valid_registration_builds_private_key_jwt_client",
+  "runner": "cargo",
+  "promises": [
+   "PRM-153"
+  ]
+ },
+ "TST-491": {
+  "name": "fido::verify::tests::check_flags_enforces_up_and_uv",
+  "runner": "cargo",
+  "promises": [
+   "PRM-154"
+  ]
+ },
+ "TST-492": {
+  "name": "webauthn::tests::authentication_uv_required_rejects_without_uv_flag",
+  "runner": "cargo",
+  "promises": [
+   "PRM-154"
+  ]
+ },
+ "TST-493": {
+  "name": "grants::tests::a_signing_failure_refuses_without_tokens_or_the_kms_message",
+  "runner": "cargo",
+  "promises": [
+   "PRM-155"
+  ]
+ },
+ "TST-494": {
+  "name": "grants::tests::an_rt_without_a_family_is_not_rotated",
+  "runner": "cargo",
+  "promises": [
+   "PRM-156"
+  ]
+ },
+ "TST-495": {
+  "name": "grants::tests::an_rt_document_without_the_family_field_is_not_rotated",
+  "runner": "cargo",
+  "promises": [
+   "PRM-156"
+  ]
+ },
+ "TST-496": {
+  "name": "grants::tests::ciba_denied_returns_access_denied",
+  "runner": "cargo",
+  "promises": [
+   "PRM-157"
+  ]
+ },
+ "TST-497": {
+  "name": "grants::tests::ciba_pending_returns_authorization_pending",
+  "runner": "cargo",
+  "promises": [
+   "PRM-157"
+  ]
+ },
+ "TST-498": {
+  "name": "grants::tests::refresh_does_not_carry_over_an_old_acr",
+  "runner": "cargo",
+  "promises": [
+   "PRM-158"
+  ]
+ },
+ "TST-499": {
+  "name": "rate_limit::tests::the_document_holds_neither_the_address_nor_the_ip",
+  "runner": "cargo",
+  "promises": [
+   "PRM-159"
+  ]
+ },
+ "TST-500": {
+  "name": "registration::tests::recording_a_use_does_not_recreate_a_removed_passkey",
+  "runner": "cargo",
+  "promises": [
+   "PRM-160"
+  ]
+ },
+ "TST-501": {
+  "name": "registration::tests::a_passkey_removed_after_migration_does_not_come_back_from_the_old_fields",
+  "runner": "cargo",
+  "promises": [
+   "PRM-160"
+  ]
+ },
+ "TST-502": {
+  "name": "registration::tests::save_profile_refuses_what_the_registration_page_refuses_and_writes_nothing",
+  "runner": "cargo",
+  "promises": [
+   "PRM-161"
+  ]
+ },
+ "TST-503": {
+  "name": "web::account::tests::a_name_that_is_too_long_or_has_control_characters_is_not_saved",
+  "runner": "cargo",
+  "promises": [
+   "PRM-161"
+  ]
+ },
+ "TST-504": {
+  "name": "web::oidc::tests::profile_put_refuses_the_values_the_registration_page_refuses",
+  "runner": "cargo",
+  "promises": [
+   "PRM-161"
+  ]
+ },
+ "TST-505": {
+  "name": "web::register::invite_tests::a_name_that_is_too_long_or_has_control_characters_is_refused",
+  "runner": "cargo",
+  "promises": [
+   "PRM-161"
+  ]
+ },
+ "TST-506": {
+  "name": "web::i18n_tests::expired_sign_in_is_sent_back_to_the_client_login_entry",
+  "runner": "cargo",
+  "promises": [
+   "PRM-162"
+  ]
+ },
+ "TST-507": {
+  "name": "web::i18n_tests::authorize_puts_the_client_on_the_sign_in_url_for_after_expiry",
+  "runner": "cargo",
+  "promises": [
+   "PRM-162"
+  ]
+ },
+ "TST-508": {
+  "name": "web::account::tests::the_name_on_the_page_is_escaped",
+  "runner": "cargo",
+  "promises": [
+   "PRM-163"
+  ]
+ },
+ "TST-510": {
+  "name": "web::browser_guard_tests::every_response_gets_nosniff_and_html_gets_a_permissions_policy",
+  "runner": "cargo",
+  "promises": [
+   "PRM-164"
+  ]
+ },
+ "TST-511": {
+  "name": "web::flow_tests::an_email_link_asks_before_switching_a_signed_in_browser_to_another_account",
+  "runner": "cargo",
+  "promises": [
+   "PRM-165"
+  ]
+ },
+ "TST-512": {
+  "name": "web::flow_tests::deleting_an_account_removes_its_passkeys",
+  "runner": "cargo",
+  "promises": [
+   "PRM-166"
+  ]
+ },
+ "TST-513": {
+  "name": "web::flow_tests::register_then_login_uses_account_id_not_email",
+  "runner": "cargo",
+  "promises": [
+   "PRM-167"
+  ]
+ },
+ "TST-514": {
+  "name": "web::flow_tests::reregistration_reuses_existing_account_id",
+  "runner": "cargo",
+  "promises": [
+   "PRM-167"
+  ]
+ },
+ "TST-515": {
+  "name": "web::oidc::tests::rp_initiated_logout::the_confirmation_post_must_come_from_our_own_origin",
+  "runner": "cargo",
+  "promises": [
+   "PRM-168"
+  ]
+ },
+ "TST-516": {
+  "name": "web::register::invite_tests::an_invite_needs_a_name_and_a_refused_try_keeps_the_invite_usable",
+  "runner": "cargo",
+  "promises": [
+   "PRM-169"
+  ]
+ },
+ "TST-517": {
+  "name": "web::flow_tests::a_failed_recovery_attempt_does_not_use_up_the_link",
+  "runner": "cargo",
+  "promises": [
+   "PRM-169"
+  ]
+ },
+ "TST-518": {
+  "name": "web::register::invite_tests::registered_address_gets_no_link",
+  "runner": "cargo",
+  "promises": [
+   "PRM-170"
+  ]
+ },
+ "TST-519": {
+  "name": "grants::tests::authorization_code::contract::binds_the_token_to_the_dpop_key_it_is_given",
+  "runner": "cargo",
+  "promises": [
+   "PRM-171"
+  ]
+ },
+ "TST-520": {
+  "name": "grants::tests::ciba::contract::binds_the_token_to_the_dpop_key_it_is_given",
+  "runner": "cargo",
+  "promises": [
+   "PRM-171"
+  ]
+ },
+ "TST-521": {
+  "name": "grants::tests::refresh_token::contract::binds_the_token_to_the_dpop_key_it_is_given",
+  "runner": "cargo",
+  "promises": [
+   "PRM-171"
+  ]
+ },
+ "TST-522": {
+  "name": "web::flow_tests::registration_signs_the_user_in",
+  "runner": "cargo",
+  "promises": [
+   "PRM-172"
+  ]
+ },
+ "TST-523": {
+  "name": "web::ciba::tests::a_browser_session_from_before_signing_out_everywhere_cannot_approve_or_reject",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-524": {
+  "name": "firestore_store::revoke_family_tests::the_tombstone_expiry_counts_from_the_write_that_succeeded",
+  "runner": "cargo",
+  "promises": [
+   "PRM-17"
   ]
  }
 }
