@@ -2626,5 +2626,12 @@
   "promises": [
    "PRM-147"
   ]
+ },
+ "TST-373": {
+  "name": "web::admin::tests::a_session_from_before_signing_out_everywhere_opens_neither_admin_nor_ciba",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
  }
 }

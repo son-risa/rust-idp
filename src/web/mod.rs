@@ -285,12 +285,13 @@ async fn unless_signed_out(
 
 /// sid cookie からログイン済み account_id を引く（SSO セッション）。
 /// OAuth の access token 認証（authenticate_token）とは別系統: ブラウザの画面系
-/// エンドポイント（CIBA 承認画面・管理画面）が使う。
+/// エンドポイント（CIBA 承認画面・管理画面）が使う。全部の端末からのログアウトの時刻以前の session は無いものとする。
 async fn session_account(p: &Provider, jar: &CookieJar) -> StoreResult<Option<String>> {
     let Some(c) = jar.get(SID_COOKIE) else {
         return Ok(None);
     };
-    Ok(p.store.get_session(c.value()).await?.map(|s| s.account_id))
+    let session = p.store.get_session(c.value()).await?;
+    Ok(unless_signed_out(p, session).await?.map(|s| s.account_id))
 }
 
 /// FIDO2 Conformance 用の /fido/* エンドポイントを公開するか。テスト専用。

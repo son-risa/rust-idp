@@ -1654,6 +1654,81 @@ mod tests {
         assert_eq!(account_id, "acc-admin");
     }
 
+    /// 全部の端末からのログアウトの時刻以前の session（失効の後に残ったもの）では、管理画面も CIBA の承認の一覧も
+    /// 開けない（凍結・削除・IAT の発行や binding_message を見せない）。後にサインインした session は使える。
+    #[tokio::test]
+    async fn a_session_from_before_signing_out_everywhere_opens_neither_admin_nor_ciba() {
+        let (p, fs) = provider_with_firestore().await;
+        let outcome = crate::webauthn::RegOutcome {
+            credential_id: "cred-a".into(),
+            pub_x: "x".into(),
+            pub_y: "y".into(),
+            sign_count: 0,
+            aaguid: String::new(),
+        };
+        crate::registration::save_credential(&*fs, "a@example.com", "acc-admin", &outcome)
+            .await
+            .unwrap();
+        crate::admin_store::grant_admin(&*fs, "acc-admin", "cli")
+            .await
+            .unwrap();
+        // 時刻は秒で、ログアウトと同じ秒の session は無効。待たずに前後を作るため、ログアウトの時刻を 5 秒前に置く。
+        fs.update_field(
+            "accounts",
+            "a@example.com",
+            crate::registration::SIGNED_OUT_BEFORE,
+            crate::firestore::ts(&crate::firestore::rfc3339(super::super::now() - 5)),
+        )
+        .await
+        .unwrap();
+        let p = std::sync::Arc::new(p);
+        let session = |auth_time: u64| {
+            let p = p.clone();
+            async move {
+                let sid = uuid::Uuid::new_v4().to_string();
+                p.store
+                    .save_session(Session {
+                        sid: sid.clone(),
+                        account_id: "acc-admin".into(),
+                        auth_time,
+                    })
+                    .await
+                    .unwrap();
+                CookieJar::default().add(Cookie::new(SID_COOKIE, sid))
+            }
+        };
+        let ciba_page = |jar: CookieJar| {
+            let p = p.clone();
+            async move {
+                let r = super::super::ciba::ciba_pending(State(p), HeaderMap::new(), jar).await;
+                let body = axum::body::to_bytes(r.into_body(), usize::MAX)
+                    .await
+                    .unwrap();
+                String::from_utf8(body.to_vec()).unwrap()
+            }
+        };
+
+        let stale = session(super::super::now() - 10).await;
+        let err = require_admin(&p, &stale, Lang::En).await.unwrap_err();
+        assert_eq!(err.status(), StatusCode::SEE_OTHER);
+        assert!(
+            ciba_page(stale)
+                .await
+                .contains("You need to sign in to approve.")
+        );
+
+        let fresh = session(super::super::now()).await;
+        assert_eq!(
+            require_admin(&p, &fresh, Lang::En).await.unwrap(),
+            "acc-admin"
+        );
+        assert!(
+            !ciba_page(fresh)
+                .await
+                .contains("You need to sign in to approve.")
+        );
+    }
+
     #[tokio::test]
     async fn require_admin_503_when_firestore_not_configured() {
         // firestore を配線しない Provider::new の既定(MemoryStore)にセッションだけ張る。
