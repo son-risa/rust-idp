@@ -4270,12 +4270,12 @@
       "path": "/account/sign-out-everywhere"
      },
      "auth": "cookie（sid）",
-     "cond": "ログインしている本人の session（押した端末のものも）・access token・refresh token を全部消す。凍結はしない。自分の origin から来た POST だけ（admin_same_origin）。消しきれなければ成功と返さず、押した端末の session と cookie は残す",
+     "cond": "ログインしている本人の session（押した端末のものも）・access token・refresh token を全部消す。凍結はしない。自分の origin から来た POST だけ（admin_same_origin）。消しきれなければ成功と返さず、押した端末の session と cookie は残す。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインから出たコード・refresh token・CIBA の承認からは発行しない（src/grants.rs の ensure_account_active）",
      "rel": "自: session の本人。ほかの人の session・token には触れない",
      "at": [
-      "src/web/account.rs:607-659",
-      "src/account_admin.rs:289-336",
-      "src/web/mod.rs:463-473"
+      "src/web/account.rs:611-659",
+      "src/account_admin.rs:297-349",
+      "src/web/mod.rs:464-473"
      ],
      "why": "handler と試験（src/web/account.rs:963-1084）を読んだ",
      "cells": [
@@ -4302,7 +4302,7 @@
       "path": "/admin/users/{account_id}/sign-out-everywhere"
      },
      "auth": "管理者",
-     "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。その人の session・access token・refresh token を全部消す。凍結はしない。自分にも使える",
+     "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。その人の session・access token・refresh token を全部消す。凍結はしない。自分にも使える。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインからは発行しない",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
