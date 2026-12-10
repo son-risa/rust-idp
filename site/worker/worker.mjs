@@ -3,6 +3,7 @@ const ORIGIN = "https://son-risa.github.io";
 const SITES = [
   { prefix: "/idp", repo: "/rust-idp" },
   { prefix: "/apple", repo: "/amate-apple" },
+  { prefix: "/maynae", repo: "/maynae" },
 ];
 
 const PLACEHOLDER = `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -10,7 +11,8 @@ const PLACEHOLDER = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <style>body{font:16px/1.6 system-ui,sans-serif;margin:0;padding:15vh 16px;color:#1f2328;background:#fff;text-align:center}
 a{color:#0b6e63}@media (prefers-color-scheme:dark){body{color:#e6edf3;background:#0d1117}a{color:#5cc8b8}}</style></head>
 <body><p>Nothing is published here yet.</p><p><a href="/idp/">rust-idp documentation</a></p>
-<p><a href="/apple/">amate for Apple platforms</a></p></body></html>`;
+<p><a href="/apple/">amate for Apple platforms</a></p>
+<p><a href="/maynae/">maynae</a></p></body></html>`;
 
 export default {
   async fetch(request) {
