@@ -343,6 +343,8 @@ pub struct Account {
     /// 最後にメールで passkey を足した（復旧した）時刻と、そのとき足した passkey。無ければ 0 と空。
     pub recovered_at: u64,
     pub recovered_with: String,
+    /// 全部の端末からログアウトした時刻。この時刻までのサインインから出たコード・RT・CIBA は使えない。無ければ 0。
+    pub signed_out_before: u64,
     migrated: bool,
     /// 移行前のアカウントが accounts のフィールドに持つ passkey。
     legacy: Option<Credential>,
@@ -387,6 +389,7 @@ fn account_from(email: &str, f: &serde_json::Value) -> Account {
         recovered_with: firestore::field_str(f, "recoveredWith")
             .unwrap_or("")
             .to_string(),
+        signed_out_before: firestore::field_ts_secs(f, SIGNED_OUT_BEFORE).unwrap_or(0),
         migrated,
         legacy,
     }
@@ -979,6 +982,20 @@ pub async fn set_disabled(
 ) -> Result<(), String> {
     fs.update_field("accounts", email, "disabled", firestore::b(disabled))
         .await
+}
+
+/// 全部の端末からのログアウトの時刻の field。grants.rs の発行の確かめも読む。
+pub(crate) const SIGNED_OUT_BEFORE: &str = "signedOutBefore";
+
+/// 全部の端末からログアウトした時刻を残す。session・token を消す前に書く（消している間に回された RT なども止める）。
+pub async fn mark_signed_out(fs: &dyn DocumentStore, email: &str) -> Result<(), String> {
+    fs.update_field(
+        "accounts",
+        email,
+        SIGNED_OUT_BEFORE,
+        firestore::ts(&firestore::rfc3339(now())),
+    )
+    .await
 }
 
 /// メールで passkey を足す直前に、その時刻と足す passkey を残す。この時刻までに作られたほかの passkey は、

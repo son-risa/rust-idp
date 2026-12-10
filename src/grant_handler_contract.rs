@@ -309,6 +309,56 @@ pub(crate) async fn gives_no_tokens_to_a_disabled_or_deleted_account(i: &dyn Iss
     assert_invalid_grant(redeem(i, &p, &rp, &after_delete, None).await, "消した後");
 }
 
+/// 全部の端末からログアウトした利用者には、その前のサインインから出た資格（失効が消さなかったもの）から token を
+/// 出さない。ログアウトの後にサインインし直して出た資格は使える。
+#[cfg(feature = "gcp")]
+pub(crate) async fn gives_no_tokens_from_before_signing_out_everywhere(i: &dyn Issuer) {
+    let (host, _state) = crate::firestore::fake_firestore::spawn().await;
+    let fs = std::sync::Arc::new(crate::firestore::Firestore::new_for_test("proj", host));
+    let outcome = crate::webauthn::RegOutcome {
+        credential_id: "cred-1".into(),
+        pub_x: "x".into(),
+        pub_y: "y".into(),
+        sign_count: 0,
+        aaguid: String::new(),
+    };
+    crate::registration::save_credential(&*fs, "u@example.com", ACCOUNT, &outcome)
+        .await
+        .unwrap();
+    // 資格は p.store（memory）に置くので、Firestore の上の失効はそれを消さない。残った資格を発行の確かめが止めるかを見る。
+    let p = Provider::new(ISSUER).with_firestore(fs.clone());
+    let rp = client("rp", i.grant().grant_type());
+
+    let pending = i.issue(&p, &rp, ACCOUNT).await;
+    crate::account_admin::sign_out_everywhere(
+        &*fs,
+        &crate::firestore_store::FirestoreStore::new(fs.clone()),
+        "u@example.com",
+        "u@example.com",
+        "",
+    )
+    .await
+    .unwrap()
+    .expect("アカウントがある");
+    assert_invalid_grant(
+        redeem(i, &p, &rp, &pending, None).await,
+        "ログアウトの前に出た資格",
+    );
+
+    // 資格の時刻は秒で、ログアウトと同じ秒のものは断る。待たずに「後」を作るため、ログアウトの時刻を 2 秒前へずらす。
+    fs.update_field(
+        "accounts",
+        "u@example.com",
+        crate::registration::SIGNED_OUT_BEFORE,
+        crate::firestore::ts(&crate::firestore::rfc3339(now() - 2)),
+    )
+    .await
+    .unwrap();
+    let after = i.issue(&p, &rp, ACCOUNT).await;
+    let r = redeem(i, &p, &rp, &after, None).await;
+    assert!(r.is_ok(), "ログアウトの後のサインイン: {}", shown(&r));
+}
+
 /// `$make` は [`Issuer`] を返す async fn。
 macro_rules! grant_handler_contract_tests {
     ($make:path) => {
@@ -328,6 +378,7 @@ macro_rules! grant_handler_contract_tests {
             #[cfg(feature = "gcp")]
             $crate::grant_handler_contract::grant_handler_contract_tests!(@each $make;
                 gives_no_tokens_to_a_disabled_or_deleted_account,
+                gives_no_tokens_from_before_signing_out_everywhere,
             );
         }
     };

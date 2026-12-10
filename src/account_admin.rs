@@ -288,6 +288,8 @@ pub async fn delete_passkeys(
 
 /// その人の session・access token・refresh token を全部失効させる（全部の端末からログアウト）。
 /// 凍結はしないので、passkey でログインし直せる。端末をなくしたときに、本人か管理者が使う。
+/// 先にアカウントへ時刻（signedOutBefore）を書き、それより前のサインインから出たコード・RT・CIBA の承認では
+/// 以後 token を出さない。
 /// アカウントが無ければ None。
 ///
 /// `current_sid` は本人が押した端末の session（管理者が使うときは空）。ほかを消しきってから最後に消す。
@@ -313,6 +315,17 @@ pub async fn sign_out_everywhere(
         &format!("email={email}"),
     )
     .await?;
+    // 消す前に時刻を書く。消している間に回された RT・出たコード・承認された CIBA も、発行の時に断られる（grants.rs）。
+    if let Err(e) = registration::mark_signed_out(fs, email).await {
+        audit_log::finish(
+            fs,
+            rec,
+            Outcome::Failed,
+            &format!("signed_out_before not written {e}"),
+        )
+        .await;
+        return Err(e.into());
+    }
     let mut counts = store.revoke_account(&a.account_id, current_sid).await;
     if counts.complete() && !current_sid.is_empty() {
         match store.delete_session(current_sid).await {
