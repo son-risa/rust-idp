@@ -71,14 +71,21 @@ const sortKeys = (o: Record<string, Mark>): Record<string, Mark> =>
 const writeJson = (f: string, x: unknown): void => writeFileSync(f, `${JSON.stringify(x, null, 1)}\n`);
 
 // --fix。在処は、base（既定は origin/main との merge-base）の src で place_text.json の印と合う鍵だけを、
-// git diff -U0 の行の写像で動かし（範囲の終わりも写す）、印を付け直す。変えた塊の中の行（始まりか終わり）は動かさず、9 の赤のまま人に残す。
+// git diff -U0 の行の写像で動かし（範囲の終わりも写す）、印を付け直す。変えた塊の中の行（始まりか終わり）に掛かる鍵と、
+// 始まりと次の行の間に行が足された鍵は動かさず、一覧に出して 1 で終わる。
 // 字面での探し直しはしない（試作で src/web/admin.rs:999 を 1010 でなく 991 に動かした）
+let fixStuck = 0;
 if (values.fix) {
-  const git = (...args: string[]): string => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 });
+  // diff の並べ方を固定する。設定（diff.indentHeuristic=false など）しだいで、足した塊の 1 行目が元の行と組まれ、
+  // 印を足した行のほうへ付け直してしまう（#229 の 3 巡目の査読 T1）
+  const git = (...args: string[]): string =>
+    execFileSync("git", ["-c", "diff.indentHeuristic=true", "-c", "diff.algorithm=myers", ...args], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 });
   const base = values.base ?? git("merge-base", "HEAD", "origin/main").trim();
   const PT: Record<string, Mark> = read(values["place-text"]!);
+  type Hunk = { from: number; to: number; shift: number; newFrom: number; newCount: number };
   const mappers = new Map<string, ((n: number) => number | undefined) | null>();
   const baseMarks = new Map<string, Mark[]>();
+  const hunksOf = new Map<string, Hunk[]>();
   const mapperOf = (path: string): ((n: number) => number | undefined) | null => {
     if (!mappers.has(path)) {
       let baseSrc: string;
@@ -88,15 +95,17 @@ if (values.fix) {
         mappers.set(path, null);
         return null;
       }
-      const hunks = [...git("diff", "--no-ext-diff", "--no-color", "-U0", base, "--", path).matchAll(/^@@ -(\d+)(?:,(\d+))? \+\d+(?:,(\d+))? @@/gm)].map(
-        (m) => {
+      const hunks = [...git("diff", "--no-ext-diff", "--no-color", "-U0", base, "--", path).matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)].map(
+        (m): Hunk => {
           const a = Number(m[1]);
           const b = m[2] === undefined ? 1 : Number(m[2]);
-          const d = m[3] === undefined ? 1 : Number(m[3]);
+          const c = Number(m[3]);
+          const d = m[4] === undefined ? 1 : Number(m[4]);
           // b = 0 は a 行の後ろへの挿入
-          return b === 0 ? { from: a + 1, to: a + 1, shift: d } : { from: a, to: a + b, shift: d - b };
+          return b === 0 ? { from: a + 1, to: a + 1, shift: d, newFrom: c, newCount: d } : { from: a, to: a + b, shift: d - b, newFrom: c, newCount: d };
         },
       );
+      hunksOf.set(path, hunks);
       const marks = marksOf(path, splitLines(baseSrc));
       baseMarks.set(path, marks);
       const map = (n: number): number | undefined => {
@@ -126,6 +135,16 @@ if (values.fix) {
   // 掛かれば、その鍵は何も書き換えない
   const dest = new Map<string, number>();
   const stuck = new Set<string>();
+  // 印の次の行を付け直してよいのは、base の次の行が to + 1 に写るか、変えた塊の中にあってその塊の新しい側が
+  // to + 1 から始まるときだけ。始まりと次の行の間に行が足されたなら、始まりの組み方が怪しいので書き換えない
+  const nowLength = (path: string): number => splitLines(readFileSync(join(ROOT, path), "utf8")).length;
+  const nextFollows = (path: string, from: number, to: number): boolean => {
+    if (from + 1 > baseMarks.get(path)!.length) return to === nowLength(path);
+    const n = mapperOf(path)!(from + 1);
+    if (n !== undefined) return n === to + 1;
+    const h = hunksOf.get(path)!.find((x) => from + 1 >= x.from && from + 1 < x.to)!;
+    return h.newCount > 0 && h.newFrom === to + 1;
+  };
   const pathOf = (key: string): string => key.slice(0, key.lastIndexOf(":"));
   for (const key of Object.keys(PT)) {
     const path = pathOf(key);
@@ -133,7 +152,7 @@ if (values.fix) {
     const map = mapperOf(path);
     if (!map || !sameMark(path, PT[key], baseMarks.get(path)![from - 1])) continue;
     const to = map(from);
-    if (to === undefined) stuck.add(key);
+    if (to === undefined || !nextFollows(path, from, to)) stuck.add(key);
     else dest.set(key, to);
   }
   for (const text of texts.values())
@@ -153,7 +172,7 @@ if (values.fix) {
     }
   }
   let moved = 0;
-  let restamped = 0;
+  const restamped: string[] = [];
   for (const [f, text] of texts) {
     const out = text.replace(PLACE_REF, (ref: string, path: string, lines: string | undefined) => {
       if (!lines) return ref;
@@ -178,13 +197,17 @@ if (values.fix) {
     const path = pathOf(key);
     if (!nowMarks.has(path)) nowMarks.set(path, marksOf(path, splitLines(readFileSync(join(ROOT, path), "utf8"))));
     const now = nowMarks.get(path)![to - 1]!;
-    if (JSON.stringify(now) !== JSON.stringify(mark)) restamped++;
+    if (JSON.stringify(now) !== JSON.stringify(mark))
+      restamped.push(`${key} → ${keyOf(path, to)}: 前 ${JSON.stringify(mark)}\n      いま ${JSON.stringify(now)}`);
     next[keyOf(path, to)] = now;
   }
   writeJson(values["place-text"]!, sortKeys(next));
   execFileSync(process.execPath, [join(HERE, "assemble.ts")], { stdio: ["ignore", "ignore", "inherit"] });
-  process.stdout.write(`--fix: base ${base.slice(0, 12)} から在処の鍵 ${moved} 件を動かした（印が変わって付け直した鍵 ${restamped} 件）。変えた塊に掛かって動かさなかった鍵 ${stuck.size} 件\n`);
+  process.stdout.write(`--fix: base ${base.slice(0, 12)} から在処の鍵 ${moved} 件を動かした（印が変わって付け直した鍵 ${restamped.length} 件）。変えた塊に掛かって動かさなかった鍵 ${stuck.size} 件\n`);
+  // 付け直した印は、在処の文と今の行が合うかを人が見比べられるように、前と今を並べる
+  for (const r of restamped) process.stdout.write(`  付け直した: ${r}\n`);
   for (const key of [...stuck].sort()) process.stdout.write(`  動かさなかった: ${key}\n`);
+  fixStuck = stuck.size;
 }
 
 const L: Json = read(values.lists!);
@@ -521,3 +544,8 @@ process.stdout.write(`緑: 非機能要件 ${NF.length}\n`);
 process.stdout.write(`緑: 要件詳細を付けない行 ${ND.length}\n`);
 process.stdout.write(`緑: 実装の在処 ${places}\n`);
 process.stdout.write(`緑: 在処の印 ${textChecked.size}\n`);
+// 終わりだけが変えた塊に掛かる在処は、照合（始まりの行だけを見る）では緑のまま残るので、--fix の側で止める
+if (fixStuck) {
+  process.stderr.write(`--fix が動かさなかった鍵が ${fixStuck} 件あります。code を読んで在処と place_text.json の印を手で直してください\n`);
+  process.exit(1);
+}
