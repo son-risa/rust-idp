@@ -4270,14 +4270,14 @@
       "path": "/account/sign-out-everywhere"
      },
      "auth": "cookie（sid）",
-     "cond": "ログインしている本人の session（押した端末のものも）・access token・refresh token を全部消す。凍結はしない。自分の origin から来た POST だけ（admin_same_origin）。消しきれなければ成功と返さず、押した端末の session と cookie は残す。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインから出たコード・refresh token・CIBA の承認からは発行しない（src/grants.rs の ensure_account_active）",
+     "cond": "ログインしている本人の session（押した端末のものも）・access token・refresh token を全部消す。凍結はしない。自分の origin から来た POST だけ（admin_same_origin）。消しきれなければ成功と返さず、押した端末の session と cookie は残す。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインから出たコード・refresh token・CIBA の承認からは発行しない（src/grants.rs の ensure_account_active）。その時刻以前にサインインした session は、/authorize と /account ではログインしていない扱い（押し直しのこの道だけは通す）",
      "rel": "自: session の本人。ほかの人の session・token には触れない",
      "at": [
-      "src/web/account.rs:611-659",
+      "src/web/account.rs:628-676",
       "src/account_admin.rs:297-349",
-      "src/web/mod.rs:464-473"
+      "src/web/mod.rs:479-488"
      ],
-     "why": "handler と試験（src/web/account.rs:963-1084）を読んだ",
+     "why": "handler と試験（src/web/account.rs:981-1131）を読んだ",
      "cells": [
       "断",
       "可",
@@ -4306,7 +4306,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:407-461（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:422-476（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:507-530"
      ],
      "why": "handler と試験（src/web/admin.rs:1953）を読んだ",
