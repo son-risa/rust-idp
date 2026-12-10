@@ -52,7 +52,8 @@ async fn me(
 }
 
 /// me と同じだが、全部の端末からのログアウトの時刻より前の session も通す。そのログアウトの押し直しだけが使う
-/// （時刻を書いた後に失効しきれなかったとき、押した端末の session は時刻より前になる。押し直しは権限を増やさない）。
+/// （時刻を書いた後に失効しきれなかったとき、押した端末の session は時刻より前になる。押し直しは権限を増やさない。
+/// ただし別の端末に残った古い session からも押せ、そのときは本人が後でサインインし直した session も消える）。
 async fn me_even_if_signed_out(
     p: &Provider,
     fs: &dyn crate::document_store::DocumentStore,
