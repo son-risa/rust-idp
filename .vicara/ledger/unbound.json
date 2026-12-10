@@ -30,12 +30,10 @@
   "ciba::tests::well_formed_refuses_what_firestore_refuses_as_a_document_id": "2026-12-10: 内部の部品の単体の試験。外への約束はその約束に結んだ試験が持つ",
   "client_auth::tests::none::contract::authenticates_its_client_with_its_material": "2026-12-10: PRM-34 の正の場合（正しい値なら通る）を確かめる。断る側は PRM-34 の試験が持つ",
   "dcr::tests::empty_grant_defaults_to_authorization_code": "2026-12-10: 設定の既定の値の試験。約束を言い表さない",
-  "dcr::tests::initiate_login_uri_is_kept_when_https_on_an_allowed_host": "2026-12-10: PRM-56 の正の場合（正しい値なら通る）を確かめる。断る側は PRM-56 の試験が持つ",
   "dcr::tests::jwks_extracts_valid_ec_p256_key": "2026-12-10: 内部の部品の単体の試験。外への約束は PRM-55 の試験が持つ",
   "dcr::tests::jwks_handles_missing_jwks_field": "2026-12-10: 内部の部品の単体の試験。外への約束は PRM-55 の試験が持つ",
   "dcr::tests::jwks_rejects_missing_kid_and_malformed_coords": "2026-12-10: 内部の部品の単体の試験。外への約束は PRM-55 の試験が持つ",
   "dcr::tests::jwks_rejects_non_ec_and_wrong_curve": "2026-12-10: 内部の部品の単体の試験。外への約束は PRM-55 の試験が持つ",
-  "dcr::tests::post_logout_redirect_uris_are_registered": "2026-12-10: PRM-56 の正の場合（正しい値なら通る）を確かめる。断る側は PRM-56 の試験が持つ",
   "dcr::tests::post_logout_redirect_uris_default_to_empty": "2026-12-10: 設定の既定の値の試験。約束を言い表さない",
   "dcr::tests::public_profile_issues_none_auth_without_secret_or_jwks": "2026-12-10: 設定の既定の値の試験。約束を言い表さない",
   "dcr::tests::rejects_empty_redirect": "2026-12-10: 入力の形の検めの試験。約束を言い表さない",
@@ -192,9 +190,9 @@
   "web::i18n_tests::the_last_admin_message_follows_the_browser_language": "2026-12-10: 文言の試験。約束を言い表さない",
   "web::i18n_tests::the_profile_page_keeps_its_japanese_labels_in_japanese": "2026-12-10: 文言の試験。約束を言い表さない",
   "web::i18n_tests::unknown_path_under_the_base_path_is_answered_in_the_browser_language": "2026-12-10: 文言の試験。約束を言い表さない",
-  "web::legacy_host_tests::nothing_is_redirected_when_legacy_hosts_is_empty": "2026-12-10: PRM-138 の正の場合（正しい値なら通る）を確かめる。断る側は PRM-138 の試験が持つ",
-  "web::legacy_host_tests::other_hosts_pass_through": "2026-12-10: PRM-138 の正の場合（正しい値なら通る）を確かめる。断る側は PRM-138 の試験が持つ",
-  "web::legacy_host_tests::the_origin_host_in_legacy_hosts_is_ignored": "2026-12-10: PRM-138 の正の場合（正しい値なら通る）を確かめる。断る側は PRM-138 の試験が持つ",
+  "web::legacy_host_tests::nothing_is_redirected_when_legacy_hosts_is_empty": "2026-12-10: RD-138 は古いホストを送ることだけを言う。古いホストでない要求を送らないことは言わない",
+  "web::legacy_host_tests::other_hosts_pass_through": "2026-12-10: RD-138 は古いホストを送ることだけを言う。古いホストでない要求を送らないことは言わない",
+  "web::legacy_host_tests::the_origin_host_in_legacy_hosts_is_ignored": "2026-12-10: RD-138 は古いホストを送ることだけを言う。古いホストでない要求を送らないことは言わない",
   "web::login::tests::authorize_marks_the_browser_that_starts_the_sign_in": "2026-12-10: 内部の部品の単体の試験。外への約束は PRM-38 の試験が持つ",
   "web::obs_tests::request_id_span_field_propagates_to_domain_logs": "2026-12-10: 記録（ログ）の形の試験。約束を言い表さない",
   "web::oidc::tests::custom_endpoints_contract": "2026-12-10: discovery の文書の形の試験。約束を言い表さない",
@@ -249,7 +247,9 @@
   "web::i18n::tests::every_marker_has_a_translation_and_every_translation_is_used": "2026-12-10: 文言の試験。約束を言い表さない",
   "web::i18n::tests::localize_replaces_only_known_markers": "2026-12-10: 文言の試験。約束を言い表さない",
   "web::i18n::tests::picks_the_first_supported_language_by_q_value": "2026-12-10: NF-16（ブラウザの言語の指定で選ぶ）の試験。RD に言語の選びは無い",
-  "web::i18n::tests::sign_in_wording_is_consistent": "2026-12-10: 文言の試験。約束を言い表さない"
+  "web::i18n::tests::sign_in_wording_is_consistent": "2026-12-10: 文言の試験。約束を言い表さない",
+  "grants::tests::auth_code_happy_path_issues_tokens": "2026-12-10: token の応答の形の試験。PRM-1 の初回の引き換えは TST-1 が見る",
+  "interaction_policy::tests::no_session_no_prompt_shows_login": "2026-12-10: session が無いときの既定の試験。PRM-95 の決まりは他の試験が見る"
  },
  "routes": {}
 }

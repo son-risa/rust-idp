@@ -7,7 +7,8 @@
   "2026-11-27: PRM-121 を引退させ、TST-271・272・273 を後継の PRM-126 へ移した（TST-272 は PRM-124 にも結んだまま）",
   "TST-290〜321（2026-12-04）: rust-idp の 2f6d135 から 5d3c85b までのコードを読んで足した PRM-127〜135 の試験と、既存の PRM-9・31・39 に当たる新しい試験",
   "TST-374〜TST-455（2026-12-10）: req-tools issue #6 の仕分けで既存の約束に結んだ試験",
-  "2026-12-10（#230 の査読）: TST-248・383（PRM-87 の逆向き）と TST-379・381・385（材料が無い要求だけを見る）を外し、番号を空けたままにした。TST-446 を PRM-125 に結び直した。TST-456〜474 は、文が正の側を言う約束（PRM-1・31・35・45・53・54・55・95・131）に正の場合の試験を結んだもの"
+  "2026-12-10（#230 の査読）: TST-248・383（PRM-87 の逆向き）と TST-379・381・385（材料が無い要求だけを見る）を外し、番号を空けたままにした。TST-446 を PRM-125 に結び直した。TST-456〜474 は、文が正の側を言う約束（PRM-1・31・35・45・53・54・55・95・131）に正の場合の試験を結んだもの",
+  "2026-12-10（#230 の 2 巡目の査読）: TST-446 を PRM-21 に結び直した（管理者の全削除の TST-445 と同じ）。TST-460・471 を外して番号を空けた。TST-475・476 は PRM-56 の正の場合（PRM-54 とそろえた）"
  ],
  "TST-1": {
   "name": "grants::tests::authorization_code::contract::redeems_once",
@@ -3110,7 +3111,7 @@
   "name": "web::flow_tests::an_add_that_lands_after_the_admin_removed_all_passkeys_is_discarded",
   "runner": "cargo",
   "promises": [
-   "PRM-125"
+   "PRM-21"
   ]
  },
  "TST-447": {
@@ -3206,13 +3207,6 @@
    "PRM-95"
   ]
  },
- "TST-460": {
-  "name": "interaction_policy::tests::no_session_no_prompt_shows_login",
-  "runner": "cargo",
-  "promises": [
-   "PRM-95"
-  ]
- },
  "TST-461": {
   "name": "interaction_policy::tests::prompt_none_with_fresh_session_uses_it",
   "runner": "cargo",
@@ -3283,13 +3277,6 @@
    "PRM-53"
   ]
  },
- "TST-471": {
-  "name": "grants::tests::auth_code_happy_path_issues_tokens",
-  "runner": "cargo",
-  "promises": [
-   "PRM-1"
-  ]
- },
  "TST-472": {
   "name": "grants::tests::authorization_code::contract::redeems_what_was_issued_to_the_client",
   "runner": "cargo",
@@ -3309,6 +3296,20 @@
   "runner": "cargo",
   "promises": [
    "PRM-35"
+  ]
+ },
+ "TST-475": {
+  "name": "dcr::tests::initiate_login_uri_is_kept_when_https_on_an_allowed_host",
+  "runner": "cargo",
+  "promises": [
+   "PRM-56"
+  ]
+ },
+ "TST-476": {
+  "name": "dcr::tests::post_logout_redirect_uris_are_registered",
+  "runner": "cargo",
+  "promises": [
+   "PRM-56"
   ]
  }
 }
