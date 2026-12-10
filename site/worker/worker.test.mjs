@@ -3,8 +3,16 @@ import assert from "node:assert/strict";
 import worker from "./worker.mjs";
 
 const calls = [];
-globalThis.fetch = async (url) => {
+const methods = [];
+globalThis.fetch = async (url, init) => {
   calls.push(url);
+  methods.push(init?.method);
+  if (url.endsWith("/docs-amate-ai/bare")) {
+    return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/docs-amate-ai" } });
+  }
+  if (url.endsWith("/rust-idp/bare")) {
+    return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/rust-idp" } });
+  }
   if (url.endsWith("/rust-idp/ja")) {
     return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/rust-idp/ja/" } });
   }
@@ -42,6 +50,19 @@ assert.equal(r.status, 301);
 assert.equal(r.headers.get("location"), "https://docs.amate.ai/ja/");
 r = await get("/", "HEAD");
 assert.equal(r.status, 200);
+assert.equal(methods.at(-1), "HEAD");
+// 上流が repo の根へ / 無しで転送しても、docs.amate.ai の道は / で終わる。
+r = await get("/bare");
+assert.equal(r.headers.get("location"), "https://docs.amate.ai/");
+r = await get("/idp/bare");
+assert.equal(r.headers.get("location"), "https://docs.amate.ai/idp/");
+// 符号化した / と \ は上流へ渡さない。
+const sent = calls.length;
+for (const p of ["/..%2frust-idp/", "/x/..%2F..%2frust-idp/", "/idp/..%2fx", "/%5cevil.com/"]) {
+  r = await get(p);
+  assert.equal(r.status, 404);
+}
+assert.equal(calls.length, sent);
 
 r = await get("/idp?a=1");
 assert.equal(r.status, 301);

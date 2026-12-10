@@ -14,6 +14,10 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method Not Allowed", { status: 405, headers: { allow: "GET, HEAD" } });
     }
+    // 符号化した / や \ は URL の正規化を抜けて上流へ渡り、GitHub の誤りの頁が docs.amate.ai の名で出るので断る。
+    if (/%2f|%5c/i.test(url.pathname)) {
+      return new Response(null, { status: 404 });
+    }
     const site = SITES.find((s) => url.pathname === s.prefix || url.pathname.startsWith(s.prefix + "/"));
     const { prefix, repo } = site ?? ROOT;
     if (site && url.pathname === prefix) {

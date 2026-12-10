@@ -21,4 +21,6 @@ Cloudflare の側で一度だけ設定したもの（この repo からは変え
 - route `docs.amate.ai/*` → Worker `docs-amate-ai`
 - DNS: `docs.amate.ai` の AAAA `100::`（proxied）。Worker だけで答えるための名前で、`*.amate.ai` の wildcard より優先される。
 
-GitHub Pages の側は、それぞれの repo の変数 `SITE_URL`（`https://docs.amate.ai/idp/`・`https://docs.amate.ai/apple/`・`https://docs.amate.ai/maynae/`）。トップの docs-amate-ai は canonical を `https://docs.amate.ai/` にし、`/idp`・`/apple`・`/maynae` の下には何も置かない（置いても Worker が製品の Pages へ回すので見えない）で canonical を合わせている。
+GitHub Pages の側は、それぞれの repo の変数 `SITE_URL`（`https://docs.amate.ai/idp/`・`https://docs.amate.ai/apple/`・`https://docs.amate.ai/maynae/`）で canonical を合わせている。トップの docs-amate-ai は canonical を `https://docs.amate.ai/` にし、`/idp`・`/apple`・`/maynae` の下には何も置かない（置いても Worker が製品の Pages へ回すので見えない）。
+
+道に符号化した `/`・`\`（`%2f`・`%5c`）を含む要求は、上流へ渡さず 404 にする。
