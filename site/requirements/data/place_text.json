@@ -1,668 +1,3319 @@
 {
- "Cargo.toml:4": "edition = \"2024\"",
- "Cargo.toml:38": "axum = \"0.8\"",
- "Cargo.toml:42": "tokio = { version = \"1\", features = [\"full\"] }",
- "Dockerfile:6": "FROM rust:1.100.0-slim-trixie AS build",
- "Dockerfile:16": "RUN touch src/main.rs src/lib.rs && cargo build --release --features gcp",
- "Dockerfile:22": "FROM debian:trixie-slim",
- "Dockerfile:26": "ENV PORT=8080",
- "rust-toolchain.toml:3": "channel = \"1.100.0\"",
- "scripts/cleanup_cloud_run.sh:73": "gcloud artifacts docker images list \"$IMAGE\" \\",
- "scripts/demo-dpop-mandate.mjs:241": "console.log('\\n=== 後片付け: payments を全削除（gcloud auth print-access-token 必要）===');",
- "scripts/get-token-ciba.mjs:39": "let r = await fetch(`${OP}/backchannel-authentication`, {",
- "scripts/lib_cloud_run.sh:83": "# gcloud の run domain-mappings は beta にしか無く、CI の gcloud に beta が入っている保証が無いので API を直に読む。",
- "scripts/lib_cloud_run.sh:198": "gcloud run deploy \"$service\" --source . --revision-suffix \"$suffix\" \\",
- "src/account_admin.rs:83": "pub async fn disable_account(",
- "src/account_admin.rs:94": "let rec = begin(",
- "src/account_admin.rs:104": "if let Err(e) = registration::set_disabled(fs, email, true).await {",
- "src/account_admin.rs:108": "let counts = store.revoke_account(&cred.account_id, \"\").await;",
- "src/account_admin.rs:147": "let rec = begin(",
- "src/account_admin.rs:159": "if let Err(e) = registration::set_disabled(fs, email, false).await {",
- "src/account_admin.rs:177": "pub async fn delete_account(",
- "src/account_admin.rs:190": "let rec = begin(",
- "src/account_admin.rs:198": "let counts = store.revoke_account(&cred.account_id, \"\").await;",
- "src/account_admin.rs:208": "crate::fcm::delete_account_devices(fs, &cred.account_id).await?;",
- "src/account_admin.rs:209": "fs.delete_doc(\"profiles\", &cred.account_id).await?;",
- "src/account_admin.rs:210": "fs.delete_doc(\"accountsByUuid\", &cred.account_id).await?;",
- "src/account_admin.rs:231": "pub async fn delete_passkeys(",
- "src/account_admin.rs:243": "let rec = begin(",
- "src/account_admin.rs:252": "let counts = store.revoke_account(&a.account_id, \"\").await;",
- "src/account_admin.rs:253": "let removed = registration::remove_all_credentials(fs, email).await;",
- "src/account_admin.rs:297": "pub async fn sign_out_everywhere(",
- "src/admin_store.rs:64": "fn entries_field(entries: &[AdminEntry]) -> serde_json::Value {",
- "src/admin_store.rs:71": "pub async fn is_admin(fs: &dyn DocumentStore, account_id: &str) -> Result<bool, String> {",
- "src/admin_store.rs:91": "pub async fn grant_admin(",
- "src/admin_store.rs:146": "pub async fn revoke_admin(",
- "src/audit_log.rs:59": "pub async fn begin(",
- "src/audit_log.rs:88": "pub async fn finish(fs: &dyn DocumentStore, started: Started, result: Outcome, outcome: &str) {",
- "src/audit_log.rs:171": "pub async fn list_recent(fs: &dyn DocumentStore, limit: u32) -> Result<Vec<AuditEntry>, String> {",
- "src/audit_log.rs:178": "pub async fn list_for_target(",
- "src/ciba.rs:19": "/// 履歴の保持期間。Firestore TTL ポリシー（expireAt）のバックストップと併用する。",
- "src/ciba.rs:297": "async fn create(",
- "src/ciba.rs:321": "async fn get(&self, auth_req_id: &str) -> Result<Option<BackchannelAuthRequest>, String> {",
- "src/ciba.rs:331": "async fn transition_if_pending(",
- "src/ciba.rs:352": "async fn consume_if_approved(",
- "src/ciba.rs:376": "async fn delete(&self, auth_req_id: &str) -> Result<(), String> {",
- "src/ciba.rs:380": "async fn list_pending(&self, account: &str) -> Result<Vec<BackchannelAuthRequest>, String> {",
- "src/ciba.rs:389": "async fn record_history(&self, entry: &CibaHistoryEntry) -> Result<(), String> {",
- "src/ciba.rs:390": "self.fs",
- "src/ciba.rs:395": "async fn list_history(",
- "src/ciba.rs:410": "async fn sweep_expired(&self, account: &str) -> Result<u32, String> {",
- "src/ciba.rs:431": "pub struct MemoryCibaStore {",
- "src/client_auth.rs:64": ".resolve_client(id)",
- "src/client_auth.rs:100": ".resolve_client(id)",
- "src/client_auth.rs:172": ".resolve_client(sub)",
- "src/client_auth.rs:182": "None => match &client.jwks_uri {",
- "src/client_auth.rs:183": "Some(uri) => p",
- "src/client_auth.rs:242": "if !self.jti.claim(&format!(\"cjwt:{jti}\"), jti_ttl).await {",
- "src/dcr_store.rs:22": "pub async fn load_client(fs: &dyn DocumentStore, client_id: &str) -> Option<Client> {",
- "src/dcr_store.rs:44": "pub async fn save_client(fs: &dyn DocumentStore, client: &Client) -> Result<(), String> {",
- "src/dcr_store.rs:82": "pub async fn put_client_if_unchanged(",
- "src/dcr_store.rs:133": "pub async fn list_clients(fs: &dyn DocumentStore) -> Result<Vec<Client>, String> {",
- "src/dcr_store.rs:165": "pub async fn put_iat(",
- "src/dcr_store.rs:204": "pub async fn peek_iat(fs: &dyn DocumentStore, hash: &str) -> Result<Option<Iat>, String> {",
- "src/dcr_store.rs:219": "pub async fn consume_iat(",
- "src/dcr_store.rs:241": "pub async fn list_pending_iats(fs: &dyn DocumentStore) -> Result<Vec<PendingIat>, String> {",
- "src/dcr_store.rs:269": "pub async fn revoke_client(fs: &dyn DocumentStore, client_id: &str) -> Result<bool, String> {",
- "src/document_store.rs:102": "pub struct MemoryDocumentStore {",
- "src/dpop.rs:136": "if !self.jti.claim(&format!(\"dpop:{jti}\"), JTI_TTL).await {",
- "src/fcm.rs:1": "//! Firebase Cloud Messaging HTTP v1。CIBA 承認要求を利用者の端末に通知する。",
- "src/fcm.rs:18": "const DEVICES: &str = \"fcmDevices\";",
- "src/fcm.rs:30": "fn device_id(token: &str) -> String {",
- "src/fcm.rs:51": "pub async fn save_token(",
- "src/fcm.rs:70": "async fn drop_other_legacy(",
- "src/fcm.rs:75": "for (other, _) in fs.query_eq(LEGACY, \"token\", token).await? {",
- "src/fcm.rs:101": "async fn migrate_legacy(fs: &dyn DocumentStore, account_id: &str) -> Result<(), String> {",
- "src/fcm.rs:116": "&device_id(token),",
- "src/fcm.rs:128": "async fn trim(fs: &dyn DocumentStore, account_id: &str) -> Result<(), String> {",
- "src/fcm.rs:129": "let mut docs = fs.query_eq(DEVICES, \"accountId\", account_id).await?;",
- "src/fcm.rs:146": "pub async fn delete_token(",
- "src/fcm.rs:164": "pub async fn delete_account_devices(",
- "src/fcm.rs:168": "for (id, _) in fs.query_eq(DEVICES, \"accountId\", account_id).await? {",
- "src/fcm.rs:176": "async fn targets(",
- "src/fcm.rs:181": ".query_eq(DEVICES, \"accountId\", account_id)",
- "src/fcm.rs:186": "let legacy = fs.get_doc(LEGACY, account_id).await?;",
- "src/fcm.rs:197": "let moved = fs",
- "src/fcm.rs:215": "pub async fn send_ciba_request(",
- "src/fcm.rs:223": "for (col, id, token) in targets(fs, account_id).await? {",
- "src/fcm.rs:233": "match send(fs, message).await {",
- "src/fcm.rs:236": "let removed = if col == DEVICES {",
- "src/fcm.rs:263": "async fn send(fs: &Firestore, message: Value) -> Result<(), SendError> {",
- "src/fcm.rs:265": "let url = format!(",
- "src/fcm.rs:280": "} else if status == reqwest::StatusCode::NOT_FOUND {",
- "src/fido/mds.rs:363": "async fn assert_not_revoked(cert: &Certificate) -> Result<(), String> {",
- "src/fido/mds.rs:369": "let bytes = reqwest::get(&url)",
- "src/fido/mds.rs:398": "assert_not_revoked(&cert).await?;",
- "src/fido/mod.rs:72": "let rp_id = std::env::var(\"FIDO_RP_ID\").unwrap_or_else(|_| \"localhost\".into());",
- "src/fido/mod.rs:73": "let origin = std::env::var(\"FIDO_ORIGIN\").unwrap_or_else(|_| format!(\"http://{rp_id}\"));",
- "src/fido/mod.rs:74": "let rp_name = std::env::var(\"FIDO_RP_NAME\").unwrap_or_else(|_| \"rust-idp FIDO2\".into());",
- "src/fido/mod.rs:76": "let store: Arc<dyn FidoStore> = if std::env::var(\"K_SERVICE\").is_ok() {",
- "src/fido/mod.rs:77": "let fs = Arc::new(crate::firestore::Firestore::new(",
- "src/fido/mod.rs:82": "Arc::new(MemFidoStore::default())",
- "src/fido/mod.rs:151": ".route(\"/fido/attestation/options\", post(attestation_options))",
- "src/fido/mod.rs:152": ".route(\"/fido/attestation/result\", post(attestation_result))",
- "src/fido/mod.rs:153": ".route(\"/fido/assertion/options\", post(assertion_options))",
- "src/fido/mod.rs:154": ".route(\"/fido/assertion/result\", post(assertion_result))",
- "src/fido/mod.rs:156": ".route(\"/fido/mds/_verify\", post(mds_test_verify))",
- "src/fido/mod.rs:157": ".route(\"/fido/mds/config\", post(mds_config))",
- "src/fido/mod.rs:184": "match cache.load_blob(blob, &roots).await {",
- "src/fido/mod.rs:205": "async fn mds_config(State(st): State<Arc<FidoState>>, body: String) -> Response {",
- "src/fido/mod.rs:232": "for url in str_array(\"blobUrls\") {",
- "src/fido/mod.rs:249": "for (i, blob) in blobs.iter().enumerate() {",
- "src/fido/mod.rs:250": "match cache.load_blob(blob, &roots).await {",
- "src/fido/mod.rs:369": "async fn attestation_options(State(st): State<Arc<FidoState>>, body: String) -> Response {",
- "src/fido/mod.rs:452": "async fn attestation_result(State(st): State<Arc<FidoState>>, body: String) -> Response {",
- "src/fido/mod.rs:576": "async fn assertion_options(State(st): State<Arc<FidoState>>, body: String) -> Response {",
- "src/fido/mod.rs:628": "async fn assertion_result(State(st): State<Arc<FidoState>>, body: String) -> Response {",
- "src/fido/store.rs:130": "f.insert(\"user\".into(), firestore::s(user));",
- "src/fido/store.rs:176": "impl FidoStore for FirestoreFidoStore {",
- "src/firestore.rs:167": "raw.ok()",
- "src/firestore.rs:172": "/// Firestore への 1 回の要求の時間の上限。応答が返らない要求で、呼び出し（失効の走査・ローテーション）が止まり続けない。",
- "src/firestore.rs:273": "let database = resolve_database(std::env::var(\"FIRESTORE_DATABASE_ID\"));",
- "src/firestore.rs:280": "std::env::var(\"FIRESTORE_EMULATOR_HOST\").ok(),",
- "src/firestore.rs:312": "pub(crate) async fn token(&self) -> Result<String, String> {",
- "src/firestore.rs:315": "if self.emulator_host.is_some() {",
- "src/firestore.rs:318": "{",
- "src/firestore.rs:326": "let resp = self",
- "src/firestore.rs:341": "let ttl = j[\"expires_in\"].as_u64().unwrap_or(3000);",
- "src/firestore.rs:357": "pub(crate) fn base_url_or(&self, real_host: &str) -> String {",
- "src/firestore.rs:367": "fn doc_url(&self, col: &str, id: &str) -> String {",
- "src/firestore.rs:379": "pub async fn set_doc(&self, col: &str, id: &str, fields: Value) -> Result<(), String> {",
- "src/firestore.rs:467": "pub async fn get_doc(&self, col: &str, id: &str) -> Result<Option<Value>, String> {",
- "src/firestore.rs:526": "pub async fn set_doc_if_unchanged(",
- "src/firestore.rs:612": "pub async fn query_eq(",
- "src/firestore.rs:698": "pub async fn list_collection(&self, col: &str) -> Result<Vec<(String, Value, String)>, String> {",
- "src/firestore.rs:770": "pub async fn access_secret(&self, name: &str) -> Result<Option<String>, String> {",
- "src/firestore.rs:783": "if r.status() == reqwest::StatusCode::NOT_FOUND",
- "src/firestore.rs:801": "pub async fn delete_doc(&self, col: &str, id: &str) -> Result<(), String> {",
- "src/firestore.rs:1463": "let host = std::env::var(\"FIRESTORE_EMULATOR_HOST\")",
- "src/firestore_store.rs:98": "let next = fs_h::field_str(&f, \"replacedBy\").map(str::to_string);",
- "src/firestore_store.rs:122": "async fn save_interaction(&self, i: Interaction) {",
- "src/firestore_store.rs:140": "async fn get_interaction(&self, uid: &str) -> Option<Interaction> {",
- "src/firestore_store.rs:157": "async fn complete_interaction(&self, uid: &str, account_id: &str, auth_time: u64) -> bool {",
- "src/firestore_store.rs:177": "async fn consume_interaction(&self, uid: &str) -> bool {",
- "src/firestore_store.rs:182": "async fn save_session(&self, s: Session) -> StoreResult<()> {",
- "src/firestore_store.rs:191": "async fn get_session(&self, sid: &str) -> StoreResult<Option<Session>> {",
- "src/firestore_store.rs:205": "async fn delete_session(&self, sid: &str) -> StoreResult<()> {",
- "src/firestore_store.rs:209": "async fn save_code(&self, c: AuthorizationCode) -> StoreResult<()> {",
- "src/firestore_store.rs:241": "async fn take_code(&self, code: &str) -> StoreResult<CodeTake> {",
- "src/firestore_store.rs:286": "if let Some(at) = fs_h::field_str(&f, \"issuedAccessToken\")",
- "src/firestore_store.rs:291": "if let Some(rt) = fs_h::field_str(&f, \"issuedRefreshToken\") {",
- "src/firestore_store.rs:309": "async fn save_access_token(&self, t: AccessToken) -> StoreResult<()> {",
- "src/firestore_store.rs:337": "async fn get_access_token(&self, token: &str) -> StoreResult<Option<AccessToken>> {",
- "src/firestore_store.rs:363": "async fn revoke_access_token(&self, token: &str) -> StoreResult<()> {",
- "src/firestore_store.rs:371": "async fn consume_mandate_if_unused(&self, token: &str) -> Result<bool, String> {",
- "src/firestore_store.rs:392": "async fn save_refresh_token(&self, t: RefreshToken) -> StoreResult<()> {",
- "src/firestore_store.rs:432": "async fn mark_refresh_used(&self, token: &str, replaced_by: Option<&str>) -> StoreResult<bool> {",
- "src/firestore_store.rs:461": ".get_doc(FAMILY_REVOCATIONS, family_id)",
- "src/firestore_store.rs:466": "async fn revoke_refresh_family(&self, family_id: &str, start_token: &str) {",
- "src/firestore_store.rs:523": "async fn revoke_refresh_token(&self, token: &str) -> StoreResult<()> {",
- "src/firestore_store.rs:530": "async fn find_account(&self, sub: &str) -> Account {",
- "src/firestore_store.rs:544": "async fn revoke_account(&self, account_id: &str, keep_sid: &str) -> RevocationCounts {",
- "src/firestore_store.rs:546": "for (col, n) in [",
- "src/firestore_store.rs:547": "(\"sessions\", &mut counts.sessions),",
- "src/firestore_store.rs:548": "(\"accessTokens\", &mut counts.access_tokens),",
- "src/firestore_store.rs:551": "match self.fs.query_eq(col, \"accountId\", account_id).await {",
- "src/formal_ledger_tests.rs:192": "if std::env::var_os(\"UPDATE_PREMISE_TABLES\").is_some() {",
- "src/gcp.rs:24": "std::env::var(\"K_SERVICE\").is_ok() || std::env::var(\"FIRESTORE_EMULATOR_HOST\").is_ok();",
- "src/gcp.rs:27": "if std::env::var(\"K_SERVICE\").is_ok() {",
- "src/gcp.rs:29": "let (es256, rs256) = production_signers(&fs).await?;",
- "src/gcp.rs:31": "// 鍵の入れ替えの前後に、署名には使わず jwks と ID Token の確かめにだけ載せる版",
- "src/gcp.rs:72": "// セッション/コード/トークンも Firestore に永続化（インスタンス跨ぎ）。",
- "src/gcp.rs:81": "if let Ok(key) = std::env::var(\"RESEND_API_KEY\") {",
- "src/gcp.rs:83": "match std::env::var(\"MAIL_FROM\") {",
- "src/gcp.rs:88": "Err(_) => tracing::warn!(",
- "src/gcp.rs:106": "kms_signer(fs, \"KMS_ES256_KEY\", false),",
- "src/gcp.rs:107": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-es256\", false),",
- "src/gcp.rs:111": "kms_signer(fs, \"KMS_RS256_KEY\", true),",
- "src/gcp.rs:112": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-rs256\", true),",
- "src/gcp.rs:138": "secret_manager.await.ok_or_else(|| {",
- "src/gcp.rs:152": "(\"RS256\", kms::KmsSigner::rs256(fs.clone(), &key).await)",
- "src/gcp.rs:154": "(\"ES256\", kms::KmsSigner::es256(fs.clone(), &key).await)",
- "src/gcp.rs:162": "tracing::error!(\"KMS {alg} init failed ({e}); falling back to Secret Manager\");",
- "src/gcp.rs:174": "let value = match secrets.access_secret(name).await {",
- "src/gcp.rs:203": "pub async fn run_admin_command(argv: &[String]) -> bool {",
- "src/gcp.rs:235": "async fn mint_iat(args: &[String]) {",
- "src/gcp.rs:381": "let rec = cli_begin(fs, \"mint_iat\", &hash, detail).await?;",
- "src/gcp.rs:397": "pub(crate) fn resolve_project() -> String {",
- "src/gcp.rs:398": "match std::env::var(\"GCLOUD_PROJECT\").or_else(|_| std::env::var(\"GOOGLE_CLOUD_PROJECT\")) {",
- "src/gcp.rs:401": "tracing::error!(",
- "src/gcp.rs:415": "async fn revoke_client(args: &[String]) {",
- "src/gcp.rs:429": "let rec = cli_begin(fs, \"revoke_client\", client_id, \"\").await?;",
- "src/gcp.rs:447": "if a == \"--email\"",
- "src/gcp.rs:499": "let rec = cli_begin(fs, \"set_client_scope\", client_id, &detail).await?;",
- "src/gcp.rs:528": "async fn grant_admin_cmd(args: &[String]) {",
- "src/gcp.rs:537": "let rec = cli_begin(fs, \"grant_admin\", &account_id, &format!(\"email={email}\")).await?;",
- "src/gcp.rs:587": "async fn revoke_admin_cmd(args: &[String]) {",
- "src/gcp.rs:596": "let rec = cli_begin(fs, \"revoke_admin\", &account_id, &format!(\"email={email}\")).await?;",
- "src/gcp.rs:628": "async fn disable_account_cmd(args: &[String]) {",
- "src/gcp.rs:669": "async fn enable_account_cmd(args: &[String]) {",
- "src/gcp.rs:692": "fn require_env(name: &str) -> String {",
- "src/gcp.rs:697": "\"migrate-static-clients: 環境変数 {name} が必要です（未設定時のフォールバックは行いません）\"",
- "src/gcp.rs:712": "async fn secret_hash_from_manager_verified(",
- "src/gcp.rs:716": "let raw = match fs.access_secret(name).await {",
- "src/gcp.rs:727": "if let Ok(env_val) = std::env::var(name)",
- "src/gcp.rs:768": "async fn migrate_static_clients_cmd(args: &[String]) {",
- "src/gcp.rs:785": "let origin = require_env(\"ORIGIN\");",
- "src/gcp.rs:786": "let base_path = std::env::var(\"BASE_PATH\").unwrap_or_default();",
- "src/gcp.rs:788": "let ciba_rp_secret_hash = secret_hash_from_manager_verified(&fs, \"CIBA_RP_SECRET\").await;",
- "src/gcp.rs:791": "for c in static_app_clients(&issuer, ciba_rp_secret_hash) {",
- "src/gcp.rs:810": "let rec = cli_begin(fs, \"migrate_static_client\", &c.client_id, \"\").await?;",
- "src/gcp.rs:834": "let rec = cli_begin(",
- "src/gcp.rs:863": "async fn migrate_credentials_cmd(args: &[String]) {",
- "src/grants.rs:79": "let id_token = p",
- "src/grants.rs:86": ".save_access_token(AccessToken {",
- "src/grants.rs:135": ".save_refresh_token(RefreshToken {",
- "src/grants.rs:155": "&& let Err(e) = p.store.revoke_refresh_token(t).await",
- "src/grants.rs:164": "&& let Err(e) = p.store.revoke_access_token(t).await",
- "src/grants.rs:181": "async fn ensure_account_active(",
- "src/grants.rs:200": "return Err(OAuthError::InvalidGrant(",
- "src/grants.rs:226": "if code.client_id != client.client_id {",
- "src/grants.rs:286": "let (code, reused) = match p.store.take_code(code_val).await? {",
- "src/grants.rs:311": "ensure_account_active(p, &code.account_id, Some(code.auth_time)).await?;",
- "src/grants.rs:347": "if let Err(e) = ensure_account_active(p, &code.account_id, Some(code.auth_time)).await {",
- "src/grants.rs:389": "if pre.client_id != client.client_id {",
- "src/grants.rs:420": "if p.store.refresh_family_revoked(&pre.family_id).await? {",
- "src/grants.rs:436": "p.store.revoke_refresh_family(&pre.family_id, rt_val).await;",
- "src/grants.rs:449": "ensure_account_active(p, &pre.account_id, pre.auth_time).await?;",
- "src/grants.rs:473": ".save_refresh_token(RefreshToken {",
- "src/grants.rs:518": ".mark_refresh_used(rt_val, new_refresh.as_deref())",
- "src/grants.rs:547": "if let Err(e) = ensure_account_active(p, &pre.account_id, pre.auth_time).await {",
- "src/grants.rs:586": ".get(auth_req_id)",
- "src/grants.rs:591": "if req.client_id != client.client_id {",
- "src/grants.rs:597": "p.ciba.delete(auth_req_id).await.ok();",
- "src/grants.rs:607": "p.ciba.delete(auth_req_id).await.ok();",
- "src/grants.rs:618": "ensure_account_active(p, &req.account, Some(requested_at)).await?;",
- "src/grants.rs:640": "if let Err(e) = ensure_account_active(p, &req.account, Some(requested_at)).await {",
- "src/jwks_resolver.rs:18": "const TTL_SECS: u64 = 300;",
- "src/jwks_resolver.rs:44": "pub async fn resolve(&self, jwks_uri: &str, kid: &str) -> Option<JwkPub> {",
- "src/jwks_resolver.rs:66": "async fn fetch(&self, jwks_uri: &str) -> Option<Vec<JwkPub>> {",
- "src/jwks_resolver.rs:68": "let resp = client",
- "src/kms.rs:39": "async fn new(kind: KmsKind, fs: Arc<Firestore>, key_path: &str) -> Result<Self, String> {",
- "src/kms.rs:64": "async fn kms_sign(&self, digest: &[u8]) -> Result<String, String> {",
- "src/kms.rs:66": "let url = format!(\"{}/v1/{}:asymmetricSign\", self.base, self.version);",
- "src/kms.rs:109": "fn version_path(path: &str) -> String {",
- "src/kms.rs:127": "let url = format!(\"{base}/v1/{version}/publicKey\");",
- "src/kms.rs:189": "async fn verify_only_at(",
- "src/kms.rs:224": "match self.kms_sign(&digest).await {",
- "src/mailer.rs:46": "pub(crate) fn verification_mail(verify_url: &str, lang: Option<Lang>) -> (String, String) {",
- "src/mailer.rs:60": "pub(crate) fn already_registered_mail(to: &str, lang: Option<Lang>) -> (String, String) {",
- "src/mailer.rs:74": "pub(crate) fn recovery_mail(to: &str, url: &str, lang: Option<Lang>) -> (String, String) {",
- "src/mailer.rs:90": "pub(crate) fn passkey_added_mail(lang: Option<Lang>) -> (String, String) {",
- "src/mailer.rs:130": "async fn send(&self, to: &str, subject: &str, html: String) -> Result<(), String> {",
- "src/mailer.rs:154": "async fn send_verification(",
- "src/mailer.rs:164": "async fn send_already_registered(&self, to: &str, lang: Option<Lang>) -> Result<(), String> {",
- "src/mailer.rs:169": "async fn send_recovery(&self, to: &str, url: &str, lang: Option<Lang>) -> Result<(), String> {",
- "src/mailer.rs:174": "async fn send_passkey_added(&self, to: &str, lang: Option<Lang>) -> Result<(), String> {",
- "src/mailer.rs:180": "/// ローカル用。送信せず確認 URL をログに出すだけ。",
- "src/main.rs:15": "tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| \"info\".into());",
- "src/main.rs:16": "if std::env::var(\"K_SERVICE\").is_ok() {",
- "src/main.rs:44": "let origin = std::env::var(\"ORIGIN\").unwrap_or_else(|_| \"http://localhost:8080\".into());",
- "src/main.rs:45": "let base_path = std::env::var(\"BASE_PATH\").unwrap_or_default();",
- "src/main.rs:56": ".with_invite_clients(client_ids_from_env(\"INVITE_CLIENT_IDS\"))",
- "src/main.rs:57": ".with_introspection_clients(client_ids_from_env(\"INTROSPECTION_CLIENT_IDS\"));",
- "src/main.rs:62": "provider = provider.with_passkey_apple_app_ids(apple_app_ids_from_env(\"PASSKEY_APPLE_APP_IDS\"));",
- "src/main.rs:64": "// FAPI2 conformance 用の静的クライアント（fapi-1 = client / fapi-2 = client2）。",
- "src/main.rs:68": "for (id, prefix) in [(\"fapi-1\", \"FAPI1\"), (\"fapi-2\", \"FAPI2\")] {",
- "src/main.rs:80": "let configured = if std::env::var(\"K_SERVICE\").is_ok() {",
- "src/main.rs:85": "let provider = match configured {",
- "src/main.rs:93": "if std::env::var_os(\"SQLITE_PATH\").is_some() {",
- "src/main.rs:97": "if std::env::var(\"FIRESTORE_EMULATOR_HOST\").is_ok() {",
- "src/main.rs:100": "#[cfg(not(feature = \"gcp\"))]",
- "src/main.rs:103": "std::env::var_os(\"SQLITE_PATH\")",
- "src/main.rs:115": "if std::env::var(\"K_SERVICE\").is_ok() {",
- "src/main.rs:117": "let port = std::env::var(\"PORT\").unwrap_or_else(|_| \"8080\".into());",
- "src/main.rs:126": "let port = std::env::var(\"ADDR\")",
- "src/main.rs:129": ".or_else(|| std::env::var(\"PORT\").ok())",
- "src/main.rs:150": "/// gcp 無しでは、SQLITE_PATH があれば利用者・passkey・セッションとトークン・CIBA をその SQLite の file に置く。",
- "src/main.rs:159": "None => Ok(in_memory(provider)),",
- "src/main.rs:163": "#[cfg(not(feature = \"gcp\"))]",
- "src/main.rs:181": "/// 保存先を指したのにメモリで動くと、止めたときに利用者が消える。起動しない。",
- "src/main.rs:188": "fn client_ids_from_env(name: &str) -> Vec<String> {",
- "src/main.rs:198": "/// 登録の画面から開くアプリと AASA。4 つが揃っていれば Some。",
- "src/main.rs:201": "name: std::env::var(\"APP_NAME\").ok()?,",
- "src/main.rs:202": "scheme: std::env::var(\"APP_SCHEME\").ok()?,",
- "src/main.rs:203": "android_package: std::env::var(\"APP_ANDROID_PACKAGE\").ok()?,",
- "src/main.rs:204": "apple_app_id: std::env::var(\"APPLE_APP_ID\").ok()?,",
- "src/main.rs:210": "fn apple_app_ids_from_env(name: &str) -> Vec<String> {",
- "src/main.rs:252": "let x = std::env::var(format!(\"{prefix}_X\")).ok()?;",
- "src/main.rs:253": "let y = std::env::var(format!(\"{prefix}_Y\")).ok()?;",
- "src/main.rs:254": "let kid = std::env::var(format!(\"{prefix}_KID\")).ok()?;",
- "src/main.rs:258": "std::env::var(\"CONFORMANCE_FAPI_CALLBACK\").ok(),",
- "src/model.rs:17": "pub struct Client {",
- "src/nonce.rs:44": "pub async fn claim(&self, key: &str, ttl: Duration) -> bool {",
- "src/nonce.rs:46": "NonceStore::Memory(m) => {",
- "src/par.rs:29": "pub async fn create(",
- "src/par.rs:53": "pub async fn peek(",
- "src/par.rs:84": "pub async fn consume(fs: &dyn DocumentStore, request_uri: &str) -> Result<bool, String> {",
- "src/provider.rs:122": "mailer: Arc::new(LogMailer),",
- "src/provider.rs:190": "/// 返した JoinHandle は破棄してよい(プロセス終了まで走り続ける)。",
- "src/provider.rs:212": "pub async fn resolve_client(&self, id: &str) -> Option<Client> {",
- "src/provider.rs:217": "crate::dcr_store::load_client(docs, id).await",
- "src/provider.rs:279": "pub fn signer_for(&self, alg: Option<&str>) -> Result<&Arc<dyn JwsSigner>, OAuthError> {",
- "src/provider.rs:306": "pub fn published_jwks(&self) -> Vec<serde_json::Value> {",
- "src/registration.rs:72": "pub async fn create_email_challenge_from(",
- "src/registration.rs:94": "uid: firestore::field_str(&f, \"uid\").unwrap_or(\"\").to_string(),",
- "src/registration.rs:106": "pub async fn create_invite_challenge(",
- "src/registration.rs:126": "pub async fn peek_invite(",
- "src/registration.rs:158": "pub async fn create_recovery_challenge_from(",
- "src/registration.rs:214": "pub async fn peek_email_challenge(",
- "src/registration.rs:222": "pub async fn consume_email_challenge(",
- "src/registration.rs:229": "pub async fn peek_recovery(fs: &dyn DocumentStore, token: &str) -> Result<Option<String>, String> {",
- "src/registration.rs:233": "pub async fn consume_recovery(",
- "src/registration.rs:268": "pub async fn create_webauthn_challenge(",
- "src/registration.rs:293": "pub async fn consume_webauthn_challenge(",
- "src/registration.rs:322": "/* ===== アカウントと passkey ===== */",
- "src/registration.rs:398": "/// 文書の保存先に登録された account の claim（sub・email・保存済みの編集できる claim）。",
- "src/registration.rs:427": "pub async fn get_account(fs: &dyn DocumentStore, email: &str) -> Result<Option<Account>, String> {",
- "src/registration.rs:434": "pub async fn list_credentials(",
- "src/registration.rs:445": ".query_eq(\"credentials\", \"accountId\", &account.account_id)",
- "src/registration.rs:456": "pub async fn find_credential(",
- "src/registration.rs:473": ".filter(|f| firestore::field_str(f, \"accountId\") == Some(account.account_id.as_str()))",
- "src/registration.rs:480": "pub async fn has_passkey(fs: &dyn DocumentStore, email: &str) -> Result<bool, String> {",
- "src/registration.rs:531": "let holders = fs",
- "src/registration.rs:558": "pub async fn migrate_account(fs: &dyn DocumentStore, email: &str) -> Result<bool, String> {",
- "src/registration.rs:602": "pub async fn save_credential(",
- "src/registration.rs:631": "if a.account_id != account_id {",
- "src/registration.rs:661": "if !fs.create_if_absent(\"accounts\", email, f).await? {",
- "src/registration.rs:725": "pub async fn remove_credential(",
- "src/registration.rs:758": "&& (mirrored == credential_id || !creds.iter().any(|c| c.credential_id == mirrored))",
- "src/registration.rs:817": "async fn remove_all_locked(fs: &dyn DocumentStore, email: &str) -> Result<Option<usize>, String> {",
- "src/registration.rs:855": "if fs.create_if_absent(LOCKS, email, f).await? {",
- "src/registration.rs:875": "pub async fn record_use(",
- "src/registration.rs:912": "pub async fn list_accounts(fs: &dyn DocumentStore) -> Result<Vec<AccountSummary>, String> {",
- "src/registration.rs:957": "pub async fn delete_all_credentials(",
- "src/registration.rs:978": "pub async fn set_disabled(",
- "src/registration.rs:1033": "pub async fn mark_recovered(",
- "src/registration.rs:1050": "pub async fn find_email_by_account_id(",
- "src/registration.rs:1063": "/// profiles/{email} の編集可能 claim を返す（未保存なら空）。",
- "src/registration.rs:1064": "pub async fn get_profile(",
- "src/registration.rs:1118": "/// profiles/{email} の、updates に在る field だけを書く（EDITABLE 以外は無視、空にした field は消す）。",
- "src/registration.rs:1121": "pub async fn save_profile(",
- "src/registration.rs:1127": "fields.insert(\"email\".into(), firestore::s(email));",
- "src/store.rs:212": "pub struct MemoryStore {",
- "src/web/account.rs:24": "&& c.credential_id != a.recovered_with",
- "src/web/account.rs:41": "async fn me(",
- "src/web/account.rs:65": "let Some(s) = p.store.get_session(&sid).await.map_err(|e| e.to_string())? else {",
- "src/web/account.rs:97": "async fn me_confirmed(p: &Provider, jar: &CookieJar) -> Result<Me, Response> {",
- "src/web/account.rs:127": "pub(super) async fn account_page(",
- "src/web/account.rs:146": "<p class=\"small\"><a href=\"__RECOVER__\">[[Can’t use your passkey?]]</a></p>",
- "src/web/account.rs:194": "let name = match registration::get_profile(fs, &m.account.account_id).await {",
- "src/web/account.rs:198": "let back = match super::client_entry(&p, q.client_id.as_deref().unwrap_or(\"\")).await {",
- "src/web/account.rs:202": "r#\"<a class=\"primary\" href=\"{href}\">[[Back to the app]]</a><p class=\"small\" style=\"text-align:center\">{host}</p>\"#,",
- "src/web/account.rs:217": "<form class=\"small\" method=\"post\" action=\"__LOGOUT__\"><input type=\"hidden\" name=\"confirm\" value=\"1\"><button type=\"submit",
- "src/web/account.rs:330": "pub(super) async fn signin_options(State(p): State<Arc<Provider>>, jar: CookieJar) -> Response {",
- "src/web/account.rs:352": "let challenge = match registration::create_webauthn_challenge(",
- "src/web/account.rs:375": "pub(super) async fn signin_verify(",
- "src/web/account.rs:389": "&& let Err(e) = p.store.delete_session(&old).await",
- "src/web/account.rs:401": "pub(super) async fn add_options(State(p): State<Arc<Provider>>, jar: CookieJar) -> Response {",
- "src/web/account.rs:415": "let challenge = match registration::create_webauthn_challenge(",
- "src/web/account.rs:442": "pub(super) async fn add_verify(",
- "src/web/account.rs:457": "match registration::consume_webauthn_challenge(fs, &challenge).await {",
- "src/web/account.rs:491": "let rec = match crate::audit_log::begin(",
- "src/web/account.rs:506": "if let Err(e) = registration::save_credential(fs, &email, &account_id, &outcome).await {",
- "src/web/account.rs:530": "super::tell_passkey_added(&p, &email, None);",
- "src/web/account.rs:539": "pub(super) async fn delete_passkey(",
- "src/web/account.rs:563": "let rec = match crate::audit_log::begin(",
- "src/web/account.rs:577": "let c = p.store.revoke_account(&a.account_id, &me.sid).await;",
- "src/web/account.rs:587": "match registration::remove_credential(fs, &a.email, &req.id).await {",
- "src/web/account.rs:629": "pub(super) async fn sign_out_everywhere(",
- "src/web/account.rs:688": "pub(super) async fn save_name(",
- "src/web/account.rs:700": "match registration::save_profile(fs, &me.account.account_id, &updates).await {",
- "src/web/account.rs:898": "async fn a_post_from_another_origin_or_from_nowhere_is_refused() {",
- "src/web/account.rs:982": "/// 全部の端末からのログアウトは、押した人の session（この端末のものも）・access token・refresh token を消し、",
- "src/web/admin.rs:7": "pub(super) async fn require_admin(",
- "src/web/admin.rs:22": "async fn check_admin(",
- "src/web/admin.rs:44": "match crate::admin_store::is_admin(fs, &account_id).await {",
- "src/web/admin.rs:64": "fn sign_in_page(p: &Provider) -> String {",
- "src/web/admin.rs:89": "pub(super) async fn whoami(",
- "src/web/admin.rs:123": "r#\"<nav><a href=\"{home}\">[[Admin console]]</a><a href=\"{users}\">[[Users]]</a><a href=\"{clients}\">[[Clients]]</a><a href=",
- "src/web/admin.rs:124": "home = p.path(\"/admin\"),",
- "src/web/admin.rs:125": "users = p.path(\"/admin/users\"),",
- "src/web/admin.rs:126": "clients = p.path(\"/admin/clients\"),",
- "src/web/admin.rs:127": "iats = p.path(\"/admin/iats\"),",
- "src/web/admin.rs:128": "audit = p.path(\"/admin/audit\"),",
- "src/web/admin.rs:129": "logout = p.path(\"/end-session\"),",
- "src/web/admin.rs:206": "pub(super) async fn admin_home(",
- "src/web/admin.rs:225": "pub(super) async fn users_list(",
- "src/web/admin.rs:236": "crate::registration::list_accounts(fs),",
- "src/web/admin.rs:260": "let admin_badge = if admins.contains(&a.account_id) {",
- "src/web/admin.rs:267": "href = esc(&p.path(&format!(\"/admin/users/{}\", a.account_id))),",
- "src/web/admin.rs:283": "pub(super) async fn user_detail(",
- "src/web/admin.rs:299": "crate::audit_log::list_for_target(fs, &account_id)",
- "src/web/admin.rs:470": "pub(super) async fn user_disable(",
- "src/web/admin.rs:480": "// 表示上はボタンを隠すだけなので、直接POSTされた場合に備えここでも再チェックする。",
- "src/web/admin.rs:507": "/// 全部の端末からログアウトさせる（凍結とは別。アカウントはそのままで、passkey でログインし直せる）。",
- "src/web/admin.rs:532": "pub(super) async fn user_enable(",
- "src/web/admin.rs:560": "pub(super) async fn user_delete_passkeys(",
- "src/web/admin.rs:602": "pub(super) async fn user_delete(",
- "src/web/admin.rs:635": "match crate::account_admin::delete_account(fs, &*p.store, &viewer, &email).await {",
- "src/web/admin.rs:651": "pub(super) async fn user_grant_admin(",
- "src/web/admin.rs:661": "let rec = match crate::audit_log::begin(fs, &viewer, \"grant_admin\", &account_id, \"\").await {",
- "src/web/admin.rs:665": "let r = crate::admin_store::grant_admin(fs, &account_id, &viewer).await;",
- "src/web/admin.rs:689": "pub(super) async fn user_revoke_admin(",
- "src/web/admin.rs:699": "let rec = match crate::audit_log::begin(fs, &viewer, \"revoke_admin\", &account_id, \"\").await {",
- "src/web/admin.rs:703": "let r = crate::admin_store::revoke_admin(fs, &account_id).await;",
- "src/web/admin.rs:736": "Ok(crate::admin_store::RevokeAdminResult::LastAdminGuard) => text(",
- "src/web/admin.rs:750": "pub(super) async fn audit_list(",
- "src/web/admin.rs:759": "let entries = match crate::audit_log::list_recent(fs, 200).await {",
- "src/web/admin.rs:787": "pub(super) async fn clients_list(",
- "src/web/admin.rs:796": "let mut clients = match crate::dcr_store::list_clients(fs).await {",
- "src/web/admin.rs:806": "href = esc(&p.path(&format!(\"/admin/clients/{}\", c.client_id))),",
- "src/web/admin.rs:821": "pub(super) async fn client_detail(",
- "src/web/admin.rs:831": "let c = match crate::dcr_store::load_client(fs, &client_id).await {",
- "src/web/admin.rs:946": "pub(super) async fn client_set_post_logout(",
- "src/web/admin.rs:999": "let rec = match crate::audit_log::begin(",
- "src/web/admin.rs:1013": "let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;",
- "src/web/admin.rs:1037": "pub(super) async fn client_set_initiate_login(",
- "src/web/admin.rs:1076": "let rec = match crate::audit_log::begin(",
- "src/web/admin.rs:1088": "let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;",
- "src/web/admin.rs:1104": "pub(super) async fn client_revoke(",
- "src/web/admin.rs:1114": "let rec = match crate::audit_log::begin(fs, &viewer, \"revoke_client\", &client_id, \"\").await {",
- "src/web/admin.rs:1118": "let r = crate::dcr_store::revoke_client(fs, &client_id).await;",
- "src/web/admin.rs:1128": "pub(super) async fn iats_pending_list(",
- "src/web/admin.rs:1137": "let mut iats = match crate::dcr_store::list_pending_iats(fs).await {",
- "src/web/admin.rs:1174": "mint_link = esc(&p.path(\"/admin/iats/new\")),",
- "src/web/admin.rs:1208": "pub(super) async fn iat_revoke(",
- "src/web/admin.rs:1219": "let rec = match crate::audit_log::begin(fs, &viewer, \"revoke_iat\", &hash, \"\").await {",
- "src/web/admin.rs:1224": "let r = crate::dcr_store::consume_iat(fs, &hash, &form.update_time).await;",
- "src/web/admin.rs:1232": "pub(super) async fn iat_mint_form(",
- "src/web/admin.rs:1275": "pub(super) async fn iat_mint_submit(",
- "src/web/admin.rs:1354": "let rec = match crate::audit_log::begin(",
- "src/web/admin.rs:1372": "if let Err(e) = crate::dcr_store::put_iat(fs, &hash, &constraints, expires_at, false).await {",
- "src/web/admin.rs:1381": "let (flash_id, _unused_hash) = crate::dcr::gen_random_token();",
- "src/web/admin.rs:1385": "\"adminIatFlash\",",
- "src/web/admin.rs:1390": "\"minted_by\": crate::firestore::s(&viewer),",
- "src/web/admin.rs:1410": "pub(super) async fn iat_show_once(",
- "src/web/admin.rs:1435": "// 発行した管理者にだけ、一度だけ表示する。ほかの管理者には表示済みと同じ画面を返し、消費もさせない。",
- "src/web/admin.rs:1437": "let taken = match fs",
- "src/web/admin.rs:1438": ".get_doc_with_update_time(\"adminIatFlash\", &flash_id)",
- "src/web/admin.rs:1442": "if crate::firestore::field_str(&fields, \"minted_by\") == Some(viewer.as_str()) =>",
- "src/web/admin.rs:1747": "async fn user_revoke_admin_self_returns_completion_page_instead_of_redirect_that_would_403() {",
- "src/web/admin.rs:1820": "async fn user_delete_needs_a_frozen_non_admin_account_and_returns_to_the_list() {",
- "src/web/admin.rs:1906": "async fn the_raw_iat_is_shown_to_only_one_of_two_concurrent_views() {",
- "src/web/admin.rs:1989": "async fn delete_passkeys_refuses_self_and_admins() {",
- "src/web/admin.rs:2028": "async fn an_admin_signs_a_user_out_of_all_devices_without_disabling() {",
- "src/web/ciba.rs:30": "pub(super) async fn ciba_pending_list(",
- "src/web/ciba.rs:39": "let _ = p.ciba.sweep_expired(&at.account_id).await;",
- "src/web/ciba.rs:42": ".list_pending(&at.account_id)",
- "src/web/ciba.rs:70": "pub(super) async fn ciba_history(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Response {",
- "src/web/ciba.rs:71": "let at = match approver_token(&p, &headers, \"GET\", \"/ciba/history\").await {",
- "src/web/ciba.rs:76": "let _ = p.ciba.sweep_expired(&at.account_id).await;",
- "src/web/ciba.rs:79": ".list_history(&at.account_id, 50)",
- "src/web/ciba.rs:110": "pub(super) async fn fcm_token_register(",
- "src/web/ciba.rs:123": "match crate::fcm::save_token(",
- "src/web/ciba.rs:146": "pub(super) async fn fcm_token_delete(",
- "src/web/ciba.rs:159": "match crate::fcm::delete_token(fs, &at.account_id, &req.token).await {",
- "src/web/ciba.rs:171": "pub(super) async fn backchannel_auth(",
- "src/web/ciba.rs:279": "// disabled なアカウントは unknown と同じ扱いにする(別分岐にしない): 凍結先へ push を",
- "src/web/ciba.rs:299": "// 既存の auth_req_id を返す（冪等）。連発時の端末スパム抑止。要求は account_id で保存しているので、探すのも account_id。",
- "src/web/ciba.rs:324": "match p",
- "src/web/ciba.rs:351": ".create(",
- "src/web/ciba.rs:361": "// FCM で iPhone に承認要求を通知（Cloud Run suspend を避けるため await）。",
- "src/web/ciba.rs:366": "let _ =",
- "src/web/ciba.rs:367": "crate::fcm::send_ciba_request(fcm, &account_id, &client.client_id, id.as_str())",
- "src/web/ciba.rs:392": "pub(super) async fn ciba_pending(",
- "src/web/ciba.rs:407": "\"<!doctype html><html lang=\\\"__LANG__\\\"><meta charset=\\\"utf-8\\\"><p>[[You need to sign in to approve.]] <a href=\\\"{}\\\">[[",
- "src/web/ciba.rs:415": "let pending = p.ciba.list_pending(&account).await.unwrap_or_default();",
- "src/web/ciba.rs:493": "async fn own_request(",
- "src/web/ciba.rs:524": "match p.ciba.get(auth_req_id).await {",
- "src/web/ciba.rs:534": "pub(super) async fn ciba_approve_options(",
- "src/web/ciba.rs:570": "let challenge = match crate::registration::create_webauthn_challenge(",
- "src/web/ciba.rs:595": "pub(super) async fn ciba_approve(",
- "src/web/ciba.rs:611": "match crate::registration::consume_webauthn_challenge(fs, &challenge).await {",
- "src/web/ciba.rs:624": "let ciba_req = match p.ciba.get(&auth_req_id).await {",
- "src/web/ciba.rs:649": "if let Err(e) = crate::registration::record_use(fs, &account, &cred, n).await {",
- "src/web/ciba.rs:672": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Approved)",
- "src/web/ciba.rs:679": "let _ = p.ciba.record_history(&entry).await;",
- "src/web/ciba.rs:690": "pub(super) async fn ciba_reject(",
- "src/web/ciba.rs:710": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Denied)",
- "src/web/ciba.rs:716": "let _ = p.ciba.record_history(&entry).await;",
- "src/web/ciba.rs:833": "async fn approval_needs_the_users_passkey() {",
- "src/web/flow_tests.rs:442": "async fn login_options_do_not_reveal_whether_an_email_is_registered() {",
- "src/web/flow_tests.rs:866": "async fn admin_iat_flash_is_shown_only_to_the_admin_who_minted_it() {",
- "src/web/login.rs:18": "pub(super) async fn login_form(",
- "src/web/login.rs:26": "let Some(interaction) = p.store.get_interaction(&uid).await else {",
- "src/web/login.rs:37": "return Redirect::to(&entry).into_response();",
- "src/web/login.rs:88": "<button class=\"outlined\" onclick=\"location.href='__REGISTER__'\">[[Sign up with email]]</button>",
- "src/web/login.rs:89": "<p style=\"font-size:13px;text-align:center;margin-top:12px\"><a href=\"__RECOVER__\">[[Can’t use your passkey?]]</a></p>",
- "src/web/login.rs:91": "<button class=\"outlined\" onclick=\"location.href='__CANCEL__'\">[[Cancel]]</button>",
- "src/web/login.rs:150": "async fn finalize_login(",
- "src/web/login.rs:169": ".complete_interaction(uid, &account_sub, auth_time)",
- "src/web/login.rs:186": "/// 常に discoverable（allowCredentials 空）で返し、利用者は verify で assertion の userHandle から引く。",
- "src/web/login.rs:197": "let challenge = match crate::registration::create_webauthn_challenge(",
- "src/web/login.rs:222": "pub(super) async fn login_passkey_verify(",
- "src/web/login.rs:236": "let account = p.store.find_account(&account.account_id).await;",
- "src/web/login.rs:246": "pub(super) async fn verify_assertion(",
- "src/web/login.rs:257": "match crate::registration::consume_webauthn_challenge(fs, &challenge).await {",
- "src/web/login.rs:283": "match crate::registration::find_email_by_account_id(fs, &account_id).await {",
- "src/web/login.rs:293": "let account = match crate::registration::get_account(fs, &email).await {",
- "src/web/login.rs:318": "if let Err(e) = crate::registration::record_use(fs, &account, &cred, new_count).await {",
- "src/web/login.rs:335": "// disabled チェックは署名検証の後: これより前に判定を分岐させると、実 passkey を",
- "src/web/login.rs:397": ".save_interaction(Interaction {",
- "src/web/login.rs:502": ".save_interaction(Interaction {",
- "src/web/login.rs:541": ".save_interaction(Interaction {",
- "src/web/login.rs:689": ".save_interaction(Interaction {",
- "src/web/mod.rs:79": "fn started_in_this_browser(jar: &CookieJar, i: &crate::model::Interaction) -> bool {",
- "src/web/mod.rs:132": "let Some(session) = p.store.get_session(c.value()).await? else {",
- "src/web/mod.rs:162": "/// passkey を足したことを持ち主に知らせる。応答を待たせないよう別の task で送り、送れなくても足した操作は通す。",
- "src/web/mod.rs:166": "tokio::spawn(async move {",
- "src/web/mod.rs:186": "p.store.get_interaction(&from.uid).await",
- "src/web/mod.rs:206": "q.push((\"client_id\", client_id));",
- "src/web/mod.rs:248": "async fn start_session(",
- "src/web/mod.rs:289": "async fn session_account(p: &Provider, jar: &CookieJar) -> StoreResult<Option<String>> {",
- "src/web/mod.rs:293": "let session = p.store.get_session(c.value()).await?;",
- "src/web/mod.rs:299": "/// FIDO2 Conformance を回すときだけ FIDO_CONFORMANCE_ENABLED=1 で有効化する。",
- "src/web/mod.rs:300": "fn fido_conformance_enabled() -> bool {",
- "src/web/mod.rs:302": "std::env::var(\"FIDO_CONFORMANCE_ENABLED\").as_deref(),",
- "src/web/mod.rs:308": "let edge_secret = std::env::var(\"EDGE_PROXY_SECRET\")",
- "src/web/mod.rs:312": "router_with_legacy_hosts(provider, &std::env::var(\"LEGACY_HOSTS\").unwrap_or_default()).layer(",
- "src/web/mod.rs:313": "axum::middleware::from_fn_with_state(edge_secret, trust_edge),",
- "src/web/mod.rs:324": "let fido = if fido_conformance_enabled() {",
- "src/web/mod.rs:325": "crate::fido::router(Arc::new(crate::fido::FidoState::from_env()))",
- "src/web/mod.rs:336": ".route(\"/.well-known/openid-configuration\", get(oidc::discovery))",
- "src/web/mod.rs:337": ".route(\"/jwks\", get(oidc::jwks))",
- "src/web/mod.rs:350": ".route(\"/token\", post(oidc::token))",
- "src/web/mod.rs:366": ".route(\"/backchannel-authentication\", post(ciba::backchannel_auth))",
- "src/web/mod.rs:423": "// 管理者向け（sid セッション + admins/{account_id} の存在で判定）。",
- "src/web/mod.rs:425": "let admin = Router::new()",
- "src/web/mod.rs:479": "// 本人の画面の form の POST も、同じ門で自分の origin から来たものだけを通す。",
- "src/web/mod.rs:480": "let account_forms = Router::new()",
- "src/web/mod.rs:506": "inner.merge(fido).merge(magic).fallback(log_unmatched)",
- "src/web/mod.rs:513": ".route(",
- "src/web/mod.rs:520": ".route(",
- "src/web/mod.rs:535": "Some(l) => app.layer(axum::middleware::from_fn_with_state(",
- "src/web/mod.rs:550": "async fn admin_same_origin(",
- "src/web/mod.rs:565": "fn from_own_origin(h: &HeaderMap, origin: &str) -> bool {",
- "src/web/mod.rs:614": "async fn redirect_legacy_host(",
- "src/web/mod.rs:655": "fn apply_edge_headers(headers: &mut HeaderMap, secret: Option<&str>) {",
- "src/web/mod.rs:835": "let salt = std::env::var(\"LOG_PSEUDONYM_KEY\").unwrap_or_default();",
- "src/web/mod.rs:946": "pub(super) fn client_ip(headers: &HeaderMap) -> String {",
- "src/web/mod.rs:975": "async fn authenticate_client(",
- "src/web/mod.rs:1024": "async fn authenticate_token(",
- "src/web/oidc.rs:5": "pub(super) async fn discovery(State(p): State<Arc<Provider>>) -> Json<serde_json::Value> {",
- "src/web/oidc.rs:64": "pub(super) async fn jwks(State(p): State<Arc<Provider>>) -> Json<serde_json::Value> {",
- "src/web/oidc.rs:93": "pub(super) async fn authorize(",
- "src/web/oidc.rs:101": "// 非 PAR の素の request_uri は run_checks 後に拒否する（SSRF 回避、PAR-only 維持）。",
- "src/web/oidc.rs:114": "let client = match p.resolve_client(cid).await {",
- "src/web/oidc.rs:132": "match crate::par::peek(fs, request_uri).await {",
- "src/web/oidc.rs:156": "if let (Some(creator), Some(req_cid)) = (&par_creator, q0.get(\"client_id\"))",
- "src/web/oidc.rs:206": "if req.client.require_par && !par_used {",
- "src/web/oidc.rs:216": "Some(sid) => match p.store.get_session(&sid).await {",
- "src/web/oidc.rs:240": "match crate::interaction_policy::decide(&req.params, session.as_ref(), now()) {",
- "src/web/oidc.rs:257": ".save_interaction(Interaction {",
- "src/web/oidc.rs:286": "pub(super) async fn authorize_resume(",
- "src/web/oidc.rs:303": "let interaction = match p.store.get_interaction(uid).await {",
- "src/web/oidc.rs:327": "request_uri: interaction.request_uri.clone(),",
- "src/web/oidc.rs:340": "if !p.store.consume_interaction(uid).await {",
- "src/web/oidc.rs:356": "pub(super) async fn authorize_cancel(",
- "src/web/oidc.rs:363": "let interaction = match p.store.get_interaction(&uid).await {",
- "src/web/oidc.rs:441": "match crate::par::consume(fs, ru).await {",
- "src/web/oidc.rs:463": ".save_code(AuthorizationCode {",
- "src/web/oidc.rs:520": "pub(super) async fn token(",
- "src/web/oidc.rs:570": "fn require_confidential(client: &crate::model::Client) -> Result<(), OAuthError> {",
- "src/web/oidc.rs:579": "/// 呼び出し元がこの token を引けるか。token を受けた client 自身か、INTROSPECTION_CLIENT_IDS に",
- "src/web/oidc.rs:581": "fn may_inspect(",
- "src/web/oidc.rs:628": "pub(super) async fn introspect(",
- "src/web/oidc.rs:647": "let body = match p.store.get_access_token(token).await {",
- "src/web/oidc.rs:648": "Ok(Some(at)) if may_inspect(&p, &client, &at) => introspection_active_body(&at),",
- "src/web/oidc.rs:658": "pub(super) async fn mandate_consume(",
- "src/web/oidc.rs:674": "match p.store.get_access_token(token).await {",
- "src/web/oidc.rs:675": "Ok(Some(at)) if may_inspect(&p, &client, &at) => {}",
- "src/web/oidc.rs:688": "let consumed = match p.store.consume_mandate_if_unused(token).await {",
- "src/web/oidc.rs:707": "pub(super) async fn revoke(",
- "src/web/oidc.rs:739": "if let Some(at) = p.store.get_access_token(token).await?",
- "src/web/oidc.rs:740": "&& at.client_id == client.client_id",
- "src/web/oidc.rs:742": "p.store.revoke_access_token(token).await?;",
- "src/web/oidc.rs:747": "p.store.revoke_refresh_token(token).await?;",
- "src/web/oidc.rs:815": "pub(super) async fn end_session(",
- "src/web/oidc.rs:826": "pub(super) async fn end_session_post(",
- "src/web/oidc.rs:840": "async fn sign_out(",
- "src/web/oidc.rs:856": "&& p.resolve_client(&h.aud).await.is_some() =>",
- "src/web/oidc.rs:880": "Some(id) => match p.resolve_client(id).await {",
- "src/web/oidc.rs:919": "Some(s) => match p.store.get_session(s).await {",
- "src/web/oidc.rs:948": "&& let Err(e) = p.store.delete_session(sid).await",
- "src/web/oidc.rs:1016": "pub(super) async fn par(",
- "src/web/oidc.rs:1093": "match crate::par::create(fs, &client.client_id, &body).await {",
- "src/web/oidc.rs:1106": "async fn userinfo_respond(",
- "src/web/oidc.rs:1137": "pub(super) async fn profile_get(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Response {",
- "src/web/oidc.rs:1143": "Some(fs) => crate::registration::get_profile(fs, &at.account_id)",
- "src/web/oidc.rs:1151": "pub(super) async fn profile_put(",
- "src/web/oidc.rs:1168": "match crate::registration::save_profile(fs, &at.account_id, &updates).await {",
- "src/web/oidc.rs:1175": "let profile = crate::registration::get_profile(fs, &at.account_id)",
- "src/web/oidc.rs:1186": "pub(super) async fn userinfo_post(",
- "src/web/oidc.rs:1208": "pub(super) async fn register(",
- "src/web/oidc.rs:1237": "let iat = match crate::dcr_store::peek_iat(fs, &hash).await {",
- "src/web/oidc.rs:1274": ".check_and_record(fs, \"dcr-register\", &client_ip(&headers))",
- "src/web/oidc.rs:1309": "let outcome = match crate::dcr::validate_registration(&client_id, &req, &iat.constraints) {",
- "src/web/oidc.rs:1318": "if !iat.reusable {",
- "src/web/oidc.rs:1319": "match crate::dcr_store::consume_iat(fs, &hash, &iat.update_time).await {",
- "src/web/oidc.rs:1339": "if let Err(e) = crate::dcr_store::save_client(fs, &client).await {",
- "src/web/oidc.rs:1577": "/// RP-Initiated Logout 1.0 の確かめ。router を通し、セッションが残ったか消えたかまで見る。",
- "src/web/oidc.rs:2824": "async fn only_the_token_holder_and_listed_resource_servers_may_inspect_a_token() {",
- "src/web/pages.rs:9": "pub(super) async fn demo_start(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Html<String> {",
- "src/web/pages.rs:28": "async function start(){",
- "src/web/pages.rs:75": "pub(super) async fn demo_callback(",
- "src/web/pages.rs:127": "async function fetchProfile(){",
- "src/web/pages.rs:145": "function logout(){",
- "src/web/recover.rs:31": "pub(super) async fn recovery_for(",
- "src/web/recover.rs:44": "if crate::admin_store::is_admin(fs, &a.account_id).await? {",
- "src/web/recover.rs:95": "pub(super) async fn recover_page(",
- "src/web/recover.rs:125": "let fs = match p.docs.as_deref() {",
- "src/web/recover.rs:129": "let email = match registration::peek_recovery(fs, &q.t).await {",
- "src/web/recover.rs:245": "pub(super) async fn recover_submit(",
- "src/web/recover.rs:258": "match super::register::issue_register_email(",
- "src/web/recover.rs:296": "pub(super) async fn recover_options(",
- "src/web/recover.rs:304": "let email = match registration::peek_recovery(fs, &req.token).await {",
- "src/web/recover.rs:323": "let challenge = match registration::create_webauthn_challenge(",
- "src/web/recover.rs:352": "pub(super) async fn recover_verify(",
- "src/web/recover.rs:363": "let email = match registration::peek_recovery(fs, &req.token).await {",
- "src/web/recover.rs:373": "match registration::consume_webauthn_challenge(fs, &challenge).await {",
- "src/web/recover.rs:407": "let rec = match crate::audit_log::begin(",
- "src/web/recover.rs:426": "match registration::consume_recovery(fs, &req.token).await {",
- "src/web/recover.rs:448": "super::tell_passkey_added(&p, &email, Some(Lang::from_headers(&headers)));",
- "src/web/recover.rs:461": "&& let Err(e) = p.store.delete_session(&old).await",
- "src/web/recover.rs:494": "async fn add_and_revoke(",
- "src/web/recover.rs:504": "registration::save_credential(fs, email, account_id, outcome).await",
- "src/web/recover.rs:511": "let c = p.store.revoke_account(account_id, \"\").await;",
- "src/web/register.rs:24": "pub(super) async fn register_form(",
- "src/web/register.rs:66": "pub(super) async fn issue_register_email(",
- "src/web/register.rs:81": "if !p.register_ip_rate.check_and_record(fs, \"ip\", ip).await?",
- "src/web/register.rs:90": "crate::registration::create_recovery_challenge_from(fs, email, from).await?;",
- "src/web/register.rs:92": "if let Err(e) = p.mailer.send_recovery(email, &url, lang).await {",
- "src/web/register.rs:96": "let _ = p.mailer.send_already_registered(email, lang).await;",
- "src/web/register.rs:100": "let token = crate::registration::create_email_challenge_from(fs, email, from).await?;",
- "src/web/register.rs:107": "if let Err(e) = p.mailer.send_verification(email, &url, lang).await {",
- "src/web/register.rs:115": "pub(super) async fn register_submit(",
- "src/web/register.rs:164": "pub(super) async fn register_email_challenge(",
- "src/web/register.rs:204": "pub(super) async fn register_verify_email(",
- "src/web/register.rs:212": "match crate::registration::peek_email_challenge(fs, &req.token).await {",
- "src/web/register.rs:233": "fn passkey_register_page(",
- "src/web/register.rs:391": "pub(super) async fn magic_redirect(",
- "src/web/register.rs:400": "/// IdP の host が Cloud Run へ直結（Firebase Hosting を経由しない）ため AASA を",
- "src/web/register.rs:405": "pub(super) async fn apple_app_site_association(State(p): State<Arc<Provider>>) -> Response {",
- "src/web/register.rs:438": "pub(super) async fn verify_form(",
- "src/web/register.rs:463": "Some(fs) => crate::registration::peek_email_challenge(fs, token)",
- "src/web/register.rs:527": "pub(super) async fn invite_create(",
- "src/web/register.rs:534": "None => return (StatusCode::SERVICE_UNAVAILABLE, \"no firestore\").into_response(),",
- "src/web/register.rs:536": "let (client, email) = match authorize_invite_client(&p, &headers, &form, \"invite_denied\").await",
- "src/web/register.rs:572": "match crate::registration::create_invite_challenge(fs, &email, &return_to).await {",
- "src/web/register.rs:592": "async fn authorize_invite_client(",
- "src/web/register.rs:599": "if client.is_public() || !p.invite_clients.iter().any(|id| id == &client.client_id) {",
- "src/web/register.rs:615": "pub(super) async fn account_disable(",
- "src/web/register.rs:625": "match authorize_invite_client(&p, &headers, &form, \"account_disable_denied\").await {",
- "src/web/register.rs:630": "Ok(Some(account)) => match crate::admin_store::is_admin(fs, &account.account_id).await {",
- "src/web/register.rs:670": "pub(super) async fn invite_page(",
- "src/web/register.rs:687": "let (email, return_to) = match crate::registration::peek_invite(fs, &q.t).await {",
- "src/web/register.rs:733": "async fn refuse_token_for_registered(",
- "src/web/register.rs:760": "pub(super) async fn register_passkey_options(",
- "src/web/register.rs:803": "let challenge = match crate::registration::create_webauthn_challenge(",
- "src/web/register.rs:877": "pub(super) async fn register_passkey_verify(",
- "src/web/register.rs:905": "let email1 = match crate::registration::consume_email_challenge(fs, &req.token).await {",
- "src/web/register.rs:918": "match crate::registration::consume_webauthn_challenge(fs, &challenge).await {",
- "src/web/register.rs:958": "match crate::audit_log::begin(",
- "src/web/register.rs:979": "if let Err(e) = crate::registration::save_credential(fs, &email1, &account_id, &outcome).await {",
- "src/web/register.rs:988": "super::tell_passkey_added(&p, &email1, None);",
- "src/web/register.rs:992": "if let Err(e) = crate::registration::save_profile(fs, &account_id, &updates).await {",
- "src/web/register.rs:1003": "&& let Err(e) = p.store.delete_session(&old).await"
+ "Cargo.toml:4": {
+  "line": "edition = \"2024\"",
+  "next": "rust-version = \"1.100\""
+ },
+ "Cargo.toml:38": {
+  "line": "axum = \"0.8\"",
+  "next": "axum-extra = { version = \"0.12\", features = [\"cookie\"] }"
+ },
+ "Cargo.toml:42": {
+  "line": "tokio = { version = \"1\", features = [\"full\"] }",
+  "next": "serde = { version = \"1\", features = [\"derive\"] }"
+ },
+ "Dockerfile:6": {
+  "line": "FROM rust:1.100.0-slim-trixie AS build",
+  "next": "WORKDIR /app"
+ },
+ "Dockerfile:16": {
+  "line": "RUN touch src/main.rs src/lib.rs && cargo build --release --features gcp",
+  "next": "# gcp 無しの binary を載せると、Cloud Run で起動を断る（src/main.rs）。その文言は gcp 無しの build にだけ入るので、"
+ },
+ "Dockerfile:22": {
+  "line": "FROM debian:trixie-slim",
+  "next": "RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \\"
+ },
+ "Dockerfile:26": {
+  "line": "ENV PORT=8080",
+  "next": "EXPOSE 8080"
+ },
+ "rust-toolchain.toml:3": {
+  "line": "channel = \"1.100.0\"",
+  "next": "components = [\"clippy\"]"
+ },
+ "scripts/cleanup_cloud_run.sh:73": {
+  "line": "gcloud artifacts docker images list \"$IMAGE\" \\",
+  "next": "--format=\"value(version,createTime)\" \\"
+ },
+ "scripts/demo-dpop-mandate.mjs:241": {
+  "line": "console.log('\\n=== 後片付け: payments を全削除（gcloud auth print-access-token 必要）===');",
+  "next": "const { execSync } = await import('node:child_process');"
+ },
+ "scripts/get-token-ciba.mjs:39": {
+  "line": "let r = await fetch(`${OP}/backchannel-authentication`, {",
+  "next": "method: 'POST',"
+ },
+ "scripts/lib_cloud_run.sh:83": {
+  "line": "# gcloud の run domain-mappings は beta にしか無く、CI の gcloud に beta が入っている保証が無いので API を直に読む。",
+  "next": "local domain=\"$1\" service=\"$2\" route"
+ },
+ "scripts/lib_cloud_run.sh:198": {
+  "line": "gcloud run deploy \"$service\" --source . --revision-suffix \"$suffix\" \\",
+  "next": "--no-traffic --region=\"$REGION\" --project=\"$PROJECT\" \"${SCALE_FLAGS[@]}\" \\"
+ },
+ "src/account_admin.rs:83": {
+  "line": "pub async fn disable_account(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl std::fmt::Display for OpError { disable_account"
+ },
+ "src/account_admin.rs:94": {
+  "line": "let rec = begin(",
+  "next": "fs,",
+  "fn": "impl std::fmt::Display for OpError { disable_account"
+ },
+ "src/account_admin.rs:104": {
+  "line": "if let Err(e) = registration::set_disabled(fs, email, true).await {",
+  "next": "audit_log::finish(fs, rec, Outcome::Failed, &format!(\"disabled=false {e}\")).await;",
+  "fn": "impl std::fmt::Display for OpError { disable_account"
+ },
+ "src/account_admin.rs:108": {
+  "line": "let counts = store.revoke_account(&cred.account_id, \"\").await;",
+  "next": "let result = if counts.complete() {",
+  "fn": "impl std::fmt::Display for OpError { disable_account"
+ },
+ "src/account_admin.rs:147": {
+  "line": "let rec = begin(",
+  "next": "fs,",
+  "fn": "impl std::fmt::Display for OpError { enable_account"
+ },
+ "src/account_admin.rs:159": {
+  "line": "if let Err(e) = registration::set_disabled(fs, email, false).await {",
+  "next": "audit_log::finish(fs, rec, Outcome::Failed, &e).await;",
+  "fn": "impl std::fmt::Display for OpError { enable_account"
+ },
+ "src/account_admin.rs:177": {
+  "line": "pub async fn delete_account(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl std::fmt::Display for OpError { delete_account"
+ },
+ "src/account_admin.rs:190": {
+  "line": "let rec = begin(",
+  "next": "fs,",
+  "fn": "impl std::fmt::Display for OpError { delete_account"
+ },
+ "src/account_admin.rs:198": {
+  "line": "let counts = store.revoke_account(&cred.account_id, \"\").await;",
+  "next": "let detail = counts_detail(&counts);",
+  "fn": "impl std::fmt::Display for OpError { delete_account"
+ },
+ "src/account_admin.rs:208": {
+  "line": "crate::fcm::delete_account_devices(fs, &cred.account_id).await?;",
+  "next": "fs.delete_doc(\"profiles\", &cred.account_id).await?;",
+  "fn": "impl std::fmt::Display for OpError { delete_account"
+ },
+ "src/account_admin.rs:209": {
+  "line": "fs.delete_doc(\"profiles\", &cred.account_id).await?;",
+  "next": "fs.delete_doc(\"accountsByUuid\", &cred.account_id).await?;",
+  "fn": "impl std::fmt::Display for OpError { delete_account"
+ },
+ "src/account_admin.rs:210": {
+  "line": "fs.delete_doc(\"accountsByUuid\", &cred.account_id).await?;",
+  "next": "fs.delete_doc(\"accounts\", email).await",
+  "fn": "impl std::fmt::Display for OpError { delete_account"
+ },
+ "src/account_admin.rs:231": {
+  "line": "pub async fn delete_passkeys(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl std::fmt::Display for OpError { delete_passkeys"
+ },
+ "src/account_admin.rs:243": {
+  "line": "let rec = begin(",
+  "next": "fs,",
+  "fn": "impl std::fmt::Display for OpError { delete_passkeys"
+ },
+ "src/account_admin.rs:252": {
+  "line": "let counts = store.revoke_account(&a.account_id, \"\").await;",
+  "next": "let removed = registration::remove_all_credentials(fs, email).await;",
+  "fn": "impl std::fmt::Display for OpError { delete_passkeys"
+ },
+ "src/account_admin.rs:253": {
+  "line": "let removed = registration::remove_all_credentials(fs, email).await;",
+  "next": "// 1 回目の失効から消すまでの間に、消す passkey でログインした session を閉じる。",
+  "fn": "impl std::fmt::Display for OpError { delete_passkeys"
+ },
+ "src/account_admin.rs:297": {
+  "line": "pub async fn sign_out_everywhere(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl std::fmt::Display for OpError { sign_out_everywhere"
+ },
+ "src/admin_store.rs:64": {
+  "line": "fn entries_field(entries: &[AdminEntry]) -> serde_json::Value {",
+  "next": "let json = serde_json::to_string(entries).unwrap_or_else(|_| \"[]\".into());",
+  "fn": "entries_field"
+ },
+ "src/admin_store.rs:71": {
+  "line": "pub async fn is_admin(fs: &dyn DocumentStore, account_id: &str) -> Result<bool, String> {",
+  "next": "let (entries, _) = load_registry(fs).await?;",
+  "fn": "is_admin"
+ },
+ "src/admin_store.rs:91": {
+  "line": "pub async fn grant_admin(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "grant_admin"
+ },
+ "src/admin_store.rs:146": {
+  "line": "pub async fn revoke_admin(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "revoke_admin"
+ },
+ "src/audit_log.rs:59": {
+  "line": "pub async fn begin(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl Outcome { begin"
+ },
+ "src/audit_log.rs:88": {
+  "line": "pub async fn finish(fs: &dyn DocumentStore, started: Started, result: Outcome, outcome: &str) {",
+  "next": "let fields = json!({",
+  "fn": "impl Outcome { finish"
+ },
+ "src/audit_log.rs:171": {
+  "line": "pub async fn list_recent(fs: &dyn DocumentStore, limit: u32) -> Result<Vec<AuditEntry>, String> {",
+  "next": "let rows = fs.list_recent_ordered(\"auditLog\", \"at\", limit).await?;",
+  "fn": "impl AuditEntry { list_recent"
+ },
+ "src/audit_log.rs:178": {
+  "line": "pub async fn list_for_target(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl AuditEntry { list_for_target"
+ },
+ "src/ciba.rs:19": {
+  "line": "/// 履歴の保持期間。Firestore TTL ポリシー（expireAt）のバックストップと併用する。",
+  "next": "#[cfg(any(feature = \"gcp\", feature = \"sqlite\"))]",
+  "fn": ""
+ },
+ "src/ciba.rs:297": {
+  "line": "async fn create(",
+  "next": "&self,",
+  "fn": "impl CibaStore for FirestoreCibaStore { create"
+ },
+ "src/ciba.rs:321": {
+  "line": "async fn get(&self, auth_req_id: &str) -> Result<Option<BackchannelAuthRequest>, String> {",
+  "next": "match self.fs.get_doc(COL, auth_req_id).await? {",
+  "fn": "impl CibaStore for FirestoreCibaStore { get"
+ },
+ "src/ciba.rs:331": {
+  "line": "async fn transition_if_pending(",
+  "next": "&self,",
+  "fn": "impl CibaStore for FirestoreCibaStore { transition_if_pending"
+ },
+ "src/ciba.rs:352": {
+  "line": "async fn consume_if_approved(",
+  "next": "&self,",
+  "fn": "impl CibaStore for FirestoreCibaStore { consume_if_approved"
+ },
+ "src/ciba.rs:376": {
+  "line": "async fn delete(&self, auth_req_id: &str) -> Result<(), String> {",
+  "next": "self.fs.delete_doc(COL, auth_req_id).await",
+  "fn": "impl CibaStore for FirestoreCibaStore { delete"
+ },
+ "src/ciba.rs:380": {
+  "line": "async fn list_pending(&self, account: &str) -> Result<Vec<BackchannelAuthRequest>, String> {",
+  "next": "let rows = self.fs.query_eq(COL, \"account\", account).await?;",
+  "fn": "impl CibaStore for FirestoreCibaStore { list_pending"
+ },
+ "src/ciba.rs:389": {
+  "line": "async fn record_history(&self, entry: &CibaHistoryEntry) -> Result<(), String> {",
+  "next": "self.fs",
+  "fn": "impl CibaStore for FirestoreCibaStore { record_history"
+ },
+ "src/ciba.rs:390": {
+  "line": "self.fs",
+  "next": ".set_doc(HIST_COL, &entry.auth_req_id, entry.fields())",
+  "fn": "impl CibaStore for FirestoreCibaStore { record_history"
+ },
+ "src/ciba.rs:395": {
+  "line": "async fn list_history(",
+  "next": "&self,",
+  "fn": "impl CibaStore for FirestoreCibaStore { list_history"
+ },
+ "src/ciba.rs:410": {
+  "line": "async fn sweep_expired(&self, account: &str) -> Result<u32, String> {",
+  "next": "let rows = self.fs.query_eq(COL, \"account\", account).await?;",
+  "fn": "impl CibaStore for FirestoreCibaStore { sweep_expired"
+ },
+ "src/ciba.rs:431": {
+  "line": "pub struct MemoryCibaStore {",
+  "next": "map: std::sync::Mutex<std::collections::HashMap<String, BackchannelAuthRequest>>,",
+  "fn": "impl CibaStore for FirestoreCibaStore { sweep_expired"
+ },
+ "src/client_auth.rs:64": {
+  "line": ".resolve_client(id)",
+  "next": ".await",
+  "fn": "impl ClientAuthMethod for NoneAuth { authenticate"
+ },
+ "src/client_auth.rs:100": {
+  "line": ".resolve_client(id)",
+  "next": ".await",
+  "fn": "impl ClientAuthMethod for ClientSecretBasic { authenticate"
+ },
+ "src/client_auth.rs:172": {
+  "line": ".resolve_client(sub)",
+  "next": ".await",
+  "fn": "impl ClientAuthMethod for PrivateKeyJwt { authenticate"
+ },
+ "src/client_auth.rs:182": {
+  "line": "None => match &client.jwks_uri {",
+  "next": "Some(uri) => p",
+  "fn": "impl ClientAuthMethod for PrivateKeyJwt { authenticate"
+ },
+ "src/client_auth.rs:183": {
+  "line": "Some(uri) => p",
+  "next": ".jwks_resolver",
+  "fn": "impl ClientAuthMethod for PrivateKeyJwt { authenticate"
+ },
+ "src/client_auth.rs:242": {
+  "line": "if !self.jti.claim(&format!(\"cjwt:{jti}\"), jti_ttl).await {",
+  "next": "return Err(bad(\"assertion jti replay\"));",
+  "fn": "impl ClientAuthMethod for PrivateKeyJwt { authenticate"
+ },
+ "src/dcr_store.rs:22": {
+  "line": "pub async fn load_client(fs: &dyn DocumentStore, client_id: &str) -> Option<Client> {",
+  "next": "let fields = match fs.get_doc(CLIENTS, client_id).await {",
+  "fn": "load_client"
+ },
+ "src/dcr_store.rs:44": {
+  "line": "pub async fn save_client(fs: &dyn DocumentStore, client: &Client) -> Result<(), String> {",
+  "next": "let json = serde_json::to_string(client).map_err(|e| format!(\"serialize client: {e}\"))?;",
+  "fn": "save_client"
+ },
+ "src/dcr_store.rs:82": {
+  "line": "pub async fn put_client_if_unchanged(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "put_client_if_unchanged"
+ },
+ "src/dcr_store.rs:133": {
+  "line": "pub async fn list_clients(fs: &dyn DocumentStore) -> Result<Vec<Client>, String> {",
+  "next": "let rows = fs.list_collection(CLIENTS).await?;",
+  "fn": "list_clients"
+ },
+ "src/dcr_store.rs:165": {
+  "line": "pub async fn put_iat(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "put_iat"
+ },
+ "src/dcr_store.rs:204": {
+  "line": "pub async fn peek_iat(fs: &dyn DocumentStore, hash: &str) -> Result<Option<Iat>, String> {",
+  "next": "let (fields, update_time) = match fs.get_doc_with_update_time(DCR_TOKENS, hash).await? {",
+  "fn": "peek_iat"
+ },
+ "src/dcr_store.rs:219": {
+  "line": "pub async fn consume_iat(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "consume_iat"
+ },
+ "src/dcr_store.rs:241": {
+  "line": "pub async fn list_pending_iats(fs: &dyn DocumentStore) -> Result<Vec<PendingIat>, String> {",
+  "next": "let rows = fs.list_collection(DCR_TOKENS).await?;",
+  "fn": "list_pending_iats"
+ },
+ "src/dcr_store.rs:269": {
+  "line": "pub async fn revoke_client(fs: &dyn DocumentStore, client_id: &str) -> Result<bool, String> {",
+  "next": "let existed = fs.get_doc(CLIENTS, client_id).await?.is_some();",
+  "fn": "revoke_client"
+ },
+ "src/document_store.rs:102": {
+  "line": "pub struct MemoryDocumentStore {",
+  "next": "inner: Mutex<Inner>,",
+  "fn": "sweep_expired"
+ },
+ "src/dpop.rs:136": {
+  "line": "if !self.jti.claim(&format!(\"dpop:{jti}\"), JTI_TTL).await {",
+  "next": "return Err(\"jti replay\".into());",
+  "fn": "impl DpopVerifier for Es256Dpop { verify"
+ },
+ "src/fcm.rs:1": {
+  "line": "//! Firebase Cloud Messaging HTTP v1。CIBA 承認要求を利用者の端末に通知する。",
+  "next": "//! token は端末ごとに fcmDevices/{sha256(token)} に置き、持ち主の accountId を書く。",
+  "fn": ""
+ },
+ "src/fcm.rs:18": {
+  "line": "const DEVICES: &str = \"fcmDevices\";",
+  "next": "const LEGACY: &str = \"fcmTokens\";",
+  "fn": ""
+ },
+ "src/fcm.rs:30": {
+  "line": "fn device_id(token: &str) -> String {",
+  "next": "Sha256::digest(token.as_bytes())",
+  "fn": "device_id"
+ },
+ "src/fcm.rs:51": {
+  "line": "pub async fn save_token(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "save_token"
+ },
+ "src/fcm.rs:70": {
+  "line": "async fn drop_other_legacy(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "drop_other_legacy"
+ },
+ "src/fcm.rs:75": {
+  "line": "for (other, _) in fs.query_eq(LEGACY, \"token\", token).await? {",
+  "next": "if other != account_id {",
+  "fn": "drop_other_legacy"
+ },
+ "src/fcm.rs:101": {
+  "line": "async fn migrate_legacy(fs: &dyn DocumentStore, account_id: &str) -> Result<(), String> {",
+  "next": "let Some(f) = fs.get_doc(LEGACY, account_id).await? else {",
+  "fn": "migrate_legacy"
+ },
+ "src/fcm.rs:116": {
+  "line": "&device_id(token),",
+  "next": "device_doc(account_id, token, platform, &updated_at),",
+  "fn": "migrate_legacy"
+ },
+ "src/fcm.rs:128": {
+  "line": "async fn trim(fs: &dyn DocumentStore, account_id: &str) -> Result<(), String> {",
+  "next": "let mut docs = fs.query_eq(DEVICES, \"accountId\", account_id).await?;",
+  "fn": "trim"
+ },
+ "src/fcm.rs:129": {
+  "line": "let mut docs = fs.query_eq(DEVICES, \"accountId\", account_id).await?;",
+  "next": "if docs.len() <= MAX_DEVICES {",
+  "fn": "trim"
+ },
+ "src/fcm.rs:146": {
+  "line": "pub async fn delete_token(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "delete_token"
+ },
+ "src/fcm.rs:164": {
+  "line": "pub async fn delete_account_devices(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "delete_account_devices"
+ },
+ "src/fcm.rs:168": {
+  "line": "for (id, _) in fs.query_eq(DEVICES, \"accountId\", account_id).await? {",
+  "next": "delete_device_if_owned(fs, &id, account_id).await?;",
+  "fn": "delete_account_devices"
+ },
+ "src/fcm.rs:176": {
+  "line": "async fn targets(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "targets"
+ },
+ "src/fcm.rs:181": {
+  "line": ".query_eq(DEVICES, \"accountId\", account_id)",
+  "next": ".await?",
+  "fn": "targets"
+ },
+ "src/fcm.rs:186": {
+  "line": "let legacy = fs.get_doc(LEGACY, account_id).await?;",
+  "next": "let Some(token) = legacy",
+  "fn": "targets"
+ },
+ "src/fcm.rs:197": {
+  "line": "let moved = fs",
+  "next": ".get_doc(DEVICES, &device_id(token))",
+  "fn": "targets"
+ },
+ "src/fcm.rs:215": {
+  "line": "pub async fn send_ciba_request(",
+  "next": "fs: &Firestore,",
+  "fn": "send_ciba_request"
+ },
+ "src/fcm.rs:223": {
+  "line": "for (col, id, token) in targets(fs, account_id).await? {",
+  "next": "let message = json!({",
+  "fn": "send_ciba_request"
+ },
+ "src/fcm.rs:233": {
+  "line": "match send(fs, message).await {",
+  "next": "Ok(()) => {}",
+  "fn": "send_ciba_request"
+ },
+ "src/fcm.rs:236": {
+  "line": "let removed = if col == DEVICES {",
+  "next": "delete_device_if_owned(fs, &id, account_id).await",
+  "fn": "send_ciba_request"
+ },
+ "src/fcm.rs:263": {
+  "line": "async fn send(fs: &Firestore, message: Value) -> Result<(), SendError> {",
+  "next": "let access = fs.token().await.map_err(SendError::Other)?;",
+  "fn": "send"
+ },
+ "src/fcm.rs:265": {
+  "line": "let url = format!(",
+  "next": "\"{}/v1/projects/{}/messages:send\",",
+  "fn": "send"
+ },
+ "src/fcm.rs:280": {
+  "line": "} else if status == reqwest::StatusCode::NOT_FOUND {",
+  "next": "Err(SendError::Unregistered)",
+  "fn": "send"
+ },
+ "src/fido/mds.rs:363": {
+  "line": "async fn assert_not_revoked(cert: &Certificate) -> Result<(), String> {",
+  "next": "use x509_cert::crl::CertificateList;",
+  "fn": "assert_not_revoked"
+ },
+ "src/fido/mds.rs:369": {
+  "line": "let bytes = reqwest::get(&url)",
+  "next": ".await",
+  "fn": "assert_not_revoked"
+ },
+ "src/fido/mds.rs:398": {
+  "line": "assert_not_revoked(&cert).await?;",
+  "next": "}",
+  "fn": "impl MdsCache { load_blob"
+ },
+ "src/fido/mod.rs:72": {
+  "line": "let rp_id = std::env::var(\"FIDO_RP_ID\").unwrap_or_else(|_| \"localhost\".into());",
+  "next": "let origin = std::env::var(\"FIDO_ORIGIN\").unwrap_or_else(|_| format!(\"http://{rp_id}\"));",
+  "fn": "impl FidoState { from_env"
+ },
+ "src/fido/mod.rs:73": {
+  "line": "let origin = std::env::var(\"FIDO_ORIGIN\").unwrap_or_else(|_| format!(\"http://{rp_id}\"));",
+  "next": "let rp_name = std::env::var(\"FIDO_RP_NAME\").unwrap_or_else(|_| \"rust-idp FIDO2\".into());",
+  "fn": "impl FidoState { from_env"
+ },
+ "src/fido/mod.rs:74": {
+  "line": "let rp_name = std::env::var(\"FIDO_RP_NAME\").unwrap_or_else(|_| \"rust-idp FIDO2\".into());",
+  "next": "#[cfg(feature = \"gcp\")]",
+  "fn": "impl FidoState { from_env"
+ },
+ "src/fido/mod.rs:76": {
+  "line": "let store: Arc<dyn FidoStore> = if std::env::var(\"K_SERVICE\").is_ok() {",
+  "next": "let fs = Arc::new(crate::firestore::Firestore::new(",
+  "fn": "impl FidoState { from_env"
+ },
+ "src/fido/mod.rs:77": {
+  "line": "let fs = Arc::new(crate::firestore::Firestore::new(",
+  "next": "crate::gcp::resolve_project(),",
+  "fn": "impl FidoState { from_env"
+ },
+ "src/fido/mod.rs:82": {
+  "line": "Arc::new(MemFidoStore::default())",
+  "next": "};",
+  "fn": "impl FidoState { from_env"
+ },
+ "src/fido/mod.rs:151": {
+  "line": ".route(\"/fido/attestation/options\", post(attestation_options))",
+  "next": ".route(\"/fido/attestation/result\", post(attestation_result))",
+  "fn": "impl FidoState { router"
+ },
+ "src/fido/mod.rs:152": {
+  "line": ".route(\"/fido/attestation/result\", post(attestation_result))",
+  "next": ".route(\"/fido/assertion/options\", post(assertion_options))",
+  "fn": "impl FidoState { router"
+ },
+ "src/fido/mod.rs:153": {
+  "line": ".route(\"/fido/assertion/options\", post(assertion_options))",
+  "next": ".route(\"/fido/assertion/result\", post(assertion_result))",
+  "fn": "impl FidoState { router"
+ },
+ "src/fido/mod.rs:154": {
+  "line": ".route(\"/fido/assertion/result\", post(assertion_result))",
+  "next": "// dev 用: MDS BLOB 検証のオフライン確認（本番では外す）。",
+  "fn": "impl FidoState { router"
+ },
+ "src/fido/mod.rs:156": {
+  "line": ".route(\"/fido/mds/_verify\", post(mds_test_verify))",
+  "next": ".route(\"/fido/mds/config\", post(mds_config))",
+  "fn": "impl FidoState { router"
+ },
+ "src/fido/mod.rs:157": {
+  "line": ".route(\"/fido/mds/config\", post(mds_config))",
+  "next": ".with_state(state)",
+  "fn": "impl FidoState { router"
+ },
+ "src/fido/mod.rs:184": {
+  "line": "match cache.load_blob(blob, &roots).await {",
+  "next": "Err(e) => ok_with(json!({ \"loaded\": false, \"error\": e })),",
+  "fn": "impl FidoState { mds_test_verify"
+ },
+ "src/fido/mod.rs:205": {
+  "line": "async fn mds_config(State(st): State<Arc<FidoState>>, body: String) -> Response {",
+  "next": "use base64::Engine;",
+  "fn": "impl FidoState { mds_config"
+ },
+ "src/fido/mod.rs:232": {
+  "line": "for url in str_array(\"blobUrls\") {",
+  "next": "match reqwest::get(&url).await {",
+  "fn": "impl FidoState { mds_config"
+ },
+ "src/fido/mod.rs:249": {
+  "line": "for (i, blob) in blobs.iter().enumerate() {",
+  "next": "match cache.load_blob(blob, &roots).await {",
+  "fn": "impl FidoState { mds_config"
+ },
+ "src/fido/mod.rs:250": {
+  "line": "match cache.load_blob(blob, &roots).await {",
+  "next": "Ok(n) => loaded += n,",
+  "fn": "impl FidoState { mds_config"
+ },
+ "src/fido/mod.rs:369": {
+  "line": "async fn attestation_options(State(st): State<Arc<FidoState>>, body: String) -> Response {",
+  "next": "let m = match parse_object(&body) {",
+  "fn": "impl FidoState { attestation_options"
+ },
+ "src/fido/mod.rs:452": {
+  "line": "async fn attestation_result(State(st): State<Arc<FidoState>>, body: String) -> Response {",
+  "next": "let m = match parse_object(&body) {",
+  "fn": "impl FidoState { attestation_result"
+ },
+ "src/fido/mod.rs:576": {
+  "line": "async fn assertion_options(State(st): State<Arc<FidoState>>, body: String) -> Response {",
+  "next": "let m = match parse_object(&body) {",
+  "fn": "impl FidoState { assertion_options"
+ },
+ "src/fido/mod.rs:628": {
+  "line": "async fn assertion_result(State(st): State<Arc<FidoState>>, body: String) -> Response {",
+  "next": "let m = match parse_object(&body) {",
+  "fn": "impl FidoState { assertion_result"
+ },
+ "src/fido/store.rs:130": {
+  "line": "f.insert(\"user\".into(), firestore::s(user));",
+  "next": "f.insert(\"credId\".into(), firestore::s(&c.id));",
+  "fn": "impl FirestoreFidoStore { cred_to_fields"
+ },
+ "src/fido/store.rs:176": {
+  "line": "impl FidoStore for FirestoreFidoStore {",
+  "next": "async fn save_challenge(&self, challenge: &str, st: ChallengeState) {",
+  "fn": "impl FidoStore for FirestoreFidoStore { cred_from_fields"
+ },
+ "src/firestore.rs:167": {
+  "line": "raw.ok()",
+  "next": ".filter(|v| !v.is_empty())",
+  "fn": "resolve_database"
+ },
+ "src/firestore.rs:172": {
+  "line": "/// Firestore への 1 回の要求の時間の上限。応答が返らない要求で、呼び出し（失効の走査・ローテーション）が止まり続けない。",
+  "next": "#[cfg(feature = \"gcp\")]",
+  "fn": "resolve_database"
+ },
+ "src/firestore.rs:273": {
+  "line": "let database = resolve_database(std::env::var(\"FIRESTORE_DATABASE_ID\"));",
+  "next": "// grant-admin 等の管理系CLIは起動が一瞬で終わり tracing 初期化前に走るため、",
+  "fn": "impl Firestore { new"
+ },
+ "src/firestore.rs:280": {
+  "line": "std::env::var(\"FIRESTORE_EMULATOR_HOST\").ok(),",
+  "next": ")",
+  "fn": "impl Firestore { new"
+ },
+ "src/firestore.rs:312": {
+  "line": "pub(crate) async fn token(&self) -> Result<String, String> {",
+  "next": "// エミュレータは Authorization の中身を検証しない。ここで即 return することで",
+  "fn": "impl Firestore { token"
+ },
+ "src/firestore.rs:315": {
+  "line": "if self.emulator_host.is_some() {",
+  "next": "return Ok(\"owner\".to_string());",
+  "fn": "impl Firestore { token"
+ },
+ "src/firestore.rs:318": {
+  "line": "{",
+  "next": "let g = self.token.lock().unwrap();",
+  "fn": "impl Firestore { token"
+ },
+ "src/firestore.rs:326": {
+  "line": "let resp = self",
+  "next": ".http",
+  "fn": "impl Firestore { token"
+ },
+ "src/firestore.rs:341": {
+  "line": "let ttl = j[\"expires_in\"].as_u64().unwrap_or(3000);",
+  "next": "*self.token.lock().unwrap() = Some((",
+  "fn": "impl Firestore { token"
+ },
+ "src/firestore.rs:357": {
+  "line": "pub(crate) fn base_url_or(&self, real_host: &str) -> String {",
+  "next": "match &self.emulator_host {",
+  "fn": "impl Firestore { base_url_or"
+ },
+ "src/firestore.rs:367": {
+  "line": "fn doc_url(&self, col: &str, id: &str) -> String {",
+  "next": "format!(",
+  "fn": "impl Firestore { doc_url"
+ },
+ "src/firestore.rs:379": {
+  "line": "pub async fn set_doc(&self, col: &str, id: &str, fields: Value) -> Result<(), String> {",
+  "next": "let tok = self.token().await?;",
+  "fn": "impl Firestore { set_doc"
+ },
+ "src/firestore.rs:467": {
+  "line": "pub async fn get_doc(&self, col: &str, id: &str) -> Result<Option<Value>, String> {",
+  "next": "let tok = self.token().await?;",
+  "fn": "impl Firestore { get_doc"
+ },
+ "src/firestore.rs:526": {
+  "line": "pub async fn set_doc_if_unchanged(",
+  "next": "&self,",
+  "fn": "impl Firestore { set_doc_if_unchanged"
+ },
+ "src/firestore.rs:612": {
+  "line": "pub async fn query_eq(",
+  "next": "&self,",
+  "fn": "impl Firestore { query_eq"
+ },
+ "src/firestore.rs:698": {
+  "line": "pub async fn list_collection(&self, col: &str) -> Result<Vec<(String, Value, String)>, String> {",
+  "next": "// 「数十件規模」という利用想定に対して十分すぎる余裕を持たせつつ、テストで複数ページの",
+  "fn": "impl Firestore { list_collection"
+ },
+ "src/firestore.rs:770": {
+  "line": "pub async fn access_secret(&self, name: &str) -> Result<Option<String>, String> {",
+  "next": "let tok = self.token().await?;",
+  "fn": "impl Firestore { access_secret"
+ },
+ "src/firestore.rs:783": {
+  "line": "if r.status() == reqwest::StatusCode::NOT_FOUND",
+  "next": "|| r.status() == reqwest::StatusCode::FORBIDDEN",
+  "fn": "impl Firestore { access_secret"
+ },
+ "src/firestore.rs:801": {
+  "line": "pub async fn delete_doc(&self, col: &str, id: &str) -> Result<(), String> {",
+  "next": "let tok = self.token().await?;",
+  "fn": "impl Firestore { delete_doc"
+ },
+ "src/firestore.rs:1463": {
+  "line": "let host = std::env::var(\"FIRESTORE_EMULATOR_HOST\")",
+  "next": ".expect(\"set FIRESTORE_EMULATOR_HOST to run this test, e.g. 127.0.0.1:8180\");",
+  "fn": "impl Precondition { emulator_roundtrip_set_get_delete"
+ },
+ "src/firestore_store.rs:98": {
+  "line": "let next = fs_h::field_str(&f, \"replacedBy\").map(str::to_string);",
+  "next": "let gone = matches!(",
+  "fn": "impl FirestoreStore { revoke_one_refresh"
+ },
+ "src/firestore_store.rs:122": {
+  "line": "async fn save_interaction(&self, i: Interaction) {",
+  "next": "let mut f = json!({",
+  "fn": "impl Store for FirestoreStore { save_interaction"
+ },
+ "src/firestore_store.rs:140": {
+  "line": "async fn get_interaction(&self, uid: &str) -> Option<Interaction> {",
+  "next": "let f = self.fs.get_doc(\"interactions\", uid).await.ok()??;",
+  "fn": "impl Store for FirestoreStore { get_interaction"
+ },
+ "src/firestore_store.rs:157": {
+  "line": "async fn complete_interaction(&self, uid: &str, account_id: &str, auth_time: u64) -> bool {",
+  "next": "// 読んだ updateTime の CAS で書く。間に resume が消費（CAS 削除）していれば負けて false。",
+  "fn": "impl Store for FirestoreStore { complete_interaction"
+ },
+ "src/firestore_store.rs:177": {
+  "line": "async fn consume_interaction(&self, uid: &str) -> bool {",
+  "next": "// updateTime CAS で単回削除（並行 resume / リプレイで高々 1 回だけ成功）。",
+  "fn": "impl Store for FirestoreStore { consume_interaction"
+ },
+ "src/firestore_store.rs:182": {
+  "line": "async fn save_session(&self, s: Session) -> StoreResult<()> {",
+  "next": "let f = json!({",
+  "fn": "impl Store for FirestoreStore { save_session"
+ },
+ "src/firestore_store.rs:191": {
+  "line": "async fn get_session(&self, sid: &str) -> StoreResult<Option<Session>> {",
+  "next": "let Some(f) = self.fs.get_doc(\"sessions\", sid).await? else {",
+  "fn": "impl Store for FirestoreStore { get_session"
+ },
+ "src/firestore_store.rs:205": {
+  "line": "async fn delete_session(&self, sid: &str) -> StoreResult<()> {",
+  "next": "Ok(self.fs.delete_doc(\"sessions\", sid).await?)",
+  "fn": "impl Store for FirestoreStore { delete_session"
+ },
+ "src/firestore_store.rs:209": {
+  "line": "async fn save_code(&self, c: AuthorizationCode) -> StoreResult<()> {",
+  "next": "let mut f = json!({",
+  "fn": "impl Store for FirestoreStore { save_code"
+ },
+ "src/firestore_store.rs:241": {
+  "line": "async fn take_code(&self, code: &str) -> StoreResult<CodeTake> {",
+  "next": "if !issued_shape(code) {",
+  "fn": "impl Store for FirestoreStore { take_code"
+ },
+ "src/firestore_store.rs:286": {
+  "line": "if let Some(at) = fs_h::field_str(&f, \"issuedAccessToken\")",
+  "next": "&& let Err(e) = self.fs.delete_doc(\"accessTokens\", at).await",
+  "fn": "impl Store for FirestoreStore { revoke_code_tokens"
+ },
+ "src/firestore_store.rs:291": {
+  "line": "if let Some(rt) = fs_h::field_str(&f, \"issuedRefreshToken\") {",
+  "next": "crate::store::revoke_issued_refresh(self, rt).await;",
+  "fn": "impl Store for FirestoreStore { revoke_code_tokens"
+ },
+ "src/firestore_store.rs:309": {
+  "line": "async fn save_access_token(&self, t: AccessToken) -> StoreResult<()> {",
+  "next": "let mut f = json!({",
+  "fn": "impl Store for FirestoreStore { save_access_token"
+ },
+ "src/firestore_store.rs:337": {
+  "line": "async fn get_access_token(&self, token: &str) -> StoreResult<Option<AccessToken>> {",
+  "next": "if !issued_shape(token) {",
+  "fn": "impl Store for FirestoreStore { get_access_token"
+ },
+ "src/firestore_store.rs:363": {
+  "line": "async fn revoke_access_token(&self, token: &str) -> StoreResult<()> {",
+  "next": "if !issued_shape(token) {",
+  "fn": "impl Store for FirestoreStore { revoke_access_token"
+ },
+ "src/firestore_store.rs:371": {
+  "line": "async fn consume_mandate_if_unused(&self, token: &str) -> Result<bool, String> {",
+  "next": "let (mut f, update_time) = match self",
+  "fn": "impl Store for FirestoreStore { consume_mandate_if_unused"
+ },
+ "src/firestore_store.rs:392": {
+  "line": "async fn save_refresh_token(&self, t: RefreshToken) -> StoreResult<()> {",
+  "next": "let mut f = json!({",
+  "fn": "impl Store for FirestoreStore { save_refresh_token"
+ },
+ "src/firestore_store.rs:432": {
+  "line": "async fn mark_refresh_used(&self, token: &str, replaced_by: Option<&str>) -> StoreResult<bool> {",
+  "next": "if !issued_shape(token) {",
+  "fn": "impl Store for FirestoreStore { mark_refresh_used"
+ },
+ "src/firestore_store.rs:461": {
+  "line": ".get_doc(FAMILY_REVOCATIONS, family_id)",
+  "next": ".await?",
+  "fn": "impl Store for FirestoreStore { refresh_family_revoked"
+ },
+ "src/firestore_store.rs:466": {
+  "line": "async fn revoke_refresh_family(&self, family_id: &str, start_token: &str) {",
+  "next": "// 札の期限は RT の TTL に余裕を足したもの。札を書いた後はその系列に新しい RT を作らせないので、既存の",
+  "fn": "impl Store for FirestoreStore { revoke_refresh_family"
+ },
+ "src/firestore_store.rs:523": {
+  "line": "async fn revoke_refresh_token(&self, token: &str) -> StoreResult<()> {",
+  "next": "if !issued_shape(token) {",
+  "fn": "impl Store for FirestoreStore { revoke_refresh_token"
+ },
+ "src/firestore_store.rs:530": {
+  "line": "async fn find_account(&self, sub: &str) -> Account {",
+  "next": "crate::registration::account_from_documents(&*self.fs, sub).await",
+  "fn": "impl Store for FirestoreStore { find_account"
+ },
+ "src/firestore_store.rs:544": {
+  "line": "async fn revoke_account(&self, account_id: &str, keep_sid: &str) -> RevocationCounts {",
+  "next": "let mut counts = RevocationCounts::default();",
+  "fn": "impl Store for FirestoreStore { revoke_account"
+ },
+ "src/firestore_store.rs:546": {
+  "line": "for (col, n) in [",
+  "next": "(\"sessions\", &mut counts.sessions),",
+  "fn": "impl Store for FirestoreStore { revoke_account"
+ },
+ "src/firestore_store.rs:547": {
+  "line": "(\"sessions\", &mut counts.sessions),",
+  "next": "(\"accessTokens\", &mut counts.access_tokens),",
+  "fn": "impl Store for FirestoreStore { revoke_account"
+ },
+ "src/firestore_store.rs:548": {
+  "line": "(\"accessTokens\", &mut counts.access_tokens),",
+  "next": "(\"refreshTokens\", &mut counts.refresh_tokens),",
+  "fn": "impl Store for FirestoreStore { revoke_account"
+ },
+ "src/firestore_store.rs:551": {
+  "line": "match self.fs.query_eq(col, \"accountId\", account_id).await {",
+  "next": "Ok(rows) => {",
+  "fn": "impl Store for FirestoreStore { revoke_account"
+ },
+ "src/formal_ledger_tests.rs:192": {
+  "line": "if std::env::var_os(\"UPDATE_PREMISE_TABLES\").is_some() {",
+  "next": "std::fs::write(root().join(\"formal/README.md\"), &expected).unwrap();",
+  "fn": "readme_premise_tables_are_generated_from_the_premises"
+ },
+ "src/gcp.rs:24": {
+  "line": "std::env::var(\"K_SERVICE\").is_ok() || std::env::var(\"FIRESTORE_EMULATOR_HOST\").is_ok();",
+  "next": "if use_firestore {",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:27": {
+  "line": "if std::env::var(\"K_SERVICE\").is_ok() {",
+  "next": "// 本番では正規の署名鍵を読めなければ起動を止める（起動ごとの一時鍵での縮退運用を禁止）。",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:29": {
+  "line": "let (es256, rs256) = production_signers(&fs).await?;",
+  "next": "provider = provider.with_signer(es256).add_signer(rs256);",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:31": {
+  "line": "// 鍵の入れ替えの前後に、署名には使わず jwks と ID Token の確かめにだけ載せる版",
+  "next": "// （カンマ区切りの cryptoKeyVersion の道）。読めなかった版は記録して飛ばし、起動は続ける:",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:72": {
+  "line": "// セッション/コード/トークンも Firestore に永続化（インスタンス跨ぎ）。",
+  "next": "provider = provider",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:81": {
+  "line": "if let Ok(key) = std::env::var(\"RESEND_API_KEY\") {",
+  "next": "// 差出人が無ければ Resend は使わず、メールはログに出す（リンクはそこから拾える）。",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:83": {
+  "line": "match std::env::var(\"MAIL_FROM\") {",
+  "next": "Ok(from) => {",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:88": {
+  "line": "Err(_) => tracing::warn!(",
+  "next": "\"RESEND_API_KEY is set but MAIL_FROM is not; mail goes to the log instead of Resend\"",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:106": {
+  "line": "kms_signer(fs, \"KMS_ES256_KEY\", false),",
+  "next": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-es256\", false),",
+  "fn": "production_signers"
+ },
+ "src/gcp.rs:107": {
+  "line": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-es256\", false),",
+  "next": "),",
+  "fn": "production_signers"
+ },
+ "src/gcp.rs:111": {
+  "line": "kms_signer(fs, \"KMS_RS256_KEY\", true),",
+  "next": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-rs256\", true),",
+  "fn": "production_signers"
+ },
+ "src/gcp.rs:112": {
+  "line": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-rs256\", true),",
+  "next": "),",
+  "fn": "production_signers"
+ },
+ "src/gcp.rs:138": {
+  "line": "secret_manager.await.ok_or_else(|| {",
+  "next": "format!(",
+  "fn": "production_signing_key"
+ },
+ "src/gcp.rs:152": {
+  "line": "(\"RS256\", kms::KmsSigner::rs256(fs.clone(), &key).await)",
+  "next": "} else {",
+  "fn": "kms_signer"
+ },
+ "src/gcp.rs:154": {
+  "line": "(\"ES256\", kms::KmsSigner::es256(fs.clone(), &key).await)",
+  "next": "};",
+  "fn": "kms_signer"
+ },
+ "src/gcp.rs:162": {
+  "line": "tracing::error!(\"KMS {alg} init failed ({e}); falling back to Secret Manager\");",
+  "next": "None",
+  "fn": "kms_signer"
+ },
+ "src/gcp.rs:174": {
+  "line": "let value = match secrets.access_secret(name).await {",
+  "next": "Ok(Some(v)) => v,",
+  "fn": "secret_manager_signer"
+ },
+ "src/gcp.rs:203": {
+  "line": "pub async fn run_admin_command(argv: &[String]) -> bool {",
+  "next": "use crate::AdminCommand as C;",
+  "fn": "run_admin_command"
+ },
+ "src/gcp.rs:235": {
+  "line": "async fn mint_iat(args: &[String]) {",
+  "next": "let mut hosts: Vec<String> = vec![];",
+  "fn": "mint_iat"
+ },
+ "src/gcp.rs:381": {
+  "line": "let rec = cli_begin(fs, \"mint_iat\", &hash, detail).await?;",
+  "next": "if let Err(e) = dcr_store::put_iat(fs, &hash, constraints, expires_at, reusable).await {",
+  "fn": "mint_iat_on"
+ },
+ "src/gcp.rs:397": {
+  "line": "pub(crate) fn resolve_project() -> String {",
+  "next": "match std::env::var(\"GCLOUD_PROJECT\").or_else(|_| std::env::var(\"GOOGLE_CLOUD_PROJECT\")) {",
+  "fn": "resolve_project"
+ },
+ "src/gcp.rs:398": {
+  "line": "match std::env::var(\"GCLOUD_PROJECT\").or_else(|_| std::env::var(\"GOOGLE_CLOUD_PROJECT\")) {",
+  "next": "Ok(project) => project,",
+  "fn": "resolve_project"
+ },
+ "src/gcp.rs:401": {
+  "line": "tracing::error!(",
+  "next": "\"FATAL: set GCLOUD_PROJECT or GOOGLE_CLOUD_PROJECT to the GCP project id\"",
+  "fn": "resolve_project"
+ },
+ "src/gcp.rs:415": {
+  "line": "async fn revoke_client(args: &[String]) {",
+  "next": "let client_id = match args.first() {",
+  "fn": "revoke_client"
+ },
+ "src/gcp.rs:429": {
+  "line": "let rec = cli_begin(fs, \"revoke_client\", client_id, \"\").await?;",
+  "next": "let r = dcr_store::revoke_client(fs, client_id).await;",
+  "fn": "revoke_client_on"
+ },
+ "src/gcp.rs:447": {
+  "line": "if a == \"--email\"",
+  "next": "&& let Some(v) = it.next()",
+  "fn": "parse_email_arg"
+ },
+ "src/gcp.rs:499": {
+  "line": "let rec = cli_begin(fs, \"set_client_scope\", client_id, &detail).await?;",
+  "next": "let r = dcr_store::set_client_scope(fs, client_id, scope).await;",
+  "fn": "set_client_scope_on"
+ },
+ "src/gcp.rs:528": {
+  "line": "async fn grant_admin_cmd(args: &[String]) {",
+  "next": "let email = parse_email_arg(\"grant-admin\", args);",
+  "fn": "grant_admin_cmd"
+ },
+ "src/gcp.rs:537": {
+  "line": "let rec = cli_begin(fs, \"grant_admin\", &account_id, &format!(\"email={email}\")).await?;",
+  "next": "let r = admin_store::grant_admin(fs, &account_id, \"cli\").await;",
+  "fn": "grant_admin_on"
+ },
+ "src/gcp.rs:587": {
+  "line": "async fn revoke_admin_cmd(args: &[String]) {",
+  "next": "let email = parse_email_arg(\"revoke-admin\", args);",
+  "fn": "revoke_admin_cmd"
+ },
+ "src/gcp.rs:596": {
+  "line": "let rec = cli_begin(fs, \"revoke_admin\", &account_id, &format!(\"email={email}\")).await?;",
+  "next": "let r = admin_store::revoke_admin(fs, &account_id).await;",
+  "fn": "revoke_admin_on"
+ },
+ "src/gcp.rs:628": {
+  "line": "async fn disable_account_cmd(args: &[String]) {",
+  "next": "let email = parse_email_arg(\"disable-account\", args);",
+  "fn": "disable_account_cmd"
+ },
+ "src/gcp.rs:669": {
+  "line": "async fn enable_account_cmd(args: &[String]) {",
+  "next": "let email = parse_email_arg(\"enable-account\", args);",
+  "fn": "enable_account_cmd"
+ },
+ "src/gcp.rs:692": {
+  "line": "fn require_env(name: &str) -> String {",
+  "next": "match std::env::var(name) {",
+  "fn": "require_env"
+ },
+ "src/gcp.rs:697": {
+  "line": "\"migrate-static-clients: 環境変数 {name} が必要です（未設定時のフォールバックは行いません）\"",
+  "next": ");",
+  "fn": "require_env"
+ },
+ "src/gcp.rs:712": {
+  "line": "async fn secret_hash_from_manager_verified(",
+  "next": "fs: &firestore::Firestore,",
+  "fn": "secret_hash_from_manager_verified"
+ },
+ "src/gcp.rs:716": {
+  "line": "let raw = match fs.access_secret(name).await {",
+  "next": "Ok(Some(v)) => v,",
+  "fn": "secret_hash_from_manager_verified"
+ },
+ "src/gcp.rs:727": {
+  "line": "if let Ok(env_val) = std::env::var(name)",
+  "next": "&& env_val != raw",
+  "fn": "secret_hash_from_manager_verified"
+ },
+ "src/gcp.rs:768": {
+  "line": "async fn migrate_static_clients_cmd(args: &[String]) {",
+  "next": "let apply = args.iter().any(|a| a == \"--apply\");",
+  "fn": "migrate_static_clients_cmd"
+ },
+ "src/gcp.rs:785": {
+  "line": "let origin = require_env(\"ORIGIN\");",
+  "next": "let base_path = std::env::var(\"BASE_PATH\").unwrap_or_default();",
+  "fn": "migrate_static_clients_cmd"
+ },
+ "src/gcp.rs:786": {
+  "line": "let base_path = std::env::var(\"BASE_PATH\").unwrap_or_default();",
+  "next": "let issuer = format!(\"{origin}{base_path}\");",
+  "fn": "migrate_static_clients_cmd"
+ },
+ "src/gcp.rs:788": {
+  "line": "let ciba_rp_secret_hash = secret_hash_from_manager_verified(&fs, \"CIBA_RP_SECRET\").await;",
+  "next": "",
+  "fn": "migrate_static_clients_cmd"
+ },
+ "src/gcp.rs:791": {
+  "line": "for c in static_app_clients(&issuer, ciba_rp_secret_hash) {",
+  "next": "match migrate_static_client_on(&fs, &c).await {",
+  "fn": "migrate_static_clients_cmd"
+ },
+ "src/gcp.rs:810": {
+  "line": "let rec = cli_begin(fs, \"migrate_static_client\", &c.client_id, \"\").await?;",
+  "next": "let expected_json = serde_json::to_string(c).unwrap();",
+  "fn": "migrate_static_client_on"
+ },
+ "src/gcp.rs:834": {
+  "line": "let rec = cli_begin(",
+  "next": "fs,",
+  "fn": "migrate_credentials_on"
+ },
+ "src/gcp.rs:863": {
+  "line": "async fn migrate_credentials_cmd(args: &[String]) {",
+  "next": "let apply = args.iter().any(|a| a == \"--apply\");",
+  "fn": "migrate_credentials_cmd"
+ },
+ "src/grants.rs:79": {
+  "line": "let id_token = p",
+  "next": ".signer_for(id_token_alg)?",
+  "fn": "issue_access_and_id"
+ },
+ "src/grants.rs:86": {
+  "line": ".save_access_token(AccessToken {",
+  "next": "token: access_token.clone(),",
+  "fn": "issue_access_and_id"
+ },
+ "src/grants.rs:135": {
+  "line": ".save_refresh_token(RefreshToken {",
+  "next": "token: token.clone(),",
+  "fn": "maybe_issue_refresh"
+ },
+ "src/grants.rs:155": {
+  "line": "&& let Err(e) = p.store.revoke_refresh_token(t).await",
+  "next": "{",
+  "fn": "discard_unissued"
+ },
+ "src/grants.rs:164": {
+  "line": "&& let Err(e) = p.store.revoke_access_token(t).await",
+  "next": "{",
+  "fn": "discard_unissued"
+ },
+ "src/grants.rs:181": {
+  "line": "async fn ensure_account_active(",
+  "next": "p: &Provider,",
+  "fn": "ensure_account_active"
+ },
+ "src/grants.rs:200": {
+  "line": "return Err(OAuthError::InvalidGrant(",
+  "next": "\"account is disabled or deleted\".into(),",
+  "fn": "ensure_account_active"
+ },
+ "src/grants.rs:226": {
+  "line": "if code.client_id != client.client_id {",
+  "next": "return Err(OAuthError::InvalidGrant(",
+  "fn": "check_code_request"
+ },
+ "src/grants.rs:286": {
+  "line": "let (code, reused) = match p.store.take_code(code_val).await? {",
+  "next": "CodeTake::Fresh(c) => (c, false),",
+  "fn": "impl GrantHandler for AuthorizationCodeGrant { handle"
+ },
+ "src/grants.rs:311": {
+  "line": "ensure_account_active(p, &code.account_id, Some(code.auth_time)).await?;",
+  "next": "",
+  "fn": "impl GrantHandler for AuthorizationCodeGrant { handle"
+ },
+ "src/grants.rs:347": {
+  "line": "if let Err(e) = ensure_account_active(p, &code.account_id, Some(code.auth_time)).await {",
+  "next": "discard_unissued(p, refresh_token.as_deref(), Some(access_token.as_str())).await;",
+  "fn": "impl GrantHandler for AuthorizationCodeGrant { handle"
+ },
+ "src/grants.rs:389": {
+  "line": "if pre.client_id != client.client_id {",
+  "next": "return Err(OAuthError::InvalidGrant(",
+  "fn": "impl GrantHandler for RefreshTokenGrant { handle"
+ },
+ "src/grants.rs:420": {
+  "line": "if p.store.refresh_family_revoked(&pre.family_id).await? {",
+  "next": "return Err(OAuthError::InvalidGrant(",
+  "fn": "impl GrantHandler for RefreshTokenGrant { handle"
+ },
+ "src/grants.rs:436": {
+  "line": "p.store.revoke_refresh_family(&pre.family_id, rt_val).await;",
+  "next": "return Err(OAuthError::InvalidGrant(",
+  "fn": "impl GrantHandler for RefreshTokenGrant { handle"
+ },
+ "src/grants.rs:449": {
+  "line": "ensure_account_active(p, &pre.account_id, pre.auth_time).await?;",
+  "next": "",
+  "fn": "impl GrantHandler for RefreshTokenGrant { handle"
+ },
+ "src/grants.rs:473": {
+  "line": ".save_refresh_token(RefreshToken {",
+  "next": "token: new_token.clone(),",
+  "fn": "impl GrantHandler for RefreshTokenGrant { handle"
+ },
+ "src/grants.rs:518": {
+  "line": ".mark_refresh_used(rt_val, new_refresh.as_deref())",
+  "next": ".await",
+  "fn": "impl GrantHandler for RefreshTokenGrant { handle"
+ },
+ "src/grants.rs:547": {
+  "line": "if let Err(e) = ensure_account_active(p, &pre.account_id, pre.auth_time).await {",
+  "next": "unissued(p).await;",
+  "fn": "impl GrantHandler for RefreshTokenGrant { handle"
+ },
+ "src/grants.rs:586": {
+  "line": ".get(auth_req_id)",
+  "next": ".await",
+  "fn": "impl GrantHandler for CibaGrant { handle"
+ },
+ "src/grants.rs:591": {
+  "line": "if req.client_id != client.client_id {",
+  "next": "return Err(OAuthError::InvalidGrant(",
+  "fn": "impl GrantHandler for CibaGrant { handle"
+ },
+ "src/grants.rs:597": {
+  "line": "p.ciba.delete(auth_req_id).await.ok();",
+  "next": "return Err(OAuthError::ExpiredToken(\"auth_req_id expired\".into()));",
+  "fn": "impl GrantHandler for CibaGrant { handle"
+ },
+ "src/grants.rs:607": {
+  "line": "p.ciba.delete(auth_req_id).await.ok();",
+  "next": "Err(OAuthError::AccessDenied(",
+  "fn": "impl GrantHandler for CibaGrant { handle"
+ },
+ "src/grants.rs:618": {
+  "line": "ensure_account_active(p, &req.account, Some(requested_at)).await?;",
+  "next": "let req = p",
+  "fn": "impl GrantHandler for CibaGrant { handle"
+ },
+ "src/grants.rs:640": {
+  "line": "if let Err(e) = ensure_account_active(p, &req.account, Some(requested_at)).await {",
+  "next": "discard_unissued(p, None, Some(access_token.as_str())).await;",
+  "fn": "impl GrantHandler for CibaGrant { handle"
+ },
+ "src/jwks_resolver.rs:18": {
+  "line": "const TTL_SECS: u64 = 300;",
+  "next": "",
+  "fn": "now"
+ },
+ "src/jwks_resolver.rs:44": {
+  "line": "pub async fn resolve(&self, jwks_uri: &str, kid: &str) -> Option<JwkPub> {",
+  "next": "let now = now();",
+  "fn": "impl JwksResolver { resolve"
+ },
+ "src/jwks_resolver.rs:66": {
+  "line": "async fn fetch(&self, jwks_uri: &str) -> Option<Vec<JwkPub>> {",
+  "next": "let (client, url) = request_for(jwks_uri).await?;",
+  "fn": "impl JwksResolver { fetch"
+ },
+ "src/jwks_resolver.rs:68": {
+  "line": "let resp = client",
+  "next": ".get(url)",
+  "fn": "impl JwksResolver { fetch"
+ },
+ "src/kms.rs:39": {
+  "line": "async fn new(kind: KmsKind, fs: Arc<Firestore>, key_path: &str) -> Result<Self, String> {",
+  "next": "Self::at(kind, fs, key_path, KMS_BASE.into()).await",
+  "fn": "impl KmsSigner { new"
+ },
+ "src/kms.rs:64": {
+  "line": "async fn kms_sign(&self, digest: &[u8]) -> Result<String, String> {",
+  "next": "let tok = self.fs.token().await?;",
+  "fn": "impl KmsSigner { kms_sign"
+ },
+ "src/kms.rs:66": {
+  "line": "let url = format!(\"{}/v1/{}:asymmetricSign\", self.base, self.version);",
+  "next": "let body = serde_json::json!({ \"digest\": { \"sha256\": B64.encode(digest) } });",
+  "fn": "impl KmsSigner { kms_sign"
+ },
+ "src/kms.rs:109": {
+  "line": "fn version_path(path: &str) -> String {",
+  "next": "let p = path.trim().trim_end_matches('/');",
+  "fn": "impl KmsSigner { version_path"
+ },
+ "src/kms.rs:127": {
+  "line": "let url = format!(\"{base}/v1/{version}/publicKey\");",
+  "next": "let resp = http",
+  "fn": "impl KmsSigner { public_jwk"
+ },
+ "src/kms.rs:189": {
+  "line": "async fn verify_only_at(",
+  "next": "kind: KmsKind,",
+  "fn": "impl KmsSigner { verify_only_at"
+ },
+ "src/kms.rs:224": {
+  "line": "match self.kms_sign(&digest).await {",
+  "next": "Ok(sig) => Ok(format!(\"{signing_input}.{sig}\")),",
+  "fn": "impl JwsSigner for KmsSigner { sign"
+ },
+ "src/mailer.rs:46": {
+  "line": "pub(crate) fn verification_mail(verify_url: &str, lang: Option<Lang>) -> (String, String) {",
+  "next": "let html = format!(",
+  "fn": "verification_mail"
+ },
+ "src/mailer.rs:60": {
+  "line": "pub(crate) fn already_registered_mail(to: &str, lang: Option<Lang>) -> (String, String) {",
+  "next": "let html = format!(",
+  "fn": "already_registered_mail"
+ },
+ "src/mailer.rs:74": {
+  "line": "pub(crate) fn recovery_mail(to: &str, url: &str, lang: Option<Lang>) -> (String, String) {",
+  "next": "let html = format!(",
+  "fn": "recovery_mail"
+ },
+ "src/mailer.rs:90": {
+  "line": "pub(crate) fn passkey_added_mail(lang: Option<Lang>) -> (String, String) {",
+  "next": "let html = r#\"<div style=\"font-family:-apple-system,Helvetica,Arial,sans-serif;color:#222;max-width:560px;margin:auto;pa",
+  "fn": "passkey_added_mail"
+ },
+ "src/mailer.rs:130": {
+  "line": "async fn send(&self, to: &str, subject: &str, html: String) -> Result<(), String> {",
+  "next": "let r = self",
+  "fn": "impl ResendMailer { send"
+ },
+ "src/mailer.rs:154": {
+  "line": "async fn send_verification(",
+  "next": "&self,",
+  "fn": "impl Mailer for ResendMailer { send_verification"
+ },
+ "src/mailer.rs:164": {
+  "line": "async fn send_already_registered(&self, to: &str, lang: Option<Lang>) -> Result<(), String> {",
+  "next": "let (subject, html) = already_registered_mail(to, lang);",
+  "fn": "impl Mailer for ResendMailer { send_already_registered"
+ },
+ "src/mailer.rs:169": {
+  "line": "async fn send_recovery(&self, to: &str, url: &str, lang: Option<Lang>) -> Result<(), String> {",
+  "next": "let (subject, html) = recovery_mail(to, url, lang);",
+  "fn": "impl Mailer for ResendMailer { send_recovery"
+ },
+ "src/mailer.rs:174": {
+  "line": "async fn send_passkey_added(&self, to: &str, lang: Option<Lang>) -> Result<(), String> {",
+  "next": "let (subject, html) = passkey_added_mail(lang);",
+  "fn": "impl Mailer for ResendMailer { send_passkey_added"
+ },
+ "src/mailer.rs:180": {
+  "line": "/// ローカル用。送信せず確認 URL をログに出すだけ。",
+  "next": "pub struct LogMailer;",
+  "fn": "impl Mailer for ResendMailer { send_passkey_added"
+ },
+ "src/main.rs:15": {
+  "line": "tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| \"info\".into());",
+  "next": "if std::env::var(\"K_SERVICE\").is_ok() {",
+  "fn": "main"
+ },
+ "src/main.rs:16": {
+  "line": "if std::env::var(\"K_SERVICE\").is_ok() {",
+  "next": "tracing_subscriber::fmt()",
+  "fn": "main"
+ },
+ "src/main.rs:44": {
+  "line": "let origin = std::env::var(\"ORIGIN\").unwrap_or_else(|_| \"http://localhost:8080\".into());",
+  "next": "let base_path = std::env::var(\"BASE_PATH\").unwrap_or_default();",
+  "fn": "main"
+ },
+ "src/main.rs:45": {
+  "line": "let base_path = std::env::var(\"BASE_PATH\").unwrap_or_default();",
+  "next": "let issuer = format!(\"{origin}{base_path}\");",
+  "fn": "main"
+ },
+ "src/main.rs:56": {
+  "line": ".with_invite_clients(client_ids_from_env(\"INVITE_CLIENT_IDS\"))",
+  "next": ".with_introspection_clients(client_ids_from_env(\"INTROSPECTION_CLIENT_IDS\"));",
+  "fn": "main"
+ },
+ "src/main.rs:57": {
+  "line": ".with_introspection_clients(client_ids_from_env(\"INTROSPECTION_CLIENT_IDS\"));",
+  "next": "",
+  "fn": "main"
+ },
+ "src/main.rs:62": {
+  "line": "provider = provider.with_passkey_apple_app_ids(apple_app_ids_from_env(\"PASSKEY_APPLE_APP_IDS\"));",
+  "next": "",
+  "fn": "main"
+ },
+ "src/main.rs:64": {
+  "line": "// FAPI2 conformance 用の静的クライアント（fapi-1 = client / fapi-2 = client2）。",
+  "next": "// FAPI 認定スイートは動的登録 variant を持たず静的クライアント専用なので、認定時のみ",
+  "fn": "main"
+ },
+ "src/main.rs:68": {
+  "line": "for (id, prefix) in [(\"fapi-1\", \"FAPI1\"), (\"fapi-2\", \"FAPI2\")] {",
+  "next": "if let Some(client) = fapi_client_from_env(id, prefix) {",
+  "fn": "main"
+ },
+ "src/main.rs:80": {
+  "line": "let configured = if std::env::var(\"K_SERVICE\").is_ok() {",
+  "next": "Err(\"built without the gcp feature; refusing to start on Cloud Run\".to_string())",
+  "fn": "main"
+ },
+ "src/main.rs:85": {
+  "line": "let provider = match configured {",
+  "next": "Ok(provider) => provider,",
+  "fn": "main"
+ },
+ "src/main.rs:93": {
+  "line": "if std::env::var_os(\"SQLITE_PATH\").is_some() {",
+  "next": "tracing::warn!(\"SQLITE_PATH is ignored: built with the gcp feature (storage is Firestore)\");",
+  "fn": "main"
+ },
+ "src/main.rs:97": {
+  "line": "if std::env::var(\"FIRESTORE_EMULATOR_HOST\").is_ok() {",
+  "next": "tracing::warn!(\"FIRESTORE_EMULATOR_HOST is ignored: built without the gcp feature\");",
+  "fn": "main"
+ },
+ "src/main.rs:100": {
+  "line": "#[cfg(not(feature = \"gcp\"))]",
+  "next": "let provider = match with_storage(",
+  "fn": "main"
+ },
+ "src/main.rs:103": {
+  "line": "std::env::var_os(\"SQLITE_PATH\")",
+  "next": ".as_deref()",
+  "fn": "main"
+ },
+ "src/main.rs:115": {
+  "line": "if std::env::var(\"K_SERVICE\").is_ok() {",
+  "next": "// Cloud Run は $PORT を 0.0.0.0 で待ち受ける。",
+  "fn": "main"
+ },
+ "src/main.rs:117": {
+  "line": "let port = std::env::var(\"PORT\").unwrap_or_else(|_| \"8080\".into());",
+  "next": "let listener = tokio::net::TcpListener::bind(format!(\"0.0.0.0:{port}\"))",
+  "fn": "main"
+ },
+ "src/main.rs:126": {
+  "line": "let port = std::env::var(\"ADDR\")",
+  "next": ".ok()",
+  "fn": "main"
+ },
+ "src/main.rs:129": {
+  "line": ".or_else(|| std::env::var(\"PORT\").ok())",
+  "next": ".unwrap_or_else(|| \"8080\".into());",
+  "fn": "main"
+ },
+ "src/main.rs:150": {
+  "line": "/// gcp 無しでは、SQLITE_PATH があれば利用者・passkey・セッションとトークン・CIBA をその SQLite の file に置く。",
+  "next": "/// 無ければメモリに置く（process を止めると消える）。file を指したのに開けなければ、メモリで動かず Err。",
+  "fn": "main"
+ },
+ "src/main.rs:159": {
+  "line": "None => Ok(in_memory(provider)),",
+  "next": "}",
+  "fn": "with_storage"
+ },
+ "src/main.rs:163": {
+  "line": "#[cfg(not(feature = \"gcp\"))]",
+  "next": "fn in_memory(provider: Provider) -> Provider {",
+  "fn": "with_storage"
+ },
+ "src/main.rs:181": {
+  "line": "/// 保存先を指したのにメモリで動くと、止めたときに利用者が消える。起動しない。",
+  "next": "#[cfg(all(not(feature = \"gcp\"), not(feature = \"sqlite\")))]",
+  "fn": "with_sqlite"
+ },
+ "src/main.rs:188": {
+  "line": "fn client_ids_from_env(name: &str) -> Vec<String> {",
+  "next": "std::env::var(name)",
+  "fn": "client_ids_from_env"
+ },
+ "src/main.rs:198": {
+  "line": "/// 登録の画面から開くアプリと AASA。4 つが揃っていれば Some。",
+  "next": "fn mobile_app_from_env() -> Option<MobileApp> {",
+  "fn": "client_ids_from_env"
+ },
+ "src/main.rs:201": {
+  "line": "name: std::env::var(\"APP_NAME\").ok()?,",
+  "next": "scheme: std::env::var(\"APP_SCHEME\").ok()?,",
+  "fn": "mobile_app_from_env"
+ },
+ "src/main.rs:202": {
+  "line": "scheme: std::env::var(\"APP_SCHEME\").ok()?,",
+  "next": "android_package: std::env::var(\"APP_ANDROID_PACKAGE\").ok()?,",
+  "fn": "mobile_app_from_env"
+ },
+ "src/main.rs:203": {
+  "line": "android_package: std::env::var(\"APP_ANDROID_PACKAGE\").ok()?,",
+  "next": "apple_app_id: std::env::var(\"APPLE_APP_ID\").ok()?,",
+  "fn": "mobile_app_from_env"
+ },
+ "src/main.rs:204": {
+  "line": "apple_app_id: std::env::var(\"APPLE_APP_ID\").ok()?,",
+  "next": "})",
+  "fn": "mobile_app_from_env"
+ },
+ "src/main.rs:210": {
+  "line": "fn apple_app_ids_from_env(name: &str) -> Vec<String> {",
+  "next": "match checked_apple_app_ids(client_ids_from_env(name)) {",
+  "fn": "apple_app_ids_from_env"
+ },
+ "src/main.rs:252": {
+  "line": "let x = std::env::var(format!(\"{prefix}_X\")).ok()?;",
+  "next": "let y = std::env::var(format!(\"{prefix}_Y\")).ok()?;",
+  "fn": "fapi_client_from_env"
+ },
+ "src/main.rs:253": {
+  "line": "let y = std::env::var(format!(\"{prefix}_Y\")).ok()?;",
+  "next": "let kid = std::env::var(format!(\"{prefix}_KID\")).ok()?;",
+  "fn": "fapi_client_from_env"
+ },
+ "src/main.rs:254": {
+  "line": "let kid = std::env::var(format!(\"{prefix}_KID\")).ok()?;",
+  "next": "Some(fapi_client(",
+  "fn": "fapi_client_from_env"
+ },
+ "src/main.rs:258": {
+  "line": "std::env::var(\"CONFORMANCE_FAPI_CALLBACK\").ok(),",
+  "next": "))",
+  "fn": "fapi_client_from_env"
+ },
+ "src/model.rs:17": {
+  "line": "pub struct Client {",
+  "next": "pub client_id: String,",
+  "fn": ""
+ },
+ "src/nonce.rs:44": {
+  "line": "pub async fn claim(&self, key: &str, ttl: Duration) -> bool {",
+  "next": "match self {",
+  "fn": "impl NonceStore { claim"
+ },
+ "src/nonce.rs:46": {
+  "line": "NonceStore::Memory(m) => {",
+  "next": "let mut g = m.lock().unwrap();",
+  "fn": "impl NonceStore { claim"
+ },
+ "src/par.rs:29": {
+  "line": "pub async fn create(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "create"
+ },
+ "src/par.rs:53": {
+  "line": "pub async fn peek(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "peek"
+ },
+ "src/par.rs:84": {
+  "line": "pub async fn consume(fs: &dyn DocumentStore, request_uri: &str) -> Result<bool, String> {",
+  "next": "let Some(id) = request_uri.strip_prefix(URN_PREFIX) else {",
+  "fn": "consume"
+ },
+ "src/provider.rs:122": {
+  "line": "mailer: Arc::new(LogMailer),",
+  "next": "ciba: Arc::new(MemoryCibaStore::default()),",
+  "fn": "impl Provider { new"
+ },
+ "src/provider.rs:190": {
+  "line": "/// 返した JoinHandle は破棄してよい(プロセス終了まで走り続ける)。",
+  "next": "pub(crate) fn spawn_store_sweeper(",
+  "fn": "impl Provider { with_client"
+ },
+ "src/provider.rs:212": {
+  "line": "pub async fn resolve_client(&self, id: &str) -> Option<Client> {",
+  "next": "if let Some(c) = self.clients.get(id) {",
+  "fn": "impl Provider { resolve_client"
+ },
+ "src/provider.rs:217": {
+  "line": "crate::dcr_store::load_client(docs, id).await",
+  "next": "}",
+  "fn": "impl Provider { resolve_client"
+ },
+ "src/provider.rs:279": {
+  "line": "pub fn signer_for(&self, alg: Option<&str>) -> Result<&Arc<dyn JwsSigner>, OAuthError> {",
+  "next": "match alg {",
+  "fn": "impl Provider { signer_for"
+ },
+ "src/provider.rs:306": {
+  "line": "pub fn published_jwks(&self) -> Vec<serde_json::Value> {",
+  "next": "let mut keys: Vec<serde_json::Value> = Vec::new();",
+  "fn": "impl Provider { published_jwks"
+ },
+ "src/registration.rs:72": {
+  "line": "pub async fn create_email_challenge_from(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "create_email_challenge_from"
+ },
+ "src/registration.rs:94": {
+  "line": "uid: firestore::field_str(&f, \"uid\").unwrap_or(\"\").to_string(),",
+  "next": "client_id: firestore::field_str(&f, \"clientId\")",
+  "fn": "came_from"
+ },
+ "src/registration.rs:106": {
+  "line": "pub async fn create_invite_challenge(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "create_invite_challenge"
+ },
+ "src/registration.rs:126": {
+  "line": "pub async fn peek_invite(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "peek_invite"
+ },
+ "src/registration.rs:158": {
+  "line": "pub async fn create_recovery_challenge_from(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "create_recovery_challenge_from"
+ },
+ "src/registration.rs:214": {
+  "line": "pub async fn peek_email_challenge(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "peek_email_challenge"
+ },
+ "src/registration.rs:222": {
+  "line": "pub async fn consume_email_challenge(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "consume_email_challenge"
+ },
+ "src/registration.rs:229": {
+  "line": "pub async fn peek_recovery(fs: &dyn DocumentStore, token: &str) -> Result<Option<String>, String> {",
+  "next": "peek_token(fs, token, true).await",
+  "fn": "peek_recovery"
+ },
+ "src/registration.rs:233": {
+  "line": "pub async fn consume_recovery(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "consume_recovery"
+ },
+ "src/registration.rs:268": {
+  "line": "pub async fn create_webauthn_challenge(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl ChallengeKind { create_webauthn_challenge"
+ },
+ "src/registration.rs:293": {
+  "line": "pub async fn consume_webauthn_challenge(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl ChallengeKind { consume_webauthn_challenge"
+ },
+ "src/registration.rs:322": {
+  "line": "/* ===== アカウントと passkey ===== */",
+  "next": "//",
+  "fn": "impl ChallengeKind { consume_webauthn_challenge"
+ },
+ "src/registration.rs:398": {
+  "line": "/// 文書の保存先に登録された account の claim（sub・email・保存済みの編集できる claim）。",
+  "next": "/// 登録の無い sub には sub だけを返す（値をでっち上げない）。",
+  "fn": "impl ChallengeKind { account_from"
+ },
+ "src/registration.rs:427": {
+  "line": "pub async fn get_account(fs: &dyn DocumentStore, email: &str) -> Result<Option<Account>, String> {",
+  "next": "Ok(fs",
+  "fn": "impl ChallengeKind { get_account"
+ },
+ "src/registration.rs:434": {
+  "line": "pub async fn list_credentials(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl ChallengeKind { list_credentials"
+ },
+ "src/registration.rs:445": {
+  "line": ".query_eq(\"credentials\", \"accountId\", &account.account_id)",
+  "next": ".await?",
+  "fn": "impl ChallengeKind { list_credentials"
+ },
+ "src/registration.rs:456": {
+  "line": "pub async fn find_credential(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl ChallengeKind { find_credential"
+ },
+ "src/registration.rs:473": {
+  "line": ".filter(|f| firestore::field_str(f, \"accountId\") == Some(account.account_id.as_str()))",
+  "next": ".map(|f| credential_from(credential_id, &f)))",
+  "fn": "impl ChallengeKind { find_credential"
+ },
+ "src/registration.rs:480": {
+  "line": "pub async fn has_passkey(fs: &dyn DocumentStore, email: &str) -> Result<bool, String> {",
+  "next": "match get_account(fs, email).await? {",
+  "fn": "impl ChallengeKind { has_passkey"
+ },
+ "src/registration.rs:531": {
+  "line": "let holders = fs",
+  "next": ".query_eq(\"accounts\", \"credentialId\", &c.credential_id)",
+  "fn": "impl ChallengeKind { create_credential"
+ },
+ "src/registration.rs:558": {
+  "line": "pub async fn migrate_account(fs: &dyn DocumentStore, email: &str) -> Result<bool, String> {",
+  "next": "let lock = lock_account(fs, email).await?;",
+  "fn": "impl ChallengeKind { migrate_account"
+ },
+ "src/registration.rs:602": {
+  "line": "pub async fn save_credential(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl ChallengeKind { save_credential"
+ },
+ "src/registration.rs:631": {
+  "line": "if a.account_id != account_id {",
+  "next": "return Err(format!(",
+  "fn": "impl ChallengeKind { save_locked"
+ },
+ "src/registration.rs:661": {
+  "line": "if !fs.create_if_absent(\"accounts\", email, f).await? {",
+  "next": "return Err(\"account created concurrently\".into());",
+  "fn": "impl ChallengeKind { save_locked"
+ },
+ "src/registration.rs:725": {
+  "line": "pub async fn remove_credential(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl ChallengeKind { remove_credential"
+ },
+ "src/registration.rs:758": {
+  "line": "&& (mirrored == credential_id || !creds.iter().any(|c| c.credential_id == mirrored))",
+  "next": "&& let Some(first) = rest.first()",
+  "fn": "impl ChallengeKind { remove_locked"
+ },
+ "src/registration.rs:817": {
+  "line": "async fn remove_all_locked(fs: &dyn DocumentStore, email: &str) -> Result<Option<usize>, String> {",
+  "next": "migrate_locked(fs, email).await?;",
+  "fn": "impl ChallengeKind { remove_all_locked"
+ },
+ "src/registration.rs:855": {
+  "line": "if fs.create_if_absent(LOCKS, email, f).await? {",
+  "next": "return Ok(AccountLock {",
+  "fn": "impl AccountLock<'_> { lock_account"
+ },
+ "src/registration.rs:875": {
+  "line": "pub async fn record_use(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl AccountLock<'_> { record_use"
+ },
+ "src/registration.rs:912": {
+  "line": "pub async fn list_accounts(fs: &dyn DocumentStore) -> Result<Vec<AccountSummary>, String> {",
+  "next": "let (rows, creds) = tokio::try_join!(",
+  "fn": "impl AccountLock<'_> { list_accounts"
+ },
+ "src/registration.rs:957": {
+  "line": "pub async fn delete_all_credentials(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl AccountLock<'_> { delete_all_credentials"
+ },
+ "src/registration.rs:978": {
+  "line": "pub async fn set_disabled(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl AccountLock<'_> { set_disabled"
+ },
+ "src/registration.rs:1033": {
+  "line": "pub async fn mark_recovered(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl AccountLock<'_> { mark_recovered"
+ },
+ "src/registration.rs:1050": {
+  "line": "pub async fn find_email_by_account_id(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl AccountLock<'_> { find_email_by_account_id"
+ },
+ "src/registration.rs:1063": {
+  "line": "/// profiles/{email} の編集可能 claim を返す（未保存なら空）。",
+  "next": "pub async fn get_profile(",
+  "fn": "impl AccountLock<'_> { find_email_by_account_id"
+ },
+ "src/registration.rs:1064": {
+  "line": "pub async fn get_profile(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl AccountLock<'_> { get_profile"
+ },
+ "src/registration.rs:1118": {
+  "line": "/// profiles/{email} の、updates に在る field だけを書く（EDITABLE 以外は無視、空にした field は消す）。",
+  "next": "/// 他の field には触れないので、RP の PUT /me/profile と /account の保存が重なっても互いの更新を消さない。",
+  "fn": "impl std::fmt::Display for ProfileError { fmt"
+ },
+ "src/registration.rs:1121": {
+  "line": "pub async fn save_profile(",
+  "next": "fs: &dyn DocumentStore,",
+  "fn": "impl std::fmt::Display for ProfileError { save_profile"
+ },
+ "src/registration.rs:1127": {
+  "line": "fields.insert(\"email\".into(), firestore::s(email));",
+  "next": "let mut remove = Vec::new();",
+  "fn": "impl std::fmt::Display for ProfileError { save_profile"
+ },
+ "src/store.rs:212": {
+  "line": "pub struct MemoryStore {",
+  "next": "interactions: Mutex<HashMap<String, Expiring<Interaction>>>,",
+  "fn": "impl RevocationCounts { complete"
+ },
+ "src/web/account.rs:24": {
+  "line": "&& c.credential_id != a.recovered_with",
+  "next": "}",
+  "fn": "held_by_recovery"
+ },
+ "src/web/account.rs:41": {
+  "line": "async fn me(",
+  "next": "p: &Provider,",
+  "fn": "impl Me { me"
+ },
+ "src/web/account.rs:65": {
+  "line": "let Some(s) = p.store.get_session(&sid).await.map_err(|e| e.to_string())? else {",
+  "next": "return Ok(None);",
+  "fn": "impl Me { me_even_if_signed_out"
+ },
+ "src/web/account.rs:97": {
+  "line": "async fn me_confirmed(p: &Provider, jar: &CookieJar) -> Result<Me, Response> {",
+  "next": "let fs = p",
+  "fn": "impl Me { me_confirmed"
+ },
+ "src/web/account.rs:127": {
+  "line": "pub(super) async fn account_page(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "impl Me { account_page"
+ },
+ "src/web/account.rs:146": {
+  "line": "<p class=\"small\"><a href=\"__RECOVER__\">[[Can’t use your passkey?]]</a></p>",
+  "next": "<p class=\"small\" id=\"qrhint\" hidden>[[If this computer has no passkey, press sign in and scan the QR code that appears w",
+  "fn": "impl Me { account_page"
+ },
+ "src/web/account.rs:194": {
+  "line": "let name = match registration::get_profile(fs, &m.account.account_id).await {",
+  "next": "Ok(mut pr) => pr.remove(\"name\").unwrap_or_default(),",
+  "fn": "impl Me { account_page"
+ },
+ "src/web/account.rs:198": {
+  "line": "let back = match super::client_entry(&p, q.client_id.as_deref().unwrap_or(\"\")).await {",
+  "next": "Some(entry) => {",
+  "fn": "impl Me { account_page"
+ },
+ "src/web/account.rs:202": {
+  "line": "r#\"<a class=\"primary\" href=\"{href}\">[[Back to the app]]</a><p class=\"small\" style=\"text-align:center\">{host}</p>\"#,",
+  "next": "href = esc(&entry),",
+  "fn": "impl Me { account_page"
+ },
+ "src/web/account.rs:217": {
+  "line": "<form class=\"small\" method=\"post\" action=\"__LOGOUT__\"><input type=\"hidden\" name=\"confirm\" value=\"1\"><button type=\"submit",
+  "next": "<form class=\"small\" method=\"post\" action=\"__SIGNOUT_ALL__\" onsubmit=\"return confirm('[[Sign out of all devices? You will",
+  "fn": "impl Me { account_page"
+ },
+ "src/web/account.rs:330": {
+  "line": "pub(super) async fn signin_options(State(p): State<Arc<Provider>>, jar: CookieJar) -> Response {",
+  "next": "let fs = match p.docs.as_deref() {",
+  "fn": "impl Me { signin_options"
+ },
+ "src/web/account.rs:352": {
+  "line": "let challenge = match registration::create_webauthn_challenge(",
+  "next": "fs,",
+  "fn": "impl Me { signin_options"
+ },
+ "src/web/account.rs:375": {
+  "line": "pub(super) async fn signin_verify(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "impl Me { signin_verify"
+ },
+ "src/web/account.rs:389": {
+  "line": "&& let Err(e) = p.store.delete_session(&old).await",
+  "next": "{",
+  "fn": "impl Me { signin_verify"
+ },
+ "src/web/account.rs:401": {
+  "line": "pub(super) async fn add_options(State(p): State<Arc<Provider>>, jar: CookieJar) -> Response {",
+  "next": "let me = match me_confirmed(&p, &jar).await {",
+  "fn": "impl Me { add_options"
+ },
+ "src/web/account.rs:415": {
+  "line": "let challenge = match registration::create_webauthn_challenge(",
+  "next": "fs,",
+  "fn": "impl Me { add_options"
+ },
+ "src/web/account.rs:442": {
+  "line": "pub(super) async fn add_verify(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "impl Me { add_verify"
+ },
+ "src/web/account.rs:457": {
+  "line": "match registration::consume_webauthn_challenge(fs, &challenge).await {",
+  "next": "Ok(Some(t)) => t,",
+  "fn": "impl Me { add_verify"
+ },
+ "src/web/account.rs:491": {
+  "line": "let rec = match crate::audit_log::begin(",
+  "next": "fs,",
+  "fn": "impl Me { add_verify"
+ },
+ "src/web/account.rs:506": {
+  "line": "if let Err(e) = registration::save_credential(fs, &email, &account_id, &outcome).await {",
+  "next": "crate::audit_log::finish(fs, rec, Outcome::Failed, &e).await;",
+  "fn": "impl Me { add_verify"
+ },
+ "src/web/account.rs:530": {
+  "line": "super::tell_passkey_added(&p, &email, None);",
+  "next": "(StatusCode::CREATED, Json(serde_json::json!({ \"ok\": true }))).into_response()",
+  "fn": "impl Me { add_verify"
+ },
+ "src/web/account.rs:539": {
+  "line": "pub(super) async fn delete_passkey(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "impl Me { delete_passkey"
+ },
+ "src/web/account.rs:563": {
+  "line": "let rec = match crate::audit_log::begin(",
+  "next": "fs,",
+  "fn": "impl Me { delete_passkey"
+ },
+ "src/web/account.rs:575": {
+  "line": "// 失効してから消す。失効しきれなければ passkey は消さずに 500 を返し、もう一度押せば失効し直す",
+  "next": "// （先に消すと、もう一度押しても「無い」になり、失効が二度と走らない）。",
+  "fn": "impl Me { delete_passkey"
+ },
+ "src/web/account.rs:587": {
+  "line": "match registration::remove_credential(fs, &a.email, &req.id).await {",
+  "next": "Ok(RemoveOutcome::Removed) => {}",
+  "fn": "impl Me { delete_passkey"
+ },
+ "src/web/account.rs:629": {
+  "line": "pub(super) async fn sign_out_everywhere(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "impl Me { sign_out_everywhere"
+ },
+ "src/web/account.rs:688": {
+  "line": "pub(super) async fn save_name(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "impl Me { save_name"
+ },
+ "src/web/account.rs:700": {
+  "line": "match registration::save_profile(fs, &me.account.account_id, &updates).await {",
+  "next": "Ok(()) => Json(serde_json::json!({ \"ok\": true, \"name\": saved })).into_response(),",
+  "fn": "impl Me { save_name"
+ },
+ "src/web/account.rs:898": {
+  "line": "async fn a_post_from_another_origin_or_from_nowhere_is_refused() {",
+  "next": "let w = world().await;",
+  "fn": "impl World { a_post_from_another_origin_or_from_nowhere_is_refused"
+ },
+ "src/web/account.rs:982": {
+  "line": "/// 全部の端末からのログアウトは、押した人の session（この端末のものも）・access token・refresh token を消し、",
+  "next": "/// ほかの人のものは残す。凍結はしない。この端末の cookie を消し、ログインの画面（/account）へ戻す。",
+  "fn": "impl World { the_name_on_the_page_is_escaped"
+ },
+ "src/web/admin.rs:7": {
+  "line": "pub(super) async fn require_admin(",
+  "next": "p: &Provider,",
+  "fn": "require_admin"
+ },
+ "src/web/admin.rs:22": {
+  "line": "async fn check_admin(",
+  "next": "p: &Provider,",
+  "fn": "check_admin"
+ },
+ "src/web/admin.rs:44": {
+  "line": "match crate::admin_store::is_admin(fs, &account_id).await {",
+  "next": "Ok(true) => Ok(account_id),",
+  "fn": "check_admin"
+ },
+ "src/web/admin.rs:64": {
+  "line": "fn sign_in_page(p: &Provider) -> String {",
+  "next": "if p.base_path.is_empty() {",
+  "fn": "sign_in_page"
+ },
+ "src/web/admin.rs:89": {
+  "line": "pub(super) async fn whoami(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "whoami"
+ },
+ "src/web/admin.rs:123": {
+  "line": "r#\"<nav><a href=\"{home}\">[[Admin console]]</a><a href=\"{users}\">[[Users]]</a><a href=\"{clients}\">[[Clients]]</a><a href=",
+  "next": "home = p.path(\"/admin\"),",
+  "fn": "nav"
+ },
+ "src/web/admin.rs:124": {
+  "line": "home = p.path(\"/admin\"),",
+  "next": "users = p.path(\"/admin/users\"),",
+  "fn": "nav"
+ },
+ "src/web/admin.rs:125": {
+  "line": "users = p.path(\"/admin/users\"),",
+  "next": "clients = p.path(\"/admin/clients\"),",
+  "fn": "nav"
+ },
+ "src/web/admin.rs:126": {
+  "line": "clients = p.path(\"/admin/clients\"),",
+  "next": "iats = p.path(\"/admin/iats\"),",
+  "fn": "nav"
+ },
+ "src/web/admin.rs:127": {
+  "line": "iats = p.path(\"/admin/iats\"),",
+  "next": "audit = p.path(\"/admin/audit\"),",
+  "fn": "nav"
+ },
+ "src/web/admin.rs:128": {
+  "line": "audit = p.path(\"/admin/audit\"),",
+  "next": "logout = p.path(\"/end-session\"),",
+  "fn": "nav"
+ },
+ "src/web/admin.rs:129": {
+  "line": "logout = p.path(\"/end-session\"),",
+  "next": ")",
+  "fn": "nav"
+ },
+ "src/web/admin.rs:206": {
+  "line": "pub(super) async fn admin_home(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "admin_home"
+ },
+ "src/web/admin.rs:225": {
+  "line": "pub(super) async fn users_list(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "users_list"
+ },
+ "src/web/admin.rs:236": {
+  "line": "crate::registration::list_accounts(fs),",
+  "next": "crate::admin_store::list_admins(fs)",
+  "fn": "users_list"
+ },
+ "src/web/admin.rs:260": {
+  "line": "let admin_badge = if admins.contains(&a.account_id) {",
+  "next": "r#\" <span class=\"badge badge-ok\">[[Admin]]</span>\"#",
+  "fn": "users_list"
+ },
+ "src/web/admin.rs:267": {
+  "line": "href = esc(&p.path(&format!(\"/admin/users/{}\", a.account_id))),",
+  "next": "email = esc(&a.email),",
+  "fn": "users_list"
+ },
+ "src/web/admin.rs:283": {
+  "line": "pub(super) async fn user_detail(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "user_detail"
+ },
+ "src/web/admin.rs:299": {
+  "line": "crate::audit_log::list_for_target(fs, &account_id)",
+  "next": ".await",
+  "fn": "user_detail"
+ },
+ "src/web/admin.rs:470": {
+  "line": "pub(super) async fn user_disable(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "user_disable"
+ },
+ "src/web/admin.rs:480": {
+  "line": "// 表示上はボタンを隠すだけなので、直接POSTされた場合に備えここでも再チェックする。",
+  "next": "if account_id == viewer {",
+  "fn": "user_disable"
+ },
+ "src/web/admin.rs:507": {
+  "line": "/// 全部の端末からログアウトさせる（凍結とは別。アカウントはそのままで、passkey でログインし直せる）。",
+  "next": "/// 自分に使えば、この画面の session も消え、戻り先でログインし直しになる。",
+  "fn": "user_disable"
+ },
+ "src/web/admin.rs:532": {
+  "line": "pub(super) async fn user_enable(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "user_enable"
+ },
+ "src/web/admin.rs:560": {
+  "line": "pub(super) async fn user_delete_passkeys(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "user_delete_passkeys"
+ },
+ "src/web/admin.rs:602": {
+  "line": "pub(super) async fn user_delete(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "user_delete"
+ },
+ "src/web/admin.rs:635": {
+  "line": "match crate::account_admin::delete_account(fs, &*p.store, &viewer, &email).await {",
+  "next": "Ok(crate::account_admin::DeleteOutcome::Deleted(_)) => redirect(&p, \"/admin/users\"),",
+  "fn": "user_delete"
+ },
+ "src/web/admin.rs:651": {
+  "line": "pub(super) async fn user_grant_admin(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "user_grant_admin"
+ },
+ "src/web/admin.rs:661": {
+  "line": "let rec = match crate::audit_log::begin(fs, &viewer, \"grant_admin\", &account_id, \"\").await {",
+  "next": "Ok(r) => r,",
+  "fn": "user_grant_admin"
+ },
+ "src/web/admin.rs:665": {
+  "line": "let r = crate::admin_store::grant_admin(fs, &account_id, &viewer).await;",
+  "next": "let (result, outcome) = match &r {",
+  "fn": "user_grant_admin"
+ },
+ "src/web/admin.rs:689": {
+  "line": "pub(super) async fn user_revoke_admin(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "user_revoke_admin"
+ },
+ "src/web/admin.rs:699": {
+  "line": "let rec = match crate::audit_log::begin(fs, &viewer, \"revoke_admin\", &account_id, \"\").await {",
+  "next": "Ok(r) => r,",
+  "fn": "user_revoke_admin"
+ },
+ "src/web/admin.rs:703": {
+  "line": "let r = crate::admin_store::revoke_admin(fs, &account_id).await;",
+  "next": "let (result, outcome) = match &r {",
+  "fn": "user_revoke_admin"
+ },
+ "src/web/admin.rs:736": {
+  "line": "Ok(crate::admin_store::RevokeAdminResult::LastAdminGuard) => text(",
+  "next": "StatusCode::CONFLICT,",
+  "fn": "user_revoke_admin"
+ },
+ "src/web/admin.rs:750": {
+  "line": "pub(super) async fn audit_list(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "audit_list"
+ },
+ "src/web/admin.rs:759": {
+  "line": "let entries = match crate::audit_log::list_recent(fs, 200).await {",
+  "next": "Ok(e) => e,",
+  "fn": "audit_list"
+ },
+ "src/web/admin.rs:787": {
+  "line": "pub(super) async fn clients_list(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "clients_list"
+ },
+ "src/web/admin.rs:796": {
+  "line": "let mut clients = match crate::dcr_store::list_clients(fs).await {",
+  "next": "Ok(c) => c,",
+  "fn": "clients_list"
+ },
+ "src/web/admin.rs:806": {
+  "line": "href = esc(&p.path(&format!(\"/admin/clients/{}\", c.client_id))),",
+  "next": "id = esc(&c.client_id),",
+  "fn": "clients_list"
+ },
+ "src/web/admin.rs:821": {
+  "line": "pub(super) async fn client_detail(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "client_detail"
+ },
+ "src/web/admin.rs:831": {
+  "line": "let c = match crate::dcr_store::load_client(fs, &client_id).await {",
+  "next": "Some(c) => c,",
+  "fn": "client_detail"
+ },
+ "src/web/admin.rs:946": {
+  "line": "pub(super) async fn client_set_post_logout(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "client_set_post_logout"
+ },
+ "src/web/admin.rs:999": {
+  "line": "let rec = match crate::audit_log::begin(",
+  "next": "fs,",
+  "fn": "client_set_post_logout"
+ },
+ "src/web/admin.rs:1013": {
+  "line": "let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;",
+  "next": "crate::audit_log::finish_cas(fs, rec, &r).await;",
+  "fn": "client_set_post_logout"
+ },
+ "src/web/admin.rs:1037": {
+  "line": "pub(super) async fn client_set_initiate_login(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "client_set_initiate_login"
+ },
+ "src/web/admin.rs:1076": {
+  "line": "let rec = match crate::audit_log::begin(",
+  "next": "fs,",
+  "fn": "client_set_initiate_login"
+ },
+ "src/web/admin.rs:1088": {
+  "line": "let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;",
+  "next": "crate::audit_log::finish_cas(fs, rec, &r).await;",
+  "fn": "client_set_initiate_login"
+ },
+ "src/web/admin.rs:1104": {
+  "line": "pub(super) async fn client_revoke(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "client_revoke"
+ },
+ "src/web/admin.rs:1114": {
+  "line": "let rec = match crate::audit_log::begin(fs, &viewer, \"revoke_client\", &client_id, \"\").await {",
+  "next": "Ok(r) => r,",
+  "fn": "client_revoke"
+ },
+ "src/web/admin.rs:1118": {
+  "line": "let r = crate::dcr_store::revoke_client(fs, &client_id).await;",
+  "next": "crate::audit_log::finish_removal(fs, rec, &r).await;",
+  "fn": "client_revoke"
+ },
+ "src/web/admin.rs:1128": {
+  "line": "pub(super) async fn iats_pending_list(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "iats_pending_list"
+ },
+ "src/web/admin.rs:1137": {
+  "line": "let mut iats = match crate::dcr_store::list_pending_iats(fs).await {",
+  "next": "Ok(i) => i,",
+  "fn": "iats_pending_list"
+ },
+ "src/web/admin.rs:1174": {
+  "line": "mint_link = esc(&p.path(\"/admin/iats/new\")),",
+  "next": ");",
+  "fn": "iats_pending_list"
+ },
+ "src/web/admin.rs:1208": {
+  "line": "pub(super) async fn iat_revoke(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "iat_revoke"
+ },
+ "src/web/admin.rs:1219": {
+  "line": "let rec = match crate::audit_log::begin(fs, &viewer, \"revoke_iat\", &hash, \"\").await {",
+  "next": "Ok(r) => r,",
+  "fn": "iat_revoke"
+ },
+ "src/web/admin.rs:1224": {
+  "line": "let r = crate::dcr_store::consume_iat(fs, &hash, &form.update_time).await;",
+  "next": "crate::audit_log::finish_removal(fs, rec, &r).await;",
+  "fn": "iat_revoke"
+ },
+ "src/web/admin.rs:1232": {
+  "line": "pub(super) async fn iat_mint_form(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "iat_mint_form"
+ },
+ "src/web/admin.rs:1275": {
+  "line": "pub(super) async fn iat_mint_submit(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "iat_mint_submit"
+ },
+ "src/web/admin.rs:1354": {
+  "line": "let rec = match crate::audit_log::begin(",
+  "next": "fs,",
+  "fn": "iat_mint_submit"
+ },
+ "src/web/admin.rs:1372": {
+  "line": "if let Err(e) = crate::dcr_store::put_iat(fs, &hash, &constraints, expires_at, false).await {",
+  "next": "crate::audit_log::finish(fs, rec, Outcome::Failed, &e).await;",
+  "fn": "iat_mint_submit"
+ },
+ "src/web/admin.rs:1381": {
+  "line": "let (flash_id, _unused_hash) = crate::dcr::gen_random_token();",
+  "next": "let flash_expires_at = now() + 300;",
+  "fn": "iat_mint_submit"
+ },
+ "src/web/admin.rs:1385": {
+  "line": "\"adminIatFlash\",",
+  "next": "&flash_id,",
+  "fn": "iat_mint_submit"
+ },
+ "src/web/admin.rs:1390": {
+  "line": "\"minted_by\": crate::firestore::s(&viewer),",
+  "next": "}),",
+  "fn": "iat_mint_submit"
+ },
+ "src/web/admin.rs:1410": {
+  "line": "pub(super) async fn iat_show_once(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "iat_show_once"
+ },
+ "src/web/admin.rs:1435": {
+  "line": "// 発行した管理者にだけ、一度だけ表示する。ほかの管理者には表示済みと同じ画面を返し、消費もさせない。",
+  "next": "// updateTime の CAS 削除に勝った 1 つの要求だけが生トークンを受け取る（多重タブでも 1 回）。",
+  "fn": "show_iat_once"
+ },
+ "src/web/admin.rs:1437": {
+  "line": "let taken = match fs",
+  "next": ".get_doc_with_update_time(\"adminIatFlash\", &flash_id)",
+  "fn": "show_iat_once"
+ },
+ "src/web/admin.rs:1438": {
+  "line": ".get_doc_with_update_time(\"adminIatFlash\", &flash_id)",
+  "next": ".await",
+  "fn": "show_iat_once"
+ },
+ "src/web/admin.rs:1442": {
+  "line": "if crate::firestore::field_str(&fields, \"minted_by\") == Some(viewer.as_str()) =>",
+  "next": "{",
+  "fn": "show_iat_once"
+ },
+ "src/web/admin.rs:1747": {
+  "line": "async fn user_revoke_admin_self_returns_completion_page_instead_of_redirect_that_would_403() {",
+  "next": "let (p, fs) = provider_with_firestore().await;",
+  "fn": "user_revoke_admin_self_returns_completion_page_instead_of_redirect_that_would_403"
+ },
+ "src/web/admin.rs:1820": {
+  "line": "async fn user_delete_needs_a_frozen_non_admin_account_and_returns_to_the_list() {",
+  "next": "let (p, fs) = provider_with_firestore().await;",
+  "fn": "user_delete_needs_a_frozen_non_admin_account_and_returns_to_the_list"
+ },
+ "src/web/admin.rs:1906": {
+  "line": "async fn the_raw_iat_is_shown_to_only_one_of_two_concurrent_views() {",
+  "next": "let (p, fs) = provider_with_firestore().await;",
+  "fn": "the_raw_iat_is_shown_to_only_one_of_two_concurrent_views"
+ },
+ "src/web/admin.rs:1989": {
+  "line": "async fn delete_passkeys_refuses_self_and_admins() {",
+  "next": "let (p, fs) = provider_with_firestore().await;",
+  "fn": "delete_passkeys_refuses_self_and_admins"
+ },
+ "src/web/admin.rs:2028": {
+  "line": "async fn an_admin_signs_a_user_out_of_all_devices_without_disabling() {",
+  "next": "use crate::model::{AccessToken, RefreshToken};",
+  "fn": "an_admin_signs_a_user_out_of_all_devices_without_disabling"
+ },
+ "src/web/ciba.rs:30": {
+  "line": "pub(super) async fn ciba_pending_list(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "ciba_pending_list"
+ },
+ "src/web/ciba.rs:39": {
+  "line": "let _ = p.ciba.sweep_expired(&at.account_id).await;",
+  "next": "let pending = p",
+  "fn": "ciba_pending_list"
+ },
+ "src/web/ciba.rs:42": {
+  "line": ".list_pending(&at.account_id)",
+  "next": ".await",
+  "fn": "ciba_pending_list"
+ },
+ "src/web/ciba.rs:70": {
+  "line": "pub(super) async fn ciba_history(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Response {",
+  "next": "let at = match approver_token(&p, &headers, \"GET\", \"/ciba/history\").await {",
+  "fn": "ciba_history"
+ },
+ "src/web/ciba.rs:71": {
+  "line": "let at = match approver_token(&p, &headers, \"GET\", \"/ciba/history\").await {",
+  "next": "Ok(at) => at,",
+  "fn": "ciba_history"
+ },
+ "src/web/ciba.rs:76": {
+  "line": "let _ = p.ciba.sweep_expired(&at.account_id).await;",
+  "next": "let entries = p",
+  "fn": "ciba_history"
+ },
+ "src/web/ciba.rs:79": {
+  "line": ".list_history(&at.account_id, 50)",
+  "next": ".await",
+  "fn": "ciba_history"
+ },
+ "src/web/ciba.rs:110": {
+  "line": "pub(super) async fn fcm_token_register(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "fcm_token_register"
+ },
+ "src/web/ciba.rs:123": {
+  "line": "match crate::fcm::save_token(",
+  "next": "fs,",
+  "fn": "fcm_token_register"
+ },
+ "src/web/ciba.rs:146": {
+  "line": "pub(super) async fn fcm_token_delete(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "fcm_token_delete"
+ },
+ "src/web/ciba.rs:159": {
+  "line": "match crate::fcm::delete_token(fs, &at.account_id, &req.token).await {",
+  "next": "Ok(()) => StatusCode::NO_CONTENT.into_response(),",
+  "fn": "fcm_token_delete"
+ },
+ "src/web/ciba.rs:171": {
+  "line": "pub(super) async fn backchannel_auth(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "backchannel_auth"
+ },
+ "src/web/ciba.rs:279": {
+  "line": "// disabled なアカウントは unknown と同じ扱いにする(別分岐にしない): 凍結先へ push を",
+  "next": "// 送って pending 要求を作る無駄を避けつつ、認証済みRPへも「unknown」以上の情報は返さない。",
+  "fn": "backchannel_auth"
+ },
+ "src/web/ciba.rs:299": {
+  "line": "// 既存の auth_req_id を返す（冪等）。連発時の端末スパム抑止。要求は account_id で保存しているので、探すのも account_id。",
+  "next": "match p",
+  "fn": "backchannel_auth"
+ },
+ "src/web/ciba.rs:324": {
+  "line": "match p",
+  "next": ".ciba_rate",
+  "fn": "backchannel_auth"
+ },
+ "src/web/ciba.rs:351": {
+  "line": ".create(",
+  "next": "&client.client_id,",
+  "fn": "backchannel_auth"
+ },
+ "src/web/ciba.rs:361": {
+  "line": "// FCM で iPhone に承認要求を通知（Cloud Run suspend を避けるため await）。",
+  "next": "// token 未登録/送信失敗でも Web 承認は可能なのでベストエフォート。",
+  "fn": "backchannel_auth"
+ },
+ "src/web/ciba.rs:366": {
+  "line": "let _ =",
+  "next": "crate::fcm::send_ciba_request(fcm, &account_id, &client.client_id, id.as_str())",
+  "fn": "backchannel_auth"
+ },
+ "src/web/ciba.rs:367": {
+  "line": "crate::fcm::send_ciba_request(fcm, &account_id, &client.client_id, id.as_str())",
+  "next": ".await;",
+  "fn": "backchannel_auth"
+ },
+ "src/web/ciba.rs:392": {
+  "line": "pub(super) async fn ciba_pending(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "ciba_pending"
+ },
+ "src/web/ciba.rs:407": {
+  "line": "\"<!doctype html><html lang=\\\"__LANG__\\\"><meta charset=\\\"utf-8\\\"><p>[[You need to sign in to approve.]] <a href=\\\"{}\\\">[[",
+  "next": "p.path(\"/\")",
+  "fn": "ciba_pending"
+ },
+ "src/web/ciba.rs:415": {
+  "line": "let pending = p.ciba.list_pending(&account).await.unwrap_or_default();",
+  "next": "let esc = |s: &str| {",
+  "fn": "ciba_pending"
+ },
+ "src/web/ciba.rs:493": {
+  "line": "async fn own_request(",
+  "next": "p: &Provider,",
+  "fn": "own_request"
+ },
+ "src/web/ciba.rs:524": {
+  "line": "match p.ciba.get(auth_req_id).await {",
+  "next": "Ok(Some(r)) if r.account == account => Ok(r),",
+  "fn": "own_request"
+ },
+ "src/web/ciba.rs:534": {
+  "line": "pub(super) async fn ciba_approve_options(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "ciba_approve_options"
+ },
+ "src/web/ciba.rs:570": {
+  "line": "let challenge = match crate::registration::create_webauthn_challenge(",
+  "next": "fs,",
+  "fn": "ciba_approve_options"
+ },
+ "src/web/ciba.rs:595": {
+  "line": "pub(super) async fn ciba_approve(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "ciba_approve"
+ },
+ "src/web/ciba.rs:611": {
+  "line": "match crate::registration::consume_webauthn_challenge(fs, &challenge).await {",
+  "next": "Ok(Some(t)) => t,",
+  "fn": "ciba_approve"
+ },
+ "src/web/ciba.rs:624": {
+  "line": "let ciba_req = match p.ciba.get(&auth_req_id).await {",
+  "next": "Ok(Some(r)) if r.account == account.account_id && !r.expired() => r,",
+  "fn": "ciba_approve"
+ },
+ "src/web/ciba.rs:649": {
+  "line": "if let Err(e) = crate::registration::record_use(fs, &account, &cred, n).await {",
+  "next": "tracing::warn!(event = \"passkey_use_not_recorded\", \"{e}\");",
+  "fn": "ciba_approve"
+ },
+ "src/web/ciba.rs:672": {
+  "line": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Approved)",
+  "next": ".await",
+  "fn": "ciba_approve"
+ },
+ "src/web/ciba.rs:679": {
+  "line": "let _ = p.ciba.record_history(&entry).await;",
+  "next": "}",
+  "fn": "ciba_approve"
+ },
+ "src/web/ciba.rs:690": {
+  "line": "pub(super) async fn ciba_reject(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "ciba_reject"
+ },
+ "src/web/ciba.rs:710": {
+  "line": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Denied)",
+  "next": ".await",
+  "fn": "ciba_reject"
+ },
+ "src/web/ciba.rs:716": {
+  "line": "let _ = p.ciba.record_history(&entry).await;",
+  "next": "StatusCode::NO_CONTENT.into_response()",
+  "fn": "ciba_reject"
+ },
+ "src/web/ciba.rs:833": {
+  "line": "async fn approval_needs_the_users_passkey() {",
+  "next": "let owner = SigningKey::generate();",
+  "fn": "approval_needs_the_users_passkey"
+ },
+ "src/web/flow_tests.rs:442": {
+  "line": "async fn login_options_do_not_reveal_whether_an_email_is_registered() {",
+  "next": "let p = test_provider().await;",
+  "fn": "login_options_do_not_reveal_whether_an_email_is_registered"
+ },
+ "src/web/flow_tests.rs:866": {
+  "line": "async fn admin_iat_flash_is_shown_only_to_the_admin_who_minted_it() {",
+  "next": "let p = test_provider().await;",
+  "fn": "admin_iat_flash_is_shown_only_to_the_admin_who_minted_it"
+ },
+ "src/web/login.rs:18": {
+  "line": "pub(super) async fn login_form(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "login_form"
+ },
+ "src/web/login.rs:26": {
+  "line": "let Some(interaction) = p.store.get_interaction(&uid).await else {",
+  "next": "let Some(entry) = client_entry(&p, q.client_id.as_deref().unwrap_or(\"\")).await else {",
+  "fn": "login_form"
+ },
+ "src/web/login.rs:37": {
+  "line": "return Redirect::to(&entry).into_response();",
+  "next": "};",
+  "fn": "login_form"
+ },
+ "src/web/login.rs:88": {
+  "line": "<button class=\"outlined\" onclick=\"location.href='__REGISTER__'\">[[Sign up with email]]</button>",
+  "next": "<p style=\"font-size:13px;text-align:center;margin-top:12px\"><a href=\"__RECOVER__\">[[Can’t use your passkey?]]</a></p>",
+  "fn": "login_form"
+ },
+ "src/web/login.rs:89": {
+  "line": "<p style=\"font-size:13px;text-align:center;margin-top:12px\"><a href=\"__RECOVER__\">[[Can’t use your passkey?]]</a></p>",
+  "next": "<p id=\"qrhint\" style=\"font-size:12px;color:#5f6368;text-align:center;margin-top:8px\" hidden>[[If this computer has no pa",
+  "fn": "login_form"
+ },
+ "src/web/login.rs:91": {
+  "line": "<button class=\"outlined\" onclick=\"location.href='__CANCEL__'\">[[Cancel]]</button>",
+  "next": "<p id=\"msg\"></p>",
+  "fn": "login_form"
+ },
+ "src/web/login.rs:150": {
+  "line": "async fn finalize_login(",
+  "next": "p: &Provider,",
+  "fn": "finalize_login"
+ },
+ "src/web/login.rs:169": {
+  "line": ".complete_interaction(uid, &account_sub, auth_time)",
+  "next": ".await",
+  "fn": "finalize_login"
+ },
+ "src/web/login.rs:186": {
+  "line": "/// 常に discoverable（allowCredentials 空）で返し、利用者は verify で assertion の userHandle から引く。",
+  "next": "/// 本文（email 等）は読まない。email で allowCredentials を絞ると、登録の有無と credential id が",
+  "fn": "finalize_login"
+ },
+ "src/web/login.rs:197": {
+  "line": "let challenge = match crate::registration::create_webauthn_challenge(",
+  "next": "fs,",
+  "fn": "login_passkey_options"
+ },
+ "src/web/login.rs:222": {
+  "line": "pub(super) async fn login_passkey_verify(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "login_passkey_verify"
+ },
+ "src/web/login.rs:236": {
+  "line": "let account = p.store.find_account(&account.account_id).await;",
+  "next": "match finalize_login(&p, jar, &uid, account.sub).await {",
+  "fn": "login_passkey_verify"
+ },
+ "src/web/login.rs:246": {
+  "line": "pub(super) async fn verify_assertion(",
+  "next": "p: &Provider,",
+  "fn": "verify_assertion"
+ },
+ "src/web/login.rs:257": {
+  "line": "match crate::registration::consume_webauthn_challenge(fs, &challenge).await {",
+  "next": "Ok(Some(t)) => t,",
+  "fn": "verify_assertion"
+ },
+ "src/web/login.rs:283": {
+  "line": "match crate::registration::find_email_by_account_id(fs, &account_id).await {",
+  "next": "Ok(Some(e)) => e,",
+  "fn": "verify_assertion"
+ },
+ "src/web/login.rs:293": {
+  "line": "let account = match crate::registration::get_account(fs, &email).await {",
+  "next": "Ok(Some(a)) => a,",
+  "fn": "verify_assertion"
+ },
+ "src/web/login.rs:318": {
+  "line": "if let Err(e) = crate::registration::record_use(fs, &account, &cred, new_count).await {",
+  "next": "tracing::warn!(event = \"passkey_use_not_recorded\", \"{e}\");",
+  "fn": "verify_assertion"
+ },
+ "src/web/login.rs:335": {
+  "line": "// disabled チェックは署名検証の後: これより前に判定を分岐させると、実 passkey を",
+  "next": "// 持たない第三者でも「このアカウントは凍結されているか」を判別できるオラクルになる。",
+  "fn": "verify_assertion"
+ },
+ "src/web/login.rs:397": {
+  "line": ".save_interaction(Interaction {",
+  "next": "uid: \"U1\".into(),",
+  "fn": "provider_with_interaction"
+ },
+ "src/web/login.rs:502": {
+  "line": ".save_interaction(Interaction {",
+  "next": "uid: \"U1\".into(),",
+  "fn": "a_late_verify_cannot_revive_a_consumed_interaction"
+ },
+ "src/web/login.rs:541": {
+  "line": ".save_interaction(Interaction {",
+  "next": "uid: \"U1\".into(),",
+  "fn": "a_sign_in_completes_only_in_the_browser_that_started_it"
+ },
+ "src/web/login.rs:689": {
+  "line": ".save_interaction(Interaction {",
+  "next": "uid: \"U1\".into(),",
+  "fn": "a_verify_racing_a_resume_does_not_revive_the_interaction_in_firestore"
+ },
+ "src/web/mod.rs:79": {
+  "line": "fn started_in_this_browser(jar: &CookieJar, i: &crate::model::Interaction) -> bool {",
+  "next": "if i.browser_binding.is_empty() {",
+  "fn": "started_in_this_browser"
+ },
+ "src/web/mod.rs:132": {
+  "line": "let Some(session) = p.store.get_session(c.value()).await? else {",
+  "next": "return Ok(None);",
+  "fn": "signed_in_as_other"
+ },
+ "src/web/mod.rs:162": {
+  "line": "/// passkey を足したことを持ち主に知らせる。応答を待たせないよう別の task で送り、送れなくても足した操作は通す。",
+  "next": "/// `lang` は要求のブラウザの言語。分からなければ None（両言語で送る）。",
+  "fn": "fill_switch_notice"
+ },
+ "src/web/mod.rs:166": {
+  "line": "tokio::spawn(async move {",
+  "next": "if let Err(e) = p.mailer.send_passkey_added(&email, lang).await {",
+  "fn": "tell_passkey_added"
+ },
+ "src/web/mod.rs:186": {
+  "line": "p.store.get_interaction(&from.uid).await",
+  "next": "};",
+  "fn": "continue_after_email"
+ },
+ "src/web/mod.rs:206": {
+  "line": "q.push((\"client_id\", client_id));",
+  "next": "}",
+  "fn": "account_url"
+ },
+ "src/web/mod.rs:248": {
+  "line": "async fn start_session(",
+  "next": "p: &Provider,",
+  "fn": "start_session"
+ },
+ "src/web/mod.rs:289": {
+  "line": "async fn session_account(p: &Provider, jar: &CookieJar) -> StoreResult<Option<String>> {",
+  "next": "let Some(c) = jar.get(SID_COOKIE) else {",
+  "fn": "session_account"
+ },
+ "src/web/mod.rs:293": {
+  "line": "let session = p.store.get_session(c.value()).await?;",
+  "next": "Ok(unless_signed_out(p, session).await?.map(|s| s.account_id))",
+  "fn": "session_account"
+ },
+ "src/web/mod.rs:299": {
+  "line": "/// FIDO2 Conformance を回すときだけ FIDO_CONFORMANCE_ENABLED=1 で有効化する。",
+  "next": "fn fido_conformance_enabled() -> bool {",
+  "fn": "session_account"
+ },
+ "src/web/mod.rs:300": {
+  "line": "fn fido_conformance_enabled() -> bool {",
+  "next": "matches!(",
+  "fn": "fido_conformance_enabled"
+ },
+ "src/web/mod.rs:302": {
+  "line": "std::env::var(\"FIDO_CONFORMANCE_ENABLED\").as_deref(),",
+  "next": "Ok(\"1\") | Ok(\"true\")",
+  "fn": "fido_conformance_enabled"
+ },
+ "src/web/mod.rs:308": {
+  "line": "let edge_secret = std::env::var(\"EDGE_PROXY_SECRET\")",
+  "next": ".ok()",
+  "fn": "router"
+ },
+ "src/web/mod.rs:312": {
+  "line": "router_with_legacy_hosts(provider, &std::env::var(\"LEGACY_HOSTS\").unwrap_or_default()).layer(",
+  "next": "axum::middleware::from_fn_with_state(edge_secret, trust_edge),",
+  "fn": "router"
+ },
+ "src/web/mod.rs:313": {
+  "line": "axum::middleware::from_fn_with_state(edge_secret, trust_edge),",
+  "next": ")",
+  "fn": "router"
+ },
+ "src/web/mod.rs:324": {
+  "line": "let fido = if fido_conformance_enabled() {",
+  "next": "crate::fido::router(Arc::new(crate::fido::FidoState::from_env()))",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:325": {
+  "line": "crate::fido::router(Arc::new(crate::fido::FidoState::from_env()))",
+  "next": "} else {",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:336": {
+  "line": ".route(\"/.well-known/openid-configuration\", get(oidc::discovery))",
+  "next": ".route(\"/jwks\", get(oidc::jwks))",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:337": {
+  "line": ".route(\"/jwks\", get(oidc::jwks))",
+  "next": ".route(\"/authorize\", get(oidc::authorize))",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:350": {
+  "line": ".route(\"/token\", post(oidc::token))",
+  "next": ".route(\"/introspect\", post(oidc::introspect))",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:366": {
+  "line": ".route(\"/backchannel-authentication\", post(ciba::backchannel_auth))",
+  "next": ".route(\"/ciba\", get(ciba::ciba_pending))",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:423": {
+  "line": "// 管理者向け（sid セッション + admins/{account_id} の存在で判定）。",
+  "next": "// 自分の origin から来た POST だけを通す（CSRF の守り）。",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:425": {
+  "line": "let admin = Router::new()",
+  "next": ".route(\"/admin/whoami\", get(admin::whoami))",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:479": {
+  "line": "// 本人の画面の form の POST も、同じ門で自分の origin から来たものだけを通す。",
+  "next": "let account_forms = Router::new()",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:480": {
+  "line": "let account_forms = Router::new()",
+  "next": ".route(\"/account/profile\", post(account::save_name))",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:506": {
+  "line": "inner.merge(fido).merge(magic).fallback(log_unmatched)",
+  "next": "} else {",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:513": {
+  "line": ".route(",
+  "next": "\"/\",",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:520": {
+  "line": ".route(",
+  "next": "&format!(\"{base_path}/\"),",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:535": {
+  "line": "Some(l) => app.layer(axum::middleware::from_fn_with_state(",
+  "next": "Arc::new(l),",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:550": {
+  "line": "async fn admin_same_origin(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "admin_same_origin"
+ },
+ "src/web/mod.rs:565": {
+  "line": "fn from_own_origin(h: &HeaderMap, origin: &str) -> bool {",
+  "next": "if let Some(o) = h.get(header::ORIGIN) {",
+  "fn": "from_own_origin"
+ },
+ "src/web/mod.rs:614": {
+  "line": "async fn redirect_legacy_host(",
+  "next": "State(l): State<Arc<LegacyHosts>>,",
+  "fn": "impl LegacyHosts { redirect_legacy_host"
+ },
+ "src/web/mod.rs:655": {
+  "line": "fn apply_edge_headers(headers: &mut HeaderMap, secret: Option<&str>) {",
+  "next": "use subtle::ConstantTimeEq;",
+  "fn": "impl LegacyHosts { apply_edge_headers"
+ },
+ "src/web/mod.rs:835": {
+  "line": "let salt = std::env::var(\"LOG_PSEUDONYM_KEY\").unwrap_or_default();",
+  "next": "let digest = Sha256::digest(format!(\"{salt}\\0{sub}\").as_bytes());",
+  "fn": "impl LegacyHosts { pseudonymize_sub"
+ },
+ "src/web/mod.rs:946": {
+  "line": "pub(super) fn client_ip(headers: &HeaderMap) -> String {",
+  "next": "let xff = headers",
+  "fn": "impl LegacyHosts { client_ip"
+ },
+ "src/web/mod.rs:975": {
+  "line": "async fn authenticate_client(",
+  "next": "p: &Provider,",
+  "fn": "impl LegacyHosts { authenticate_client"
+ },
+ "src/web/mod.rs:1024": {
+  "line": "async fn authenticate_token(",
+  "next": "p: &Provider,",
+  "fn": "impl LegacyHosts { authenticate_token"
+ },
+ "src/web/oidc.rs:5": {
+  "line": "pub(super) async fn discovery(State(p): State<Arc<Provider>>) -> Json<serde_json::Value> {",
+  "next": "let i = &p.issuer;",
+  "fn": "discovery"
+ },
+ "src/web/oidc.rs:64": {
+  "line": "pub(super) async fn jwks(State(p): State<Arc<Provider>>) -> Json<serde_json::Value> {",
+  "next": "Json(serde_json::json!({ \"keys\": p.published_jwks() }))",
+  "fn": "jwks"
+ },
+ "src/web/oidc.rs:93": {
+  "line": "pub(super) async fn authorize(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "authorize"
+ },
+ "src/web/oidc.rs:101": {
+  "line": "// 非 PAR の素の request_uri は run_checks 後に拒否する（SSRF 回避、PAR-only 維持）。",
+  "next": "let q0: HashMap<String, String> = serde_urlencoded::from_str(&raw).unwrap_or_default();",
+  "fn": "authorize"
+ },
+ "src/web/oidc.rs:114": {
+  "line": "let client = match p.resolve_client(cid).await {",
+  "next": "Some(c) => c,",
+  "fn": "authorize"
+ },
+ "src/web/oidc.rs:132": {
+  "line": "match crate::par::peek(fs, request_uri).await {",
+  "next": "Ok(Some((cid, params))) => {",
+  "fn": "authorize"
+ },
+ "src/web/oidc.rs:156": {
+  "line": "if let (Some(creator), Some(req_cid)) = (&par_creator, q0.get(\"client_id\"))",
+  "next": "&& req_cid != creator",
+  "fn": "authorize"
+ },
+ "src/web/oidc.rs:206": {
+  "line": "if req.client.require_par && !par_used {",
+  "next": "return authorize_error(",
+  "fn": "authorize"
+ },
+ "src/web/oidc.rs:216": {
+  "line": "Some(sid) => match p.store.get_session(&sid).await {",
+  "next": "Ok(s) => s,",
+  "fn": "authorize"
+ },
+ "src/web/oidc.rs:240": {
+  "line": "match crate::interaction_policy::decide(&req.params, session.as_ref(), now()) {",
+  "next": "crate::interaction_policy::AuthDecision::UseSession {",
+  "fn": "authorize"
+ },
+ "src/web/oidc.rs:257": {
+  "line": ".save_interaction(Interaction {",
+  "next": "uid: uid.clone(),",
+  "fn": "authorize"
+ },
+ "src/web/oidc.rs:286": {
+  "line": "pub(super) async fn authorize_resume(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "authorize_resume"
+ },
+ "src/web/oidc.rs:303": {
+  "line": "let interaction = match p.store.get_interaction(uid).await {",
+  "next": "Some(i) => i,",
+  "fn": "authorize_resume"
+ },
+ "src/web/oidc.rs:327": {
+  "line": "request_uri: interaction.request_uri.clone(),",
+  "next": "},",
+  "fn": "authorize_resume"
+ },
+ "src/web/oidc.rs:340": {
+  "line": "if !p.store.consume_interaction(uid).await {",
+  "next": "return expired();",
+  "fn": "authorize_resume"
+ },
+ "src/web/oidc.rs:356": {
+  "line": "pub(super) async fn authorize_cancel(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "authorize_cancel"
+ },
+ "src/web/oidc.rs:363": {
+  "line": "let interaction = match p.store.get_interaction(&uid).await {",
+  "next": "Some(i) => i,",
+  "fn": "authorize_cancel"
+ },
+ "src/web/oidc.rs:441": {
+  "line": "match crate::par::consume(fs, ru).await {",
+  "next": "Ok(true) => {}",
+  "fn": "issue_code"
+ },
+ "src/web/oidc.rs:463": {
+  "line": ".save_code(AuthorizationCode {",
+  "next": "code: code.clone(),",
+  "fn": "issue_code"
+ },
+ "src/web/oidc.rs:520": {
+  "line": "pub(super) async fn token(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "token"
+ },
+ "src/web/oidc.rs:570": {
+  "line": "fn require_confidential(client: &crate::model::Client) -> Result<(), OAuthError> {",
+  "next": "if client.is_public() {",
+  "fn": "require_confidential"
+ },
+ "src/web/oidc.rs:579": {
+  "line": "/// 呼び出し元がこの token を引けるか。token を受けた client 自身か、INTROSPECTION_CLIENT_IDS に",
+  "next": "/// 挙げた RS だけ。ほかの confidential client には、ほかの RP の利用者の token を見せない。",
+  "fn": "require_confidential"
+ },
+ "src/web/oidc.rs:581": {
+  "line": "fn may_inspect(",
+  "next": "p: &Provider,",
+  "fn": "may_inspect"
+ },
+ "src/web/oidc.rs:628": {
+  "line": "pub(super) async fn introspect(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "introspect"
+ },
+ "src/web/oidc.rs:647": {
+  "line": "let body = match p.store.get_access_token(token).await {",
+  "next": "Ok(Some(at)) if may_inspect(&p, &client, &at) => introspection_active_body(&at),",
+  "fn": "introspect"
+ },
+ "src/web/oidc.rs:648": {
+  "line": "Ok(Some(at)) if may_inspect(&p, &client, &at) => introspection_active_body(&at),",
+  "next": "Ok(_) => serde_json::json!({ \"active\": false }),",
+  "fn": "introspect"
+ },
+ "src/web/oidc.rs:658": {
+  "line": "pub(super) async fn mandate_consume(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "mandate_consume"
+ },
+ "src/web/oidc.rs:674": {
+  "line": "match p.store.get_access_token(token).await {",
+  "next": "Ok(Some(at)) if may_inspect(&p, &client, &at) => {}",
+  "fn": "mandate_consume"
+ },
+ "src/web/oidc.rs:675": {
+  "line": "Ok(Some(at)) if may_inspect(&p, &client, &at) => {}",
+  "next": "Ok(_) => {",
+  "fn": "mandate_consume"
+ },
+ "src/web/oidc.rs:688": {
+  "line": "let consumed = match p.store.consume_mandate_if_unused(token).await {",
+  "next": "Ok(b) => b,",
+  "fn": "mandate_consume"
+ },
+ "src/web/oidc.rs:707": {
+  "line": "pub(super) async fn revoke(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "revoke"
+ },
+ "src/web/oidc.rs:739": {
+  "line": "if let Some(at) = p.store.get_access_token(token).await?",
+  "next": "&& at.client_id == client.client_id",
+  "fn": "revoke_own_token"
+ },
+ "src/web/oidc.rs:740": {
+  "line": "&& at.client_id == client.client_id",
+  "next": "{",
+  "fn": "revoke_own_token"
+ },
+ "src/web/oidc.rs:742": {
+  "line": "p.store.revoke_access_token(token).await?;",
+  "next": "}",
+  "fn": "revoke_own_token"
+ },
+ "src/web/oidc.rs:747": {
+  "line": "p.store.revoke_refresh_token(token).await?;",
+  "next": "}",
+  "fn": "revoke_own_token"
+ },
+ "src/web/oidc.rs:815": {
+  "line": "pub(super) async fn end_session(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "end_session"
+ },
+ "src/web/oidc.rs:826": {
+  "line": "pub(super) async fn end_session_post(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "end_session_post"
+ },
+ "src/web/oidc.rs:840": {
+  "line": "async fn sign_out(",
+  "next": "p: &Provider,",
+  "fn": "sign_out"
+ },
+ "src/web/oidc.rs:856": {
+  "line": "&& p.resolve_client(&h.aud).await.is_some() =>",
+  "next": "{",
+  "fn": "sign_out"
+ },
+ "src/web/oidc.rs:880": {
+  "line": "Some(id) => match p.resolve_client(id).await {",
+  "next": "Some(c) => c.post_logout_redirect_uris.iter().any(|u| u == uri),",
+  "fn": "sign_out"
+ },
+ "src/web/oidc.rs:919": {
+  "line": "Some(s) => match p.store.get_session(s).await {",
+  "next": "Ok(s) => s,",
+  "fn": "sign_out"
+ },
+ "src/web/oidc.rs:948": {
+  "line": "&& let Err(e) = p.store.delete_session(sid).await",
+  "next": "{",
+  "fn": "sign_out"
+ },
+ "src/web/oidc.rs:1016": {
+  "line": "pub(super) async fn par(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "par"
+ },
+ "src/web/oidc.rs:1093": {
+  "line": "match crate::par::create(fs, &client.client_id, &body).await {",
+  "next": "Ok(ru) => (",
+  "fn": "par"
+ },
+ "src/web/oidc.rs:1106": {
+  "line": "async fn userinfo_respond(",
+  "next": "p: &Provider,",
+  "fn": "userinfo_respond"
+ },
+ "src/web/oidc.rs:1137": {
+  "line": "pub(super) async fn profile_get(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Response {",
+  "next": "let at = match authenticate_token(&p, &headers, \"GET\", \"/me/profile\", None).await {",
+  "fn": "profile_get"
+ },
+ "src/web/oidc.rs:1143": {
+  "line": "Some(fs) => crate::registration::get_profile(fs, &at.account_id)",
+  "next": ".await",
+  "fn": "profile_get"
+ },
+ "src/web/oidc.rs:1151": {
+  "line": "pub(super) async fn profile_put(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "profile_put"
+ },
+ "src/web/oidc.rs:1168": {
+  "line": "match crate::registration::save_profile(fs, &at.account_id, &updates).await {",
+  "next": "Ok(()) => {}",
+  "fn": "profile_put"
+ },
+ "src/web/oidc.rs:1175": {
+  "line": "let profile = crate::registration::get_profile(fs, &at.account_id)",
+  "next": ".await",
+  "fn": "profile_put"
+ },
+ "src/web/oidc.rs:1186": {
+  "line": "pub(super) async fn userinfo_post(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "userinfo_post"
+ },
+ "src/web/oidc.rs:1208": {
+  "line": "pub(super) async fn register(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "register"
+ },
+ "src/web/oidc.rs:1237": {
+  "line": "let iat = match crate::dcr_store::peek_iat(fs, &hash).await {",
+  "next": "Ok(Some(x)) => x,",
+  "fn": "register"
+ },
+ "src/web/oidc.rs:1274": {
+  "line": ".check_and_record(fs, \"dcr-register\", &client_ip(&headers))",
+  "next": ".await",
+  "fn": "register"
+ },
+ "src/web/oidc.rs:1309": {
+  "line": "let outcome = match crate::dcr::validate_registration(&client_id, &req, &iat.constraints) {",
+  "next": "Ok(o) => o,",
+  "fn": "register"
+ },
+ "src/web/oidc.rs:1318": {
+  "line": "if !iat.reusable {",
+  "next": "match crate::dcr_store::consume_iat(fs, &hash, &iat.update_time).await {",
+  "fn": "register"
+ },
+ "src/web/oidc.rs:1319": {
+  "line": "match crate::dcr_store::consume_iat(fs, &hash, &iat.update_time).await {",
+  "next": "Ok(true) => {}",
+  "fn": "register"
+ },
+ "src/web/oidc.rs:1339": {
+  "line": "if let Err(e) = crate::dcr_store::save_client(fs, &client).await {",
+  "next": "// CAS には勝ったが保存に失敗。IAT は焼かれた（管理者が再発行）。fail-closed。",
+  "fn": "register"
+ },
+ "src/web/oidc.rs:1577": {
+  "line": "/// RP-Initiated Logout 1.0 の確かめ。router を通し、セッションが残ったか消えたかまで見る。",
+  "next": "mod rp_initiated_logout {",
+  "fn": "end_session_redirects_only_to_the_clients_own_registered_uri"
+ },
+ "src/web/oidc.rs:2824": {
+  "line": "async fn only_the_token_holder_and_listed_resource_servers_may_inspect_a_token() {",
+  "next": "let confidential = |id: &str| crate::model::Client {",
+  "fn": "impl World { only_the_token_holder_and_listed_resource_servers_may_inspect_a_token"
+ },
+ "src/web/pages.rs:9": {
+  "line": "pub(super) async fn demo_start(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Html<String> {",
+  "next": "let page = r##\"<!doctype html><html lang=\"__LANG__\"><head><meta charset=\"utf-8\">",
+  "fn": "demo_start"
+ },
+ "src/web/pages.rs:28": {
+  "line": "async function start(){",
+  "next": "const v=b64url(crypto.getRandomValues(new Uint8Array(32)));",
+  "fn": "demo_start"
+ },
+ "src/web/pages.rs:75": {
+  "line": "pub(super) async fn demo_callback(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "demo_callback"
+ },
+ "src/web/pages.rs:127": {
+  "line": "async function fetchProfile(){",
+  "next": "const t=getTokens();if(!t)return {profile:{}};",
+  "fn": "demo_callback"
+ },
+ "src/web/pages.rs:145": {
+  "line": "function logout(){",
+  "next": "sessionStorage.removeItem('profile');",
+  "fn": "demo_callback"
+ },
+ "src/web/recover.rs:31": {
+  "line": "pub(super) async fn recovery_for(",
+  "next": "fs: &dyn crate::document_store::DocumentStore,",
+  "fn": "recovery_for"
+ },
+ "src/web/recover.rs:44": {
+  "line": "if crate::admin_store::is_admin(fs, &a.account_id).await? {",
+  "next": "return Ok(Recovery::Refused);",
+  "fn": "recovery_for"
+ },
+ "src/web/recover.rs:95": {
+  "line": "pub(super) async fn recover_page(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "recover_page"
+ },
+ "src/web/recover.rs:125": {
+  "line": "let fs = match p.docs.as_deref() {",
+  "next": "Some(fs) => fs,",
+  "fn": "recover_page"
+ },
+ "src/web/recover.rs:129": {
+  "line": "let email = match registration::peek_recovery(fs, &q.t).await {",
+  "next": "Ok(Some(e)) => e,",
+  "fn": "recover_page"
+ },
+ "src/web/recover.rs:245": {
+  "line": "pub(super) async fn recover_submit(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "recover_submit"
+ },
+ "src/web/recover.rs:258": {
+  "line": "match super::register::issue_register_email(",
+  "next": "&p,",
+  "fn": "recover_submit"
+ },
+ "src/web/recover.rs:296": {
+  "line": "pub(super) async fn recover_options(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "recover_options"
+ },
+ "src/web/recover.rs:304": {
+  "line": "let email = match registration::peek_recovery(fs, &req.token).await {",
+  "next": "Ok(Some(e)) => e,",
+  "fn": "recover_options"
+ },
+ "src/web/recover.rs:323": {
+  "line": "let challenge = match registration::create_webauthn_challenge(",
+  "next": "fs,",
+  "fn": "recover_options"
+ },
+ "src/web/recover.rs:352": {
+  "line": "pub(super) async fn recover_verify(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "recover_verify"
+ },
+ "src/web/recover.rs:363": {
+  "line": "let email = match registration::peek_recovery(fs, &req.token).await {",
+  "next": "Ok(Some(e)) => e,",
+  "fn": "recover_verify"
+ },
+ "src/web/recover.rs:373": {
+  "line": "match registration::consume_webauthn_challenge(fs, &challenge).await {",
+  "next": "Ok(Some(t)) => t,",
+  "fn": "recover_verify"
+ },
+ "src/web/recover.rs:407": {
+  "line": "let rec = match crate::audit_log::begin(",
+  "next": "fs,",
+  "fn": "recover_verify"
+ },
+ "src/web/recover.rs:426": {
+  "line": "match registration::consume_recovery(fs, &req.token).await {",
+  "next": "Ok(Some(e)) if e == email => {}",
+  "fn": "recover_verify"
+ },
+ "src/web/recover.rs:448": {
+  "line": "super::tell_passkey_added(&p, &email, Some(Lang::from_headers(&headers)));",
+  "next": "// passkey の保存も token の消費も済んでいる。ほかの端末のログインが残っているかもしれないので",
+  "fn": "recover_verify"
+ },
+ "src/web/recover.rs:461": {
+  "line": "&& let Err(e) = p.store.delete_session(&old).await",
+  "next": "{",
+  "fn": "recover_verify"
+ },
+ "src/web/recover.rs:494": {
+  "line": "async fn add_and_revoke(",
+  "next": "p: &Provider,",
+  "fn": "add_and_revoke"
+ },
+ "src/web/recover.rs:504": {
+  "line": "registration::save_credential(fs, email, account_id, outcome).await",
+  "next": "}",
+  "fn": "add_and_revoke"
+ },
+ "src/web/recover.rs:511": {
+  "line": "let c = p.store.revoke_account(account_id, \"\").await;",
+  "next": "let result = if c.complete() {",
+  "fn": "add_and_revoke"
+ },
+ "src/web/register.rs:24": {
+  "line": "pub(super) async fn register_form(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "register_form"
+ },
+ "src/web/register.rs:66": {
+  "line": "pub(super) async fn issue_register_email(",
+  "next": "p: &Provider,",
+  "fn": "issue_register_email"
+ },
+ "src/web/register.rs:81": {
+  "line": "if !p.register_ip_rate.check_and_record(fs, \"ip\", ip).await?",
+  "next": "|| !p.register_rate.check_and_record(fs, \"email\", email).await?",
+  "fn": "issue_register_email"
+ },
+ "src/web/register.rs:90": {
+  "line": "crate::registration::create_recovery_challenge_from(fs, email, from).await?;",
+  "next": "let url = format!(\"{}{}?t={}\", p.origin(), p.path(\"/recover\"), token);",
+  "fn": "issue_register_email"
+ },
+ "src/web/register.rs:92": {
+  "line": "if let Err(e) = p.mailer.send_recovery(email, &url, lang).await {",
+  "next": "tracing::error!(\"send_recovery failed: {e}\");",
+  "fn": "issue_register_email"
+ },
+ "src/web/register.rs:96": {
+  "line": "let _ = p.mailer.send_already_registered(email, lang).await;",
+  "next": "}",
+  "fn": "issue_register_email"
+ },
+ "src/web/register.rs:100": {
+  "line": "let token = crate::registration::create_email_challenge_from(fs, email, from).await?;",
+  "next": "// RP のログインから来た人は Web で登録を済ませて RP に戻る。/r は iPhone で APPLE_APP_ID のアプリ（universal link）に取られる。",
+  "fn": "issue_register_email"
+ },
+ "src/web/register.rs:107": {
+  "line": "if let Err(e) = p.mailer.send_verification(email, &url, lang).await {",
+  "next": "tracing::error!(\"send_verification failed: {e}\");",
+  "fn": "issue_register_email"
+ },
+ "src/web/register.rs:115": {
+  "line": "pub(super) async fn register_submit(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "register_submit"
+ },
+ "src/web/register.rs:164": {
+  "line": "pub(super) async fn register_email_challenge(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "register_email_challenge"
+ },
+ "src/web/register.rs:204": {
+  "line": "pub(super) async fn register_verify_email(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "register_verify_email"
+ },
+ "src/web/register.rs:212": {
+  "line": "match crate::registration::peek_email_challenge(fs, &req.token).await {",
+  "next": "Ok(Some(email)) => match crate::registration::has_passkey(fs, &email).await {",
+  "fn": "register_verify_email"
+ },
+ "src/web/register.rs:233": {
+  "line": "fn passkey_register_page(",
+  "next": "p: &Provider,",
+  "fn": "passkey_register_page"
+ },
+ "src/web/register.rs:391": {
+  "line": "pub(super) async fn magic_redirect(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "magic_redirect"
+ },
+ "src/web/register.rs:400": {
+  "line": "/// IdP の host が Cloud Run へ直結（Firebase Hosting を経由しない）ため AASA を",
+  "next": "/// ここで返す。applinks=Universal Link(/r でアプリ起動)、webcredentials=ネイティブ passkey。",
+  "fn": "magic_redirect"
+ },
+ "src/web/register.rs:405": {
+  "line": "pub(super) async fn apple_app_site_association(State(p): State<Arc<Provider>>) -> Response {",
+  "next": "let mut apps: Vec<&str> = p",
+  "fn": "apple_app_site_association"
+ },
+ "src/web/register.rs:438": {
+  "line": "pub(super) async fn verify_form(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "verify_form"
+ },
+ "src/web/register.rs:463": {
+  "line": "Some(fs) => crate::registration::peek_email_challenge(fs, token)",
+  "next": ".await",
+  "fn": "link_landing"
+ },
+ "src/web/register.rs:527": {
+  "line": "pub(super) async fn invite_create(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "invite_create"
+ },
+ "src/web/register.rs:534": {
+  "line": "None => return (StatusCode::SERVICE_UNAVAILABLE, \"no firestore\").into_response(),",
+  "next": "};",
+  "fn": "invite_create"
+ },
+ "src/web/register.rs:536": {
+  "line": "let (client, email) = match authorize_invite_client(&p, &headers, &form, \"invite_denied\").await",
+  "next": "{",
+  "fn": "invite_create"
+ },
+ "src/web/register.rs:572": {
+  "line": "match crate::registration::create_invite_challenge(fs, &email, &return_to).await {",
+  "next": "Ok(token) => {",
+  "fn": "invite_create"
+ },
+ "src/web/register.rs:592": {
+  "line": "async fn authorize_invite_client(",
+  "next": "p: &Arc<Provider>,",
+  "fn": "authorize_invite_client"
+ },
+ "src/web/register.rs:599": {
+  "line": "if client.is_public() || !p.invite_clients.iter().any(|id| id == &client.client_id) {",
+  "next": "tracing::warn!(event = denied_event, client_id = %client.client_id);",
+  "fn": "authorize_invite_client"
+ },
+ "src/web/register.rs:615": {
+  "line": "pub(super) async fn account_disable(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "account_disable"
+ },
+ "src/web/register.rs:625": {
+  "line": "match authorize_invite_client(&p, &headers, &form, \"account_disable_denied\").await {",
+  "next": "Ok(x) => x,",
+  "fn": "account_disable"
+ },
+ "src/web/register.rs:630": {
+  "line": "Ok(Some(account)) => match crate::admin_store::is_admin(fs, &account.account_id).await {",
+  "next": "Ok(true) => {",
+  "fn": "account_disable"
+ },
+ "src/web/register.rs:670": {
+  "line": "pub(super) async fn invite_page(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "invite_page"
+ },
+ "src/web/register.rs:687": {
+  "line": "let (email, return_to) = match crate::registration::peek_invite(fs, &q.t).await {",
+  "next": "Ok(Some(t)) => t,",
+  "fn": "invite_page"
+ },
+ "src/web/register.rs:733": {
+  "line": "async fn refuse_token_for_registered(",
+  "next": "fs: &dyn crate::document_store::DocumentStore,",
+  "fn": "refuse_token_for_registered"
+ },
+ "src/web/register.rs:760": {
+  "line": "pub(super) async fn register_passkey_options(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "register_passkey_options"
+ },
+ "src/web/register.rs:803": {
+  "line": "let challenge = match crate::registration::create_webauthn_challenge(",
+  "next": "fs,",
+  "fn": "register_passkey_options"
+ },
+ "src/web/register.rs:877": {
+  "line": "pub(super) async fn register_passkey_verify(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "register_passkey_verify"
+ },
+ "src/web/register.rs:905": {
+  "line": "let email1 = match crate::registration::consume_email_challenge(fs, &req.token).await {",
+  "next": "Ok(Some(e)) => e,",
+  "fn": "register_passkey_verify"
+ },
+ "src/web/register.rs:918": {
+  "line": "match crate::registration::consume_webauthn_challenge(fs, &challenge).await {",
+  "next": "Ok(Some(t)) => t,",
+  "fn": "register_passkey_verify"
+ },
+ "src/web/register.rs:958": {
+  "line": "match crate::audit_log::begin(",
+  "next": "fs,",
+  "fn": "register_passkey_verify"
+ },
+ "src/web/register.rs:979": {
+  "line": "if let Err(e) = crate::registration::save_credential(fs, &email1, &account_id, &outcome).await {",
+  "next": "tracing::error!(\"save_credential: {e}\");",
+  "fn": "register_passkey_verify"
+ },
+ "src/web/register.rs:988": {
+  "line": "super::tell_passkey_added(&p, &email1, None);",
+  "next": "}",
+  "fn": "register_passkey_verify"
+ },
+ "src/web/register.rs:992": {
+  "line": "if let Err(e) = crate::registration::save_profile(fs, &account_id, &updates).await {",
+  "next": "tracing::error!(\"save_profile after registration: {e}\");",
+  "fn": "register_passkey_verify"
+ },
+ "src/web/register.rs:1003": {
+  "line": "&& let Err(e) = p.store.delete_session(&old).await",
+  "next": "{",
+  "fn": "register_passkey_verify"
+ }
 }

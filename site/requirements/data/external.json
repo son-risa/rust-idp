@@ -608,7 +608,7 @@
    "system_name": "Firestore",
    "object": "SSO のセッションの文書（sessions）",
    "verb": "削除",
-   "tool": "src/firestore_store.rs:205（delete_session）← src/web/oidc.rs:948, src/web/account.rs:389, src/web/recover.rs:461, src/web/register.rs:1003。src/firestore_store.rs:544（Store::revoke_account）← src/account_admin.rs:108, 198, 252, src/web/account.rs:577, src/web/recover.rs:511",
+   "tool": "src/firestore_store.rs:205（delete_session）← src/web/oidc.rs:948, src/web/account.rs:389, src/web/recover.rs:461, src/web/register.rs:1003。src/firestore_store.rs:544（Store::revoke_account）← src/account_admin.rs:108, 198, 252, src/web/account.rs:575, src/web/recover.rs:511",
    "gate": "ログアウト、別の人でのサインインの前、passkey を消した時と復旧の時の他の端末のセッション、アカウントを止める・消す時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",

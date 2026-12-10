@@ -343,7 +343,7 @@
    "name": "発行した IAT を一度だけ見せる画面",
    "parent": "SC-016",
    "reach": "リンクで直接開く",
-   "file": "src/web/admin.rs:1410-1493",
+   "file": "src/web/admin.rs:1410-1490",
    "direct": "発行（A-057）の後に送られる。1 度見せたら消える",
    "ops": [
     "A-059"

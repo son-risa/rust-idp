@@ -1,8 +1,10 @@
 // 7 覧のデータを確かめる。食い違いが 1 つでもあれば 1 で終わる。
 // node site/requirements/check.ts [--lists data/lists.json] [--steps data/steps.json] [--config data/config.json] [--routes docs/routes.md]
 //   [--details data/details.json] [--premises formal/premises.json] [--nonfunctional data/nonfunctional.json] [--no-detail data/no_detail.json]
-//   [--place-text data/place_text.json]
-import { readFileSync } from "node:fs";
+//   [--place-text data/place_text.json] [--fix [--base <commit>]]
+// --fix: src の行を動かした後に、在処を git diff の行の写像で今の行へ動かしてから確かめる（9 の上の注釈）
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -10,6 +12,7 @@ import { parseArgs } from "node:util";
 type Json = Record<string, any>;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, "../..");
 const { values } = parseArgs({
   options: {
     lists: { type: "string", default: join(HERE, "data/lists.json") },
@@ -21,9 +24,151 @@ const { values } = parseArgs({
     nonfunctional: { type: "string", default: join(HERE, "data/nonfunctional.json") },
     "no-detail": { type: "string", default: join(HERE, "data/no_detail.json") },
     "place-text": { type: "string", default: join(HERE, "data/place_text.json") },
+    fix: { type: "boolean", default: false },
+    base: { type: "string" },
   },
 });
 const read = (f: string): any => JSON.parse(readFileSync(f, "utf8"));
+
+// 在処（8・9 と --fix）
+const PLACE_REF =
+  /(?<![\w./{}-])((?:[\w.-]+\/)*(?:[\w-]+\.(?:rs|toml|ya?ml|json|ts|mjs|sh|md|html|py)|Dockerfile))(?![\w.-])(?::(\d+(?:-\d+)?(?:, ?\d+(?:-\d+)?)*))?/g;
+const PLACE_FILES = ["rows.json", "screens.json", "settings.json", "external.json", "dmodel.json"];
+const TEXT_MAX = 120;
+// 行の印。行と次の行の字面に、.rs では直前の impl の行と fn の名を足す。同じ字面の行が file に幾つもあっても、
+// 印で見分ける（R2: main.rs の頭に 4 行足すと、100 行目は別の塊の同じ cfg の行に当たっていた）
+type Mark = { line: string; next: string; fn?: string };
+const FN_LINE = /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+(\w+)/;
+const IMPL_LINE = /^\s*impl\b/;
+const clip = (s: string | undefined): string => (s ?? "").trim().slice(0, TEXT_MAX);
+const marksOf = (path: string, src: string[]): Mark[] => {
+  let impl = "";
+  let fn = "";
+  return src.map((l, i) => {
+    const m: Mark = { line: clip(l), next: clip(src[i + 1]) };
+    if (path.endsWith(".rs")) {
+      if (IMPL_LINE.test(l)) impl = clip(l);
+      fn = l.match(FN_LINE)?.[1] ?? fn;
+      m.fn = `${impl} ${fn}`.trim();
+    }
+    return m;
+  });
+};
+const sameMark = (a: Mark | undefined, b: Mark | undefined): boolean => !!a && !!b && a.line === b.line && a.next === b.next && a.fn === b.fn;
+const splitLines = (text: string): string[] => text.replace(/\n$/, "").split("\n");
+const keyOf = (path: string, from: number): string => `${path}:${from}`;
+const sortKeys = (o: Record<string, Mark>): Record<string, Mark> =>
+  Object.fromEntries(
+    Object.entries(o).sort(([a], [b]) => {
+      const [pa, la] = a.split(":");
+      const [pb, lb] = b.split(":");
+      return pa! < pb! ? -1 : pa! > pb! ? 1 : Number(la) - Number(lb);
+    }),
+  );
+const writeJson = (f: string, x: unknown): void => writeFileSync(f, `${JSON.stringify(x, null, 1)}\n`);
+
+// --fix。在処は、base（既定は origin/main との merge-base）の src で place_text.json の印と合う鍵だけを、
+// git diff -U0 の行の写像で動かす。変えた塊の中の行（始まりか終わり）は動かさず、9 の赤のまま人に残す。
+// 字面での探し直しはしない（試作で src/web/admin.rs:999 を 1010 でなく 991 に動かした）
+if (values.fix) {
+  const git = (...args: string[]): string => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 });
+  const base = values.base ?? git("merge-base", "HEAD", "origin/main").trim();
+  const PT: Record<string, Mark> = read(values["place-text"]!);
+  const mappers = new Map<string, ((n: number) => number | undefined) | null>();
+  const baseMarks = new Map<string, Mark[]>();
+  const mapperOf = (path: string): ((n: number) => number | undefined) | null => {
+    if (!mappers.has(path)) {
+      let baseSrc: string;
+      try {
+        baseSrc = git("show", `${base}:${path}`);
+      } catch {
+        mappers.set(path, null);
+        return null;
+      }
+      const hunks = [...git("diff", "--no-ext-diff", "--no-color", "-U0", base, "--", path).matchAll(/^@@ -(\d+)(?:,(\d+))? \+\d+(?:,(\d+))? @@/gm)].map(
+        (m) => {
+          const a = Number(m[1]);
+          const b = m[2] === undefined ? 1 : Number(m[2]);
+          const d = m[3] === undefined ? 1 : Number(m[3]);
+          // b = 0 は a 行の後ろへの挿入
+          return b === 0 ? { from: a + 1, to: a + 1, shift: d } : { from: a, to: a + b, shift: d - b };
+        },
+      );
+      const marks = marksOf(path, splitLines(baseSrc));
+      baseMarks.set(path, marks);
+      const map = (n: number): number | undefined => {
+        let shift = 0;
+        for (const h of hunks) {
+          if (n >= h.from && n < h.to) return undefined;
+          if (n >= h.to) shift += h.shift;
+        }
+        return n + shift;
+      };
+      mappers.set(path, (n) => (n >= 1 && n <= marks.length ? map(n) : undefined));
+    }
+    return mappers.get(path)!;
+  };
+  // 鍵ごとに、base の印と合い、始まりとその鍵で始まる全部の範囲の終わりが写せるときだけ動かす
+  const targets = [...PLACE_FILES.map((f) => join(dirname(values.lists!), f)), values.steps!, values.config!, join(HERE, "index.html")];
+  const texts = new Map(targets.map((f) => [f, readFileSync(f, "utf8")]));
+  const spansOf = (text: string): Array<[string, number, number | undefined]> =>
+    [...text.matchAll(PLACE_REF)].flatMap(([, path, lines]) =>
+      (lines ? lines.split(/, ?/) : []).map((span) => {
+        const [from, to] = span.split("-").map(Number);
+        return [path!, from!, to] as [string, number, number | undefined];
+      }),
+    );
+  const moved = new Map<string, number>();
+  const stuck = new Set<string>();
+  for (const key of Object.keys(PT)) {
+    const i = key.lastIndexOf(":");
+    const path = key.slice(0, i);
+    const from = Number(key.slice(i + 1));
+    const map = mapperOf(path);
+    if (!map || !sameMark(PT[key], baseMarks.get(path)![from - 1])) continue;
+    const to = map(from);
+    if (to === undefined) stuck.add(key);
+    else if (to !== from) moved.set(key, to);
+  }
+  for (const text of texts.values())
+    for (const [path, from, to] of spansOf(text)) {
+      const key = keyOf(path, from);
+      if (moved.has(key) && to !== undefined && mapperOf(path)!(to) === undefined) {
+        moved.delete(key);
+        stuck.add(key);
+      }
+    }
+  // 動かした先が、動かさない鍵と別の印で重なるなら動かさない
+  for (const [key, to] of [...moved]) {
+    const dest = keyOf(key.slice(0, key.lastIndexOf(":")), to);
+    if (dest in PT && !moved.has(dest) && !sameMark(PT[dest], PT[key])) {
+      moved.delete(key);
+      stuck.add(key);
+    }
+  }
+  for (const [f, text] of texts) {
+    const out = text.replace(PLACE_REF, (ref: string, path: string, lines: string | undefined) => {
+      if (!lines) return ref;
+      const nl = lines.replace(/(\d+)(?:-(\d+))?/g, (span: string, a: string, b: string | undefined) => {
+        const to = moved.get(keyOf(path, Number(a)));
+        if (to === undefined) return span;
+        return b === undefined ? `${to}` : `${to}-${mapperOf(path)!(Number(b))}`;
+      });
+      return ref.slice(0, ref.length - lines.length) + nl;
+    });
+    if (out !== text) writeFileSync(f, out);
+  }
+  const next: Record<string, Mark> = {};
+  for (const [key, mark] of Object.entries(PT)) {
+    const to = moved.get(key);
+    next[to === undefined ? key : keyOf(key.slice(0, key.lastIndexOf(":")), to)] ??= mark;
+  }
+  writeJson(values["place-text"]!, sortKeys(next));
+  execFileSync(process.execPath, [join(HERE, "assemble.ts")], { stdio: ["ignore", "ignore", "inherit"] });
+  process.stdout.write(`--fix: base ${base.slice(0, 12)} から在処の鍵 ${moved.size} 件を動かした。変えた塊に掛かって動かさなかった鍵 ${stuck.size} 件\n`);
+  for (const key of [...stuck].sort()) process.stdout.write(`  動かさなかった: ${key}\n`);
+}
+
 const L: Json = read(values.lists!);
 const TJ: Json[] = read(values.steps!);
 const CFG: Json = read(values.config!);
@@ -187,7 +332,6 @@ if (noRow > NO_ROW_MAX) fail(`要件詳細: 7 覧の行を指さない件が ${n
 
 // 6. 非機能要件。結びは 7 覧の行・要件詳細・ほかの非機能要件の id。確かめ方の参照は repo の file か「workflow の file#job」で、
 // 試験（test）は試験を走らせる workflow の job だけを指す
-const ROOT = join(HERE, "../..");
 const NF: Json[] = read(values.nonfunctional!).NF;
 const NF_ID = /^NF-[1-9][0-9]*$/;
 const IPA_NO = /^[A-F]\.[1-9][0-9]*\.[1-9][0-9]*\.[1-9][0-9]*$/;
@@ -248,8 +392,6 @@ for (const n of ND) {
 // 8. 実装の在処。7 覧の元の file の at・file・e・reader・tool の欄に書いた repo の file（根からの道。:行 か :行-行 を付け、
 // 「, 行」で続けてよい）が在り、行がその file の行数に収まる。頁に載らない outside の要素の at も見る。why・notes など文の欄は見ない
 const PLACE_KEYS = new Set(["at", "file", "e", "reader", "tool"]);
-const PLACE_REF =
-  /(?<![\w./{}-])((?:[\w.-]+\/)*(?:[\w-]+\.(?:rs|toml|ya?ml|json|ts|mjs|sh|md|html|py)|Dockerfile))(?![\w.-])(?::(\d+(?:-\d+)?(?:, ?\d+(?:-\d+)?)*))?/g;
 const fileLines = new Map<string, string[] | null>();
 const textOf = (path: string): string[] | null => {
   if (!fileLines.has(path)) {
@@ -287,31 +429,43 @@ const walkPlaces = (x: unknown, where: string): void => {
     }
   }
 };
-for (const f of ["rows.json", "screens.json", "settings.json", "external.json", "dmodel.json"]) {
+for (const f of PLACE_FILES) {
   walkPlaces(read(join(dirname(values.lists!), f)), f);
 }
 if (places === 0) fail("7 覧の元の file から在処が 1 つも読めない");
 
-// 9. 在処の始まりの行の字面。8 は file と行数しか見ないので、code に行が足されて在処が別の関数を指しても緑のまま。
-// 7 覧の元の file・steps・config の全部の欄（文の欄も）に書いた「道:行」の範囲ごとに、始まりの行の字面（前後の空白を除き
-// 先頭 TEXT_MAX 字）を data/place_text.json に「道:行」の鍵で持ち、いまの file のその行と比べる。違えば、在処を今の行に
-// 直してから place_text.json の鍵と字面を直す（字面だけ写し直すと、ずれた在処を緑にしてしまう）。
-const TEXT_MAX = 120;
-const PLACE_TEXT: Record<string, string> = read(values["place-text"]!);
+// 9. 在処の始まりの行の印。8 は file と行数しか見ないので、code に行が足されて在処が別の関数を指しても緑のまま。
+// 7 覧の元の file・steps・config の全部の欄（文の欄も）に書いた「道:行」の範囲ごとに、始まりの行の印（行と次の行の、前後の空白を
+// 除いた先頭 TEXT_MAX 字。.rs では直前の impl の行と fn の名も）を data/place_text.json に「道:行」の鍵で持ち、いまの file の
+// その行と比べる。印が file の中で 2 行以上に当たる鍵も赤にする（ずれて同じ印の別の行に当たると、比べても気づけない）。
+// src の行を動かしたら --fix で動かす。印だけ写し直すと、ずれた在処を緑にしてしまう。
+const PLACE_TEXT: Record<string, Mark> = read(values["place-text"]!);
+const markCache = new Map<string, Mark[]>();
+const marksNow = (path: string, src: string[]): Mark[] => {
+  if (!markCache.has(path)) markCache.set(path, marksOf(path, src));
+  return markCache.get(path)!;
+};
 const textChecked = new Set<string>();
 const placeTextCheck = (where: string, text: string): void => {
-  for (const [, path, lines] of text.matchAll(PLACE_REF)) {
+  for (const [ref, path, lines] of text.matchAll(PLACE_REF)) {
+    if (!lines) continue;
     const src = textOf(path!);
-    if (!lines || !src) continue;
+    if (!src) {
+      fail(`${where}: 在処 ${ref} の file が無い`);
+      continue;
+    }
+    const marks = marksNow(path!, src);
     for (const span of lines.split(/, ?/)) {
       const from = Number(span.split("-")[0]);
-      const key = `${path}:${from}`;
+      const key = keyOf(path!, from);
       textChecked.add(key);
-      const now = src[from - 1]?.trim().slice(0, TEXT_MAX);
-      if (now === undefined) continue;
-      if (!(key in PLACE_TEXT)) fail(`${where}: 在処 ${key} の字面が place_text.json に無い（いまの字面 ${JSON.stringify(now)}）`);
-      else if (PLACE_TEXT[key] !== now)
-        fail(`${where}: 在処 ${key} の行が覚えた字面と違う（覚えた ${JSON.stringify(PLACE_TEXT[key])}、いま ${JSON.stringify(now)}）`);
+      const now = marks[from - 1];
+      if (now === undefined) fail(`${where}: 在処 ${key} の行が file（${src.length} 行）に無い`);
+      else if (!(key in PLACE_TEXT)) fail(`${where}: 在処 ${key} の印が place_text.json に無い（いまの印 ${JSON.stringify(now)}）`);
+      else if (!sameMark(PLACE_TEXT[key], now))
+        fail(`${where}: 在処 ${key} の行が覚えた印と違う（覚えた ${JSON.stringify(PLACE_TEXT[key])}、いま ${JSON.stringify(now)}）`);
+      else if (marks.filter((m) => sameMark(m, now)).length > 1)
+        fail(`${where}: 在処 ${key} の印が file の中で 2 行以上に当たる（範囲の始まりを、印の重ならない行へ動かす）`);
     }
   }
 };
@@ -324,16 +478,22 @@ const walkText = (x: unknown, where: string): void => {
     for (const [k, v] of Object.entries(o)) walkText(v, `${w}.${k}`);
   }
 };
-for (const f of ["rows.json", "screens.json", "settings.json", "external.json", "dmodel.json"]) {
+const errorsBefore9 = errors.length;
+for (const f of PLACE_FILES) {
   walkText(read(join(dirname(values.lists!), f)), f);
 }
 walkText(TJ, "steps.json");
 walkText(CFG, "config.json");
+const markErrors = errors.length - errorsBefore9;
 for (const key of Object.keys(PLACE_TEXT)) if (!textChecked.has(key)) fail(`place_text.json の ${key} はどの在処も指さない`);
 
 if (errors.length) {
   for (const e of errors) process.stderr.write(`赤: ${e}\n`);
   process.stderr.write(`${errors.length} 件\n`);
+  if (markErrors)
+    process.stderr.write(
+      "在処の印の赤があります。src の行を動かしたなら、node site/requirements/check.ts --fix を走らせて在処を動かし、残った赤を手で直してください（site/requirements/README.md）\n",
+    );
   process.exit(1);
 }
 process.stdout.write(
@@ -342,4 +502,4 @@ process.stdout.write(
 process.stdout.write(`緑: 非機能要件 ${NF.length}\n`);
 process.stdout.write(`緑: 要件詳細を付けない行 ${ND.length}\n`);
 process.stdout.write(`緑: 実装の在処 ${places}\n`);
-process.stdout.write(`緑: 在処の字面 ${textChecked.size}\n`);
+process.stdout.write(`緑: 在処の印 ${textChecked.size}\n`);

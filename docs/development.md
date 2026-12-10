@@ -38,6 +38,7 @@ python3 scripts/doc-drift.py
 - 一覧に出ても CI は止まらない。止まる（1 で終わる）のは、`doc-sources.json` に無い頁があるとき、実在しない道を指すとき、`reviewed` が commit として引けないとき。頁を足したら、同じ PR で `doc-sources.json` にも足す。
 - 一覧に出た頁は、並んだ commit を読んで、文が古くなっていれば en と ja の両方を直す。
 - 読んで、直す所が無ければ、その頁の `reviewed` を読んだ時点の commit の sha に進める。
+- `doc-drift` の job は、要件 7 覧の在処（`site/requirements` の data に書いた `src/...:行`）も照らし、こちらは赤で止まる。src の行を足したり消したりした PR では、`node site/requirements/check.ts --fix` を走らせて在処を今の行へ動かし、残った赤を手で直す（`site/requirements/README.md`）。
 
 ## 静的な client
 

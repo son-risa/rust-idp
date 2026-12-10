@@ -49,8 +49,9 @@ jobs:
   # サイトの頁の後に変わったコードの一覧を Summary に出す（docs/development.md）。
   # ずれは止めない。site/doc-sources.json の誤り（頁の漏れ・実在しない道）だけ止める。
   # 要件の 7 覧の照合（実在しない在処・行）でも止める。
+  # main への push でも走らせる。必須の確かめは strict でないので、在処を動かした PR と古い行で在処を足した PR が
+  # どちらも単独で緑のまま merge されると、main で初めて 7 覧の照合が赤になる（#229 の査読 R1）。
   doc-drift:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -58,6 +59,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: サイトの文とコードのずれの一覧
+        if: github.event_name == 'pull_request'
         run: |
           set -o pipefail
           python3 scripts/doc-drift.py | tee -a "$GITHUB_STEP_SUMMARY"

@@ -859,7 +859,7 @@
      "rel": "RP の他: token を持てば通る（Bearer は持ち手を確かめない）",
      "at": [
       "src/web/oidc.rs:1106-1122",
-      "src/web/mod.rs:1024-1094"
+      "src/web/mod.rs:1024-1089"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3542,7 +3542,7 @@
      "cond": "管理者のうち、その IAT を発行した人（文書の minted_by）だけが見られる。1 度見せたら消す。ほかの管理者には「表示済み」と同じ画面を返し、文書は消さない。GET なので門は掛からない",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）。自: 文書の minted_by が自分の accountId",
      "at": [
-      "src/web/admin.rs:1410-1493",
+      "src/web/admin.rs:1410-1490",
       "src/web/admin.rs:1435-1449"
      ],
      "why": "handler と試験（src/web/admin.rs:1906、src/web/flow_tests.rs:866）を読んだ",
@@ -4683,7 +4683,7 @@
    "name": "発行した IAT を一度だけ見せる画面",
    "parent": "SC-016",
    "reach": "リンクで直接開く",
-   "file": "src/web/admin.rs:1410-1493",
+   "file": "src/web/admin.rs:1410-1490",
    "direct": "発行（A-057）の後に送られる。1 度見せたら消える",
    "ops": [
     "A-059"
@@ -6844,7 +6844,7 @@
    "system_name": "Firestore",
    "object": "SSO のセッションの文書（sessions）",
    "verb": "削除",
-   "tool": "src/firestore_store.rs:205（delete_session）← src/web/oidc.rs:948, src/web/account.rs:389, src/web/recover.rs:461, src/web/register.rs:1003。src/firestore_store.rs:544（Store::revoke_account）← src/account_admin.rs:108, 198, 252, src/web/account.rs:577, src/web/recover.rs:511",
+   "tool": "src/firestore_store.rs:205（delete_session）← src/web/oidc.rs:948, src/web/account.rs:389, src/web/recover.rs:461, src/web/register.rs:1003。src/firestore_store.rs:544（Store::revoke_account）← src/account_admin.rs:108, 198, 252, src/web/account.rs:575, src/web/recover.rs:511",
    "gate": "ログアウト、別の人でのサインインの前、passkey を消した時と復旧の時の他の端末のセッション、アカウントを止める・消す時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",

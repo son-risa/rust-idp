@@ -859,7 +859,7 @@
      "rel": "RP の他: token を持てば通る（Bearer は持ち手を確かめない）",
      "at": [
       "src/web/oidc.rs:1106-1122",
-      "src/web/mod.rs:1024-1094"
+      "src/web/mod.rs:1024-1089"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3542,7 +3542,7 @@
      "cond": "管理者のうち、その IAT を発行した人（文書の minted_by）だけが見られる。1 度見せたら消す。ほかの管理者には「表示済み」と同じ画面を返し、文書は消さない。GET なので門は掛からない",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）。自: 文書の minted_by が自分の accountId",
      "at": [
-      "src/web/admin.rs:1410-1493",
+      "src/web/admin.rs:1410-1490",
       "src/web/admin.rs:1435-1449"
      ],
      "why": "handler と試験（src/web/admin.rs:1906、src/web/flow_tests.rs:866）を読んだ",
