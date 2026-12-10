@@ -249,7 +249,8 @@
   "web::i18n::tests::picks_the_first_supported_language_by_q_value": "2026-12-10: NF-16（ブラウザの言語の指定で選ぶ）の試験。RD に言語の選びは無い",
   "web::i18n::tests::sign_in_wording_is_consistent": "2026-12-10: 文言の試験。約束を言い表さない",
   "grants::tests::auth_code_happy_path_issues_tokens": "2026-12-10: token の応答の形の試験。PRM-1 の初回の引き換えは TST-1 が見る",
-  "interaction_policy::tests::no_session_no_prompt_shows_login": "2026-12-10: session が無いときの既定の試験。PRM-95 の決まりは他の試験が見る"
+  "interaction_policy::tests::no_session_no_prompt_shows_login": "2026-12-10: session が無いときの既定の試験。PRM-95 の決まりは他の試験が見る",
+  "firestore_store::revoke_family_tests::the_tombstone_expiry_counts_from_the_write_that_succeeded": "2026-12-11: 系列の失効の札の期限の値だけを見る部品の試験。PRM-17 の拒否（以後その系列の RT を受けない）は他の試験が見る"
  },
  "routes": {}
 }
