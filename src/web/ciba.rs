@@ -1016,6 +1016,35 @@ mod tests {
         );
     }
 
+    /// 全部の端末からログアウトした時刻以前のブラウザの session では、承認（passkey の options）も拒否もできない。
+    /// 名乗りを session_account で引くので、ログアウトの時刻を見る門を通る。
+    #[tokio::test]
+    async fn a_browser_session_from_before_signing_out_everywhere_cannot_approve_or_reject() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let browser = || browser_of(&p, ACCOUNT, Some("https://idp.example"));
+        assert_eq!(
+            options_as(&p, &id, browser().await).await.status(),
+            StatusCode::OK
+        );
+
+        crate::registration::mark_signed_out(p.docs.as_deref().unwrap(), EMAIL)
+            .await
+            .unwrap();
+        assert_eq!(
+            options_as(&p, &id, browser().await).await.status(),
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            reject_as(&p, &id, browser().await).await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Pending
+        );
+    }
+
     /// 承認の口に入れるのは、登録で `ciba:approve` を許された client の、その scope を持つ token だけ。
     /// 利用者の token を持つ RP でも、scope が無い・登録で許されていない・壊れた Authorization なら入れない。
     #[tokio::test]
