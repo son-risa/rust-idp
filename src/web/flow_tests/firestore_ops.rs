@@ -557,3 +557,65 @@ async fn discovery_and_jwks_do_not_touch_firestore() {
         "{detail}"
     );
 }
+
+/// f. ログイン済みのブラウザでの /authorize 1 回（session で進み、ログイン画面を出さずにコードを返す）。
+/// 読みは clients・sessions・accounts の 3 回。accounts は、全部の端末からのログアウトの時刻より前の session でコードを
+/// 出さないための確かめの分（これが無いと、失効の後に残った session でコードを出し続け、交換が毎回断られる）。
+#[tokio::test]
+async fn authorize_with_a_session() {
+    let (mut w, _) = signed_in_confidential().await;
+    let before = w.docs();
+    let (_, challenge) = pkce();
+    let q = serde_urlencoded::to_string([
+        ("response_type", "code"),
+        ("client_id", CONFIDENTIAL),
+        ("redirect_uri", CB),
+        ("scope", "openid"),
+        ("state", "st"),
+        ("code_challenge", challenge.as_str()),
+        ("code_challenge_method", "S256"),
+    ])
+    .unwrap();
+    let r = w.get(&format!("/authorize?{q}")).await;
+    assert_eq!(r.status(), StatusCode::SEE_OTHER);
+    let back = r.headers()[header::LOCATION].to_str().unwrap();
+    assert!(back.starts_with(&format!("{CB}?code=")), "{back}");
+
+    let (n, detail) = w.take_counts();
+    assert_eq!(
+        n,
+        Counts {
+            reads: 3,
+            writes: 1,
+            deletes: 0
+        },
+        "{detail}"
+    );
+    assert_eq!(w.left_since(&before), left([("authCodes", 1)]));
+}
+
+/// g. ログイン済みのブラウザで CIBA の承認の画面（/ciba）を開く 1 回。読みは sessions・accounts・cibaRequests の 3 回。
+/// accounts は、全部の端末からのログアウトの時刻より前の session を使わせないための確かめの分で、session から本人を
+/// 引く画面（管理画面も同じ session_account を通る）はどれも 1 回増える。
+#[tokio::test]
+async fn open_the_ciba_approval_page_with_a_session() {
+    let (mut w, _) = signed_in_confidential().await;
+    let r = w.get("/ciba").await;
+    assert_eq!(r.status(), StatusCode::OK);
+    assert!(
+        !body_text(r)
+            .await
+            .contains("You need to sign in to approve.")
+    );
+
+    let (n, detail) = w.take_counts();
+    assert_eq!(
+        n,
+        Counts {
+            reads: 3,
+            writes: 0,
+            deletes: 0
+        },
+        "{detail}"
+    );
+}

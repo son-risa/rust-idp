@@ -176,6 +176,8 @@ pub struct AuthorizationCodeGrant;
 /// 全部の端末からログアウトしたアカウント（signedOutBefore を持つ）では、`signed_in_at`（コード・RT の
 /// auth_time、CIBA は要求を作った時刻）がその時刻以前なら断る。分からない（None）ものも断る。
 /// ログアウトの失効は時刻を書いてから消すので、消している間に回された RT や出たコードもここで止まる。
+/// CIBA は承認の時刻を持たないので、要求の時刻と比べる。承認は要求より後なので、比べる時刻は早めに出て
+/// 断る側に倒れる（ログアウトの前に作った要求を後で承認しても断り、RP は要求し直す）。
 async fn ensure_account_active(
     p: &Provider,
     account_id: &str,
@@ -199,14 +201,14 @@ async fn ensure_account_active(
             "account is disabled or deleted".into(),
         ));
     }
-    let signed_out_before = found
-        .iter()
-        .filter_map(|(_, f)| {
-            crate::firestore::field_ts_secs(f, crate::registration::SIGNED_OUT_BEFORE)
-        })
-        .max()
-        .unwrap_or(0);
-    if signed_out_before > 0 && signed_in_at.is_none_or(|t| t <= signed_out_before) {
+    let mut signed_out_before = 0;
+    for (_, f) in &found {
+        signed_out_before = signed_out_before
+            .max(crate::registration::signed_out_before(f).map_err(OAuthError::ServerError)?);
+    }
+    if signed_out_before > 0
+        && signed_in_at.is_none_or(|t| crate::registration::signed_out_since(t, signed_out_before))
+    {
         return Err(OAuthError::InvalidGrant(
             "signed out on all devices; sign in again".into(),
         ));
@@ -610,7 +612,8 @@ impl GrantHandler for CibaGrant {
             CibaStatus::Approved => {
                 // CIBA は単回。Approved→削除を CAS で原子化し、並行 poll での二重発行を防ぐ。
                 // 消費に成功した呼び出しだけがトークンを発行できる。
-                // 消費の前に見る。読みに失敗して 5xx を返しても、承認は残り RP が試し直せる。
+                // 消費の前に見る。ここで読みに失敗して 5xx を返すなら、承認は残り RP が試し直せる（多くの場合。
+                // 発行の後の確かめで読みに失敗すると、要求は消費済みで、RP は要求し直す）。
                 let requested_at = req.expires_at.saturating_sub(crate::ciba::TTL_SECS);
                 ensure_account_active(p, &req.account, Some(requested_at)).await?;
                 let req = p
@@ -1436,6 +1439,9 @@ mod tests {
     /// LoseTheCas: CAS の直前に、別のローテーションが先に古い RT を使用済みにする。
     /// SignOutEverywhere: 全部の端末からのログアウトが時刻を書き、refreshTokens を探した（古い RT だけが見えた）後に
     /// 新しい RT を保存し、CAS が通った後に、失効が古い RT を消す。
+    /// SignOutWhileLinking: コードの交換が AT・RT を保存した後、コードに紐付ける間に、ログアウトが時刻を書く。
+    /// SignOutWhileSavingAccess: CIBA が AT を保存する間に、ログアウトが時刻を書く。
+    /// どちらも失効の query が新しい札を見たかどうか分からない形で、残すかどうかは発行の後の確かめだけが決める。
     #[derive(Clone, Copy)]
     enum Interleave {
         RevokeAfterMark,
@@ -1443,6 +1449,10 @@ mod tests {
         LoseTheCas,
         #[cfg(feature = "gcp")]
         SignOutEverywhere,
+        #[cfg(feature = "gcp")]
+        SignOutWhileLinking,
+        #[cfg(feature = "gcp")]
+        SignOutWhileSavingAccess,
     }
 
     use crate::store::StoreResult;
@@ -1455,6 +1465,20 @@ mod tests {
         /// SignOutEverywhere でログアウトの時刻を書く先。
         #[cfg(feature = "gcp")]
         docs: Option<std::sync::Arc<dyn crate::document_store::DocumentStore>>,
+    }
+
+    impl Interleaving {
+        #[cfg(feature = "gcp")]
+        async fn sign_out_if(&self, when: Interleave) {
+            if std::mem::discriminant(&self.mode) == std::mem::discriminant(&when) {
+                crate::registration::mark_signed_out(
+                    self.docs.as_deref().unwrap(),
+                    "user@example.com",
+                )
+                .await
+                .unwrap();
+            }
+        }
     }
 
     #[async_trait]
@@ -1504,11 +1528,16 @@ mod tests {
             at: &str,
             rt: Option<&str>,
         ) -> StoreResult<()> {
+            #[cfg(feature = "gcp")]
+            self.sign_out_if(Interleave::SignOutWhileLinking).await;
             self.inner.link_issued_tokens(code, at, rt).await
         }
         async fn save_access_token(&self, t: AccessToken) -> StoreResult<()> {
             self.saved_access.lock().unwrap().push(t.token.clone());
-            self.inner.save_access_token(t).await
+            let r = self.inner.save_access_token(t).await;
+            #[cfg(feature = "gcp")]
+            self.sign_out_if(Interleave::SignOutWhileSavingAccess).await;
+            r
         }
         async fn get_access_token(&self, token: &str) -> StoreResult<Option<AccessToken>> {
             self.inner.get_access_token(token).await
@@ -1521,13 +1550,8 @@ mod tests {
         }
         async fn save_refresh_token(&self, t: RefreshToken) -> StoreResult<()> {
             #[cfg(feature = "gcp")]
-            if matches!(self.mode, Interleave::SignOutEverywhere) && t.token != "RT0" {
-                crate::registration::mark_signed_out(
-                    self.docs.as_deref().unwrap(),
-                    "user@example.com",
-                )
-                .await
-                .unwrap();
+            if t.token != "RT0" {
+                self.sign_out_if(Interleave::SignOutEverywhere).await;
             }
             self.saved.lock().unwrap().push(t.token.clone());
             self.inner.save_refresh_token(t).await
@@ -1579,6 +1603,10 @@ mod tests {
                     let won = self.inner.mark_refresh_used(token, replaced_by).await;
                     self.inner.revoke_refresh_token(token).await.unwrap();
                     won
+                }
+                #[cfg(feature = "gcp")]
+                Interleave::SignOutWhileLinking | Interleave::SignOutWhileSavingAccess => {
+                    self.inner.mark_refresh_used(token, replaced_by).await
                 }
             }
         }
@@ -2004,23 +2032,7 @@ mod tests {
     #[cfg(feature = "gcp")]
     #[tokio::test]
     async fn a_rotation_racing_sign_out_everywhere_leaves_no_new_tokens() {
-        let (host, _state) = crate::firestore::fake_firestore::spawn().await;
-        let fs = std::sync::Arc::new(crate::firestore::Firestore::new_for_test("proj", host));
-        let outcome = crate::webauthn::RegOutcome {
-            credential_id: "cred-1".into(),
-            pub_x: "x".into(),
-            pub_y: "y".into(),
-            sign_count: 0,
-            aaguid: String::new(),
-        };
-        crate::registration::save_credential(
-            &*fs,
-            "user@example.com",
-            "user@example.com",
-            &outcome,
-        )
-        .await
-        .unwrap();
+        let fs = fs_with_the_account().await;
         let inner: std::sync::Arc<dyn Store> =
             std::sync::Arc::new(crate::firestore_store::FirestoreStore::new(fs.clone()));
         // 前の確かめ（ログアウトの時刻はまだ無い）は通る。
@@ -2086,6 +2098,155 @@ mod tests {
             )
             .await;
         assert!(matches!(again, Err(OAuthError::InvalidGrant(_))));
+    }
+
+    /// accountId が user@example.com のアカウントを持つ fake Firestore（ログアウトの時刻を書く先）。
+    #[cfg(feature = "gcp")]
+    async fn fs_with_the_account() -> std::sync::Arc<crate::firestore::Firestore> {
+        let (host, _state) = crate::firestore::fake_firestore::spawn().await;
+        let fs = std::sync::Arc::new(crate::firestore::Firestore::new_for_test("proj", host));
+        let outcome = crate::webauthn::RegOutcome {
+            credential_id: "cred-1".into(),
+            pub_x: "x".into(),
+            pub_y: "y".into(),
+            sign_count: 0,
+            aaguid: String::new(),
+        };
+        crate::registration::save_credential(
+            &*fs,
+            "user@example.com",
+            "user@example.com",
+            &outcome,
+        )
+        .await
+        .unwrap();
+        fs
+    }
+
+    /// `mode` で割り込む store と、それを使う provider（アカウントは fs_with_the_account）。
+    #[cfg(feature = "gcp")]
+    async fn racing_sign_out(mode: Interleave) -> (std::sync::Arc<Interleaving>, Provider) {
+        let fs = fs_with_the_account().await;
+        let store = std::sync::Arc::new(Interleaving {
+            inner: std::sync::Arc::new(crate::firestore_store::FirestoreStore::new(fs.clone())),
+            mode,
+            saved: std::sync::Mutex::new(vec![]),
+            saved_access: std::sync::Mutex::new(vec![]),
+            docs: Some(fs.clone()),
+        });
+        let p = provider().with_firestore(fs).with_store(store.clone());
+        (store, p)
+    }
+
+    /// 保存した AT（と RT）が、どれも残っていないこと。
+    #[cfg(feature = "gcp")]
+    async fn assert_none_left(p: &Provider, store: &Interleaving, rts: usize) {
+        let ats = store.saved_access.lock().unwrap().clone();
+        assert_eq!(ats.len(), 1, "AT は 1 つ保存される");
+        assert!(
+            p.store.get_access_token(&ats[0]).await.unwrap().is_none(),
+            "ログアウトに割り込んだ AT が残っている"
+        );
+        let saved = store.saved.lock().unwrap().clone();
+        assert_eq!(saved.len(), rts);
+        for t in saved {
+            assert!(
+                p.store.get_refresh_token(&t).await.unwrap().is_none(),
+                "ログアウトに割り込んだ RT {t} が残っている"
+            );
+        }
+    }
+
+    /// コードの交換が AT・RT を保存した後にログアウトが時刻を書いても（失効の query がそれらを見たとは限らない）、
+    /// 紐付けの後の確かめで断り、AT と RT を残さない。
+    #[cfg(feature = "gcp")]
+    #[tokio::test]
+    async fn a_code_exchange_racing_sign_out_everywhere_leaves_no_tokens() {
+        let (store, p) = racing_sign_out(Interleave::SignOutWhileLinking).await;
+        p.store
+            .save_code(AuthorizationCode {
+                scope: "openid offline_access".into(),
+                // 前の確かめ（ログアウトの時刻はまだ無い）は通る。
+                auth_time: now() - 10,
+                ..base_code("C1", "rp")
+            })
+            .await
+            .unwrap();
+        let r = AuthorizationCodeGrant
+            .handle(
+                &p,
+                &confidential_client("rp"),
+                &form(&[("code", "C1"), ("redirect_uri", "https://rp/cb")]),
+                None,
+            )
+            .await;
+        assert!(
+            matches!(r, Err(OAuthError::InvalidGrant(_))),
+            "{:?}",
+            r.err()
+        );
+        assert_none_left(&p, &store, 1).await;
+    }
+
+    /// CIBA が AT を保存する間にログアウトが時刻を書いても、保存の後の確かめで断り、AT を残さない。
+    #[cfg(feature = "gcp")]
+    #[tokio::test]
+    async fn a_ciba_poll_racing_sign_out_everywhere_leaves_no_tokens() {
+        let (store, p) = racing_sign_out(Interleave::SignOutWhileSavingAccess).await;
+        let ciba = std::sync::Arc::new(MemoryCibaStore::default());
+        let id = ciba
+            .create("rp", "user@example.com", "openid", "msg", None)
+            .await
+            .unwrap();
+        ciba.transition_if_pending(id.as_str(), CibaStatus::Approved)
+            .await
+            .unwrap();
+        let p = p.with_ciba(ciba);
+        let r = CibaGrant
+            .handle(&p, &client("rp"), &form(&[("auth_req_id", &id.0)]), None)
+            .await;
+        assert!(
+            matches!(r, Err(OAuthError::InvalidGrant(_))),
+            "{:?}",
+            r.err()
+        );
+        assert_none_left(&p, &store, 0).await;
+    }
+
+    /// signedOutBefore が在るのに時刻として読めなければ、ログアウトしていないとは見なさず server_error で断る。
+    #[cfg(feature = "gcp")]
+    #[tokio::test]
+    async fn an_unreadable_sign_out_time_is_a_server_error() {
+        for broken in [
+            crate::firestore::s("2026-12-10T00:00:00Z"),
+            serde_json::json!({ "timestampValue": "2026-12" }),
+            serde_json::json!({ "timestampValue": "xxxx-12-10T00:00:00Z" }),
+        ] {
+            let fs = fs_with_the_account().await;
+            fs.update_field(
+                "accounts",
+                "user@example.com",
+                crate::registration::SIGNED_OUT_BEFORE,
+                broken.clone(),
+            )
+            .await
+            .unwrap();
+            let p = provider().with_firestore(fs);
+            p.store.save_code(base_code("C1", "rp")).await.unwrap();
+            let r = AuthorizationCodeGrant
+                .handle(
+                    &p,
+                    &client("rp"),
+                    &form(&[("code", "C1"), ("redirect_uri", "https://rp/cb")]),
+                    None,
+                )
+                .await;
+            assert!(
+                matches!(r, Err(OAuthError::ServerError(_))),
+                "{broken}: {:?}",
+                r.err()
+            );
+        }
     }
 
     // B-4: ローテーション後の新 RT は同じ family_id を継承する。

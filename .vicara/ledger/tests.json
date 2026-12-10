@@ -2598,5 +2598,40 @@
   "promises": [
    "PRM-147"
   ]
+ },
+ "TST-369": {
+  "name": "grants::tests::a_code_exchange_racing_sign_out_everywhere_leaves_no_tokens",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-370": {
+  "name": "grants::tests::a_ciba_poll_racing_sign_out_everywhere_leaves_no_tokens",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-371": {
+  "name": "grants::tests::an_unreadable_sign_out_time_is_a_server_error",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-372": {
+  "name": "web::flow_tests::a_session_from_before_signing_out_everywhere_is_not_used",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-373": {
+  "name": "web::admin::tests::a_session_from_before_signing_out_everywhere_opens_neither_admin_nor_ciba",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
  }
 }

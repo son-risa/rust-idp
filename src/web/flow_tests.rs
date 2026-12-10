@@ -1606,6 +1606,62 @@ async fn a_passkey_added_on_the_account_page_signs_in() {
     assert_eq!(opts["excludeCredentials"].as_array().unwrap().len(), 2);
 }
 
+/// 全部の端末からのログアウトの後に残った session（失効が sessions を探した後に保存されたもの）では、/authorize は
+/// コードを出さずにログイン画面へ送り、/account もログインしていない扱いにする（コードを出しても交換で断られ続ける）。
+/// ログアウトの後にサインインした session は使える。
+#[tokio::test]
+async fn a_session_from_before_signing_out_everywhere_is_not_used() {
+    let p = test_provider().await;
+    let email = format!("probe-{}@example.com", uuid::Uuid::new_v4());
+    let (_, _, account_id) = register_test_account(&p, &email).await;
+    // 時刻は秒で、ログアウトと同じ秒の session は無効。待たずに前後を作るため、ログアウトの時刻を 5 秒前に置く。
+    p.docs
+        .as_deref()
+        .unwrap()
+        .update_field(
+            "accounts",
+            &email,
+            crate::registration::SIGNED_OUT_BEFORE,
+            crate::firestore::ts(&crate::firestore::rfc3339(now() - 5)),
+        )
+        .await
+        .unwrap();
+    let authorize = |jar: CookieJar| {
+        oidc::authorize(
+            State(p.clone()),
+            HeaderMap::new(),
+            jar,
+            RawQuery(Some(
+                "client_id=rp-entry&redirect_uri=https%3A%2F%2Frp.example.com%2Fcb&response_type=code&scope=openid&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256".into(),
+            )),
+        )
+    };
+    let location = |r: &Response| {
+        r.headers()
+            .get(header::LOCATION)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or_default()
+            .to_string()
+    };
+
+    let stale = session_jar(&p, &account_id, now() - 10).await;
+    let r = authorize(stale.clone()).await;
+    assert!(location(&r).starts_with("/login/"), "{}", location(&r));
+    let r = account::add_options(State(p.clone()), stale).await;
+    assert_eq!(r.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(body_text(r).await, "sign-in required");
+
+    let fresh = session_jar(&p, &account_id, now()).await;
+    let r = authorize(fresh.clone()).await;
+    assert!(
+        location(&r).starts_with("https://rp.example.com/cb?code="),
+        "{}",
+        location(&r)
+    );
+    let r = account::add_options(State(p.clone()), fresh).await;
+    assert_eq!(r.status(), StatusCode::OK);
+}
+
 /// 登録の検証が成功すると sid cookie を張る（そのまま /account で足せる）。
 #[tokio::test]
 async fn registration_signs_the_user_in() {

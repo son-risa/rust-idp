@@ -343,6 +343,8 @@ pub struct Account {
     /// 最後にメールで passkey を足した（復旧した）時刻と、そのとき足した passkey。無ければ 0 と空。
     pub recovered_at: u64,
     pub recovered_with: String,
+    /// 全部の端末からログアウトした時刻（無ければ 0）。読めない値なら誤り（[`signed_out_before`]）。
+    pub signed_out_before: Result<u64, String>,
     migrated: bool,
     /// 移行前のアカウントが accounts のフィールドに持つ passkey。
     legacy: Option<Credential>,
@@ -387,6 +389,7 @@ fn account_from(email: &str, f: &serde_json::Value) -> Account {
         recovered_with: firestore::field_str(f, "recoveredWith")
             .unwrap_or("")
             .to_string(),
+        signed_out_before: signed_out_before(f),
         migrated,
         legacy,
     }
@@ -983,6 +986,36 @@ pub async fn set_disabled(
 
 /// 全部の端末からのログアウトの時刻の field。grants.rs の発行の確かめも読む。
 pub(crate) const SIGNED_OUT_BEFORE: &str = "signedOutBefore";
+
+/// accounts の文書の signedOutBefore（epoch 秒）。無ければ 0。
+/// 在るのに時刻として読めなければ誤り。書くのはサーバだけなので、壊れた値を「ログアウトしていない」と見なして通さない。
+pub(crate) fn signed_out_before(f: &serde_json::Value) -> Result<u64, String> {
+    let Some(v) = f.get(SIGNED_OUT_BEFORE) else {
+        return Ok(0);
+    };
+    v.get("timestampValue")
+        .and_then(serde_json::Value::as_str)
+        .and_then(firestore::parse_rfc3339_secs_checked)
+        .ok_or_else(|| format!("{SIGNED_OUT_BEFORE} is not a readable timestamp: {v}"))
+}
+
+/// `signed_in_at` のサインインが、全部の端末からのログアウト（`signed_out_before`、無ければ 0）で無効になったか。
+/// 時刻は秒なので、ログアウトと同じ秒のサインインも無効とする。
+pub(crate) fn signed_out_since(signed_in_at: u64, signed_out_before: u64) -> bool {
+    signed_out_before > 0 && signed_in_at <= signed_out_before
+}
+
+/// accountId のアカウントの signedOutBefore。アカウントが無ければ 0（消したアカウントは発行の確かめが断る）。
+pub(crate) async fn signed_out_before_of(
+    fs: &dyn DocumentStore,
+    account_id: &str,
+) -> Result<u64, String> {
+    let mut max = 0;
+    for (_, f) in fs.query_eq("accounts", "accountId", account_id).await? {
+        max = max.max(signed_out_before(&f)?);
+    }
+    Ok(max)
+}
 
 /// 全部の端末からログアウトした時刻を残す。session・token を消す前に書く（消している間に回された RT なども止める）。
 pub async fn mark_signed_out(fs: &dyn DocumentStore, email: &str) -> Result<(), String> {

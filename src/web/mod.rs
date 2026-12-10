@@ -268,14 +268,30 @@ async fn start_session(
     Ok(jar.add(cookie))
 }
 
+/// 全部の端末からログアウトした時刻（signedOutBefore）以前にサインインした session なら None にする。
+/// 失効が sessions を探した後に保存された session は消えずに残る。それで /authorize がコードを出し続けると、
+/// 交換は毎回断られ（grants.rs）、ログインし直す画面にも行けない。
+async fn unless_signed_out(
+    p: &Provider,
+    session: Option<Session>,
+) -> Result<Option<Session>, String> {
+    let (Some(s), Some(fs)) = (&session, p.docs.as_deref()) else {
+        return Ok(session);
+    };
+    let before = crate::registration::signed_out_before_of(fs, &s.account_id).await?;
+    let signed_out = crate::registration::signed_out_since(s.auth_time, before);
+    Ok(session.filter(|_| !signed_out))
+}
+
 /// sid cookie からログイン済み account_id を引く（SSO セッション）。
 /// OAuth の access token 認証（authenticate_token）とは別系統: ブラウザの画面系
-/// エンドポイント（CIBA 承認画面・管理画面）が使う。
+/// エンドポイント（CIBA 承認画面・管理画面）が使う。全部の端末からのログアウトの時刻以前の session は無いものとする。
 async fn session_account(p: &Provider, jar: &CookieJar) -> StoreResult<Option<String>> {
     let Some(c) = jar.get(SID_COOKIE) else {
         return Ok(None);
     };
-    Ok(p.store.get_session(c.value()).await?.map(|s| s.account_id))
+    let session = p.store.get_session(c.value()).await?;
+    Ok(unless_signed_out(p, session).await?.map(|s| s.account_id))
 }
 
 /// FIDO2 Conformance 用の /fido/* エンドポイントを公開するか。テスト専用。

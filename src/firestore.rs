@@ -122,6 +122,19 @@ pub fn parse_rfc3339_secs(s: &str) -> u64 {
         + sec as u64
 }
 
+/// parse_rfc3339_secs と同じ読み。ただし `YYYY-MM-DDTHH:MM:SS` の形でない・1970 年より前なら None（0 と取り違えない）。
+pub fn parse_rfc3339_secs_checked(s: &str) -> Option<u64> {
+    let b = s.as_bytes();
+    let shape_ok = b.len() >= 19
+        && b[..19].iter().enumerate().all(|(i, c)| match i {
+            4 | 7 => *c == b'-',
+            10 => *c == b'T',
+            13 | 16 => *c == b':',
+            _ => c.is_ascii_digit(),
+        });
+    (shape_ok && &s[..4] >= "1970").then(|| parse_rfc3339_secs(s))
+}
+
 fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
     let era = if y >= 0 { y } else { y - 399 } / 400;

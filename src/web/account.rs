@@ -36,7 +36,25 @@ impl Me {
     }
 }
 
+/// ログイン中の人。全部の端末からログアウトした時刻以前にサインインした session は、ログインしていない扱い
+/// （失効が sessions を探した後に保存された session で、passkey や名前を変えさせない）。
 async fn me(
+    p: &Provider,
+    fs: &dyn crate::document_store::DocumentStore,
+    jar: &CookieJar,
+) -> Result<Option<Me>, String> {
+    let Some(m) = me_even_if_signed_out(p, fs, jar).await? else {
+        return Ok(None);
+    };
+    // accounts は読んだ後なので、その signedOutBefore を使い、読みを増やさない。
+    let before = m.account.signed_out_before.clone()?;
+    Ok((!registration::signed_out_since(m.auth_time, before)).then_some(m))
+}
+
+/// me と同じだが、全部の端末からのログアウトの時刻より前の session も通す。そのログアウトの押し直しだけが使う
+/// （時刻を書いた後に失効しきれなかったとき、押した端末の session は時刻より前になる。押し直しは権限を増やさない。
+/// ただし別の端末に残った古い session からも押せ、そのときは本人が後でサインインし直した session も消える）。
+async fn me_even_if_signed_out(
     p: &Provider,
     fs: &dyn crate::document_store::DocumentStore,
     jar: &CookieJar,
@@ -618,7 +636,7 @@ pub(super) async fn sign_out_everywhere(
         Some(fs) => fs,
         None => return (StatusCode::SERVICE_UNAVAILABLE, "no firestore").into_response(),
     };
-    let me = match me(&p, fs, &jar).await {
+    let me = match me_even_if_signed_out(&p, fs, &jar).await {
         Ok(Some(m)) => m,
         Ok(None) => return Redirect::to(&p.path("/account")).into_response(),
         Err(e) => return internal("sign_out_everywhere: me", &e),
