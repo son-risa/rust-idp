@@ -2847,5 +2847,23 @@
    "date": "2026-12-07",
    "subject": "要件詳細と試験が入った #218 の merge"
   }
+ },
+ "PRM-147": {
+  "detail": "RD-147",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "失効",
+  "from": [
+   "A-074"
+  ],
+  "check": "account_admin::tests::sign_out_everywhere_revokes_only_that_persons_sessions_and_tokens_and_does_not_disable",
+  "break": "全部の端末からのログアウトで refresh token を消さない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "e4aad0e",
+   "date": "2026-12-10",
+   "subject": "約束を足した時の main（約束が入った commit ではない）。全部の端末からのログアウトと試験は rust-idp の下書き PR の枝 sign-out-everywhere で足した"
+  }
  }
 }

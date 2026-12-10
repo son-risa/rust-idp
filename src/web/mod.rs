@@ -418,6 +418,10 @@ fn router_with_legacy_hosts(provider: Provider, legacy_hosts: &str) -> Router {
         .route("/admin/users/{account_id}/enable", post(admin::user_enable))
         .route("/admin/users/{account_id}/delete", post(admin::user_delete))
         .route(
+            "/admin/users/{account_id}/sign-out-everywhere",
+            post(admin::user_sign_out_everywhere),
+        )
+        .route(
             "/admin/users/{account_id}/delete-passkeys",
             post(admin::user_delete_passkeys),
         )
@@ -459,6 +463,10 @@ fn router_with_legacy_hosts(provider: Provider, legacy_hosts: &str) -> Router {
     // 本人の画面の form の POST も、同じ門で自分の origin から来たものだけを通す。
     let account_forms = Router::new()
         .route("/account/profile", post(account::save_name))
+        .route(
+            "/account/sign-out-everywhere",
+            post(account::sign_out_everywhere),
+        )
         .route_layer(axum::middleware::from_fn_with_state(
             shared.clone(),
             admin_same_origin,
@@ -1110,6 +1118,42 @@ mod browser_guard_tests {
             .await,
             StatusCode::FORBIDDEN
         );
+    }
+
+    /// 全部の端末からのログアウト（管理画面と本人の画面）も、自分の origin から来ていない POST を断る。
+    #[tokio::test]
+    async fn a_sign_out_everywhere_post_from_another_origin_is_refused() {
+        for path in [
+            "/oidc/admin/users/acc-1/sign-out-everywhere",
+            "/oidc/account/sign-out-everywhere",
+        ] {
+            for origin in [None, Some("https://evil.example"), Some("null")] {
+                let mut req = axum::http::Request::post(path);
+                if let Some(o) = origin {
+                    req = req.header(header::ORIGIN, o);
+                }
+                let s = app()
+                    .oneshot(req.body(axum::body::Body::empty()).unwrap())
+                    .await
+                    .unwrap()
+                    .status();
+                assert_eq!(s, StatusCode::FORBIDDEN, "{path} {origin:?}");
+            }
+            let s = app()
+                .oneshot(
+                    axum::http::Request::post(path)
+                        .header(header::ORIGIN, "https://idp.example")
+                        .body(axum::body::Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap()
+                .status();
+            assert!(
+                s != StatusCode::FORBIDDEN && s != StatusCode::NOT_FOUND,
+                "{path} {s}"
+            );
+        }
     }
 
     /// 自分の origin からなら門を通り、その先の管理者の確かめ（ここではサインインへの案内）に進む。

@@ -2514,5 +2514,54 @@
   "promises": [
    "PRM-146"
   ]
+ },
+ "TST-357": {
+  "name": "account_admin::tests::sign_out_everywhere_revokes_only_that_persons_sessions_and_tokens_and_does_not_disable",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-358": {
+  "name": "account_admin::tests::sign_out_everywhere_that_could_not_revoke_a_session_fails",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-359": {
+  "name": "web::account::tests::signing_out_everywhere_ends_every_session_of_the_person_and_returns_to_sign_in",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-360": {
+  "name": "web::account::tests::signing_out_everywhere_that_could_not_revoke_a_session_does_not_report_success",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-361": {
+  "name": "web::account::tests::signing_out_everywhere_from_another_origin_or_from_nowhere_is_refused",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-362": {
+  "name": "web::admin::tests::an_admin_signs_a_user_out_of_all_devices_without_disabling",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-363": {
+  "name": "web::browser_guard_tests::a_sign_out_everywhere_post_from_another_origin_is_refused",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
  }
 }

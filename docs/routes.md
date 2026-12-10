@@ -72,6 +72,7 @@ rust-idp が受ける HTTP の経路（method と path の組）の届け出。`
 | base | POST | `/account/passkeys/verify` | ブラウザ | cookie（sid、確かめ済み）、passkey | はい | いいえ |
 | base | POST | `/account/passkeys/delete` | ブラウザ | cookie（sid、確かめ済み） | はい | いいえ |
 | base | POST | `/account/profile` | ブラウザ | cookie（sid、確かめ済み） | はい | はい |
+| base | POST | `/account/sign-out-everywhere` | ブラウザ | cookie（sid） | はい | はい |
 | base | GET | `/recover` | ブラウザ | 無し（`t` があればメールの token） | いいえ | いいえ |
 | base | POST | `/recover` | ブラウザ | 無し | はい | いいえ |
 | base | POST | `/recover/options` | ブラウザ | メールの token | はい | いいえ |
@@ -88,6 +89,7 @@ rust-idp が受ける HTTP の経路（method と path の組）の届け出。`
 | base | POST | `/admin/users/{account_id}/disable` | 管理者 | 管理者 | はい | はい |
 | base | POST | `/admin/users/{account_id}/enable` | 管理者 | 管理者 | はい | はい |
 | base | POST | `/admin/users/{account_id}/delete` | 管理者 | 管理者 | はい | はい |
+| base | POST | `/admin/users/{account_id}/sign-out-everywhere` | 管理者 | 管理者 | はい | はい |
 | base | POST | `/admin/users/{account_id}/delete-passkeys` | 管理者 | 管理者 | はい | はい |
 | base | POST | `/admin/users/{account_id}/grant-admin` | 管理者 | 管理者 | はい | はい |
 | base | POST | `/admin/users/{account_id}/revoke-admin` | 管理者 | 管理者 | はい | はい |
