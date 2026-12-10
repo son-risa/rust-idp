@@ -1612,8 +1612,8 @@
  },
  {
   "file": "src/web/mod.rs",
-  "find": "    Ok(p.store.get_session(c.value()).await?.map(|s| s.account_id))",
-  "replace": "    Ok(p.store.get_session(c.value()).await.ok().flatten().map(|s| s.account_id))",
+  "find": "    let session = p.store.get_session(c.value()).await?;",
+  "replace": "    let session = p.store.get_session(c.value()).await.ok().flatten();",
   "expect_red": [
    "TST-276"
   ],
