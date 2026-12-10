@@ -1034,7 +1034,16 @@ mod tests {
             .unwrap()
             .unwrap();
         assert!(!a.disabled, "ログアウトで凍結した");
-        assert!(a.signed_out_before > 0, "ログアウトの時刻が残っていない");
+        // 発行の確かめ（grants.rs の ensure_account_active）が読む field を、同じ読み方で見る。
+        let doc =
+            w.fs.get_doc("accounts", "u@example.com")
+                .await
+                .unwrap()
+                .unwrap();
+        assert!(
+            crate::firestore::field_ts_secs(&doc, registration::SIGNED_OUT_BEFORE).is_some(),
+            "ログアウトの時刻が残っていない"
+        );
         let entries =
             w.fs.query_eq("auditLog", "action", "sign_out_everywhere")
                 .await
