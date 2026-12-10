@@ -196,7 +196,9 @@ pub(super) async fn account_page(
 {gpm_hint}
 <button class="primary" onclick="add()">[[Add a passkey on this device]]</button>
 <p class="small">[[On iPhone, choose “Passwords” (iCloud) when asked where to save the passkey.]]</p>
-<form class="small" method="post" action="__LOGOUT__"><input type="hidden" name="confirm" value="1"><button type="submit" class="signout">[[Sign out]]</button></form>"#,
+<form class="small" method="post" action="__LOGOUT__"><input type="hidden" name="confirm" value="1"><button type="submit" class="signout">[[Sign out]]</button></form>
+<form class="small" method="post" action="__SIGNOUT_ALL__" onsubmit="return confirm('[[Sign out of all devices? You will need to sign in again with your passkey on every device, including this one.]]')"><button type="submit" class="signout">[[Sign out of all devices]]</button></form>
+<p class="small">[[If you lost a device, use this to end its sign-in. To keep it from signing in again, also remove its passkey above.]]</p>"#,
                     email = esc(&m.account.email),
                     name = esc_name(&name),
                     // メールのリンクで作り終えて来た（別の端末で始めたかもしれない）ときだけ、元のパソコンでの続け方を添える。
@@ -300,6 +302,7 @@ async function del(id){
     .replace("__PROFILE__", &p.path("/account/profile"))
     .replace("__RECOVER__", &p.path("/recover"))
     .replace("__LOGOUT__", &p.path("/end-session"))
+    .replace("__SIGNOUT_ALL__", &p.path("/account/sign-out-everywhere"))
     .replace("__CONFIRMED__", if confirmed { "true" } else { "false" });
     ([(header::CACHE_CONTROL, "no-store")], Html(html)).into_response()
 }
@@ -602,6 +605,59 @@ pub(super) async fn delete_passkey(
     Json(serde_json::json!({ "ok": true })).into_response()
 }
 
+/// 全部の端末からログアウトする（端末をなくしたとき）。凍結はしない。押したこの端末の session も消えるので、
+/// cookie を消して /account（ログインの画面）へ戻す。失効しきれなければ成功とは返さず、cookie も残す
+/// （この端末の session は最後に消すので、もう一度押せば消し直せる）。ログアウトは権限を増やさないので、passkey での確かめ直しは求めない。
+pub(super) async fn sign_out_everywhere(
+    State(p): State<Arc<Provider>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+) -> Response {
+    let lang = Lang::from_headers(&headers);
+    let fs = match p.docs.as_deref() {
+        Some(fs) => fs,
+        None => return (StatusCode::SERVICE_UNAVAILABLE, "no firestore").into_response(),
+    };
+    let me = match me(&p, fs, &jar).await {
+        Ok(Some(m)) => m,
+        Ok(None) => return Redirect::to(&p.path("/account")).into_response(),
+        Err(e) => return internal("sign_out_everywhere: me", &e),
+    };
+    let a = &me.account;
+    match crate::account_admin::sign_out_everywhere(fs, &*p.store, &a.account_id, &a.email, &me.sid)
+        .await
+    {
+        Ok(_) => {}
+        Err(crate::account_admin::OpError::AuditUnavailable(e)) => {
+            tracing::error!("sign_out_everywhere: audit log unavailable, change refused: {e}");
+            return (
+                StatusCode::SERVICE_UNAVAILABLE,
+                localize(
+                    "[[The change was not made because the audit log could not be written. Please try again later.]]",
+                    lang,
+                ),
+            )
+                .into_response();
+        }
+        Err(e) => {
+            tracing::error!("sign_out_everywhere: {e}");
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                localize("[[Something went wrong. Please try again.]]", lang),
+            )
+                .into_response();
+        }
+    }
+    tracing::info!(event = "sign_out_everywhere", sub = %pseudonymize_sub(&a.account_id));
+    let jar = jar.remove(
+        Cookie::build((SID_COOKIE, ""))
+            .path("/")
+            .secure(true)
+            .build(),
+    );
+    (jar, Redirect::to(&p.path("/account"))).into_response()
+}
+
 #[derive(serde::Deserialize)]
 pub(super) struct ProfileReq {
     #[serde(default)]
@@ -644,11 +700,12 @@ mod tests {
         app: Router,
         fs: Arc<Firestore>,
         store: Arc<crate::firestore_store::FirestoreStore>,
+        fake: Arc<fake_firestore::FakeState>,
     }
 
     /// u@example.com（acc-u）が passkey を 1 本持つ。
     async fn world() -> World {
-        let (host, _state) = fake_firestore::spawn().await;
+        let (host, fake) = fake_firestore::spawn().await;
         let fs = Arc::new(Firestore::new_for_test("proj", host));
         let store = Arc::new(crate::firestore_store::FirestoreStore::new(fs.clone()));
         let outcome = crate::webauthn::RegOutcome {
@@ -669,6 +726,7 @@ mod tests {
             app: router(p),
             fs,
             store,
+            fake,
         }
     }
 
@@ -700,6 +758,20 @@ mod tests {
             self.app
                 .clone()
                 .oneshot(req.body(axum::body::Body::from(body)).unwrap())
+                .await
+                .unwrap()
+        }
+
+        async fn sign_out_everywhere(&self, sid: &str, origin: Option<&str>) -> Response {
+            let mut req = axum::http::Request::post("/oidc/account/sign-out-everywhere")
+                .header(header::COOKIE, format!("{SID_COOKIE}={sid}"))
+                .header(header::ACCEPT_LANGUAGE, "ja");
+            if let Some(o) = origin {
+                req = req.header(header::ORIGIN, o);
+            }
+            self.app
+                .clone()
+                .oneshot(req.body(axum::body::Body::empty()).unwrap())
                 .await
                 .unwrap()
         }
@@ -887,5 +959,157 @@ mod tests {
             ),
             "{html}"
         );
+    }
+
+    /// 全部の端末からのログアウトは、押した人の session（この端末のものも）・access token・refresh token を消し、
+    /// ほかの人のものは残す。凍結はしない。この端末の cookie を消し、ログインの画面（/account）へ戻す。
+    #[tokio::test]
+    async fn signing_out_everywhere_ends_every_session_of_the_person_and_returns_to_sign_in() {
+        use crate::store::Store;
+        let w = world().await;
+        let here = w.session(0).await;
+        let elsewhere = w.session(0).await;
+        w.store
+            .save_session(Session {
+                sid: "S-OTHER".into(),
+                account_id: "acc-other".into(),
+                auth_time: 0,
+            })
+            .await
+            .unwrap();
+        for (token, acc) in [("at-u", "acc-u"), ("at-o", "acc-other")] {
+            w.store
+                .save_access_token(crate::model::AccessToken {
+                    token: token.into(),
+                    client_id: "c".into(),
+                    account_id: acc.into(),
+                    scope: "openid".into(),
+                    jkt: None,
+                    aud: None,
+                    acr: None,
+                    auth_time: None,
+                    authorization_details: None,
+                    mandate_consumed: false,
+                })
+                .await
+                .unwrap();
+        }
+        w.store
+            .save_refresh_token(crate::model::RefreshToken {
+                token: "rt-u".into(),
+                client_id: "c".into(),
+                account_id: "acc-u".into(),
+                scope: "openid".into(),
+                resource: None,
+                jkt: None,
+                acr: None,
+                auth_time: None,
+                family_id: "fam-u".into(),
+                used: false,
+                replaced_by: None,
+            })
+            .await
+            .unwrap();
+        let html = w.page(&here).await;
+        assert!(
+            html.contains(r#"action="/oidc/account/sign-out-everywhere""#),
+            "{html}"
+        );
+        assert!(html.contains("すべての端末からログアウト"), "{html}");
+
+        let r = w.sign_out_everywhere(&here, Some(ORIGIN)).await;
+        assert_eq!(r.status(), StatusCode::SEE_OTHER);
+        assert_eq!(r.headers()[header::LOCATION], "/oidc/account");
+        let set = r.headers()[header::SET_COOKIE].to_str().unwrap();
+        assert!(set.starts_with(&format!("{SID_COOKIE}=;")), "{set}");
+
+        assert!(w.store.get_session(&here).await.unwrap().is_none());
+        assert!(w.store.get_session(&elsewhere).await.unwrap().is_none());
+        assert!(w.store.get_access_token("at-u").await.unwrap().is_none());
+        assert!(w.store.get_refresh_token("rt-u").await.unwrap().is_none());
+        assert!(w.store.get_session("S-OTHER").await.unwrap().is_some());
+        assert!(w.store.get_access_token("at-o").await.unwrap().is_some());
+        let a = registration::get_account(&*w.fs, "u@example.com")
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(!a.disabled, "ログアウトで凍結した");
+        // 発行の確かめ（grants.rs の ensure_account_active）が読む field を、同じ読み方で見る。
+        let doc =
+            w.fs.get_doc("accounts", "u@example.com")
+                .await
+                .unwrap()
+                .unwrap();
+        assert!(
+            crate::firestore::field_ts_secs(&doc, registration::SIGNED_OUT_BEFORE).is_some(),
+            "ログアウトの時刻が残っていない"
+        );
+        let entries =
+            w.fs.query_eq("auditLog", "action", "sign_out_everywhere")
+                .await
+                .unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(
+            crate::firestore::field_str(&entries[0].1, "actor"),
+            Some("acc-u")
+        );
+    }
+
+    /// 自分の origin から来ていない POST は 403 で断り、何も消さない。
+    #[tokio::test]
+    async fn signing_out_everywhere_from_another_origin_or_from_nowhere_is_refused() {
+        use crate::store::Store;
+        let w = world().await;
+        let sid = w.session(0).await;
+        for origin in [None, Some("https://evil.example"), Some("null")] {
+            let r = w.sign_out_everywhere(&sid, origin).await;
+            assert_eq!(r.status(), StatusCode::FORBIDDEN, "{origin:?}");
+        }
+        assert!(w.store.get_session(&sid).await.unwrap().is_some());
+        assert!(
+            w.fs.query_eq("auditLog", "action", "sign_out_everywhere")
+                .await
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    /// session を消せなかったら成功とは返さない。cookie は残し、もう一度押せば消し直せる。
+    #[tokio::test]
+    async fn signing_out_everywhere_that_could_not_revoke_a_session_does_not_report_success() {
+        use crate::store::Store;
+        let w = world().await;
+        let here = w.session(0).await;
+        let elsewhere = w.session(0).await;
+        w.fake
+            .fail_once("DELETE", "sessions", Some(elsewhere.as_str()));
+        let r = w.sign_out_everywhere(&here, Some(ORIGIN)).await;
+        assert_eq!(r.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert!(r.headers().get(header::SET_COOKIE).is_none());
+        assert_eq!(body(r).await, "問題が起きました。もう一度お試しください。");
+        assert!(w.store.get_session(&elsewhere).await.unwrap().is_some());
+
+        let r = w.sign_out_everywhere(&here, Some(ORIGIN)).await;
+        assert_eq!(r.status(), StatusCode::SEE_OTHER);
+        assert!(w.store.get_session(&elsewhere).await.unwrap().is_none());
+    }
+
+    /// ほかを消した後に、押した端末の session を消せなかったときも成功とは返さない。cookie も session も残る。
+    #[tokio::test]
+    async fn signing_out_everywhere_that_could_not_delete_this_session_does_not_report_success() {
+        use crate::store::Store;
+        let w = world().await;
+        let here = w.session(0).await;
+        let elsewhere = w.session(0).await;
+        w.fake.fail_once("DELETE", "sessions", Some(here.as_str()));
+        let r = w.sign_out_everywhere(&here, Some(ORIGIN)).await;
+        assert_eq!(r.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert!(r.headers().get(header::SET_COOKIE).is_none());
+        assert!(w.store.get_session(&here).await.unwrap().is_some());
+        assert!(w.store.get_session(&elsewhere).await.unwrap().is_none());
+
+        let r = w.sign_out_everywhere(&here, Some(ORIGIN)).await;
+        assert_eq!(r.status(), StatusCode::SEE_OTHER);
+        assert!(w.store.get_session(&here).await.unwrap().is_none());
     }
 }

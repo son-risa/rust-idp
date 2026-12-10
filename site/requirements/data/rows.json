@@ -4250,6 +4250,93 @@
     "該当しない"
    ],
    "deny": "断る"
+  },
+  {
+   "id": "A-074",
+   "obj": "SSO のセッション（sid）と token",
+   "type": "削除",
+   "verb": "",
+   "orig": "account/sign-out-everywhere・admin/users/sign-out-everywhere（全部の端末からログアウト）",
+   "via": "尋ねた人",
+   "mid": "",
+   "status": "",
+   "children": [
+    {
+     "kind": "API の道",
+     "name": "POST /account/sign-out-everywhere",
+     "route": {
+      "place": "base",
+      "method": "POST",
+      "path": "/account/sign-out-everywhere"
+     },
+     "auth": "cookie（sid）",
+     "cond": "ログインしている本人の session（押した端末のものも）・access token・refresh token を全部消す。凍結はしない。自分の origin から来た POST だけ（admin_same_origin）。消しきれなければ成功と返さず、押した端末の session と cookie は残す。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインから出たコード・refresh token・CIBA の承認からは発行しない（src/grants.rs の ensure_account_active）",
+     "rel": "自: session の本人。ほかの人の session・token には触れない",
+     "at": [
+      "src/web/account.rs:611-659",
+      "src/account_admin.rs:297-349",
+      "src/web/mod.rs:464-473"
+     ],
+     "why": "handler と試験（src/web/account.rs:963-1084）を読んだ",
+     "cells": [
+      "断",
+      "可",
+      "口無し",
+      "可",
+      "口無し",
+      "該当しない",
+      "該当しない",
+      "該当しない"
+     ],
+     "show": [],
+     "deny": "断る",
+     "showDeny": false,
+     "doubt": ""
+    },
+    {
+     "kind": "管理画面の道",
+     "name": "POST /admin/users/{account_id}/sign-out-everywhere",
+     "route": {
+      "place": "base",
+      "method": "POST",
+      "path": "/admin/users/{account_id}/sign-out-everywhere"
+     },
+     "auth": "管理者",
+     "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。その人の session・access token・refresh token を全部消す。凍結はしない。自分にも使える。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインからは発行しない",
+     "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
+     "at": [
+      "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:407-461（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:507-530"
+     ],
+     "why": "handler と試験（src/web/admin.rs:1953）を読んだ",
+     "cells": [
+      "断",
+      "口無し",
+      "口無し",
+      "可",
+      "可",
+      "該当しない",
+      "該当しない",
+      "該当しない"
+     ],
+     "show": [],
+     "deny": "断る",
+     "showDeny": false,
+     "doubt": ""
+    }
+   ],
+   "cells": [
+    "断",
+    "入口で違う",
+    "口無し",
+    "可",
+    "入口で違う",
+    "該当しない",
+    "該当しない",
+    "該当しない"
+   ],
+   "deny": "断る"
   }
  ]
 }

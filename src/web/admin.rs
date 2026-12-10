@@ -392,6 +392,11 @@ pub(super) async fn user_detail(
         )
     };
 
+    let sign_out_control = format!(
+        r#"<form class="inline" method="post" action="{action}" onsubmit="return confirm('[[Sign this user out of all devices? Their sessions and tokens are revoked. The account is not disabled, and the user can sign in again with a passkey.]]')"><button class="btn" type="submit">[[Sign out of all devices]]</button></form>"#,
+        action = esc(&p.path(&format!("/admin/users/{account_id}/sign-out-everywhere"))),
+    );
+
     let admin_control = if is_admin_user {
         let msg = if is_self {
             "[[Revoke your own admin rights?]]"
@@ -433,7 +438,7 @@ pub(super) async fn user_detail(
         r#"<h1>{email}</h1>
 <p>account_id: <code>{account_id}</code></p>
 <p>[[Status]]: {status} / [[Role]]: {admin_status}</p>
-<p>{disable_control} {admin_control}</p>
+<p>{disable_control} {sign_out_control} {admin_control}</p>
 <h2>[[Passkeys]]</h2>
 {passkey_table}
 <h2>[[History]]</h2>
@@ -497,6 +502,31 @@ pub(super) async fn user_disable(
         return op_error(Lang::from_headers(&headers), "user_disable", e);
     }
     redirect(&p, &format!("/admin/users/{account_id}"))
+}
+
+/// 全部の端末からログアウトさせる（凍結とは別。アカウントはそのままで、passkey でログインし直せる）。
+/// 自分に使えば、この画面の session も消え、戻り先でログインし直しになる。
+pub(super) async fn user_sign_out_everywhere(
+    State(p): State<Arc<Provider>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    Path(account_id): Path<String>,
+) -> Response {
+    let lang = Lang::from_headers(&headers);
+    let (viewer, fs) = match require_admin_fs(&p, &jar, lang).await {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
+    let email = match crate::registration::find_email_by_account_id(fs, &account_id).await {
+        Ok(Some(e)) => e,
+        Ok(None) => return text(StatusCode::NOT_FOUND, lang, "[[User not found]]"),
+        Err(e) => return server_error(lang, "user_sign_out_everywhere: find_email", &e),
+    };
+    match crate::account_admin::sign_out_everywhere(fs, &*p.store, &viewer, &email, "").await {
+        Ok(Some(_)) => redirect(&p, &format!("/admin/users/{account_id}")),
+        Ok(None) => text(StatusCode::NOT_FOUND, lang, "[[User not found]]"),
+        Err(e) => op_error(lang, "user_sign_out_everywhere", e),
+    }
 }
 
 pub(super) async fn user_enable(
@@ -1915,5 +1945,115 @@ mod tests {
                 .await
                 .unwrap()
         );
+    }
+
+    /// 管理者の「すべての端末からログアウト」は、その人の session・access token・refresh token を消し、
+    /// ほかの人（操作した管理者を含む）のものは残す。凍結はせず、詳細へ戻る。記録の actor は管理者。
+    #[tokio::test]
+    async fn an_admin_signs_a_user_out_of_all_devices_without_disabling() {
+        use crate::model::{AccessToken, RefreshToken};
+        let (p, fs) = provider_with_firestore().await;
+        crate::admin_store::grant_admin(&*fs, "acc-admin", "cli")
+            .await
+            .unwrap();
+        register(&*fs, "u@example.com", "acc-u").await;
+        let p = Arc::new(p);
+        let user_jar = login_as(&p, "acc-u").await;
+        let user_sid = user_jar.get(SID_COOKIE).unwrap().value().to_string();
+        p.store
+            .save_access_token(AccessToken {
+                token: "at-u".into(),
+                client_id: "c".into(),
+                account_id: "acc-u".into(),
+                scope: "openid".into(),
+                jkt: None,
+                aud: None,
+                acr: None,
+                auth_time: None,
+                authorization_details: None,
+                mandate_consumed: false,
+            })
+            .await
+            .unwrap();
+        p.store
+            .save_refresh_token(RefreshToken {
+                token: "rt-u".into(),
+                client_id: "c".into(),
+                account_id: "acc-u".into(),
+                scope: "openid".into(),
+                resource: None,
+                jkt: None,
+                acr: None,
+                auth_time: None,
+                family_id: "fam-u".into(),
+                used: false,
+                replaced_by: None,
+            })
+            .await
+            .unwrap();
+        let jar = login_as(&p, "acc-admin").await;
+        let admin_sid = jar.get(SID_COOKIE).unwrap().value().to_string();
+
+        let detail = user_detail(
+            State(p.clone()),
+            HeaderMap::new(),
+            jar.clone(),
+            Path("acc-u".to_string()),
+        )
+        .await;
+        let html = String::from_utf8(
+            axum::body::to_bytes(detail.into_body(), usize::MAX)
+                .await
+                .unwrap()
+                .to_vec(),
+        )
+        .unwrap();
+        assert!(
+            html.contains(r#"action="/admin/users/acc-u/sign-out-everywhere""#),
+            "{html}"
+        );
+
+        let resp = user_sign_out_everywhere(
+            State(p.clone()),
+            HeaderMap::new(),
+            jar,
+            Path("acc-u".to_string()),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::SEE_OTHER);
+        assert_eq!(
+            resp.headers().get(header::LOCATION).unwrap(),
+            "/admin/users/acc-u"
+        );
+        assert!(p.store.get_session(&user_sid).await.unwrap().is_none());
+        assert!(p.store.get_access_token("at-u").await.unwrap().is_none());
+        assert!(p.store.get_refresh_token("rt-u").await.unwrap().is_none());
+        assert!(p.store.get_session(&admin_sid).await.unwrap().is_some());
+        assert!(
+            !crate::registration::get_account(&*fs, "u@example.com")
+                .await
+                .unwrap()
+                .unwrap()
+                .disabled
+        );
+        let entries = fs
+            .query_eq("auditLog", "action", "sign_out_everywhere")
+            .await
+            .unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(
+            crate::firestore::field_str(&entries[0].1, "actor"),
+            Some("acc-admin")
+        );
+
+        let jar = login_as(&p, "acc-admin").await;
+        let missing = user_sign_out_everywhere(
+            State(p.clone()),
+            HeaderMap::new(),
+            jar,
+            Path("acc-nobody".to_string()),
+        )
+        .await;
+        assert_eq!(missing.status(), StatusCode::NOT_FOUND);
     }
 }

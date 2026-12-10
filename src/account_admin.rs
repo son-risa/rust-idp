@@ -286,6 +286,68 @@ pub async fn delete_passkeys(
     Ok(removed?)
 }
 
+/// その人の session・access token・refresh token を全部失効させる（全部の端末からログアウト）。
+/// 凍結はしないので、passkey でログインし直せる。端末をなくしたときに、本人か管理者が使う。
+/// 先にアカウントへ時刻（signedOutBefore）を書き、それより前のサインインから出たコード・RT・CIBA の承認では
+/// 以後 token を出さない。
+/// アカウントが無ければ None。
+///
+/// `current_sid` は本人が押した端末の session（管理者が使うときは空）。ほかを消しきってから最後に消す。
+/// 先に消して、ほかを消し損ねると、本人はログインしていない扱いになり、同じ画面から消し直せない。
+pub async fn sign_out_everywhere(
+    fs: &dyn DocumentStore,
+    store: &dyn Store,
+    actor: &str,
+    email: &str,
+    current_sid: &str,
+) -> Result<Option<RevocationCounts>, OpError> {
+    let Some(a) = registration::get_account(fs, email).await? else {
+        return Ok(None);
+    };
+    if a.account_id.is_empty() {
+        return Err(format!("{email}: accountId missing").into());
+    }
+    let rec = begin(
+        fs,
+        actor,
+        "sign_out_everywhere",
+        &a.account_id,
+        &format!("email={email}"),
+    )
+    .await?;
+    // 消す前に時刻を書く。消している間に回された RT・出たコード・承認された CIBA も、発行の時に断られる（grants.rs）。
+    if let Err(e) = registration::mark_signed_out(fs, email).await {
+        audit_log::finish(
+            fs,
+            rec,
+            Outcome::Failed,
+            &format!("signed_out_before not written {e}"),
+        )
+        .await;
+        return Err(e.into());
+    }
+    let mut counts = store.revoke_account(&a.account_id, current_sid).await;
+    if counts.complete() && !current_sid.is_empty() {
+        match store.delete_session(current_sid).await {
+            Ok(()) => counts.sessions += 1,
+            Err(e) => {
+                tracing::error!("sign_out_everywhere: current session not deleted: {e}");
+                counts.delete_errors += 1;
+            }
+        }
+    }
+    let result = if counts.complete() {
+        Outcome::Done
+    } else {
+        Outcome::Failed
+    };
+    audit_log::finish(fs, rec, result, &counts_detail(&counts)).await;
+    if !counts.complete() {
+        return Err(OpError::RevocationIncomplete(counts));
+    }
+    Ok(Some(counts))
+}
+
 fn incomplete(c: &RevocationCounts) -> String {
     format!(
         "revocation incomplete: query_errors={:?} delete_errors={}",
@@ -680,6 +742,167 @@ mod tests {
             delete_account(&fs, &store, "cli", "v@example.com").await,
             Ok(DeleteOutcome::Deleted(_))
         ));
+        assert!(store.get_session("S-V").await.unwrap().is_none());
+    }
+
+    /// 全部の端末からのログアウトは、その人の session・access token・refresh token を全部消し、
+    /// ほかの人のものは残す。凍結はせず、監査の記録に件数を残す。
+    #[tokio::test]
+    async fn sign_out_everywhere_revokes_only_that_persons_sessions_and_tokens_and_does_not_disable()
+     {
+        let (host, fs) = setup().await;
+        register(&fs, "u@example.com", "acc-u").await;
+        register(&fs, "other@example.com", "acc-other").await;
+        let store = fstore(&host);
+        for (sid, acc) in [("S-U1", "acc-u"), ("S-U2", "acc-u"), ("S-O", "acc-other")] {
+            store
+                .save_session(Session {
+                    sid: sid.into(),
+                    account_id: acc.into(),
+                    auth_time: 0,
+                })
+                .await
+                .unwrap();
+        }
+        for (token, acc) in [("at-u", "acc-u"), ("at-o", "acc-other")] {
+            store
+                .save_access_token(AccessToken {
+                    token: token.into(),
+                    client_id: "c".into(),
+                    account_id: acc.into(),
+                    scope: "openid".into(),
+                    jkt: None,
+                    aud: None,
+                    acr: None,
+                    auth_time: None,
+                    authorization_details: None,
+                    mandate_consumed: false,
+                })
+                .await
+                .unwrap();
+        }
+        for (token, acc) in [("rt-u", "acc-u"), ("rt-o", "acc-other")] {
+            store
+                .save_refresh_token(RefreshToken {
+                    token: token.into(),
+                    client_id: "c".into(),
+                    account_id: acc.into(),
+                    scope: "openid".into(),
+                    resource: None,
+                    jkt: None,
+                    acr: None,
+                    auth_time: None,
+                    family_id: format!("fam-{token}"),
+                    used: false,
+                    replaced_by: None,
+                })
+                .await
+                .unwrap();
+        }
+
+        let out = sign_out_everywhere(&fs, &store, "acc-u", "u@example.com", "")
+            .await
+            .unwrap();
+        assert_eq!(
+            out,
+            Some(RevocationCounts {
+                sessions: 2,
+                access_tokens: 1,
+                refresh_tokens: 1,
+                query_errors: vec![],
+                delete_errors: 0,
+            })
+        );
+        assert!(store.get_session("S-U1").await.unwrap().is_none());
+        assert!(store.get_session("S-U2").await.unwrap().is_none());
+        assert!(store.get_access_token("at-u").await.unwrap().is_none());
+        assert!(store.get_refresh_token("rt-u").await.unwrap().is_none());
+        assert!(store.get_session("S-O").await.unwrap().is_some());
+        assert!(store.get_access_token("at-o").await.unwrap().is_some());
+        assert!(store.get_refresh_token("rt-o").await.unwrap().is_some());
+        let a = registration::get_account(&fs, "u@example.com")
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(!a.disabled, "ログアウトで凍結した");
+
+        let entries = fs
+            .query_eq("auditLog", "action", "sign_out_everywhere")
+            .await
+            .unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(
+            crate::firestore::field_str(&entries[0].1, "actor"),
+            Some("acc-u")
+        );
+        assert_eq!(
+            crate::firestore::field_str(&entries[0].1, "result"),
+            Some("done")
+        );
+
+        assert_eq!(
+            sign_out_everywhere(&fs, &store, "cli", "nobody@example.com", "")
+                .await
+                .unwrap(),
+            None
+        );
+    }
+
+    /// 見つけた session を消せなかったら、全部の端末からのログアウトを完了と返さず、監査の記録に失敗と件数を残す。
+    #[tokio::test]
+    async fn sign_out_everywhere_that_could_not_revoke_a_session_fails() {
+        let (host, fake) = fake_firestore::spawn().await;
+        let fs = Firestore::new_for_test("proj", host.clone());
+        register(&fs, "v@example.com", "acc-v").await;
+        let store = fstore(&host);
+        store
+            .save_session(Session {
+                sid: "S-V".into(),
+                account_id: "acc-v".into(),
+                auth_time: 0,
+            })
+            .await
+            .unwrap();
+
+        fake.fail_once("DELETE", "sessions", Some("S-V"));
+        let e = sign_out_everywhere(&fs, &store, "acc-v", "v@example.com", "")
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(&e, OpError::RevocationIncomplete(c) if c.delete_errors == 1),
+            "{e}"
+        );
+        let entries = fs
+            .query_eq("auditLog", "action", "sign_out_everywhere")
+            .await
+            .unwrap();
+        assert_eq!(
+            crate::firestore::field_str(&entries[0].1, "result"),
+            Some("failed")
+        );
+        assert!(
+            crate::firestore::field_str(&entries[0].1, "outcome")
+                .unwrap()
+                .ends_with("delete_errors=1"),
+            "監査の記録が消せなかった件数を残さない"
+        );
+
+        fake.fail_once("QUERY", "refreshTokens", None);
+        let e = sign_out_everywhere(&fs, &store, "acc-v", "v@example.com", "")
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(&e, OpError::RevocationIncomplete(c) if c.query_errors.contains(&"refreshTokens")),
+            "{e}"
+        );
+        fake.clear_failures();
+
+        assert!(
+            sign_out_everywhere(&fs, &store, "acc-v", "v@example.com", "")
+                .await
+                .unwrap()
+                .is_some()
+        );
         assert!(store.get_session("S-V").await.unwrap().is_none());
     }
 

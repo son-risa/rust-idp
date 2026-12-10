@@ -172,7 +172,15 @@ pub struct AuthorizationCodeGrant;
 /// A3: 凍結したアカウントには、凍結の直前に出たコード・承認済みの CIBA・RT のどこからも発行しない。
 /// 凍結の失効（account_admin::revoke_all）はコードと CIBA の要求を消さず、RT の回しと競りうるので、
 /// 発行の時にも見る。Firestore を使わない構成（テスト・PoC）には凍結が無いので見ない。
-async fn ensure_account_active(p: &Provider, account_id: &str) -> Result<(), OAuthError> {
+///
+/// 全部の端末からログアウトしたアカウント（signedOutBefore を持つ）では、`signed_in_at`（コード・RT の
+/// auth_time、CIBA は要求を作った時刻）がその時刻以前なら断る。分からない（None）ものも断る。
+/// ログアウトの失効は時刻を書いてから消すので、消している間に回された RT や出たコードもここで止まる。
+async fn ensure_account_active(
+    p: &Provider,
+    account_id: &str,
+    signed_in_at: Option<u64>,
+) -> Result<(), OAuthError> {
     let Some(fs) = p.docs.as_deref() else {
         return Ok(());
     };
@@ -189,6 +197,18 @@ async fn ensure_account_active(p: &Provider, account_id: &str) -> Result<(), OAu
     {
         return Err(OAuthError::InvalidGrant(
             "account is disabled or deleted".into(),
+        ));
+    }
+    let signed_out_before = found
+        .iter()
+        .filter_map(|(_, f)| {
+            crate::firestore::field_ts_secs(f, crate::registration::SIGNED_OUT_BEFORE)
+        })
+        .max()
+        .unwrap_or(0);
+    if signed_out_before > 0 && signed_in_at.is_none_or(|t| t <= signed_out_before) {
+        return Err(OAuthError::InvalidGrant(
+            "signed out on all devices; sign in again".into(),
         ));
     }
     Ok(())
@@ -286,7 +306,7 @@ impl GrantHandler for AuthorizationCodeGrant {
                 "code not found or already used".into(),
             ));
         }
-        ensure_account_active(p, &code.account_id).await?;
+        ensure_account_active(p, &code.account_id, Some(code.auth_time)).await?;
 
         let token_type = if dpop_jkt.is_some() { "DPoP" } else { "Bearer" };
         let (access_token, id_token) = issue_access_and_id(
@@ -321,6 +341,11 @@ impl GrantHandler for AuthorizationCodeGrant {
         p.store
             .link_issued_tokens(code_val, &access_token, refresh_token.as_deref())
             .await?;
+        // 保存の後にもう一度見る。全部の端末からのログアウトが保存と競っても、その失効が見つけて消すか、ここで断る。
+        if let Err(e) = ensure_account_active(p, &code.account_id, Some(code.auth_time)).await {
+            discard_unissued(p, refresh_token.as_deref(), Some(access_token.as_str())).await;
+            return Err(e);
+        }
 
         Ok(TokenResponse {
             access_token,
@@ -419,7 +444,7 @@ impl GrantHandler for RefreshTokenGrant {
                 "refresh token is past its absolute lifetime; sign in again".into(),
             ));
         }
-        ensure_account_active(p, &pre.account_id).await?;
+        ensure_account_active(p, &pre.account_id, pre.auth_time).await?;
 
         // scope の縮小は許可、拡大は拒否（RFC 6749 §6）。指定なしは元の scope を踏襲。
         let scope = match form.get("scope") {
@@ -515,6 +540,12 @@ impl GrantHandler for RefreshTokenGrant {
                 "refresh_token not found or already used".into()
             }));
         }
+        // 書き込みの後にもう一度見る。全部の端末からのログアウトは時刻を書いてから消すので、ここで時刻が見えなければ、
+        // 新しい RT と AT はその失効が探す前に保存されている（失効が消す）。
+        if let Err(e) = ensure_account_active(p, &pre.account_id, pre.auth_time).await {
+            unissued(p).await;
+            return Err(e);
+        }
         let refresh_token = new_refresh;
 
         Ok(TokenResponse {
@@ -580,7 +611,8 @@ impl GrantHandler for CibaGrant {
                 // CIBA は単回。Approved→削除を CAS で原子化し、並行 poll での二重発行を防ぐ。
                 // 消費に成功した呼び出しだけがトークンを発行できる。
                 // 消費の前に見る。読みに失敗して 5xx を返しても、承認は残り RP が試し直せる。
-                ensure_account_active(p, &req.account).await?;
+                let requested_at = req.expires_at.saturating_sub(crate::ciba::TTL_SECS);
+                ensure_account_active(p, &req.account, Some(requested_at)).await?;
                 let req = p
                     .ciba
                     .consume_if_approved(auth_req_id)
@@ -602,6 +634,10 @@ impl GrantHandler for CibaGrant {
                     req.authorization_details.as_deref(),
                 )
                 .await?;
+                if let Err(e) = ensure_account_active(p, &req.account, Some(requested_at)).await {
+                    discard_unissued(p, None, Some(access_token.as_str())).await;
+                    return Err(e);
+                }
                 // 承認時の authorization_details を JSON 配列としてレスポンスへ載せる（RFC 9396）。
                 let ad_value = req
                     .authorization_details
@@ -1398,11 +1434,15 @@ mod tests {
     /// 並行する要求を、ローテーションの CAS（mark_refresh_used）の直後に差し込む store。
     /// RevokeAfterMark: CAS が通った直後に、古い RT の再利用による系列の失効が走る。
     /// LoseTheCas: CAS の直前に、別のローテーションが先に古い RT を使用済みにする。
+    /// SignOutEverywhere: 全部の端末からのログアウトが時刻を書き、refreshTokens を探した（古い RT だけが見えた）後に
+    /// 新しい RT を保存し、CAS が通った後に、失効が古い RT を消す。
     #[derive(Clone, Copy)]
     enum Interleave {
         RevokeAfterMark,
         RevokeBeforeMark,
         LoseTheCas,
+        #[cfg(feature = "gcp")]
+        SignOutEverywhere,
     }
 
     use crate::store::StoreResult;
@@ -1411,6 +1451,10 @@ mod tests {
         inner: std::sync::Arc<dyn Store>,
         mode: Interleave,
         saved: std::sync::Mutex<Vec<String>>,
+        saved_access: std::sync::Mutex<Vec<String>>,
+        /// SignOutEverywhere でログアウトの時刻を書く先。
+        #[cfg(feature = "gcp")]
+        docs: Option<std::sync::Arc<dyn crate::document_store::DocumentStore>>,
     }
 
     #[async_trait]
@@ -1463,6 +1507,7 @@ mod tests {
             self.inner.link_issued_tokens(code, at, rt).await
         }
         async fn save_access_token(&self, t: AccessToken) -> StoreResult<()> {
+            self.saved_access.lock().unwrap().push(t.token.clone());
             self.inner.save_access_token(t).await
         }
         async fn get_access_token(&self, token: &str) -> StoreResult<Option<AccessToken>> {
@@ -1475,6 +1520,15 @@ mod tests {
             self.inner.consume_mandate_if_unused(token).await
         }
         async fn save_refresh_token(&self, t: RefreshToken) -> StoreResult<()> {
+            #[cfg(feature = "gcp")]
+            if matches!(self.mode, Interleave::SignOutEverywhere) && t.token != "RT0" {
+                crate::registration::mark_signed_out(
+                    self.docs.as_deref().unwrap(),
+                    "user@example.com",
+                )
+                .await
+                .unwrap();
+            }
             self.saved.lock().unwrap().push(t.token.clone());
             self.inner.save_refresh_token(t).await
         }
@@ -1520,6 +1574,12 @@ mod tests {
                     self.inner.revoke_refresh_family(&family, token).await;
                     won
                 }
+                #[cfg(feature = "gcp")]
+                Interleave::SignOutEverywhere => {
+                    let won = self.inner.mark_refresh_used(token, replaced_by).await;
+                    self.inner.revoke_refresh_token(token).await.unwrap();
+                    won
+                }
             }
         }
         async fn revoke_refresh_family(&self, family_id: &str, start_token: &str) {
@@ -1547,6 +1607,9 @@ mod tests {
             inner,
             mode,
             saved: std::sync::Mutex::new(vec![]),
+            saved_access: std::sync::Mutex::new(vec![]),
+            #[cfg(feature = "gcp")]
+            docs: None,
         });
         let p = provider().with_store(store.clone());
         let r = RefreshTokenGrant
@@ -1934,6 +1997,95 @@ mod tests {
     #[tokio::test]
     async fn rotation_losing_the_cas_leaves_no_new_rt_in_firestore() {
         a_rotation_that_loses_the_cas_leaves_no_new_rt(fake_store().await).await;
+    }
+
+    /// 全部の端末からのログアウトが refreshTokens を探した後に回しが新しい RT を保存し、CAS の後に古い RT が消えても、
+    /// 書き込みの後の確かめで断り、新しい RT と AT を残さない（失効の query は新しい RT を見ていない）。
+    #[cfg(feature = "gcp")]
+    #[tokio::test]
+    async fn a_rotation_racing_sign_out_everywhere_leaves_no_new_tokens() {
+        let (host, _state) = crate::firestore::fake_firestore::spawn().await;
+        let fs = std::sync::Arc::new(crate::firestore::Firestore::new_for_test("proj", host));
+        let outcome = crate::webauthn::RegOutcome {
+            credential_id: "cred-1".into(),
+            pub_x: "x".into(),
+            pub_y: "y".into(),
+            sign_count: 0,
+            aaguid: String::new(),
+        };
+        crate::registration::save_credential(
+            &*fs,
+            "user@example.com",
+            "user@example.com",
+            &outcome,
+        )
+        .await
+        .unwrap();
+        let inner: std::sync::Arc<dyn Store> =
+            std::sync::Arc::new(crate::firestore_store::FirestoreStore::new(fs.clone()));
+        // 前の確かめ（ログアウトの時刻はまだ無い）は通る。
+        inner
+            .save_refresh_token(RefreshToken {
+                auth_time: Some(now() - 10),
+                ..rt("RT0", "rp", "openid offline_access")
+            })
+            .await
+            .unwrap();
+        let store = std::sync::Arc::new(Interleaving {
+            inner,
+            mode: Interleave::SignOutEverywhere,
+            saved: std::sync::Mutex::new(vec![]),
+            saved_access: std::sync::Mutex::new(vec![]),
+            docs: Some(fs.clone()),
+        });
+        let p = provider()
+            .with_firestore(fs.clone())
+            .with_store(store.clone());
+        let r = RefreshTokenGrant
+            .handle(
+                &p,
+                &confidential_client("rp"),
+                &form(&[("refresh_token", "RT0")]),
+                None,
+            )
+            .await;
+        assert!(
+            matches!(r, Err(OAuthError::InvalidGrant(_))),
+            "{:?}",
+            r.err()
+        );
+        let new_rts: Vec<String> = store
+            .saved
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|t| t.as_str() != "RT0")
+            .cloned()
+            .collect();
+        assert_eq!(new_rts.len(), 1, "新しい RT は 1 つ保存される");
+        assert!(
+            p.store
+                .get_refresh_token(&new_rts[0])
+                .await
+                .unwrap()
+                .is_none(),
+            "ログアウトに割り込んだ新しい RT が残っている"
+        );
+        let ats = store.saved_access.lock().unwrap().clone();
+        assert_eq!(ats.len(), 1, "AT は 1 つ保存される");
+        assert!(
+            p.store.get_access_token(&ats[0]).await.unwrap().is_none(),
+            "ログアウトに割り込んだ AT が残っている"
+        );
+        let again = RefreshTokenGrant
+            .handle(
+                &p,
+                &confidential_client("rp"),
+                &form(&[("refresh_token", new_rts[0].as_str())]),
+                None,
+            )
+            .await;
+        assert!(matches!(again, Err(OAuthError::InvalidGrant(_))));
     }
 
     // B-4: ローテーション後の新 RT は同じ family_id を継承する。

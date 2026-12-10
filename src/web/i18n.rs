@@ -518,6 +518,19 @@ pub(crate) const CATALOG: &[(&str, &str)] = &[
         "登録しました。このパスキーは Google パスワードマネージャーに保存されたため、ログインのときに PIN を求められることがあります。「パスワード」（iCloud）にもパスキーを保存しておくことをおすすめします。",
     ),
     ("Remove passkeys only", "パスキーだけ削除"),
+    ("Sign out of all devices", "すべての端末からログアウト"),
+    (
+        "Sign out of all devices? You will need to sign in again with your passkey on every device, including this one.",
+        "すべての端末からログアウトしますか？この端末も含め、どの端末でもパスキーでログインし直す必要があります。",
+    ),
+    (
+        "If you lost a device, use this to end its sign-in. To keep it from signing in again, also remove its passkey above.",
+        "端末をなくしたときは、これでその端末のログインを終わらせます。その端末から再びログインさせないために、上でその端末のパスキーも削除してください。",
+    ),
+    (
+        "Sign this user out of all devices? Their sessions and tokens are revoked. The account is not disabled, and the user can sign in again with a passkey.",
+        "このユーザーをすべての端末からログアウトさせますか？セッションとトークンを失効させます。アカウントは凍結せず、パスキーでログインし直せます。",
+    ),
     (
         "Remove all passkeys of this user? The account and profile are kept, and the user can register again as the same person. Sessions and tokens are also revoked.",
         "このユーザーのパスキーをすべて削除しますか？アカウントとプロフィールは残り、同じ人のまま登録し直せます。セッションとトークンも失効します。",

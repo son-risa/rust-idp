@@ -377,7 +377,7 @@ async fn login_with_a_passkey_for_a_public_client() {
     assert_eq!(
         n,
         Counts {
-            reads: 19,
+            reads: 20,
             writes: 9,
             deletes: 2
         },
@@ -411,7 +411,7 @@ async fn login_with_a_passkey_for_a_confidential_client() {
     assert_eq!(
         n,
         Counts {
-            reads: 19,
+            reads: 20,
             writes: 10,
             deletes: 2
         },
@@ -469,7 +469,7 @@ async fn one_refresh() {
     assert_eq!(
         n,
         Counts {
-            reads: 6,
+            reads: 7,
             writes: 3,
             deletes: 0
         },

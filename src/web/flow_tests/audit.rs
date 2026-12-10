@@ -23,9 +23,11 @@ enum Op {
     DeletePasskey,
     RecoverPasskey,
     ReregisterPasskey,
+    SignOutEverywhere,
+    SignOutEverywhereByAdmin,
 }
 
-const OPS: [Op; 15] = [
+const OPS: [Op; 17] = [
     Op::Disable,
     Op::Enable,
     Op::Delete,
@@ -41,6 +43,8 @@ const OPS: [Op; 15] = [
     Op::DeletePasskey,
     Op::RecoverPasskey,
     Op::ReregisterPasskey,
+    Op::SignOutEverywhere,
+    Op::SignOutEverywhereByAdmin,
 ];
 
 struct World {
@@ -219,6 +223,17 @@ async fn run(w: &World, op: Op) -> (Response, (String, &'static str, Option<Stri
             admin::user_delete_passkeys(State(p), h(), admin_jar(w).await, user()).await,
             by_admin("delete_passkeys"),
         ),
+        Op::SignOutEverywhereByAdmin => (
+            admin::user_sign_out_everywhere(State(p), h(), admin_jar(w).await, user()).await,
+            by_admin("sign_out_everywhere"),
+        ),
+        Op::SignOutEverywhere => {
+            let jar = session_jar(&w.p, &w.user, now()).await;
+            (
+                account::sign_out_everywhere(State(p), h(), jar).await,
+                by_user("sign_out_everywhere"),
+            )
+        }
         Op::GrantAdmin => (
             admin::user_grant_admin(State(p), h(), admin_jar(w).await, user()).await,
             by_admin("grant_admin"),

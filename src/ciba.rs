@@ -10,7 +10,7 @@ use async_trait::async_trait;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-const TTL_SECS: u64 = 300;
+pub(crate) const TTL_SECS: u64 = 300;
 #[cfg(any(feature = "gcp", feature = "sqlite"))]
 const COL: &str = "cibaRequests";
 /// 解決済み要求の監査履歴（active な COL とは別。単回消費・dedup を壊さない追記専用ログ）。

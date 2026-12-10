@@ -981,6 +981,20 @@ pub async fn set_disabled(
         .await
 }
 
+/// 全部の端末からのログアウトの時刻の field。grants.rs の発行の確かめも読む。
+pub(crate) const SIGNED_OUT_BEFORE: &str = "signedOutBefore";
+
+/// 全部の端末からログアウトした時刻を残す。session・token を消す前に書く（消している間に回された RT なども止める）。
+pub async fn mark_signed_out(fs: &dyn DocumentStore, email: &str) -> Result<(), String> {
+    fs.update_field(
+        "accounts",
+        email,
+        SIGNED_OUT_BEFORE,
+        firestore::ts(&firestore::rfc3339(now())),
+    )
+    .await
+}
+
 /// メールで passkey を足す直前に、その時刻と足す passkey を残す。この時刻までに作られたほかの passkey は、
 /// しばらく本人の画面から消せない（メールを奪った人が、本人の passkey を消して締め出せないように）。
 pub async fn mark_recovered(
