@@ -8,6 +8,9 @@ globalThis.fetch = async (url) => {
   if (url.endsWith("/rust-idp/ja")) {
     return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/rust-idp/ja/" } });
   }
+  if (url.endsWith("/maynae/ja")) {
+    return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/maynae/ja/" } });
+  }
   if (url.endsWith("/amate-apple/ja")) {
     return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/amate-apple/ja/" } });
   }
@@ -46,7 +49,21 @@ r = await get("/apple/ja");
 assert.equal(r.status, 301);
 assert.equal(r.headers.get("location"), "https://docs.amate.ai/apple/ja/");
 
+r = await get("/maynae");
+assert.equal(r.status, 301);
+assert.equal(r.headers.get("location"), "https://docs.amate.ai/maynae/");
+
+r = await get("/maynae/ja/?x=1");
+assert.equal(r.status, 200);
+assert.equal(calls.at(-1), "https://son-risa.github.io/maynae/ja/?x=1");
+
+r = await get("/maynae/ja");
+assert.equal(r.status, 301);
+assert.equal(r.headers.get("location"), "https://docs.amate.ai/maynae/ja/");
+
 const before = calls.length;
+r = await get("/maynaex/");
+assert.equal(r.status, 404);
 r = await get("/applex/");
 assert.equal(r.status, 404);
 r = await get("/amate-apple/");
