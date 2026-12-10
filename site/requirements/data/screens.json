@@ -35,7 +35,7 @@
    "surface": "ログインと登録（利用者のブラウザ）",
    "name": "メールで登録する画面",
    "parent": "SC-001",
-   "file": "src/web/register.rs:24-64",
+   "file": "src/web/register.rs:24-62",
    "ops": [
     "A-026"
    ]
@@ -73,7 +73,7 @@
    "name": "招待の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/register.rs:670-731",
+   "file": "src/web/register.rs:670-729",
    "direct": "RP が招待（A-039）で受け取ったリンクを利用者に渡す",
    "ops": [
     "A-040",
@@ -155,7 +155,7 @@
    "name": "アカウントの画面（passkey と名前）",
    "parent": null,
    "root": true,
-   "file": "src/web/account.rs:110-308",
+   "file": "src/web/account.rs:127-326",
    "ops": [
     "A-030",
     "A-031",
@@ -184,9 +184,9 @@
    "dest": {
     "t": "移る",
     "what": "復旧の申し込みの画面",
-    "at": "src/web/account.rs:129"
+    "at": "src/web/account.rs:146"
    },
-   "file": "src/web/account.rs:129"
+   "file": "src/web/account.rs:146"
   },
   {
    "id": "SC-013",
@@ -199,9 +199,9 @@
    "dest": {
     "t": "画面の中だけ",
     "what": "client の入口（initiate_login_uri）へ移るだけで、本体に要求を出さない",
-    "at": "src/web/account.rs:181-188"
+    "at": "src/web/account.rs:198-205"
    },
-   "file": "src/web/account.rs:185"
+   "file": "src/web/account.rs:202"
   },
   {
    "id": "SC-014",
@@ -216,7 +216,7 @@
    "dest": {
     "t": "操作",
     "what": "セッションを消す（確かめの form）",
-    "at": "src/web/account.rs:200"
+    "at": "src/web/account.rs:217"
    },
    "file": null
   },
@@ -227,7 +227,7 @@
    "name": "CIBA の要求を承認する画面",
    "parent": null,
    "root": true,
-   "file": "src/web/ciba.rs:392-491",
+   "file": "src/web/ciba.rs:392-484",
    "ops": [
     "A-020",
     "A-023",
@@ -270,7 +270,7 @@
    "surface": "管理画面",
    "name": "利用者の詳しい画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:283-463",
+   "file": "src/web/admin.rs:283-468",
    "ops": [
     "A-050",
     "A-041",
@@ -295,7 +295,7 @@
    "surface": "管理画面",
    "name": "client の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:757-789",
+   "file": "src/web/admin.rs:787-819",
    "ops": [
     "A-052"
    ]
@@ -306,7 +306,7 @@
    "surface": "管理画面",
    "name": "client の詳しい画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:791-914",
+   "file": "src/web/admin.rs:821-933",
    "ops": [
     "A-053",
     "A-054",
@@ -319,7 +319,7 @@
    "surface": "管理画面",
    "name": "IAT の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1098-1176",
+   "file": "src/web/admin.rs:1128-1206",
    "ops": [
     "A-056",
     "A-058"
@@ -331,7 +331,7 @@
    "surface": "管理画面",
    "name": "IAT を発行する画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1202-1378",
+   "file": "src/web/admin.rs:1232-1407",
    "ops": [
     "A-057"
    ]
@@ -343,7 +343,7 @@
    "name": "発行した IAT を一度だけ見せる画面",
    "parent": "SC-016",
    "reach": "リンクで直接開く",
-   "file": "src/web/admin.rs:1380-1463",
+   "file": "src/web/admin.rs:1410-1490",
    "direct": "発行（A-057）の後に送られる。1 度見せたら消える",
    "ops": [
     "A-059"
@@ -355,7 +355,7 @@
    "surface": "管理画面",
    "name": "監査の記録",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:720-755",
+   "file": "src/web/admin.rs:750-785",
    "ops": [
     "A-051"
    ]
@@ -492,9 +492,9 @@
    "dest": {
     "t": "移る",
     "what": "client の詳しい画面",
-    "at": "src/web/admin.rs:776"
+    "at": "src/web/admin.rs:806"
    },
-   "file": "src/web/admin.rs:776"
+   "file": "src/web/admin.rs:806"
   },
   {
    "id": "SC-033",
@@ -509,9 +509,9 @@
    "dest": {
     "t": "移る",
     "what": "IAT を発行する画面",
-    "at": "src/web/admin.rs:1144"
+    "at": "src/web/admin.rs:1174"
    },
-   "file": "src/web/admin.rs:1144"
+   "file": "src/web/admin.rs:1174"
   },
   {
    "id": "SC-034",
@@ -520,7 +520,7 @@
    "name": "確かめのメール（登録のリンク）",
    "parent": null,
    "root": true,
-   "file": "src/mailer.rs:46-58",
+   "file": "src/mailer.rs:46-57",
    "ops": [
     "A-026",
     "A-071"
@@ -536,7 +536,7 @@
    "name": "登録済みの知らせのメール",
    "parent": null,
    "root": true,
-   "file": "src/mailer.rs:60-72",
+   "file": "src/mailer.rs:60-71",
    "ops": [
     "A-026",
     "A-071"
@@ -549,7 +549,7 @@
    "name": "復旧のメール",
    "parent": null,
    "root": true,
-   "file": "src/mailer.rs:74-88",
+   "file": "src/mailer.rs:74-87",
    "ops": [
     "A-026",
     "A-036",
@@ -566,7 +566,7 @@
    "name": "passkey が足された知らせのメール",
    "parent": null,
    "root": true,
-   "file": "src/mailer.rs:90-98",
+   "file": "src/mailer.rs:90-97",
    "ops": [
     "A-038",
     "A-071"
