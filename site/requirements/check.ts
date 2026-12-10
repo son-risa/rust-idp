@@ -54,7 +54,10 @@ const marksOf = (path: string, src: string[]): Mark[] => {
     return m;
   });
 };
-const sameMark = (a: Mark | undefined, b: Mark | undefined): boolean => !!a && !!b && a.line === b.line && a.next === b.next && a.fn === b.fn;
+// .rs でない file（Cargo.toml・Dockerfile・rust-toolchain.toml など）は、版上げで赤にしないよう数字の並びを伏せて比べる
+const masked = (path: string, s: string): string => (path.endsWith(".rs") ? s : s.replace(/\d+(?:\.\d+)*/g, "0"));
+const sameMark = (path: string, a: Mark | undefined, b: Mark | undefined): boolean =>
+  !!a && !!b && masked(path, a.line) === masked(path, b.line) && masked(path, a.next) === masked(path, b.next) && a.fn === b.fn;
 const splitLines = (text: string): string[] => text.replace(/\n$/, "").split("\n");
 const keyOf = (path: string, from: number): string => `${path}:${from}`;
 const sortKeys = (o: Record<string, Mark>): Record<string, Mark> =>
@@ -68,7 +71,7 @@ const sortKeys = (o: Record<string, Mark>): Record<string, Mark> =>
 const writeJson = (f: string, x: unknown): void => writeFileSync(f, `${JSON.stringify(x, null, 1)}\n`);
 
 // --fix。在処は、base（既定は origin/main との merge-base）の src で place_text.json の印と合う鍵だけを、
-// git diff -U0 の行の写像で動かす。変えた塊の中の行（始まりか終わり）は動かさず、9 の赤のまま人に残す。
+// git diff -U0 の行の写像で動かし（範囲の終わりも写す）、印を付け直す。変えた塊の中の行（始まりか終わり）は動かさず、9 の赤のまま人に残す。
 // 字面での探し直しはしない（試作で src/web/admin.rs:999 を 1010 でなく 991 に動かした）
 if (values.fix) {
   const git = (...args: string[]): string => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 });
@@ -118,39 +121,44 @@ if (values.fix) {
         return [path!, from!, to] as [string, number, number | undefined];
       }),
     );
-  const moved = new Map<string, number>();
+  // base の印と合う鍵は、始まりが動かなくても範囲の終わりを写し、印をいまの file から付け直す（始まりの行は diff が
+  // 変えていないので、変わり得るのは次の行と fn の名だけ）。始まりか、その鍵で始まるどれかの範囲の終わりが変えた塊に
+  // 掛かれば、その鍵は何も書き換えない
+  const dest = new Map<string, number>();
   const stuck = new Set<string>();
+  const pathOf = (key: string): string => key.slice(0, key.lastIndexOf(":"));
   for (const key of Object.keys(PT)) {
-    const i = key.lastIndexOf(":");
-    const path = key.slice(0, i);
-    const from = Number(key.slice(i + 1));
+    const path = pathOf(key);
+    const from = Number(key.slice(key.lastIndexOf(":") + 1));
     const map = mapperOf(path);
-    if (!map || !sameMark(PT[key], baseMarks.get(path)![from - 1])) continue;
+    if (!map || !sameMark(path, PT[key], baseMarks.get(path)![from - 1])) continue;
     const to = map(from);
     if (to === undefined) stuck.add(key);
-    else if (to !== from) moved.set(key, to);
+    else dest.set(key, to);
   }
   for (const text of texts.values())
     for (const [path, from, to] of spansOf(text)) {
       const key = keyOf(path, from);
-      if (moved.has(key) && to !== undefined && mapperOf(path)!(to) === undefined) {
-        moved.delete(key);
+      if (dest.has(key) && to !== undefined && mapperOf(path)!(to) === undefined) {
+        dest.delete(key);
         stuck.add(key);
       }
     }
-  // 動かした先が、動かさない鍵と別の印で重なるなら動かさない
-  for (const [key, to] of [...moved]) {
-    const dest = keyOf(key.slice(0, key.lastIndexOf(":")), to);
-    if (dest in PT && !moved.has(dest) && !sameMark(PT[dest], PT[key])) {
-      moved.delete(key);
+  // 動かした先が、書き換えない鍵と別の印で重なるなら動かさない
+  for (const [key, to] of [...dest]) {
+    const d = keyOf(pathOf(key), to);
+    if (d !== key && d in PT && !dest.has(d) && !sameMark(pathOf(key), PT[d], PT[key])) {
+      dest.delete(key);
       stuck.add(key);
     }
   }
+  let moved = 0;
+  let restamped = 0;
   for (const [f, text] of texts) {
     const out = text.replace(PLACE_REF, (ref: string, path: string, lines: string | undefined) => {
       if (!lines) return ref;
       const nl = lines.replace(/(\d+)(?:-(\d+))?/g, (span: string, a: string, b: string | undefined) => {
-        const to = moved.get(keyOf(path, Number(a)));
+        const to = dest.get(keyOf(path, Number(a)));
         if (to === undefined) return span;
         return b === undefined ? `${to}` : `${to}-${mapperOf(path)!(Number(b))}`;
       });
@@ -158,14 +166,24 @@ if (values.fix) {
     });
     if (out !== text) writeFileSync(f, out);
   }
+  const nowMarks = new Map<string, Mark[]>();
   const next: Record<string, Mark> = {};
   for (const [key, mark] of Object.entries(PT)) {
-    const to = moved.get(key);
-    next[to === undefined ? key : keyOf(key.slice(0, key.lastIndexOf(":")), to)] ??= mark;
+    const to = dest.get(key);
+    if (to === undefined) {
+      next[key] ??= mark;
+      continue;
+    }
+    if (to !== Number(key.slice(key.lastIndexOf(":") + 1))) moved++;
+    const path = pathOf(key);
+    if (!nowMarks.has(path)) nowMarks.set(path, marksOf(path, splitLines(readFileSync(join(ROOT, path), "utf8"))));
+    const now = nowMarks.get(path)![to - 1]!;
+    if (JSON.stringify(now) !== JSON.stringify(mark)) restamped++;
+    next[keyOf(path, to)] = now;
   }
   writeJson(values["place-text"]!, sortKeys(next));
   execFileSync(process.execPath, [join(HERE, "assemble.ts")], { stdio: ["ignore", "ignore", "inherit"] });
-  process.stdout.write(`--fix: base ${base.slice(0, 12)} から在処の鍵 ${moved.size} 件を動かした。変えた塊に掛かって動かさなかった鍵 ${stuck.size} 件\n`);
+  process.stdout.write(`--fix: base ${base.slice(0, 12)} から在処の鍵 ${moved} 件を動かした（印が変わって付け直した鍵 ${restamped} 件）。変えた塊に掛かって動かさなかった鍵 ${stuck.size} 件\n`);
   for (const key of [...stuck].sort()) process.stdout.write(`  動かさなかった: ${key}\n`);
 }
 
@@ -462,9 +480,9 @@ const placeTextCheck = (where: string, text: string): void => {
       const now = marks[from - 1];
       if (now === undefined) fail(`${where}: 在処 ${key} の行が file（${src.length} 行）に無い`);
       else if (!(key in PLACE_TEXT)) fail(`${where}: 在処 ${key} の印が place_text.json に無い（いまの印 ${JSON.stringify(now)}）`);
-      else if (!sameMark(PLACE_TEXT[key], now))
+      else if (!sameMark(path!, PLACE_TEXT[key], now))
         fail(`${where}: 在処 ${key} の行が覚えた印と違う（覚えた ${JSON.stringify(PLACE_TEXT[key])}、いま ${JSON.stringify(now)}）`);
-      else if (marks.filter((m) => sameMark(m, now)).length > 1)
+      else if (marks.filter((m) => sameMark(path!, m, now)).length > 1)
         fail(`${where}: 在処 ${key} の印が file の中で 2 行以上に当たる（範囲の始まりを、印の重ならない行へ動かす）`);
     }
   }
