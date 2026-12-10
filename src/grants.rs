@@ -176,6 +176,8 @@ pub struct AuthorizationCodeGrant;
 /// 全部の端末からログアウトしたアカウント（signedOutBefore を持つ）では、`signed_in_at`（コード・RT の
 /// auth_time、CIBA は要求を作った時刻）がその時刻以前なら断る。分からない（None）ものも断る。
 /// ログアウトの失効は時刻を書いてから消すので、消している間に回された RT や出たコードもここで止まる。
+/// CIBA は承認の時刻を持たないので、要求の時刻と比べる。承認は要求より後なので、比べる時刻は早めに出て
+/// 断る側に倒れる（ログアウトの前に作った要求を後で承認しても断り、RP は要求し直す）。
 async fn ensure_account_active(
     p: &Provider,
     account_id: &str,
@@ -610,7 +612,8 @@ impl GrantHandler for CibaGrant {
             CibaStatus::Approved => {
                 // CIBA は単回。Approved→削除を CAS で原子化し、並行 poll での二重発行を防ぐ。
                 // 消費に成功した呼び出しだけがトークンを発行できる。
-                // 消費の前に見る。読みに失敗して 5xx を返しても、承認は残り RP が試し直せる。
+                // 消費の前に見る。ここで読みに失敗して 5xx を返すなら、承認は残り RP が試し直せる（多くの場合。
+                // 発行の後の確かめで読みに失敗すると、要求は消費済みで、RP は要求し直す）。
                 let requested_at = req.expires_at.saturating_sub(crate::ciba::TTL_SECS);
                 ensure_account_active(p, &req.account, Some(requested_at)).await?;
                 let req = p
