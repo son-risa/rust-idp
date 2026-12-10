@@ -9,7 +9,8 @@
   "TST-374〜TST-455（2026-12-10）: req-tools issue #6 の仕分けで既存の約束に結んだ試験",
   "2026-12-10（#230 の査読）: TST-248・383（PRM-87 の逆向き）と TST-379・381・385（材料が無い要求だけを見る）を外し、番号を空けたままにした。TST-446 を PRM-125 に結び直した。TST-456〜474 は、文が正の側を言う約束（PRM-1・31・35・45・53・54・55・95・131）に正の場合の試験を結んだもの",
   "2026-12-10（#230 の 2 巡目の査読）: TST-446 を PRM-21 に結び直した（管理者の全削除の TST-445 と同じ）。TST-460・471 を外して番号を空けた。TST-475・476 は PRM-56 の正の場合（PRM-54 とそろえた）",
-  "2026-12-11: PRM-148〜172 を足し、#230 の仕分けで新しい約束の候補に残した 45 本と auth_checks の 1 本を TST-477〜522 で結んだ。TST-466・467（proof の鍵の thumbprint を返す）は PRM-31 に結んだまま PRM-171（cnf.jkt）にも結んだ。TST-523 は 8d7ab33 で足した PRM-147 の試験"
+  "2026-12-11: PRM-148〜172 を足し、#230 の仕分けで新しい約束の候補に残した 45 本と auth_checks の 1 本を TST-477〜522 で結んだ。TST-466・467（proof の鍵の thumbprint を返す）は PRM-31 に結んだまま PRM-171（cnf.jkt）にも結んだ。TST-523 は 8d7ab33 で足した PRM-147 の試験",
+  "2026-12-11（#233 の査読）: TST-488（none の材料が無い要求を断るだけ）と TST-509（自分の設定と RP の値を script に埋める部品）を外し、番号を空けた。TST-524 は系列の失効の札の期限が RT の寿命より長いことを見る試験で、PRM-17 の「以後その系列の RT を受けない」を時間の上で支える"
  ],
  "TST-1": {
   "name": "grants::tests::authorization_code::contract::redeems_once",
@@ -3392,13 +3393,6 @@
    "PRM-152"
   ]
  },
- "TST-488": {
-  "name": "client_auth::tests::none::contract::refuses_requests_without_its_own_material",
-  "runner": "cargo",
-  "promises": [
-   "PRM-152"
-  ]
- },
  "TST-489": {
   "name": "web::oidc::tests::a_client_secret_basic_client_is_refused_with_a_private_key_jwt_assertion",
   "runner": "cargo",
@@ -3539,13 +3533,6 @@
    "PRM-163"
   ]
  },
- "TST-509": {
-  "name": "web::register::invite_tests::script_embedding_cannot_close_the_script_tag",
-  "runner": "cargo",
-  "promises": [
-   "PRM-163"
-  ]
- },
  "TST-510": {
   "name": "web::browser_guard_tests::every_response_gets_nosniff_and_html_gets_a_permissions_policy",
   "runner": "cargo",
@@ -3642,6 +3629,13 @@
   "runner": "cargo",
   "promises": [
    "PRM-147"
+  ]
+ },
+ "TST-524": {
+  "name": "firestore_store::revoke_family_tests::the_tombstone_expiry_counts_from_the_write_that_succeeded",
+  "runner": "cargo",
+  "promises": [
+   "PRM-17"
   ]
  }
 }

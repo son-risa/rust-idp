@@ -250,7 +250,8 @@
   "web::i18n::tests::sign_in_wording_is_consistent": "2026-12-10: 文言の試験。約束を言い表さない",
   "grants::tests::auth_code_happy_path_issues_tokens": "2026-12-10: token の応答の形の試験。PRM-1 の初回の引き換えは TST-1 が見る",
   "interaction_policy::tests::no_session_no_prompt_shows_login": "2026-12-10: session が無いときの既定の試験。PRM-95 の決まりは他の試験が見る",
-  "firestore_store::revoke_family_tests::the_tombstone_expiry_counts_from_the_write_that_succeeded": "2026-12-11: 系列の失効の札の期限の値だけを見る部品の試験。PRM-17 の拒否（以後その系列の RT を受けない）は他の試験が見る"
+  "client_auth::tests::none::contract::refuses_requests_without_its_own_material": "2026-12-11: 材料が無い要求を断ることだけを見る。方式を選ぶ前提を確かめる試験で、約束の照合は PRM-34・152 の他の試験が持つ",
+  "web::register::invite_tests::script_embedding_cannot_close_the_script_tag": "2026-12-11: 自分の設定と RP の値を script に埋める部品の試験。利用者の値の escape は PRM-163 の他の試験が見る"
  },
  "routes": {}
 }
