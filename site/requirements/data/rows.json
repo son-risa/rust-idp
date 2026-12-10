@@ -23,7 +23,7 @@
      "at": [
       "src/web/oidc.rs:5"
      ],
-     "why": "router から handler まで辿った（src/web/mod.rs:320）",
+     "why": "router から handler まで辿った（src/web/mod.rs:321）",
      "cells": [
       "可",
       "該当しない",
@@ -75,7 +75,7 @@
      "at": [
       "src/web/oidc.rs:64"
      ],
-     "why": "src/web/mod.rs:321",
+     "why": "src/web/mod.rs:322",
      "cells": [
       "可",
       "該当しない",
@@ -753,7 +753,7 @@
      "cond": "GET と同じ。confirm を付けた form の POST は、自分の origin から来たものだけ（違えば 403）",
      "at": [
       "src/web/oidc.rs:815-827",
-      "src/web/mod.rs:541-552"
+      "src/web/mod.rs:542-553"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -859,7 +859,7 @@
      "rel": "RP の他: token を持てば通る（Bearer は持ち手を確かめない）",
      "at": [
       "src/web/oidc.rs:1095-1111",
-      "src/web/mod.rs:1000-1071"
+      "src/web/mod.rs:1001-1072"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1037,11 +1037,11 @@
      "auth": "cookie（sid、確かめ済み）",
      "cond": "最近 passkey で本人と確かめたセッションで、自分の origin から来たとき。名前（name）だけを変える",
      "at": [
-      "src/web/account.rs:614-633",
-      "src/web/account.rs:79-93",
-      "src/web/mod.rs:459-465"
+      "src/web/account.rs:615-634",
+      "src/web/account.rs:80-94",
+      "src/web/mod.rs:460-466"
      ],
-     "why": "handler と試験（src/web/account.rs:808-843）を読んだ",
+     "why": "handler と試験（src/web/account.rs:809-844）を読んだ",
      "show": [
       1,
       3,
@@ -1785,8 +1785,8 @@
      "auth": "cookie（sid）",
      "cond": "セッションが無いか、アカウントが止まっていれば、サインインのボタンだけ出す。あれば自分の passkey の一覧と名前を出す",
      "at": [
-      "src/web/account.rs:109-307",
-      "src/web/account.rs:39-64"
+      "src/web/account.rs:110-308",
+      "src/web/account.rs:39-65"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1838,7 +1838,7 @@
      "auth": "無し（cookie（sid）があれば passkey を絞る）",
      "cond": "誰でも challenge を作れる",
      "at": [
-      "src/web/account.rs:309-352"
+      "src/web/account.rs:310-353"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1890,7 +1890,7 @@
      "auth": "passkey",
      "cond": "passkey の署名が合い、アカウントが止まっていないとき。前のセッションは消して新しく張る",
      "at": [
-      "src/web/account.rs:354-378",
+      "src/web/account.rs:355-379",
       "src/web/login.rs:246-344"
      ],
      "why": "handler を読んだ",
@@ -1943,8 +1943,8 @@
      "auth": "cookie（sid、確かめ済み）",
      "cond": "最近 passkey で確かめたセッションで、passkey が上限の数より少ないとき",
      "at": [
-      "src/web/account.rs:380-419",
-      "src/web/account.rs:79-93"
+      "src/web/account.rs:381-420",
+      "src/web/account.rs:80-94"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1996,7 +1996,7 @@
      "auth": "cookie（sid、確かめ済み）、passkey",
      "cond": "A-033 と同じ。challenge をその人のために出したとき",
      "at": [
-      "src/web/account.rs:421-516"
+      "src/web/account.rs:422-517"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2048,7 +2048,7 @@
      "auth": "cookie（sid、確かめ済み）",
      "cond": "最後の 1 つは消せない。復旧したばかりの passkey は消せない。消したら、ほかのセッションと token を失効させる",
      "at": [
-      "src/web/account.rs:518-605"
+      "src/web/account.rs:519-606"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2439,7 +2439,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:465-500",
       "src/web/admin.rs:475-481"
      ],
@@ -2498,7 +2498,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:502-528"
      ],
      "why": "handler を読んだ",
@@ -2562,10 +2562,10 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:572-619"
      ],
-     "why": "handler と試験（src/web/admin.rs:1715）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1790）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2617,10 +2617,10 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:530-570"
      ],
-     "why": "handler と試験（src/web/admin.rs:1884）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1959）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2672,7 +2672,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:621-657"
      ],
      "why": "handler を読んだ",
@@ -2736,11 +2736,11 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:659-718",
       "src/web/admin.rs:705-710"
      ],
-     "why": "handler と試験（src/web/admin.rs:1642-1696）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1642-1771）を読んだ",
      "cells": [
       "断",
       "断",
@@ -2855,7 +2855,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:206-221"
      ],
      "why": "handler を読んだ",
@@ -2910,7 +2910,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:225-281"
      ],
      "why": "handler を読んだ",
@@ -2965,7 +2965,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:283-463"
      ],
      "why": "handler を読んだ",
@@ -3020,7 +3020,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:720-755"
      ],
      "why": "handler を読んだ",
@@ -3075,7 +3075,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:757-789"
      ],
      "why": "handler を読んだ",
@@ -3130,7 +3130,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:791-914"
      ],
      "why": "handler を読んだ",
@@ -3185,7 +3185,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1074-1096"
      ],
      "why": "handler を読んだ",
@@ -3249,7 +3249,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:916-1005"
      ],
      "why": "handler を読んだ",
@@ -3281,7 +3281,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1007-1072"
      ],
      "why": "handler を読んだ",
@@ -3336,7 +3336,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1098-1176"
      ],
      "why": "handler を読んだ",
@@ -3391,7 +3391,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1202-1243"
      ],
      "why": "handler を読んだ",
@@ -3423,7 +3423,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1245-1378",
       "src/web/admin.rs:1351-1361"
      ],
@@ -3488,7 +3488,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:409-457（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:410-458（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:1178-1200"
      ],
      "why": "handler を読んだ",
@@ -3545,7 +3545,7 @@
       "src/web/admin.rs:1380-1463",
       "src/web/admin.rs:1405-1419"
      ],
-     "why": "handler と試験（src/web/admin.rs:1801、src/web/flow_tests.rs:866）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1876、src/web/flow_tests.rs:866）を読んだ",
      "doubt": "",
      "cells": [
       "断",
@@ -3677,7 +3677,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:489-495"
+      "src/web/mod.rs:490-496"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -3706,7 +3706,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:496-502"
+      "src/web/mod.rs:497-503"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -4177,7 +4177,7 @@
     "src/web/register.rs:66-113",
     "src/web/recover.rs:245-294",
     "src/web/recover.rs:448",
-    "src/web/account.rs:509",
+    "src/web/account.rs:510",
     "src/web/register.rs:988",
     "src/web/mod.rs:162-171"
    ],
@@ -4270,14 +4270,14 @@
       "path": "/account/sign-out-everywhere"
      },
      "auth": "cookie（sid）",
-     "cond": "ログインしている本人の session（押した端末のものも）・access token・refresh token を全部消す。凍結はしない。自分の origin から来た POST だけ（admin_same_origin）。消しきれなければ成功と返さず、押した端末の session と cookie は残す。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインから出たコード・refresh token・CIBA の承認からは発行しない（src/grants.rs の ensure_account_active）。その時刻以前にサインインした session は、/authorize と /account ではログインしていない扱い（押し直しのこの道だけは通す）",
+     "cond": "ログインしている本人の session（押した端末のものも）・access token・refresh token を全部消す。凍結はしない。自分の origin から来た POST だけ（admin_same_origin）。消しきれなければ成功と返さず、押した端末の session と cookie は残す。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインから出たコード・refresh token と、その時刻以前に作られた CIBA の要求からは発行しない（src/grants.rs の ensure_account_active）。その時刻以前にサインインした session は、/authorize・/account・管理画面・CIBA の承認の画面ではログインしていない扱い（押し直しのこの道だけは通す）",
      "rel": "自: session の本人。ほかの人の session・token には触れない",
      "at": [
-      "src/web/account.rs:628-676",
+      "src/web/account.rs:629-677",
       "src/account_admin.rs:297-349",
-      "src/web/mod.rs:479-488"
+      "src/web/mod.rs:480-489"
      ],
-     "why": "handler と試験（src/web/account.rs:981-1131）を読んだ",
+     "why": "handler と試験（src/web/account.rs:982-1132）を読んだ",
      "cells": [
       "断",
       "可",
@@ -4306,10 +4306,10 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:422-476（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:423-477（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:507-530"
      ],
-     "why": "handler と試験（src/web/admin.rs:1953）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:2028）を読んだ",
      "cells": [
       "断",
       "口無し",

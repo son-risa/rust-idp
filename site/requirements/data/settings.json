@@ -361,7 +361,7 @@
    "kind": "core",
    "default": "空（unwrap_or_default。転送しない）",
    "effect": "Host が名指した古いホストの要求を、AASA を除いて ORIGIN の同じ path へ 308 で送る。",
-   "reader": "src/web/mod.rs:296",
+   "reader": "src/web/mod.rs:297",
    "parent": null
   },
   {
@@ -374,7 +374,7 @@
    "kind": "core",
    "default": "空（unwrap_or_default）",
    "effect": "ログに出す sub の擬似化トークンに混ぜる salt を変える。",
-   "reader": "src/web/mod.rs:811",
+   "reader": "src/web/mod.rs:812",
    "parent": null
   },
   {
@@ -463,8 +463,8 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "core",
-   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:292-295, 631-642）",
-   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:297, 631-642, 922-936）。",
+   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:292-296, 632-643）",
+   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:298, 632-643, 923-937）。",
    "reader": "src/web/mod.rs:292",
    "parent": null
   },
@@ -706,7 +706,7 @@
    "w": "\"1\" か \"true\" のとき /fido/* の 6 本の道が載り、未設定なら道が無く 404 になる",
    "b": "道が無い（404）→ 道が在る",
    "s": "確か",
-   "e": "src/web/mod.rs:286; src/web/mod.rs:308; src/web/mod.rs:482; src/fido/mod.rs:151"
+   "e": "src/web/mod.rs:286; src/web/mod.rs:309; src/web/mod.rs:483; src/fido/mod.rs:151"
   },
   "ST-023": {
    "n": "env:INTROSPECTION_CLIENT_IDS",
@@ -832,15 +832,15 @@
   "std::env::var を包む helper が 2 つ在る: require_env(name)（src/gcp.rs:692、呼び口は ORIGIN の src/gcp.rs:785 だけ）と secret_hash_from_manager_verified(name)（src/gcp.rs:712、呼び口は CIBA_RP_SECRET の src/gcp.rs:788 だけ）。名は呼び口で決まるので行に起こし、UR には入れていない。",
   "FAPI1_X・FAPI1_Y・FAPI1_KID・FAPI2_X・FAPI2_Y・FAPI2_KID は format!(\"{prefix}_X\") などで名を組む（src/main.rs:252-254）が、prefix は src/main.rs:68 の定数の配列で 2 つに決まるので、6 行に起こした。決まり 13 を字どおりに読んで UR に回すなら、この 6 行と入れ替えになる。",
   "RUST_LOG は repo のコードに名が出ない。tracing_subscriber の EnvFilter::try_from_default_env（src/main.rs:15）が読む名を、外の crate の既定から推したので見込みにした。",
-  "LEGACY_HOSTS は①入口にしたが、全部の道の手前の門（src/web/mod.rs:511-514 で app 全体に層を置き、src/web/mod.rs:590 で Host だけを見て 308）なので、GPID・GATE には結ばず n=0 にした。AASA（A-063#1）だけは転送しない。",
+  "LEGACY_HOSTS は①入口にしたが、全部の道の手前の門（src/web/mod.rs:512-515 で app 全体に層を置き、src/web/mod.rs:591 で Host だけを見て 308）なので、GPID・GATE には結ばず n=0 にした。AASA（A-063#1）だけは転送しない。",
   "gcp の feature で build した binary で K_SERVICE と FIRESTORE_EMULATOR_HOST がどちらも無いと、文書の保存先（Provider の docs）が None になり、保存先を要る多くの道が 503（no firestore）を返す（例: src/web/register.rs:534）。gcp 無しの binary は、SQLITE_PATH があればその SQLite の file に、無ければメモリに保存先を置く（src/main.rs:100-112, 150-171）。本番の Cloud Run では K_SERVICE が常に在るので、道の門ではなく④土台・③つなぎ先とし、子の行には結ばなかった。",
   "FAPI*_X/Y/KID は、揃えば静的な client を足す（その client の要求が通る）という意味で入口にも読めるが、道の判定ではなく client の登録（データ）を変えるものなので③つなぎ先（外部の認定スイートの鍵）にした。",
-  "FIDO_ORIGIN・FIDO_RP_ID・FIDO_RP_NAME は FidoState::from_env（src/web/mod.rs:309）でだけ読み、それは FIDO_CONFORMANCE_ENABLED が有効なときだけ呼ばれる。FIDO の Firestore の project は本体と同じ resolve_project（src/gcp.rs:397）で決める（src/fido/mod.rs:77-79）。",
+  "FIDO_ORIGIN・FIDO_RP_ID・FIDO_RP_NAME は FidoState::from_env（src/web/mod.rs:310）でだけ読み、それは FIDO_CONFORMANCE_ENABLED が有効なときだけ呼ばれる。FIDO の Firestore の project は本体と同じ resolve_project（src/gcp.rs:397）で決める（src/fido/mod.rs:77-79）。",
   "同じ名を複数の場所で読む設定は、reader に \"; \" でつないで全部書いた（BASE_PATH・ORIGIN・PORT・K_SERVICE・FIRESTORE_EMULATOR_HOST）。台本が reader を 1 つの file:行 と決めているなら、先頭の 1 つが主な読み口。",
   "CIBA_RP_SECRET と KMS の 2 つの OV の片方は Secret Manager で、決まり 3 の置き場（環境・設定 file・DB）に無い。台の数（Cloud Run の max-instances など）は repo に指定が無く、配備の形には「固定せず」と書いた。",
   "ORIGIN は本体（src/main.rs:44）では既定へ落ちるが、管理コマンド migrate-static-clients --apply（src/gcp.rs:785）では未設定や空で止まる。同じ名で既定が 2 通りある。",
   "APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID は 4 つ揃って 1 つの働きをする。道を通すか断るかを変えるのは AASA（A-063#1）だけなので、4 つとも①入口として A-063#1 に結んだ。登録の画面のアプリへの誘導は画面の部品の出し入れで、道は開いたまま。",
   "MAIL_FROM と APP_* に互換の既定は無い（25b90e2 で消した）。MAIL_FROM が無ければメールはログへ出し（src/gcp.rs:83-91）、APP_* が揃わなければアプリへの誘導と applinks にアプリを載せない。",
-  "PASSKEY_APPLE_APP_IDS は AASA の webcredentials だけに効き、1 つでも在れば APP_* の 4 つが揃わなくても AASA を返すので、①入口として A-063#1 に結んだ。EDGE_PROXY_SECRET は全部の道の手前の層（src/web/mod.rs:297）で、変えるのは速さの制限の鍵にする IP だけなので②結果とし、子の行には結ばなかった。CIBA_RP_SECRET や FAPI の鍵（③つなぎ先）と違い、外の相手を呼ぶ・登録する鍵ではなく、本体の速さの制限の鍵を替えるので core とした。前に置く Worker は外部システムに無い。SQLITE_PATH は gcp 無しの binary の保存先なので③つなぎ先とし、外部システムには足していない（file は本体の手元に在る）。"
+  "PASSKEY_APPLE_APP_IDS は AASA の webcredentials だけに効き、1 つでも在れば APP_* の 4 つが揃わなくても AASA を返すので、①入口として A-063#1 に結んだ。EDGE_PROXY_SECRET は全部の道の手前の層（src/web/mod.rs:298）で、変えるのは速さの制限の鍵にする IP だけなので②結果とし、子の行には結ばなかった。CIBA_RP_SECRET や FAPI の鍵（③つなぎ先）と違い、外の相手を呼ぶ・登録する鍵ではなく、本体の速さの制限の鍵を替えるので core とした。前に置く Worker は外部システムに無い。SQLITE_PATH は gcp 無しの binary の保存先なので③つなぎ先とし、外部システムには足していない（file は本体の手元に在る）。"
  ]
 }

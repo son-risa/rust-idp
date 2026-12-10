@@ -617,7 +617,7 @@
      "via": "(docId) to (accountId)",
      "cf": "code",
      "why": "アカウントを消すとき accounts の accountId で消し、/account で名前を読むときもその accountId で引く",
-     "at": "src/account_admin.rs:209; src/web/account.rs:193"
+     "at": "src/account_admin.rs:209; src/web/account.rs:194"
     }
    ],
    "skip": [
@@ -2284,7 +2284,7 @@
   {
    "note": 7,
    "at": [
-    "src/web/mod.rs:974, 1023, 289",
+    "src/web/mod.rs:975, 1024, 289",
     "src/web/admin.rs:22",
     "src/web/account.rs:41"
    ]
@@ -2299,7 +2299,7 @@
   {
    "note": 10,
    "at": [
-    "src/web/mod.rs:323",
+    "src/web/mod.rs:324",
     "src/fido/mod.rs:77-79"
    ]
   },

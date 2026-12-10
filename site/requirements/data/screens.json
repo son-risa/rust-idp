@@ -155,7 +155,7 @@
    "name": "アカウントの画面（passkey と名前）",
    "parent": null,
    "root": true,
-   "file": "src/web/account.rs:109-307",
+   "file": "src/web/account.rs:110-308",
    "ops": [
     "A-030",
     "A-031",
@@ -184,9 +184,9 @@
    "dest": {
     "t": "移る",
     "what": "復旧の申し込みの画面",
-    "at": "src/web/account.rs:128"
+    "at": "src/web/account.rs:129"
    },
-   "file": "src/web/account.rs:128"
+   "file": "src/web/account.rs:129"
   },
   {
    "id": "SC-013",
@@ -199,9 +199,9 @@
    "dest": {
     "t": "画面の中だけ",
     "what": "client の入口（initiate_login_uri）へ移るだけで、本体に要求を出さない",
-    "at": "src/web/account.rs:180-187"
+    "at": "src/web/account.rs:181-188"
    },
-   "file": "src/web/account.rs:184"
+   "file": "src/web/account.rs:185"
   },
   {
    "id": "SC-014",
@@ -216,7 +216,7 @@
    "dest": {
     "t": "操作",
     "what": "セッションを消す（確かめの form）",
-    "at": "src/web/account.rs:199"
+    "at": "src/web/account.rs:200"
    },
    "file": null
   },
