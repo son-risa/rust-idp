@@ -499,13 +499,6 @@
    "PRM-31"
   ]
  },
- "TST-70": {
-  "name": "dpop::tests::memory::contract::rejects_a_malformed_proof",
-  "runner": "cargo",
-  "promises": [
-   "PRM-31"
-  ]
- },
  "TST-71": {
   "name": "client_auth::tests::pkjwt_rejects_iss_sub_mismatch",
   "runner": "cargo",
