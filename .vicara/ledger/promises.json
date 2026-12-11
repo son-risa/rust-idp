@@ -8,7 +8,8 @@
   "gap が在る約束は、守る試験が rust-idp に無い（台帳を作った時点）。試験を足すのは rust-idp の側の別の PR",
   "origin は約束が入った commit ではなく、台帳を作った時の main を書いた（約束ごとに入った commit を調べていない）",
   "保存先の約束は DocumentStore / Store の trait の上に書いた。実装ごと（メモリ・Firestore の fake）に別の試験が守っているので、Postgres を足すときは、同じ約束をその実装にも結ぶ",
-  "有効なカードの no_target は、壊し方の的をまだ作っていない理由を書く（2026-12-11。変異はまだ回さないため、赤を確かめないまま的を置かない）"
+  "有効なカードの no_target は、壊し方の的をまだ作っていない理由を書く（2026-12-11。変異はまだ回さないため、赤を確かめないまま的を置かない）",
+  "text_sha256 は要件詳細の ja の sha256（改行を LF にそろえ前後の空白を除いてから、16 進 64 字）。req-tools の drift.ts が照らし、文が台帳を通さずに書き換わると食い違いに出す。約束を足すときと文を変えるときに、同じ PR で drift.ts --hashes の値を書く（2026-12-11）"
  ],
  "PRM-1": {
   "detail": "RD-1",
@@ -27,7 +28,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "cf6df5b6e341fbd7c3f0e0d85d5d133b47dda35430e91af7628d8a0318580da3"
  },
  "PRM-2": {
   "text": "refresh token は 1 度だけ回せる（使用済みの印は CAS で 1 回だけ立つ。並走でも 1 本だけ通る）",
@@ -79,7 +81,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "766c5bacf28b144cfe4a6e3209d963f1550b4997120593f0d0aa6c0ec741452a"
  },
  "PRM-4": {
   "detail": "RD-4",
@@ -97,7 +100,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "ddb20513dda6dbaecd97c9fa1c819383f3f037b1941173a5bb05600be63f6e95"
  },
  "PRM-5": {
   "detail": "RD-5",
@@ -116,7 +120,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "dc5f81a42d186a88c8cea34a04e02a40cc15cf75f831e9ba936434bae7069b9e"
  },
  "PRM-6": {
   "detail": "RD-6",
@@ -135,7 +140,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "2c57ab8d275ea0d7cd84caf8358114c5768493c8a6267734a83bbca0f03988e9"
  },
  "PRM-7": {
   "detail": "RD-7",
@@ -155,7 +161,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "f4d3c6ad648775daa378315867e56738dd6ad2ca4808f90f05054e1102d3fd64"
  },
  "PRM-8": {
   "detail": "RD-8",
@@ -175,7 +182,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "dd3df32dd85446d65f6b9ab511dfeeda30b2de965e20d7192f69135b111400dc"
  },
  "PRM-9": {
   "detail": "RD-9",
@@ -195,7 +203,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "8bfa70c0ec1e93e6d97420acc6ea7f71ae1691f73aafc5ce49d42035e13fc5c8"
  },
  "PRM-10": {
   "detail": "RD-10",
@@ -213,7 +222,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "1a8801b0b24b13ffc148b017243a258faf79e7f743ad20dc8968c7aaa78069ef"
  },
  "PRM-11": {
   "detail": "RD-11",
@@ -231,7 +241,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "e0edab8f5ec56b6c069cfa84dad0be0ef15be486c9652bd7c3b7bd92705a0d34"
  },
  "PRM-12": {
   "detail": "RD-12",
@@ -250,7 +261,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "ae9feda11d2114c36743b261ce1d7876a4dadb3aaffea5509b6de02bbeca7e51"
  },
  "PRM-13": {
   "detail": "RD-13",
@@ -270,7 +282,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "e9f211b47e539b5824120f2391b66e9ecd4d6aa62c374c46350c5982e4217f05"
  },
  "PRM-14": {
   "detail": "RD-14",
@@ -290,7 +303,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "0939c8be206d254bcc5e23b509854f120d0ad7ef2f76b4a2b3920f8f36414475"
  },
  "PRM-15": {
   "detail": "RD-15",
@@ -308,7 +322,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "7bbffa665464173650d4f0162519691a703e3148f1e6e18740b9e551197c6d3a"
  },
  "PRM-16": {
   "detail": "RD-16",
@@ -326,7 +341,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "102e00fff5b2d6251bf4a76e3f5d75260280d38649f4c785168c1b0d6483d6ee"
  },
  "PRM-17": {
   "detail": "RD-17",
@@ -346,7 +362,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "28a3f9aa8bfda9e3703e25fe6b24d669da64f75d281a208b03f40987ab175483"
  },
  "PRM-18": {
   "detail": "RD-18",
@@ -364,7 +381,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "468c512912cde566779296ecc4bf8eb21f3e36243f56cdba025e88e6be263399"
  },
  "PRM-19": {
   "detail": "RD-19",
@@ -382,7 +400,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "3783e0ff6b007ce8dd71666fa063e0deaa7d15af20f9a527fb62b67f4b4dca32"
  },
  "PRM-20": {
   "detail": "RD-20",
@@ -402,7 +421,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "336fbbc4f8facfbe41bdf8b5a3b226a42083bd9cd85bf5d664664dde46387699"
  },
  "PRM-21": {
   "detail": "RD-21",
@@ -420,7 +440,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "7a9ff8d3947dbb21ddbe51cf90405a50942066a32ee2ee28b26d119f8ec9d9d0"
  },
  "PRM-22": {
   "detail": "RD-22",
@@ -438,7 +459,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "cff03619c513e89f16ff143d90aa3731211f436cb5e4ef90cf921c2f27c6cd61"
  },
  "PRM-23": {
   "detail": "RD-23",
@@ -456,7 +478,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "8d9fd7e26df609c7f7ad94436d405cb7031d8db61ac423395805dff00ccadab8"
  },
  "PRM-24": {
   "detail": "RD-24",
@@ -474,7 +497,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "78a5bf3832eeb2f89d57d44be7a229a6dcb9606408e615a70663548153430e2f"
  },
  "PRM-25": {
   "detail": "RD-25",
@@ -492,7 +516,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "bd5593fc51f22cc4f85d7b85ea80988ffc0d0cc11a95da268b37a88fa26dcd8d"
  },
  "PRM-26": {
   "detail": "RD-26",
@@ -511,7 +536,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "7756f8b3c715643c07adc8f0f974b96ba8c2e10e095d056847284fe4d6aaa260"
  },
  "PRM-27": {
   "detail": "RD-27",
@@ -531,7 +557,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "11b6d9f89950594be782f7023a93060ac3fc2670ad14bc95577ab8e524ece591"
  },
  "PRM-28": {
   "detail": "RD-28",
@@ -551,7 +578,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "2d75ad50493ea703176cfd9785cc653d053adbf53395a4516229861b3d478473"
  },
  "PRM-29": {
   "detail": "RD-29",
@@ -570,7 +598,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "a60e2fa4dc284a140cde890bca9a81d280aa536f38d2b4687323200701d28494"
  },
  "PRM-30": {
   "detail": "RD-30",
@@ -588,7 +617,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "ed1cac38363dc53aaccd8346ed10470d0ebffb4c7b4f2af9a050b2fc5a4125c4"
  },
  "PRM-31": {
   "detail": "RD-31",
@@ -608,7 +638,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "307460189385aa0b1eb838760511404e1a3b14d60e54c838eaecd3013116e5c3"
  },
  "PRM-32": {
   "detail": "RD-32",
@@ -628,7 +659,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "45208f46aec24fd06096cf2e09536d7cb7f7fc35413fdec46e4ff2a68e8744ce"
  },
  "PRM-33": {
   "detail": "RD-33",
@@ -648,7 +680,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "2b3f2fb97f303ee3759801a10db8417f2abeed2eb723fda1d0449b1b041b47f4"
  },
  "PRM-34": {
   "detail": "RD-34",
@@ -666,7 +699,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "2f3f8809508cf02294614d32056e527b1ced9e244073606c07eabbb69c82da6f"
  },
  "PRM-35": {
   "detail": "RD-35",
@@ -684,7 +718,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "3e31448014c7678f36167034af1cf49ac1a83dee7e659f568e69b45e70101cf3"
  },
  "PRM-36": {
   "detail": "RD-36",
@@ -703,7 +738,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "96cbfe6032a62579aed680777ca59a0ed0baec606aa9c1884c9b6efc646d15d8"
  },
  "PRM-37": {
   "detail": "RD-37",
@@ -722,7 +758,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "3193881a532a31e00c1a2dcc6bed16017ed17c7c4361487a244a3979fbfe071a"
  },
  "PRM-38": {
   "detail": "RD-38",
@@ -743,7 +780,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "52be6fdc38dc6704fe1d543f1ed87f251752d442b7690980271d9ab8ff87a816"
  },
  "PRM-39": {
   "detail": "RD-39",
@@ -761,7 +799,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "9ec3d80c9df022c61fb63b727b4ce9029885eeaf95fd1e08ee10fed0075f3c4a"
  },
  "PRM-40": {
   "detail": "RD-40",
@@ -781,7 +820,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "54927f511d8009061030c295ab31e4470e8529e66169e0c8ba3f077f6a66e764"
  },
  "PRM-41": {
   "detail": "RD-41",
@@ -800,7 +840,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "95ee8bd37201aa10452429c2ebdf0c5dd784e7667bba51bce5eb7ecb17daae26"
  },
  "PRM-42": {
   "detail": "RD-42",
@@ -819,7 +860,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "716402b4242c383f84c1fb99bac13d42cc24a95a08bbfcf8a7dd7bdb0f3b8ed7"
  },
  "PRM-43": {
   "detail": "RD-43",
@@ -839,7 +881,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "84c4670e34bcc70f99bb659b5ff5811228225ca8d0867f80f1df32efa46571a7"
  },
  "PRM-44": {
   "detail": "RD-44",
@@ -857,7 +900,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "e97d1cd42f7982394fc94b4a6b6f8dacd1ccf489936ffc8a22f2ebcd5a6165a7"
  },
  "PRM-45": {
   "detail": "RD-45",
@@ -876,7 +920,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "af7ebab382a4439ba20f8b2b9f826ce9612bf6a6f9c4305d3fc9a9087459f0bd"
  },
  "PRM-46": {
   "detail": "RD-46",
@@ -895,7 +940,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "5cee39d0b6415a17f5f6efe3c9c778ea24411e8cfa9e0e55358b9c68ad111d59"
  },
  "PRM-47": {
   "detail": "RD-47",
@@ -913,7 +959,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "d758cdc0c3dc039258ba367ec4f3c1bea84d153d5380cf5d9097ddcabd1025ca"
  },
  "PRM-48": {
   "detail": "RD-48",
@@ -933,7 +980,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "609112844e6c0f2085f449755935f7306ad7e0c16b0b8d567e6072d6410d5d5b"
  },
  "PRM-49": {
   "detail": "RD-49",
@@ -952,7 +1000,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "8497f2f1c4b9ce890e69eb86346e7957016f8b5cf6d825e627897449b5400e40"
  },
  "PRM-50": {
   "detail": "RD-50",
@@ -970,7 +1019,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "d7ba92c43e317d02a5471ed70053cf9499605c44a0e17be47d7e508d66dcf2b2"
  },
  "PRM-51": {
   "detail": "RD-51",
@@ -990,7 +1040,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "3ecd23c4cc91cf072e7486eedab3c502cb4520880d58030e324016f9d2c8c94f"
  },
  "PRM-52": {
   "detail": "RD-52",
@@ -1008,7 +1059,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "af29b3db67c19de19c580e162127b87274775264a2a21bdae8ebe3f88dc12780"
  },
  "PRM-53": {
   "detail": "RD-53",
@@ -1026,7 +1078,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "14c6f2388e99f7550d184743a8c08ebfe502b0034948eb6a38770787e8f37836"
  },
  "PRM-54": {
   "detail": "RD-54",
@@ -1044,7 +1097,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "96d4510f72d188904ac00918a09a9bebbcb9deddda8068170e71e9681a299624"
  },
  "PRM-55": {
   "detail": "RD-55",
@@ -1062,7 +1116,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "d3fb4ce5f8df5ea2ff71a5944b4b3de88c803606954aef285b2e55d601be9a8a"
  },
  "PRM-56": {
   "detail": "RD-56",
@@ -1081,7 +1136,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "30e10db3334017d032caa1068d6f0940c50422ac07590e3a53909235a01e9354"
  },
  "PRM-57": {
   "detail": "RD-57",
@@ -1099,7 +1155,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "7dc6ec43cd3952a648bc7bb6de8cbe6b1778b5e07a5f1189e84f25e1a3e7da48"
  },
  "PRM-58": {
   "detail": "RD-58",
@@ -1118,7 +1175,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "7a924e004c3653bc5d119221c688d1bce8cac43d57569f5262d15179860773c2"
  },
  "PRM-59": {
   "detail": "RD-59",
@@ -1136,7 +1194,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "7985ec939cd1db03c6e3689f825e51df645cfe7918bbe6b94924fdfd2bc7ddb0"
  },
  "PRM-60": {
   "detail": "RD-60",
@@ -1154,7 +1213,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "1fd11402312356f33a484283879cb874c9f77e713861eeb926fc79efd0ce7306"
  },
  "PRM-61": {
   "detail": "RD-61",
@@ -1172,7 +1232,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "6fc2555490ab69f7abbbac09dbf39bb0834346336d0ea13186c42d425df37af2"
  },
  "PRM-62": {
   "detail": "RD-62",
@@ -1190,7 +1251,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "0d0a7993e2ed4056f30ba3bd21c9b41c8db8bf1cc5f86fe175883ff185d541f8"
  },
  "PRM-63": {
   "detail": "RD-63",
@@ -1208,7 +1270,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "d33c4247eaa6608723ec2d2446bfcf0eb9874665ddf8f8a35274cdb1a1728fa7"
  },
  "PRM-64": {
   "detail": "RD-64",
@@ -1227,7 +1290,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "43df663d7ab6f489412c0faed8370c7c280d6d6b962d5f83ecc9ca08d8ac15ad"
  },
  "PRM-65": {
   "detail": "RD-65",
@@ -1245,7 +1309,8 @@
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
   },
-  "check": "web::oidc::tests::the_token_holder_consumes_its_mandate_once_and_a_caller_without_credentials_cannot"
+  "check": "web::oidc::tests::the_token_holder_consumes_its_mandate_once_and_a_caller_without_credentials_cannot",
+  "text_sha256": "c1657a30595932b45b06915fda7a95b947c5806ca5dd786fafdae93d38f1efb5"
  },
  "PRM-66": {
   "detail": "RD-66",
@@ -1263,7 +1328,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "53965c8c37b3be731b4949e5f77116664bc68811c7c801526144e445fd884080"
  },
  "PRM-67": {
   "detail": "RD-67",
@@ -1282,7 +1348,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "1b40acaf984f2c28fa88ad23e289feec6d1852c5e3d0dbc491a35a9e82ef7eb9"
  },
  "PRM-68": {
   "detail": "RD-68",
@@ -1300,7 +1367,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "49c4e711a18e372cb46fd6e4b3423e3fd466898a72c1dafa8fec0339b0b502b9"
  },
  "PRM-69": {
   "detail": "RD-69",
@@ -1319,7 +1387,8 @@
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
   },
-  "check": "web::obs_tests::the_authorization_header_value_never_reaches_the_log"
+  "check": "web::obs_tests::the_authorization_header_value_never_reaches_the_log",
+  "text_sha256": "dfbb197f87a33474e0a688a95473361276d474fbe05659ff79227c05ce100ffa"
  },
  "PRM-70": {
   "detail": "RD-70",
@@ -1346,7 +1415,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "b13a0129d0282de3d1d44fe45946c06002b3b3b71745d03c90a1b26fae013e8e"
  },
  "PRM-71": {
   "detail": "RD-71",
@@ -1372,7 +1442,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "fb41dda8c2ec8e6d00bb8cd1c4fa0c17f115fc6500fccf60c5d57b5cd11f3f9d"
  },
  "PRM-72": {
   "detail": "RD-72",
@@ -1390,7 +1461,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "933608ea9d237463424bcdfa80d16ef34ab90d3d3131761adcca3ab0a35a8a94"
  },
  "PRM-73": {
   "detail": "RD-73",
@@ -1408,7 +1480,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "ea385187a84ee4451c2188917bcf95b161ec35bf506d1d908824e3fa824638eb"
  },
  "PRM-74": {
   "detail": "RD-74",
@@ -1426,7 +1499,8 @@
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
   },
-  "check": "web::admin::tests::an_admin_cannot_disable_their_own_account"
+  "check": "web::admin::tests::an_admin_cannot_disable_their_own_account",
+  "text_sha256": "50308f7f7826115b4141408823441a8dc632e53944d2bb5171e925933428b6a9"
  },
  "PRM-75": {
   "detail": "RD-75",
@@ -1444,7 +1518,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "870071b4bb3a0c5439e28c55526bb40a0a268e9f3e393586e28e23d0dd280274"
  },
  "PRM-76": {
   "detail": "RD-76",
@@ -1464,7 +1539,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "98832adbf6531f49c035fa69b67221f004fac71c1da05ea94ee0cf17b6d6b333"
  },
  "PRM-77": {
   "detail": "RD-77",
@@ -1482,7 +1558,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "6ccaf173bce1cd8cfc95c8fe2b964db0b73c3a2d01c68508b28f6315ddab0c6c"
  },
  "PRM-78": {
   "detail": "RD-78",
@@ -1500,7 +1577,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "1a42d6477a350079dd6f197696781c3683e3b729151f9586bc872d3621747f0a"
  },
  "PRM-79": {
   "detail": "RD-79",
@@ -1518,7 +1596,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "04b92d3f598ffb94dc1d26a41677bf0bd476f77ef5b8f143fd6384c83f1dec4f"
  },
  "PRM-80": {
   "detail": "RD-80",
@@ -1536,7 +1615,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "78ddc571310461e00cdeabb7e098b2559e37ccd56dfb86d721a2451504be94ce"
  },
  "PRM-81": {
   "detail": "RD-81",
@@ -1557,7 +1637,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "c46e27090e97625bc628ca7b17b51b8e86d2064831b4fdca182d7d647c7022e0"
  },
  "PRM-82": {
   "detail": "RD-82",
@@ -1575,7 +1656,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "dbb6ae0bc4e004d0dd042cc12c240c88a9f9eb39590c8cfbbbfbecdb435e76d0"
  },
  "PRM-83": {
   "detail": "RD-83",
@@ -1593,7 +1675,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "37ed75cf47fa98e156280d8c5dce78247631e3bad6043b08b5d2a5de6ec989a1"
  },
  "PRM-84": {
   "detail": "RD-84",
@@ -1612,7 +1695,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "083488e18da77755a86b4a924f305baf4e0485ee1fecc13ef7ac61930d632c84"
  },
  "PRM-85": {
   "detail": "RD-85",
@@ -1631,7 +1715,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "7c0c64b95a11f74dd933639d4c421222b30402afd01cd51e468c510ab2f3ad7f"
  },
  "PRM-86": {
   "detail": "RD-86",
@@ -1650,7 +1735,8 @@
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
   },
-  "check": "web::oidc::tests::the_token_endpoint_refuses_a_grant_type_the_client_was_not_given"
+  "check": "web::oidc::tests::the_token_endpoint_refuses_a_grant_type_the_client_was_not_given",
+  "text_sha256": "0e3667f5dfeb3260ca6e5af76e53b5e8a3a1b4866ea0f8359cb8e4cbf3bfa409"
  },
  "PRM-87": {
   "detail": "RD-87",
@@ -1669,7 +1755,8 @@
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
   },
-  "check": "client_auth::tests::secret_basic_accepts_an_unset_method"
+  "check": "client_auth::tests::secret_basic_accepts_an_unset_method",
+  "text_sha256": "3edb6ebe6107888ad58ab247219a99722d39f61194e2a15b6835811bd7cbb1a8"
  },
  "PRM-88": {
   "detail": "RD-88",
@@ -1689,7 +1776,8 @@
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
   },
-  "check": "the_fido_conformance_routes_exist_only_when_enabled"
+  "check": "the_fido_conformance_routes_exist_only_when_enabled",
+  "text_sha256": "a8292476a0ae1da44c3b158ba3e64c71492db150845d1b402033e9bb7298ba82"
  },
  "PRM-89": {
   "detail": "RD-89",
@@ -1707,7 +1795,8 @@
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
   },
-  "check": "web::flow_tests::registration_with_initial_access_tokens_is_rate_limited_per_ip"
+  "check": "web::flow_tests::registration_with_initial_access_tokens_is_rate_limited_per_ip",
+  "text_sha256": "848452022504bbf1579f836ae21efb88f0b0ceca6963ab8de4e771c6041be059"
  },
  "PRM-90": {
   "detail": "RD-90",
@@ -1726,7 +1815,8 @@
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
   },
-  "check": "web::flow_tests::recovery_emails_are_rate_limited_per_ip_and_per_address"
+  "check": "web::flow_tests::recovery_emails_are_rate_limited_per_ip_and_per_address",
+  "text_sha256": "7b3030a18dcc7c562f05694862dbac91fae0630a40c8001f8bdfc8d3cd56e625"
  },
  "PRM-91": {
   "detail": "RD-91",
@@ -1746,7 +1836,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "d9f2282f9941414734c41ded964a5830354e00742a5b08710e2bcf77d399d017"
  },
  "PRM-92": {
   "detail": "RD-92",
@@ -1764,7 +1855,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "17388031d3b6ea581d0a34536283c0a0c310a4464e01f74cf82f8e3665083e3a"
  },
  "PRM-93": {
   "detail": "RD-93",
@@ -1783,7 +1875,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "46159703491c69a71eb17d3b9353c23fb91aadf9776b16655b6156f09ca2719e"
  },
  "PRM-94": {
   "detail": "RD-94",
@@ -1801,7 +1894,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "e7087ff6fa54ebf5fbb47c962ea8a3f94488307bee53ea7cf97eda098c5be618"
  },
  "PRM-95": {
   "detail": "RD-95",
@@ -1819,7 +1913,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "1209b54aeac3f339447e2fdada3d58cd53eb9271db000254757fd1d826383fa8"
  },
  "PRM-96": {
   "detail": "RD-96",
@@ -1839,7 +1934,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "3446ead37046426cf9a042e8ec4af3c13c60bbaf5a3cc9d5d6ced363cce4d168"
  },
  "PRM-97": {
   "detail": "RD-97",
@@ -1857,7 +1953,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "c0a50fd8b034976f18c3e0e5b16fb47bdcbac58c8a22bff1163a1868c22a5bbf"
  },
  "PRM-98": {
   "detail": "RD-98",
@@ -1876,7 +1973,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "2b468db50e59f64ccaf978cf5f7ff5210a7b6dcab9ce0496776d7ebcaac2e1ce"
  },
  "PRM-99": {
   "detail": "RD-99",
@@ -1896,7 +1994,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "8a2452c093e41fa84d5198bc12b9a6aef43f0b54e83a982d3213b37e87354178"
  },
  "PRM-100": {
   "detail": "RD-100",
@@ -1914,7 +2013,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "dc126ad3184153a2107099d4aaff016ed496b378aac3091359e7ca755d8bf19f"
  },
  "PRM-101": {
   "detail": "RD-101",
@@ -1932,7 +2032,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "756e2552f96baf5214e9d01d5df1ad8c5bd5cba214d51e0cbdcc7661485ddf6a"
  },
  "PRM-102": {
   "detail": "RD-102",
@@ -1950,7 +2051,8 @@
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
   },
-  "check": "firestore::tests::contract::create_if_absent_wins_once"
+  "check": "firestore::tests::contract::create_if_absent_wins_once",
+  "text_sha256": "dca763d04358df35eb63360d3b2bda146e64855e9ccedd223bf788fbe1eec579"
  },
  "PRM-103": {
   "detail": "RD-103",
@@ -1969,7 +2071,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "7f31f0fda9fbc42fe265b6e637a52917df553dee1c966f713619eaa69dc06519"
  },
  "PRM-104": {
   "detail": "RD-104",
@@ -1988,7 +2091,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "668cc7d724cfacbce88d82de3c0e2f62cb6df84daf37d4e7392c3ea6589b28d9"
  },
  "PRM-105": {
   "detail": "RD-105",
@@ -2006,7 +2110,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "81bf69278beaaeac7ba127b2fc97bb6c27a6f11f64ba5bbc2a6e12909a7ef8c9"
  },
  "PRM-106": {
   "detail": "RD-106",
@@ -2024,7 +2129,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "e4264b93006ffef9f33c6966f635f6fd708420eeebcc1178c38103f2647ff3b5"
  },
  "PRM-107": {
   "detail": "RD-107",
@@ -2043,7 +2149,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "302b80da230598b7a2db9b39ddce24a975323b1c6e052d1f39b6c2cdba09b7e7"
  },
  "PRM-108": {
   "detail": "RD-108",
@@ -2063,7 +2170,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "6dcfc560d8580e2ec140c365c8f2742a18c53703d2798367811bb7124d702176"
  },
  "PRM-109": {
   "detail": "RD-109",
@@ -2081,7 +2189,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "44579793b4d85374678e6aadef2a1bda6c71b1aed04b6b3c46d686a57f05ca24"
  },
  "PRM-110": {
   "detail": "RD-110",
@@ -2100,7 +2209,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "fb363dc665fdac5bc4f898a41de3c2dbfc2b9de38027309bd190a6eaa52379b7"
  },
  "PRM-111": {
   "detail": "RD-111",
@@ -2120,7 +2230,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "b764dcba391c21c63f8a6ae7afc188e7d7ed137985c2db2aaa7ee005a8632bd4"
  },
  "PRM-112": {
   "detail": "RD-112",
@@ -2136,7 +2247,8 @@
    "commit": "bd44209",
    "date": "2026-11-25",
    "subject": "台帳を作った時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "e8482eba4ea84a43f735c5e6344ebbf0f1fa2143918fa99ea18b2efd0973fd79"
  },
  "PRM-113": {
   "detail": "RD-113",
@@ -2154,7 +2266,8 @@
    "commit": "66aed10",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "c4291c66a7378b23058dc0d733bc82de55a044fe4ba5bb07861b4de531352dc7"
  },
  "PRM-114": {
   "detail": "RD-114",
@@ -2172,7 +2285,8 @@
    "commit": "66aed10",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "6352c066ff54455c506a1f9a4bf84b45110d5a1e409c40d877eec6dfde1eb9b1"
  },
  "PRM-115": {
   "detail": "RD-115",
@@ -2190,7 +2304,8 @@
    "commit": "66aed10",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "b0f7b646b03869af2470ecee34d8f520a72c487b58c903ce2fb7fab9e7f38631"
  },
  "PRM-116": {
   "detail": "RD-116",
@@ -2208,7 +2323,8 @@
    "commit": "66aed10",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "a0dacc92147ca2b449c2ace5126c3b48c25c422468e5898558b3f8951a60c4ef"
  },
  "PRM-117": {
   "detail": "RD-117",
@@ -2226,7 +2342,8 @@
    "commit": "66aed10",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "c32c024b77e912d9ce3cc28d56872faeb5ea54f8d9d65cc60f2e7b1a5f1c10a8"
  },
  "PRM-118": {
   "detail": "RD-118",
@@ -2247,7 +2364,8 @@
    "commit": "de37891",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "1e055dffcc255fb9cb06a0c9f2952d2d7b9f69d4e5ca7aeacaf66384d02296c0"
  },
  "PRM-119": {
   "text": "認可コード・refresh token・承認された CIBA の要求・DPoP proof の jti は、同じ保存先を使う 2 台から同時に来ても 1 回だけ通る",
@@ -2301,7 +2419,8 @@
    "commit": "de37891",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "ce5fc1cc9efda0f683e8fe5e010515480ed527ae6179608d00bd36d81c9877b8"
  },
  "PRM-121": {
   "text": "保存先が答えないとき、回数の上限のある口（登録・復旧のメール、DCR、CIBA の要求）と一度きりの引き換え（認可コード・refresh token・CIBA）は通さずに拒み、session・ログインの途中の状態・access token は無いものとして扱う。ログアウトで session を消す書き込みの失敗は範囲の外（今は誤りを捨てて成功を返す）",
@@ -2360,7 +2479,8 @@
    "commit": "de37891",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "102533af050fc1782ba568042e8ae739305e6d33f035d78b45a2cf31beccf8ca"
  },
  "PRM-123": {
   "detail": "RD-123",
@@ -2382,7 +2502,8 @@
    "commit": "de37891",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "82ac02f4c97a27b244f1545468020b62e12f00aa9dafedbcf936818129a3a480"
  },
  "PRM-124": {
   "detail": "RD-124",
@@ -2411,7 +2532,8 @@
    "commit": "fb7ea8e",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "2f5cb367ec8f05bcfd4205c4baa9accdb0687f3b6c7836685b62ae8564c78a68"
  },
  "PRM-125": {
   "detail": "RD-125",
@@ -2433,7 +2555,8 @@
    "commit": "fb7ea8e",
    "date": "2026-11-26",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "4fb6aad8dc35bcead12bb8e825c67c0e5c8d0f73bae83a86adedcb1d7a79935f"
  },
  "PRM-126": {
   "detail": "RD-126",
@@ -2457,7 +2580,8 @@
    "commit": "2f6d135",
    "date": "2026-11-27",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "2d5f08aac87c7c71952d318eb277709b5fdc128980157d0e867e7e4985c82b5f"
  },
  "PRM-127": {
   "detail": "RD-127",
@@ -2478,7 +2602,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "34a19bbfbe31e6d3636887d3344795b78cf5d356bb2d99e5de3ad10a45f89152"
  },
  "PRM-128": {
   "detail": "RD-128",
@@ -2501,7 +2626,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "2de241c2e22ac842bacd0d534f75ed794c9ad9aec15a89f9c96fcf1f0615d3d7"
  },
  "PRM-129": {
   "detail": "RD-129",
@@ -2520,7 +2646,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "1eee02d50c85c0b123c81cde80b8ac2662fea82cb403bd5b949bfc393c007bb7"
  },
  "PRM-130": {
   "detail": "RD-130",
@@ -2539,7 +2666,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "71b8bd1106f7c3f6ce49b5c2215ef85133f8fd7275fc2641b4b387f12e4bebbe"
  },
  "PRM-131": {
   "detail": "RD-131",
@@ -2560,7 +2688,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "c871d93e40fb68d4e3ab1c7e8b97424e579eeec668770a981b5823e643a69bc4"
  },
  "PRM-132": {
   "detail": "RD-132",
@@ -2578,7 +2707,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "80ddb05f5142921904e2481dd4831a0238c06c3b7515cc03d1b3fa2543671216"
  },
  "PRM-133": {
   "detail": "RD-133",
@@ -2596,7 +2726,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "a1e4001053fe33d9017349432f9295a48394297628d05877d40103cee3aec3f4"
  },
  "PRM-134": {
   "detail": "RD-134",
@@ -2617,7 +2748,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "f124d98066a24a2427648d8b409f8557eeb4629a35a50aca29b16275d501e06b"
  },
  "PRM-135": {
   "detail": "RD-135",
@@ -2635,7 +2767,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "fccacd0724a6dd859baf09cd8bf4b9581a90756111aa252d7c9eac152379462b"
  },
  "PRM-136": {
   "detail": "RD-136",
@@ -2654,7 +2787,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "PRM-2 の後継を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "17f93478553379f8b2e48b7970ebf297acb04712de20a2a237d8f79bb2cf8e50"
  },
  "PRM-137": {
   "detail": "RD-137",
@@ -2676,7 +2810,8 @@
    "commit": "5d3c85b",
    "date": "2026-12-04",
    "subject": "PRM-119 の後継を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "f61cf4f6a324ff258bd147b5e450bb38aa00e2d0c2e81c27d2c902ab93dc1e46"
  },
  "PRM-138": {
   "detail": "RD-138",
@@ -2695,7 +2830,8 @@
    "commit": "b29778b",
    "date": "2026-12-06",
    "subject": "約束を足した時の main（約束が入った commit ではない）"
-  }
+  },
+  "text_sha256": "ba4e37d24613dc62faa4f07fb802f921b3c6eb86a5f84e2ff39ee24f41c84078"
  },
  "PRM-139": {
   "detail": "RD-139",
@@ -2713,7 +2849,8 @@
    "commit": "b29778b",
    "date": "2026-12-06",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は rust-idp の下書き PR の枝 details-legacy-and-base-path で足した"
-  }
+  },
+  "text_sha256": "1b734e7c1b1283caba2b00d2fb0bd8eed0c7cfd4e6474a613f1b88c557275b0f"
  },
  "PRM-140": {
   "detail": "RD-140",
@@ -2736,7 +2873,8 @@
    "commit": "b29778b",
    "date": "2026-12-06",
    "subject": "約束を足した時の main（約束が入った commit ではない）。鍵を選ぶ判断の切り出しと試験は rust-idp の下書き PR の枝 details-signing-key-required で足した"
-  }
+  },
+  "text_sha256": "41d650a28e50ca811d8e6ba7fa5543eee361385941036f9dab1f1273d488aa49"
  },
  "PRM-141": {
   "detail": "RD-141",
@@ -2755,7 +2893,8 @@
    "commit": "9093f9f",
    "date": "2026-12-06",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は rust-idp の下書き PR の枝 details-admin-login-return で足した"
-  }
+  },
+  "text_sha256": "d0bad54e07e1604614114cd96b57abadd2e0f02fc2c3a716bcd227cdbf2690a9"
  },
  "PRM-142": {
   "detail": "RD-142",
@@ -2774,7 +2913,8 @@
    "commit": "f70c39a",
    "date": "2026-12-06",
    "subject": "約束を足した時の main（約束が入った commit ではない）。記録を変更の前に書く形と試験は rust-idp の下書き PR #213（枝 details-audit-every-change）で足した"
-  }
+  },
+  "text_sha256": "38bde8eb842af73ae513188aafb0721ddb3a05346663cfa8ed1d861da6b80933"
  },
  "PRM-143": {
   "detail": "RD-143",
@@ -2792,7 +2932,8 @@
    "commit": "ad1da9c",
    "date": "2026-12-07",
    "subject": "要件詳細と試験が入った #218 の merge"
-  }
+  },
+  "text_sha256": "8f702953265395dcb2f8265c3fc2392acde2d9f6d06388680e68e3dead9b4962"
  },
  "PRM-144": {
   "detail": "RD-144",
@@ -2811,7 +2952,8 @@
    "commit": "ad1da9c",
    "date": "2026-12-07",
    "subject": "要件詳細が入った #218 の merge（試験は前からある）"
-  }
+  },
+  "text_sha256": "f47a5c3551ede20331cc74ed2695f0bf9757522b691be1c2bc31a031cda6f8c8"
  },
  "PRM-145": {
   "detail": "RD-145",
@@ -2829,7 +2971,8 @@
    "commit": "ad1da9c",
    "date": "2026-12-07",
    "subject": "要件詳細が入った #218 の merge（試験は前からある）"
-  }
+  },
+  "text_sha256": "eead88216c28cb81c94e80181feea96b37cb73562dab64f45c0453ea397ee3d2"
  },
  "PRM-146": {
   "detail": "RD-146",
@@ -2847,7 +2990,8 @@
    "commit": "ad1da9c",
    "date": "2026-12-07",
    "subject": "要件詳細と試験が入った #218 の merge"
-  }
+  },
+  "text_sha256": "2c91bd8c324a1598f3dc05bd24a7e4e4f4949219a765304280f47c81ac2c4eaa"
  },
  "PRM-147": {
   "detail": "RD-147",
@@ -2866,7 +3010,8 @@
    "commit": "e4aad0e",
    "date": "2026-12-10",
    "subject": "約束を足した時の main（約束が入った commit ではない）。全部の端末からのログアウトと試験は rust-idp の下書き PR の枝 sign-out-everywhere で足した"
-  }
+  },
+  "text_sha256": "4b66ab430845dc215b39d1753e6ab0e8c7db152b345413bccb429fe617ccf86a"
  },
  "PRM-148": {
   "detail": "RD-148",
@@ -2887,7 +3032,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "41eb097a814b70c8f8450d631b29bb0ae468c9acbedba8f232ce456f7d6eebdb"
  },
  "PRM-149": {
   "detail": "RD-149",
@@ -2906,7 +3052,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "57768e87f0e15fdeb38ae30d2ed298cbe21d112acc0b0a67c6c0df9d00a689b0"
  },
  "PRM-150": {
   "detail": "RD-150",
@@ -2926,7 +3073,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "5054f914bc0c769c66e639cf681e1c1de2a8ad7d1771674c51d3e8b594c69c0f"
  },
  "PRM-151": {
   "detail": "RD-151",
@@ -2946,7 +3094,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "ebce3e841a7967380f357087205cf9c6f09640b0472e781bed5aafa355a2aca8"
  },
  "PRM-152": {
   "detail": "RD-152",
@@ -2965,7 +3114,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "98b950b51a22fe81dc798c9b4ea0822b67c539855d51979de4be4779439e0f97"
  },
  "PRM-153": {
   "detail": "RD-153",
@@ -2984,7 +3134,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "ecc32d84c993c9fa93bbc4530e6cd91796b6bc236d39f70cfe1d8164fbd4cad4"
  },
  "PRM-154": {
   "detail": "RD-154",
@@ -3004,7 +3155,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "c4ab50638c0dc4d30ceedad24ab5b56bb370f16ecf93480fa4592367020451e5"
  },
  "PRM-155": {
   "detail": "RD-155",
@@ -3023,7 +3175,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "bb91840fe0a171975fe78bb7e3cd7418abd537edc5b9595ef50e252bf79f3251"
  },
  "PRM-156": {
   "detail": "RD-156",
@@ -3042,7 +3195,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "e8a8d575e7b9add157e10e74a3401ed406102e85f2c96209e66032a0bdd59003"
  },
  "PRM-157": {
   "detail": "RD-157",
@@ -3061,7 +3215,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "bfe2e409f40d7f10511dc89749cbea52255f313800006baf46b7eb5af95113a0"
  },
  "PRM-158": {
   "detail": "RD-158",
@@ -3080,7 +3235,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "d1e5bfeb464500a9e6fecb8bc442ac9f3b41cca6743e3a7387044f7cc604503c"
  },
  "PRM-159": {
   "detail": "RD-159",
@@ -3102,7 +3258,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "f9d2d4d1f04af6b979ac26b35acb1062932c3c3af6671fa724556d421aaee920"
  },
  "PRM-160": {
   "detail": "RD-160",
@@ -3123,7 +3280,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "7bb37529e5a587c9bc8ad90ac5602c846eff85d375902beb4cdf286d06126c21"
  },
  "PRM-161": {
   "detail": "RD-161",
@@ -3143,7 +3301,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "b908e4b6ff4e11a3d030a08444f996587587456c627b3878478592d4754ceab9"
  },
  "PRM-162": {
   "detail": "RD-162",
@@ -3163,7 +3322,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "08910350aca22d6b16ed67bbc7678867765d094d95e4f0c538c0310c78b711a3"
  },
  "PRM-163": {
   "detail": "RD-163",
@@ -3183,7 +3343,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "87cb7cd9556dcb894cb30d528456bb6516183ce1eda8937c70fe5ae8bf420ea5"
  },
  "PRM-164": {
   "detail": "RD-164",
@@ -3202,7 +3363,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "da6dee138bd6dc01f0626ea6aac469dad7c50413d6baab9e81b829b55e7f4445"
  },
  "PRM-165": {
   "detail": "RD-165",
@@ -3223,7 +3385,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "661e0366d335d03f3cd0dc7b8f9471a713ba42813938e83e984441b1866f4fb7"
  },
  "PRM-166": {
   "detail": "RD-166",
@@ -3242,7 +3405,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "829106773c163535a9b4093ba690e0257135cc08c8c68381492cc52d15fb6268"
  },
  "PRM-167": {
   "detail": "RD-167",
@@ -3262,7 +3426,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "9aa54a6daace8a3901a4efbc170e9fcf094db5c6d83cf0db725e7de26cb42806"
  },
  "PRM-168": {
   "detail": "RD-168",
@@ -3281,7 +3446,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "5ef70da80ca1f132eaf25d956bc37cbf9d71b73c8f66ef6c6a71f1392b225a7f"
  },
  "PRM-169": {
   "detail": "RD-169",
@@ -3302,7 +3468,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "3b86c17ac9154dc494c69b2c242800afc95edf08941d2e1e41e86e4685e38deb"
  },
  "PRM-170": {
   "detail": "RD-170",
@@ -3321,7 +3488,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "d14a883b5edcbe494b7121c37fbe5f7c86335905e02c218deab31a49f6303449"
  },
  "PRM-171": {
   "detail": "RD-171",
@@ -3340,7 +3508,8 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "73af9144692a45c0bac132ec6dfcbe928da00058b2a04a30d0510d5920714e32"
  },
  "PRM-172": {
   "detail": "RD-172",
@@ -3359,6 +3528,7 @@
    "commit": "f7a4b74",
    "date": "2026-12-11",
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
-  }
+  },
+  "text_sha256": "19f07b5041cc4e36445d90c7c5bbbab0593011543e8eb6dcd850137b0e80b59e"
  }
 }
