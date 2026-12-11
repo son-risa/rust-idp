@@ -285,9 +285,9 @@ mod tests {
         let c = client_with_key(&key);
         let jwt = sign(&key, &good_header(), &good_payload());
         let parts: Vec<&str> = jwt.split('.').collect();
-        let forged = b64e(
-            json!({"iss":"cli-1","aud":ISS,"exp":now()+300,"scope":"openid admin"}).to_string(),
-        );
+        let mut pl = good_payload();
+        pl["scope"] = json!("openid admin");
+        let forged = b64e(pl.to_string());
         let tampered = format!("{}.{}.{}", parts[0], forged, parts[2]);
         assert!(verify_t(&c, &tampered, ISS).is_err());
     }
