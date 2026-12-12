@@ -530,12 +530,15 @@ const placeTextCheck = (where: string, text: string): void => {
       else if (marks.filter((m) => sameMark(path!, m, now)).length > 1)
         fail(`${where}: 在処 ${key} の印が file の中で 2 行以上に当たる（範囲の始まりを、印の重ならない行へ動かす）`);
       // 範囲の終わりの行も印と比べる。範囲の中に行を足すと、始まりは動かず終わりだけが別の行に当たる（A-018 の
-      // src/registration.rs の範囲は、終わりが次の fn の頭に掛かっていた）。終わりの行は `}` のように file の中で重なりやすいので、重なりは見ない
+      // src/registration.rs の範囲は、終わりが次の fn の頭に掛かっていた）。終わりの行は `}` のように file の中で重なりやすいので、重なりは見ない。そのため、終わりの印が file の中で 2 行以上に当たる範囲では（12-12 の数えで終わりの鍵 251 のうち 49）、範囲の中に行を足しても、ずれた終わりが同じ字面の別の行に当たって、その範囲は赤にならないことがある
       if (to === undefined || to === from) continue;
       const endKey = keyOf(path!, to);
       textChecked.add(endKey);
       const end = marks[to - 1];
-      if (end === undefined) continue; // 8 が赤にする
+      if (end === undefined) {
+        fail(`${where}: 在処 ${ref} の終わり ${endKey} の行が file（${src.length} 行）に無い`);
+        continue;
+      }
       if (!(endKey in PLACE_TEXT)) fail(`${where}: 在処 ${ref} の終わり ${endKey} の印が place_text.json に無い（いまの印 ${JSON.stringify(end)}）`);
       else if (!sameMark(path!, PLACE_TEXT[endKey], end))
         fail(`${where}: 在処 ${ref} の終わり ${endKey} の行が覚えた印と違う（覚えた ${JSON.stringify(PLACE_TEXT[endKey])}、いま ${JSON.stringify(end)}）`);
