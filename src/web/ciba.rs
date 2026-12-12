@@ -607,8 +607,8 @@ pub(super) async fn ciba_approve(
         Some(c) => c,
         None => return (StatusCode::BAD_REQUEST, "no challenge").into_response(),
     };
-    let (email, kind, uid, _) =
-        match crate::registration::consume_webauthn_challenge(fs, &challenge).await {
+    let ((email, kind, uid, _), issued_at) =
+        match crate::registration::consume_webauthn_challenge_issued(fs, &challenge).await {
             Ok(Some(t)) => t,
             _ => return (StatusCode::BAD_REQUEST, "challenge invalid/expired").into_response(),
         };
@@ -621,6 +621,18 @@ pub(super) async fn ciba_approve(
         Ok(Some(a)) if !a.account_id.is_empty() => a,
         _ => return (StatusCode::BAD_REQUEST, "no passkey").into_response(),
     };
+    // approve は session を見ないので、全部の端末からのログアウトより前に passkey-options で出した challenge は
+    // ここで断る（passkey-options の名乗りが通る門と同じ時刻と比べる）。
+    match crate::registration::signed_out_before_of(fs, &account.account_id).await {
+        Ok(before) if crate::registration::signed_out_since(issued_at, before) => {
+            return (StatusCode::UNAUTHORIZED, "sign-in required").into_response();
+        }
+        Ok(_) => {}
+        Err(e) => {
+            tracing::error!("ciba approve: signed_out_before: {e}");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
+        }
+    }
     let ciba_req = match p.ciba.get(&auth_req_id).await {
         Ok(Some(r)) if r.account == account.account_id && !r.expired() => r,
         _ => return (StatusCode::NOT_FOUND, "request not found").into_response(),
@@ -810,8 +822,17 @@ mod tests {
         )
         .await
         .unwrap();
+        approve_with_challenge(p, auth_req_id, &challenge, signer).await
+    }
+
+    async fn approve_with_challenge(
+        p: &Arc<Provider>,
+        auth_req_id: &str,
+        challenge: &str,
+        signer: &SigningKey,
+    ) -> StatusCode {
         let auth_data = build_auth_data(&p.rp_id(), 0x01 | 0x04, 1, None);
-        let cdj = client_data_json("webauthn.get", &challenge, &p.origin());
+        let cdj = client_data_json("webauthn.get", challenge, &p.origin());
         let mut signed = auth_data.clone();
         signed.extend_from_slice(&Sha256::digest(&cdj));
         let sig: Signature = signer.sign(&signed);
@@ -1037,6 +1058,38 @@ mod tests {
         );
         assert_eq!(
             reject_as(&p, &id, browser().await).await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Pending
+        );
+    }
+
+    /// approve は session を見ない。全部の端末からログアウトする前に passkey-options で得た challenge は、
+    /// 本人の passkey の署名が付いていても承認に使えない。
+    #[tokio::test]
+    async fn a_challenge_issued_before_signing_out_everywhere_cannot_approve() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let options = options_as(
+            &p,
+            &id,
+            browser_of(&p, ACCOUNT, Some("https://idp.example")).await,
+        )
+        .await;
+        assert_eq!(options.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(options.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let options: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        let challenge = options["challenge"].as_str().unwrap().to_string();
+
+        crate::registration::mark_signed_out(p.docs.as_deref().unwrap(), EMAIL)
+            .await
+            .unwrap();
+        assert_eq!(
+            approve_with_challenge(&p, &id, &challenge, &owner).await,
             StatusCode::UNAUTHORIZED
         );
         assert_eq!(
