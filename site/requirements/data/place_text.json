@@ -675,9 +675,9 @@
   "next": ".with_state(state)",
   "fn": "impl FidoState { router"
  },
- "src/fido/mod.rs:158": {
-  "line": ".with_state(state)",
-  "next": "// Conformance Tool は Chromium の fetch で叩くため CORS プリフライトが要る。",
+ "src/fido/mod.rs:161": {
+  "line": "}",
+  "next": "",
   "fn": "impl FidoState { router"
  },
  "src/fido/mod.rs:184": {
@@ -1150,9 +1150,9 @@
   "next": ".with_store(std::sync::Arc::new(firestore_store::FirestoreStore::new(",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:79": {
-  "line": ")))",
-  "next": ".with_firestore(fs);",
+ "src/gcp.rs:80": {
+  "line": ".with_firestore(fs);",
+  "next": "if let Ok(key) = std::env::var(\"RESEND_API_KEY\") {",
   "fn": "configure_from_env"
  },
  "src/gcp.rs:81": {
@@ -1623,6 +1623,11 @@
  "src/kms.rs:131": {
   "line": ".send()",
   "next": ".await",
+  "fn": "impl KmsSigner { public_jwk"
+ },
+ "src/kms.rs:133": {
+  "line": ".map_err(|e| format!(\"kms publicKey: {e}\"))?;",
+  "next": "if !resp.status().is_success() {",
   "fn": "impl KmsSigner { public_jwk"
  },
  "src/kms.rs:189": {
@@ -2925,9 +2930,9 @@
   "next": ")",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1392": {
-  "line": ")",
-  "next": ".await",
+ "src/web/admin.rs:1405": {
+  "line": "}",
+  "next": "redirect(&p, &format!(\"/admin/iats/flash/{flash_id}\"))",
   "fn": "iat_mint_submit"
  },
  "src/web/admin.rs:1407": {

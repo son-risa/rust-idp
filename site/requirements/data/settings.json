@@ -452,7 +452,7 @@
    "kind": "infra",
    "default": "Dockerfile と rust-toolchain.toml の行どおり",
    "effect": "実行の OS は Debian trixie-slim、言語は Rust 1.100.0（edition 2024）、枠組みは axum 0.8・tokio 1。gcp の feature で build した 1 本の binary を Cloud Run のコンテナとして PORT=8080 で動かし（scripts/lib_cloud_run.sh の gcloud run deploy --source）、台の数は repo で固定せず、保存先を Firestore に置いて台をまたぐ前提で動く。",
-   "reader": "Dockerfile:6; Dockerfile:16; Dockerfile:22; Dockerfile:26; rust-toolchain.toml:3; Cargo.toml:4; Cargo.toml:38; Cargo.toml:42; scripts/lib_cloud_run.sh:198; src/gcp.rs:73-79",
+   "reader": "Dockerfile:6; Dockerfile:16; Dockerfile:22; Dockerfile:26; rust-toolchain.toml:3; Cargo.toml:4; Cargo.toml:38; Cargo.toml:42; scripts/lib_cloud_run.sh:198; src/gcp.rs:73-80",
    "parent": null
   },
   {
@@ -706,7 +706,7 @@
    "w": "\"1\" か \"true\" のとき /fido/* の 6 本の道が載り、未設定なら道が無く 404 になる",
    "b": "道が無い（404）→ 道が在る",
    "s": "確か",
-   "e": "src/web/mod.rs:302; src/web/mod.rs:324; src/web/mod.rs:506; src/web/mod.rs:528; src/fido/mod.rs:149-158"
+   "e": "src/web/mod.rs:302; src/web/mod.rs:324; src/web/mod.rs:506; src/web/mod.rs:528; src/fido/mod.rs:149-161"
   },
   "ST-023": {
    "n": "env:INTROSPECTION_CLIENT_IDS",
