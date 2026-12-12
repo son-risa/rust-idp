@@ -410,7 +410,7 @@ async fn registration_pages_follow_the_browser_language() {
 async fn the_ciba_approval_page_follows_the_browser_language() {
     check_page(
         "ciba (signed out)",
-        "承認するにはログインが必要です。",
+        "承認するには、もう一度ログインしてください。",
         |h| async move {
             body_of(ciba::ciba_pending(State(plain()), h, CookieJar::default()).await).await
         },

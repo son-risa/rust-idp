@@ -61,7 +61,7 @@ async fn check_admin(
 
 /// サインイン画面（demo_start）の道。base_path があるときの `/oidc/` は `/oidc` へ転送され、
 /// その転送はクエリを落とすので、末尾のスラッシュを付けない。
-fn sign_in_page(p: &Provider) -> String {
+pub(super) fn sign_in_page(p: &Provider) -> String {
     if p.base_path.is_empty() {
         "/".to_string()
     } else {
@@ -1569,7 +1569,7 @@ mod tests {
                 .unwrap();
             assert_eq!(page.status().as_u16(), 200, "{base:?}");
             assert!(
-                page.text().await.unwrap().contains("get('next')==='admin'"),
+                page.text().await.unwrap().contains("NEXT==='admin'"),
                 "{base:?}"
             );
             // JSON の疎通確認の口は転送せずに 401。
@@ -1611,7 +1611,7 @@ mod tests {
             .unwrap();
         assert_eq!(entry.status().as_u16(), 200);
         assert!(entry.text().await.unwrap().contains(
-            "if(new URLSearchParams(location.search).get('next')==='admin')sessionStorage.setItem('next','admin');"
+            "const NEXT=new URLSearchParams(location.search).get('next');if(NEXT==='admin'||NEXT==='ciba')sessionStorage.setItem('next',NEXT);"
         ));
     }
 
@@ -1629,8 +1629,8 @@ mod tests {
             .find("grant_type:'authorization_code'")
             .expect("コードの引き換えがある");
         let back = html
-            .find("if(sessionStorage.getItem('next')==='admin'){sessionStorage.removeItem('next');location.replace(ISSUER+'/admin');return;}")
-            .expect("管理画面へ戻す行がある");
+            .find("if(next==='admin'||next==='ciba'){sessionStorage.removeItem('next');location.replace(ISSUER+'/'+next);return;}")
+            .expect("管理画面・承認の画面へ戻す行がある");
         assert!(exchange < back);
         assert!(html.contains("if(q.get('error')){sessionStorage.removeItem('next');"));
     }
@@ -1711,22 +1711,17 @@ mod tests {
         let stale = session(super::super::now() - 10).await;
         let err = require_admin(&p, &stale, Lang::En).await.unwrap_err();
         assert_eq!(err.status(), StatusCode::SEE_OTHER);
-        assert!(
-            ciba_page(stale)
-                .await
-                .contains("You need to sign in to approve.")
-        );
+        // 承認の画面は session があるときも、401 のための案内を隠して持つ。見出しの有無で分ける。
+        let page = ciba_page(stale).await;
+        assert!(page.contains("Please sign in again to approve."));
+        assert!(!page.contains("<h1>CIBA approval</h1>"));
 
         let fresh = session(super::super::now()).await;
         assert_eq!(
             require_admin(&p, &fresh, Lang::En).await.unwrap(),
             "acc-admin"
         );
-        assert!(
-            !ciba_page(fresh)
-                .await
-                .contains("You need to sign in to approve.")
-        );
+        assert!(ciba_page(fresh).await.contains("<h1>CIBA approval</h1>"));
     }
 
     #[tokio::test]
