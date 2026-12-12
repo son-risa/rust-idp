@@ -497,8 +497,8 @@ for (const f of PLACE_FILES) {
 }
 if (places === 0) fail("7 覧の元の file から在処が 1 つも読めない");
 
-// 9. 在処の始まりの行の印。8 は file と行数しか見ないので、code に行が足されて在処が別の関数を指しても緑のまま。
-// 7 覧の元の file・steps・config の全部の欄（文の欄も）に書いた「道:行」の範囲ごとに、始まりの行の印（行と次の行の、前後の空白を
+// 9. 在処の範囲の始まりと終わりの行の印。8 は file と行数しか見ないので、code に行が足されて在処が別の関数を指しても緑のまま。
+// 7 覧の元の file・steps・config の全部の欄（文の欄も）に書いた「道:行」の範囲ごとに、始まりと終わりの行の印（行と次の行の、前後の空白を
 // 除いた先頭 TEXT_MAX 字。.rs では直前の impl の行と fn の名も）を data/place_text.json に「道:行」の鍵で持ち、いまの file の
 // その行と比べる。印が file の中で 2 行以上に当たる鍵も赤にする（ずれて同じ印の別の行に当たると、比べても気づけない）。
 // src の行を動かしたら --fix で動かす。印だけ写し直すと、ずれた在処を緑にしてしまう。
@@ -576,7 +576,7 @@ process.stdout.write(`緑: 非機能要件 ${NF.length}\n`);
 process.stdout.write(`緑: 要件詳細を付けない行 ${ND.length}\n`);
 process.stdout.write(`緑: 実装の在処 ${places}\n`);
 process.stdout.write(`緑: 在処の印 ${textChecked.size}\n`);
-// 終わりだけが変えた塊に掛かる在処は、照合（始まりの行だけを見る）では緑のまま残るので、--fix の側で止める
+// 終わりだけが変えた塊に掛かる在処は、塊が終わりの行の印を変えなければ照合では緑のまま残るので、--fix の側で止める
 if (fixStuck) {
   process.stderr.write(`--fix が動かさなかった鍵が ${fixStuck} 件あります。code を読んで在処と place_text.json の印を手で直してください\n`);
   process.exit(1);
