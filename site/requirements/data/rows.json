@@ -236,7 +236,7 @@
      "cond": "始めたブラウザだけにログインの画面を出す。interaction が切れていれば、その client の initiate_login_uri へ送り直す",
      "rel": "他: ほかのブラウザ（印が合わない）。ほかのブラウザには画面を出さず、client の入口へ誘う",
      "at": [
-      "src/web/login.rs:18-67"
+      "src/web/login.rs:18-145"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -613,7 +613,7 @@
      "cond": "管理者が発行した IAT を持つこと。期限内で、使い捨ての IAT は 1 度で消える。IAT の制約（profile・redirect の host など）の内の client だけ作れる。使い捨ての IAT は IP ごとの回数の上限が掛かる",
      "rel": "呼ぶ時点では client が無いので、誰の列は匿名（IAT を持つ人）とした",
      "at": [
-      "src/web/oidc.rs:1208-1340",
+      "src/web/oidc.rs:1208-1359",
       "src/web/oidc.rs:1274",
       "src/web/oidc.rs:1309",
       "src/web/oidc.rs:1318-1335"
@@ -723,7 +723,7 @@
      "rel": "自: セッションの本人。RP の自: id_token_hint の aud が呼んだ client。他: hint の sub が別の人なら確かめの画面を出す",
      "at": [
       "src/web/oidc.rs:815-822",
-      "src/web/oidc.rs:840-1013"
+      "src/web/oidc.rs:840-979"
      ],
      "why": "handler と試験（src/web/oidc.rs:1577-2225）を読んだ",
      "cells": [
@@ -858,7 +858,8 @@
      "cond": "token の scope で許した claim だけ返す。DPoP に束縛した token は proof が要る",
      "rel": "RP の他: token を持てば通る（Bearer は持ち手を確かめない）",
      "at": [
-      "src/web/oidc.rs:1106-1122",
+      "src/web/oidc.rs:1106-1123",
+      "src/web/oidc.rs:1181-1183",
       "src/web/mod.rs:1024-1089"
      ],
      "why": "handler を読んだ",
@@ -1085,7 +1086,7 @@
      "auth": "client 認証",
      "cond": "client が CIBA の grant を許されていること。private_key_jwt の client は署名した request object が要る。宛先が止まっているか居なければ、居ないのと同じに扱う。client と login_hint ごとの回数の上限",
      "at": [
-      "src/web/ciba.rs:171-388",
+      "src/web/ciba.rs:171-381",
       "src/web/ciba.rs:279-283",
       "src/web/ciba.rs:324-336"
      ],
@@ -1276,7 +1277,7 @@
      "auth": "access token",
      "cond": "token の本人の通知先として保存する",
      "at": [
-      "src/web/ciba.rs:110-168"
+      "src/web/ciba.rs:110-137"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1488,7 +1489,7 @@
      "auth": "無し",
      "cond": "登録の画面を出す",
      "at": [
-      "src/web/register.rs:24-62"
+      "src/web/register.rs:24-55"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1517,7 +1518,7 @@
      "auth": "無し",
      "cond": "IP とメールアドレスごとの回数の上限の内で、確かめのメールを送る。登録済みのアドレスには、登録済みの知らせか復旧のメールを送る",
      "at": [
-      "src/web/register.rs:115-162",
+      "src/web/register.rs:115-155",
       "src/web/register.rs:66-113"
      ],
      "why": "handler を読んだ",
@@ -1547,7 +1548,7 @@
      "auth": "無し",
      "cond": "アプリから。上限は画面と同じ",
      "at": [
-      "src/web/register.rs:164-201"
+      "src/web/register.rs:164-196"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1599,7 +1600,7 @@
      "auth": "メールの token",
      "cond": "メールのリンクの着地。token が生きていれば passkey を作る画面を出す",
      "at": [
-      "src/web/register.rs:438-522"
+      "src/web/register.rs:438-483"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1680,7 +1681,7 @@
      "auth": "メールの token",
      "cond": "生きた token を持ち、そのアドレスがまだ登録されていないとき",
      "at": [
-      "src/web/register.rs:760-875",
+      "src/web/register.rs:760-826",
       "src/web/register.rs:733-753"
      ],
      "why": "handler を読んだ",
@@ -1733,7 +1734,7 @@
      "auth": "メールの token、passkey",
      "cond": "メールの token と登録の challenge を 1 度ずつ使い、passkey を付けてアカウントを作る",
      "at": [
-      "src/web/register.rs:877-1025"
+      "src/web/register.rs:877-1036"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1891,7 +1892,7 @@
      "cond": "passkey の署名が合い、アカウントが止まっていないとき。前のセッションは消して新しく張る",
      "at": [
       "src/web/account.rs:375-399",
-      "src/web/login.rs:246-344"
+      "src/web/login.rs:246-347"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1943,7 +1944,7 @@
      "auth": "cookie（sid、確かめ済み）",
      "cond": "最近 passkey で確かめたセッションで、passkey が上限の数より少ないとき",
      "at": [
-      "src/web/account.rs:401-440",
+      "src/web/account.rs:401-435",
       "src/web/account.rs:97-111"
      ],
      "why": "handler を読んだ",
@@ -1996,7 +1997,7 @@
      "auth": "cookie（sid、確かめ済み）、passkey",
      "cond": "A-033 と同じ。challenge をその人のために出したとき",
      "at": [
-      "src/web/account.rs:442-537"
+      "src/web/account.rs:442-532"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2100,7 +2101,7 @@
      "auth": "無し（t があればメールの token）",
      "cond": "復旧の画面を出す。token があれば passkey を作り直す画面",
      "at": [
-      "src/web/recover.rs:95-242"
+      "src/web/recover.rs:95-235"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2404,7 +2405,7 @@
      "at": [
       "src/web/register.rs:615-667",
       "src/web/register.rs:592-610",
-      "src/account_admin.rs:83-123"
+      "src/account_admin.rs:83-134"
      ],
      "why": "handler を読んだ",
      "show": [
@@ -3131,7 +3132,7 @@
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:821-933"
+      "src/web/admin.rs:821-928"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3250,7 +3251,7 @@
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:946-1032"
+      "src/web/admin.rs:946-1027"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3337,7 +3338,7 @@
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:1128-1206"
+      "src/web/admin.rs:1128-1177"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3392,7 +3393,7 @@
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:1232-1273"
+      "src/web/admin.rs:1232-1264"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3595,7 +3596,7 @@
      "auth": "無し",
      "cond": "試しの RP（public client）の画面。管理画面とアカウントの画面のサインインの入口も兼ねる",
      "at": [
-      "src/web/pages.rs:10-74",
+      "src/web/pages.rs:10-61",
       "src/web/admin.rs:64-70"
      ],
      "why": "handler を読んだ",
@@ -3625,7 +3626,7 @@
      "auth": "無し",
      "cond": "code を受けて profile を出す画面（中の JS が /token と /me/profile を呼ぶ）",
      "at": [
-      "src/web/pages.rs:76-136"
+      "src/web/pages.rs:76-277"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3863,7 +3864,7 @@
      "cond": "FIDO_CONFORMANCE_ENABLED=1 のときだけ道が在る（本番では置かない）",
      "at": [
       "src/fido/mod.rs:151",
-      "src/web/mod.rs:299-307"
+      "src/web/mod.rs:297-305"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -3945,7 +3946,7 @@
      "cond": "FIDO_CONFORMANCE_ENABLED=1 のときだけ道が在る（本番では置かない）",
      "at": [
       "src/fido/mod.rs:153",
-      "src/web/mod.rs:299-307"
+      "src/web/mod.rs:297-305"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -4027,7 +4028,7 @@
      "cond": "FIDO_CONFORMANCE_ENABLED=1 のときだけ道が在る（本番では置かない）",
      "at": [
       "src/fido/mod.rs:156",
-      "src/web/mod.rs:299-307"
+      "src/web/mod.rs:297-305"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -4159,7 +4160,7 @@
    "status": "内部のきっかけで動く",
    "note": "CIBA の要求（A-019）の中で、宛先の利用者の端末へ送る",
    "at": [
-    "src/web/ciba.rs:361-377"
+    "src/web/ciba.rs:361-369"
    ],
    "children": []
   },
@@ -4194,7 +4195,7 @@
    "status": "内部のきっかけで動く",
    "note": "管理画面と CLI で状態を変える操作と、利用者の passkey の追加・削除の中で、変更の前に書く。書けなければその操作を断る",
    "at": [
-    "src/audit_log.rs:59-101"
+    "src/audit_log.rs:59-85"
    ],
    "children": []
   },

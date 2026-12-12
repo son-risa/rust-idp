@@ -7,7 +7,7 @@
    "name": "passkey でサインインする画面",
    "parent": null,
    "root": true,
-   "file": "src/web/login.rs:18-123",
+   "file": "src/web/login.rs:18-145",
    "direct": "RP がブラウザを /authorize へ送り（A-003）、/login/{uid} に着く",
    "ops": [
     "A-005",
@@ -21,7 +21,7 @@
    "surface": "ログインと登録（利用者のブラウザ）",
    "name": "別のブラウザで始めたサインインの案内",
    "parent": "SC-001",
-   "file": "src/web/login.rs:37-54",
+   "file": "src/web/login.rs:39-61",
    "show_when": [
     "interaction を始めた印（cookie）がこのブラウザに無いとき"
    ],
@@ -35,7 +35,7 @@
    "surface": "ログインと登録（利用者のブラウザ）",
    "name": "メールで登録する画面",
    "parent": "SC-001",
-   "file": "src/web/register.rs:24-62",
+   "file": "src/web/register.rs:24-55",
    "ops": [
     "A-026"
    ]
@@ -58,7 +58,7 @@
    "name": "登録の passkey を作る画面",
    "parent": "SC-001",
    "reach": "リンクで直接開く",
-   "file": "src/web/register.rs:233-368",
+   "file": "src/web/register.rs:233-375",
    "direct": "確かめのメールのリンク（/signup/verify、アプリからは /r を経る）",
    "ops": [
     "A-027",
@@ -306,7 +306,7 @@
    "surface": "管理画面",
    "name": "client の詳しい画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:821-933",
+   "file": "src/web/admin.rs:821-928",
    "ops": [
     "A-053",
     "A-054",
@@ -319,7 +319,7 @@
    "surface": "管理画面",
    "name": "IAT の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1128-1206",
+   "file": "src/web/admin.rs:1128-1177",
    "ops": [
     "A-056",
     "A-058"
@@ -331,7 +331,7 @@
    "surface": "管理画面",
    "name": "IAT を発行する画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1232-1407",
+   "file": "src/web/admin.rs:1232-1264",
    "ops": [
     "A-057"
    ]
@@ -579,7 +579,7 @@
    "name": "試しの RP の入口",
    "parent": null,
    "root": true,
-   "file": "src/web/pages.rs:10-74",
+   "file": "src/web/pages.rs:10-61",
    "ops": [
     "A-060"
    ]
@@ -591,7 +591,7 @@
    "name": "試しの RP の profile の画面",
    "parent": "SC-038",
    "reach": "リンクで直接開く",
-   "file": "src/web/pages.rs:76-267",
+   "file": "src/web/pages.rs:76-277",
    "direct": "認可の後に /callback へ送り返される",
    "ops": [
     "A-060",
