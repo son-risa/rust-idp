@@ -55,13 +55,21 @@
   "line": "const t = await fetch(`${OP}/token`, {",
   "next": "method: 'POST',"
  },
- "scripts/lib_cloud_run.sh:83": {
-  "line": "# gcloud の run domain-mappings は beta にしか無く、CI の gcloud に beta が入っている保証が無いので API を直に読む。",
-  "next": "local domain=\"$1\" service=\"$2\" route"
+ "scripts/lib_cloud_run.sh:28": {
+  "line": "image=\"$(gcloud run revisions describe \"$revision\" --region=\"$REGION\" --project=\"$PROJECT\" \\",
+  "next": "--format=\"value(spec.containers[0].image)\")\""
+ },
+ "scripts/lib_cloud_run.sh:85": {
+  "line": "route=\"$(curl -sf -H \"Authorization: Bearer $(gcloud auth print-access-token)\" \\",
+  "next": "\"https://${REGION}-run.googleapis.com/apis/domains.cloudrun.com/v1/namespaces/${PROJECT}/domainmappings/${domain}\" \\"
  },
  "scripts/lib_cloud_run.sh:86": {
   "line": "\"https://${REGION}-run.googleapis.com/apis/domains.cloudrun.com/v1/namespaces/${PROJECT}/domainmappings/${domain}\" \\",
   "next": "| python3 -c 'import json,sys; print(json.load(sys.stdin)[\"spec\"][\"routeName\"])')\" || route=\"\""
+ },
+ "scripts/lib_cloud_run.sh:148": {
+  "line": "gcloud run services update-traffic \"$service\" --region=\"$REGION\" --project=\"$PROJECT\" \\",
+  "next": "--to-revisions=\"${revision}=100\" --quiet"
  },
  "scripts/lib_cloud_run.sh:198": {
   "line": "gcloud run deploy \"$service\" --source . --revision-suffix \"$suffix\" \\",
@@ -87,9 +95,9 @@
   "next": "let result = if counts.complete() {",
   "fn": "impl std::fmt::Display for OpError { disable_account"
  },
- "src/account_admin.rs:123": {
-  "line": ".await;",
-  "next": "// 凍結は済んでいる（新しいログインは止まる）が、残った session・token があるかもしれない。",
+ "src/account_admin.rs:134": {
+  "line": "}",
+  "next": "",
   "fn": "impl std::fmt::Display for OpError { disable_account"
  },
  "src/account_admin.rs:147": {
@@ -632,6 +640,11 @@
   "next": "};",
   "fn": "impl FidoState { from_env"
  },
+ "src/fido/mod.rs:149": {
+  "line": "pub fn router(state: Arc<FidoState>) -> Router {",
+  "next": "Router::new()",
+  "fn": "impl FidoState { router"
+ },
  "src/fido/mod.rs:151": {
   "line": ".route(\"/fido/attestation/options\", post(attestation_options))",
   "next": ".route(\"/fido/attestation/result\", post(attestation_result))",
@@ -660,6 +673,11 @@
  "src/fido/mod.rs:157": {
   "line": ".route(\"/fido/mds/config\", post(mds_config))",
   "next": ".with_state(state)",
+  "fn": "impl FidoState { router"
+ },
+ "src/fido/mod.rs:161": {
+  "line": "}",
+  "next": "",
   "fn": "impl FidoState { router"
  },
  "src/fido/mod.rs:184": {
@@ -707,6 +725,11 @@
   "next": "let m = match parse_object(&body) {",
   "fn": "impl FidoState { attestation_options"
  },
+ "src/fido/mod.rs:405": {
+  "line": ".find_credentials(&username)",
+  "next": ".await",
+  "fn": "impl FidoState { attestation_options"
+ },
  "src/fido/mod.rs:452": {
   "line": "async fn attestation_result(State(st): State<Arc<FidoState>>, body: String) -> Response {",
   "next": "let m = match parse_object(&body) {",
@@ -715,6 +738,11 @@
  "src/fido/mod.rs:576": {
   "line": "async fn assertion_options(State(st): State<Arc<FidoState>>, body: String) -> Response {",
   "next": "let m = match parse_object(&body) {",
+  "fn": "impl FidoState { assertion_options"
+ },
+ "src/fido/mod.rs:592": {
+  "line": ".find_credentials(&username)",
+  "next": ".await",
   "fn": "impl FidoState { assertion_options"
  },
  "src/fido/mod.rs:628": {
@@ -732,10 +760,25 @@
   "next": "Value::Object(f)",
   "fn": "impl FirestoreFidoStore { cred_to_fields"
  },
- "src/fido/store.rs:176": {
-  "line": "impl FidoStore for FirestoreFidoStore {",
-  "next": "async fn save_challenge(&self, challenge: &str, st: ChallengeState) {",
-  "fn": "impl FidoStore for FirestoreFidoStore { cred_from_fields"
+ "src/fido/store.rs:177": {
+  "line": "async fn save_challenge(&self, challenge: &str, st: ChallengeState) {",
+  "next": "let fields = json!({",
+  "fn": "impl FidoStore for FirestoreFidoStore { save_challenge"
+ },
+ "src/fido/store.rs:185": {
+  "line": "async fn get_challenge(&self, challenge: &str) -> Option<ChallengeState> {",
+  "next": "let f = self.fs.get_doc(COL_CHALLENGES, challenge).await.ok()??;",
+  "fn": "impl FidoStore for FirestoreFidoStore { get_challenge"
+ },
+ "src/fido/store.rs:200": {
+  "line": "async fn save_credential(&self, user: &str, cred: StoredCredential) {",
+  "next": "let _ = self",
+  "fn": "impl FidoStore for FirestoreFidoStore { save_credential"
+ },
+ "src/fido/store.rs:206": {
+  "line": "async fn find_credentials(&self, user: &str) -> Vec<StoredCredential> {",
+  "next": "match self.fs.query_eq(COL_CREDENTIALS, \"user\", user).await {",
+  "fn": "impl FidoStore for FirestoreFidoStore { find_credentials"
  },
  "src/firestore.rs:167": {
   "line": "raw.ok()",
@@ -1102,9 +1145,14 @@
   "next": "",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:72": {
-  "line": "// セッション/コード/トークンも Firestore に永続化（インスタンス跨ぎ）。",
-  "next": "provider = provider",
+ "src/gcp.rs:73": {
+  "line": "provider = provider",
+  "next": ".with_store(std::sync::Arc::new(firestore_store::FirestoreStore::new(",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:80": {
+  "line": ".with_firestore(fs);",
+  "next": "if let Ok(key) = std::env::var(\"RESEND_API_KEY\") {",
   "fn": "configure_from_env"
  },
  "src/gcp.rs:81": {
@@ -1242,11 +1290,6 @@
   "next": "let r = dcr_store::revoke_client(fs, client_id).await;",
   "fn": "revoke_client_on"
  },
- "src/gcp.rs:447": {
-  "line": "if a == \"--email\"",
-  "next": "&& let Some(v) = it.next()",
-  "fn": "parse_email_arg"
- },
  "src/gcp.rs:499": {
   "line": "let rec = cli_begin(fs, \"set_client_scope\", client_id, &detail).await?;",
   "next": "let r = dcr_store::set_client_scope(fs, client_id, scope).await;",
@@ -1256,6 +1299,11 @@
   "line": "async fn grant_admin_cmd(args: &[String]) {",
   "next": "let email = parse_email_arg(\"grant-admin\", args);",
   "fn": "grant_admin_cmd"
+ },
+ "src/gcp.rs:535": {
+  "line": "async fn grant_admin_on(fs: &dyn DocumentStore, email: &str) -> Result<String, String> {",
+  "next": "let account_id = resolve_account_id(fs, email).await?;",
+  "fn": "grant_admin_on"
  },
  "src/gcp.rs:537": {
   "line": "let rec = cli_begin(fs, \"grant_admin\", &account_id, &format!(\"email={email}\")).await?;",
@@ -1562,6 +1610,11 @@
   "next": "",
   "fn": "impl KmsSigner { version_path"
  },
+ "src/kms.rs:119": {
+  "line": "async fn public_jwk(",
+  "next": "kind: KmsKind,",
+  "fn": "impl KmsSigner { public_jwk"
+ },
  "src/kms.rs:127": {
   "line": "let url = format!(\"{base}/v1/{version}/publicKey\");",
   "next": "let resp = http",
@@ -1570,6 +1623,11 @@
  "src/kms.rs:131": {
   "line": ".send()",
   "next": ".await",
+  "fn": "impl KmsSigner { public_jwk"
+ },
+ "src/kms.rs:133": {
+  "line": ".map_err(|e| format!(\"kms publicKey: {e}\"))?;",
+  "next": "if !resp.status().is_success() {",
   "fn": "impl KmsSigner { public_jwk"
  },
  "src/kms.rs:189": {
@@ -2322,7 +2380,7 @@
   "next": "fs,",
   "fn": "impl Me { add_options"
  },
- "src/web/account.rs:440": {
+ "src/web/account.rs:435": {
   "line": "}",
   "next": "",
   "fn": "impl Me { add_options"
@@ -2352,7 +2410,7 @@
   "next": "(StatusCode::CREATED, Json(serde_json::json!({ \"ok\": true }))).into_response()",
   "fn": "impl Me { add_verify"
  },
- "src/web/account.rs:537": {
+ "src/web/account.rs:532": {
   "line": "}",
   "next": "",
   "fn": "impl Me { add_verify"
@@ -2370,6 +2428,11 @@
  "src/web/account.rs:575": {
   "line": "// 失効してから消す。失効しきれなければ passkey は消さずに 500 を返し、もう一度押せば失効し直す",
   "next": "// （先に消すと、もう一度押しても「無い」になり、失効が二度と走らない）。",
+  "fn": "impl Me { delete_passkey"
+ },
+ "src/web/account.rs:577": {
+  "line": "let c = p.store.revoke_account(&a.account_id, &me.sid).await;",
+  "next": "let detail = format!(",
   "fn": "impl Me { delete_passkey"
  },
  "src/web/account.rs:587": {
@@ -2717,7 +2780,7 @@
   "next": "Some(c) => c,",
   "fn": "client_detail"
  },
- "src/web/admin.rs:933": {
+ "src/web/admin.rs:928": {
   "line": "}",
   "next": "",
   "fn": "client_detail"
@@ -2737,7 +2800,7 @@
   "next": "crate::audit_log::finish_cas(fs, rec, &r).await;",
   "fn": "client_set_post_logout"
  },
- "src/web/admin.rs:1032": {
+ "src/web/admin.rs:1027": {
   "line": "}",
   "next": "",
   "fn": "client_set_post_logout"
@@ -2797,10 +2860,10 @@
   "next": ");",
   "fn": "iats_pending_list"
  },
- "src/web/admin.rs:1206": {
+ "src/web/admin.rs:1177": {
   "line": "}",
   "next": "",
-  "fn": "profile_display"
+  "fn": "iats_pending_list"
  },
  "src/web/admin.rs:1208": {
   "line": "pub(super) async fn iat_revoke(",
@@ -2827,7 +2890,7 @@
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "iat_mint_form"
  },
- "src/web/admin.rs:1273": {
+ "src/web/admin.rs:1264": {
   "line": "}",
   "next": "",
   "fn": "iat_mint_form"
@@ -2852,9 +2915,9 @@
   "next": "let flash_expires_at = now() + 300;",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1385": {
-  "line": "\"adminIatFlash\",",
-  "next": "&flash_id,",
+ "src/web/admin.rs:1383": {
+  "line": "if let Err(e) = fs",
+  "next": ".set_doc(",
   "fn": "iat_mint_submit"
  },
  "src/web/admin.rs:1390": {
@@ -2865,6 +2928,11 @@
  "src/web/admin.rs:1391": {
   "line": "}),",
   "next": ")",
+  "fn": "iat_mint_submit"
+ },
+ "src/web/admin.rs:1405": {
+  "line": "}",
+  "next": "redirect(&p, &format!(\"/admin/iats/flash/{flash_id}\"))",
   "fn": "iat_mint_submit"
  },
  "src/web/admin.rs:1407": {
@@ -3002,6 +3070,11 @@
   "next": "fs,",
   "fn": "fcm_token_register"
  },
+ "src/web/ciba.rs:137": {
+  "line": "}",
+  "next": "",
+  "fn": "fcm_token_register"
+ },
  "src/web/ciba.rs:146": {
   "line": "pub(super) async fn fcm_token_delete(",
   "next": "State(p): State<Arc<Provider>>,",
@@ -3014,11 +3087,6 @@
  },
  "src/web/ciba.rs:166": {
   "line": "}",
-  "next": "",
-  "fn": "fcm_token_delete"
- },
- "src/web/ciba.rs:168": {
-  "line": "const CIBA_GRANT: &str = \"urn:openid:params:grant-type:ciba\";",
   "next": "",
   "fn": "fcm_token_delete"
  },
@@ -3072,15 +3140,15 @@
   "next": ".await;",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:377": {
-  "line": "tracing::error!(\"ciba create: {e}\");",
-  "next": "(StatusCode::INTERNAL_SERVER_ERROR, \"error\").into_response()",
+ "src/web/ciba.rs:369": {
+  "line": "}",
+  "next": "(",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:388": {
+ "src/web/ciba.rs:381": {
   "line": "}",
   "next": "",
-  "fn": "now_secs"
+  "fn": "backchannel_auth"
  },
  "src/web/ciba.rs:393": {
   "line": "pub(super) async fn ciba_pending(",
@@ -3222,19 +3290,14 @@
   "next": "let Some(entry) = client_entry(&p, q.client_id.as_deref().unwrap_or(\"\")).await else {",
   "fn": "login_form"
  },
- "src/web/login.rs:37": {
-  "line": "return Redirect::to(&entry).into_response();",
-  "next": "};",
+ "src/web/login.rs:39": {
+  "line": "if !started_in_this_browser(&jar, &interaction) {",
+  "next": "// client_id は URL でなく interaction の要求から取る（URL の client_id は誰でも書き換えられる）。",
   "fn": "login_form"
  },
- "src/web/login.rs:54": {
-  "line": "))",
-  "next": ".into_response(),",
-  "fn": "login_form"
- },
- "src/web/login.rs:67": {
-  "line": ":root{--indigo:#3f51b5;--indigo-d:#303f9f}",
-  "next": "body{font-family:Roboto,-apple-system,'Helvetica Neue',sans-serif;max-width:360px;margin:0 auto;padding:56px 24px;color:",
+ "src/web/login.rs:61": {
+  "line": "}",
+  "next": "// パソコンでは、スマホのパスキーを QR コード（hybrid）で使えることを添える（qrhint）。",
   "fn": "login_form"
  },
  "src/web/login.rs:88": {
@@ -3252,9 +3315,9 @@
   "next": "<p id=\"msg\"></p>",
   "fn": "login_form"
  },
- "src/web/login.rs:123": {
-  "line": "if(e.name==='NotAllowedError'){",
-  "next": "msgEl.textContent='[[Could not start the passkey. Open this page in the standard Safari or Chrome app (in-app browsers a",
+ "src/web/login.rs:145": {
+  "line": "}",
+  "next": "",
   "fn": "login_form"
  },
  "src/web/login.rs:150": {
@@ -3337,9 +3400,9 @@
   "next": "if account.account_id.is_empty() {",
   "fn": "verify_assertion"
  },
- "src/web/login.rs:344": {
-  "line": "return Err((StatusCode::BAD_REQUEST, \"account needs re-registration\").into_response());",
-  "next": "}",
+ "src/web/login.rs:347": {
+  "line": "}",
+  "next": "",
   "fn": "verify_assertion"
  },
  "src/web/login.rs:397": {
@@ -3382,6 +3445,11 @@
   "next": "/// `lang` は要求のブラウザの言語。分からなければ None（両言語で送る）。",
   "fn": "fill_switch_notice"
  },
+ "src/web/mod.rs:164": {
+  "line": "fn tell_passkey_added(p: &Arc<Provider>, email: &str, lang: Option<Lang>) {",
+  "next": "let (p, email) = (p.clone(), email.to_string());",
+  "fn": "tell_passkey_added"
+ },
  "src/web/mod.rs:166": {
   "line": "tokio::spawn(async move {",
   "next": "if let Err(e) = p.mailer.send_passkey_added(&email, lang).await {",
@@ -3422,9 +3490,9 @@
   "next": "Ok(unless_signed_out(p, session).await?.map(|s| s.account_id))",
   "fn": "session_account"
  },
- "src/web/mod.rs:299": {
-  "line": "/// FIDO2 Conformance を回すときだけ FIDO_CONFORMANCE_ENABLED=1 で有効化する。",
-  "next": "fn fido_conformance_enabled() -> bool {",
+ "src/web/mod.rs:297": {
+  "line": "/// FIDO2 Conformance 用の /fido/* エンドポイントを公開するか。テスト専用。",
+  "next": "/// 本番（環境変数未設定）では無効化し、攻撃面（本番の実フローに非接続なテスト面）を排除する。",
   "fn": "session_account"
  },
  "src/web/mod.rs:300": {
@@ -3441,11 +3509,6 @@
   "line": "}",
   "next": "",
   "fn": "fido_conformance_enabled"
- },
- "src/web/mod.rs:307": {
-  "line": "pub fn router(provider: Provider) -> Router {",
-  "next": "let edge_secret = std::env::var(\"EDGE_PROXY_SECRET\")",
-  "fn": "router"
  },
  "src/web/mod.rs:308": {
   "line": "let edge_secret = std::env::var(\"EDGE_PROXY_SECRET\")",
@@ -3555,6 +3618,11 @@
  "src/web/mod.rs:526": {
   "line": ")",
   "next": ".nest(&base_path, inner)",
+  "fn": "router_with_legacy_hosts"
+ },
+ "src/web/mod.rs:528": {
+  "line": ".merge(fido)",
+  "next": ".merge(magic)",
   "fn": "router_with_legacy_hosts"
  },
  "src/web/mod.rs:535": {
@@ -3917,10 +3985,10 @@
   "next": "{",
   "fn": "sign_out"
  },
- "src/web/oidc.rs:1013": {
+ "src/web/oidc.rs:979": {
   "line": "}",
-  "next": "/* ===== PAR (RFC 9126) ===== */",
-  "fn": "hidden"
+  "next": "",
+  "fn": "sign_out"
  },
  "src/web/oidc.rs:1016": {
   "line": "pub(super) async fn par(",
@@ -3942,9 +4010,9 @@
   "next": "p: &Provider,",
   "fn": "userinfo_respond"
  },
- "src/web/oidc.rs:1122": {
-  "line": "Json(filtered).into_response()",
-  "next": "}",
+ "src/web/oidc.rs:1123": {
+  "line": "}",
+  "next": "",
   "fn": "userinfo_respond"
  },
  "src/web/oidc.rs:1137": {
@@ -3981,6 +4049,16 @@
   "line": "}",
   "next": "",
   "fn": "profile_put"
+ },
+ "src/web/oidc.rs:1181": {
+  "line": "pub(super) async fn userinfo_get(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Response {",
+  "next": "userinfo_respond(&p, &headers, \"GET\", None).await",
+  "fn": "userinfo_get"
+ },
+ "src/web/oidc.rs:1183": {
+  "line": "}",
+  "next": "",
+  "fn": "userinfo_get"
  },
  "src/web/oidc.rs:1186": {
   "line": "pub(super) async fn userinfo_post(",
@@ -4032,9 +4110,9 @@
   "next": "// CAS には勝ったが保存に失敗。IAT は焼かれた（管理者が再発行）。fail-closed。",
   "fn": "register"
  },
- "src/web/oidc.rs:1340": {
-  "line": "// CAS には勝ったが保存に失敗。IAT は焼かれた（管理者が再発行）。fail-closed。",
-  "next": "tracing::error!(\"dcr save_client [{tag}] {}: {e}\", client.client_id);",
+ "src/web/oidc.rs:1359": {
+  "line": "}",
+  "next": "",
   "fn": "register"
  },
  "src/web/oidc.rs:1577": {
@@ -4067,9 +4145,9 @@
   "next": "</script></body></html>\"##;",
   "fn": "demo_start"
  },
- "src/web/pages.rs:74": {
-  "line": "//   場合(リロードで消費済み)は保存トークン経路へ。保存トークンでライブに userinfo 取得",
-  "next": "//   （リロード/再訪でも継続アクセス）。トークンが無い/失効ならサインインへ。",
+ "src/web/pages.rs:61": {
+  "line": "}",
+  "next": "",
   "fn": "demo_start"
  },
  "src/web/pages.rs:76": {
@@ -4080,11 +4158,6 @@
  "src/web/pages.rs:128": {
   "line": "async function fetchProfile(){",
   "next": "const t=getTokens();if(!t)return {profile:{}};",
-  "fn": "demo_callback"
- },
- "src/web/pages.rs:136": {
-  "line": "async function saveProfile(){",
-  "next": "const t=getTokens();if(!t){fail('[[Your session has expired]]');return;}",
   "fn": "demo_callback"
  },
  "src/web/pages.rs:146": {
@@ -4102,9 +4175,9 @@
   "next": "const tok=await r.json();",
   "fn": "demo_callback"
  },
- "src/web/pages.rs:267": {
-  "line": "fail('[[Your session has expired. Please sign in again.]]');",
-  "next": "})();",
+ "src/web/pages.rs:277": {
+  "line": "}",
+  "next": "",
   "fn": "demo_callback"
  },
  "src/web/recover.rs:31": {
@@ -4143,11 +4216,6 @@
   "fn": "recover_page"
  },
  "src/web/recover.rs:235": {
-  "line": "}",
-  "next": "",
-  "fn": "recover_page"
- },
- "src/web/recover.rs:242": {
   "line": "}",
   "next": "",
   "fn": "recover_page"
@@ -4252,7 +4320,7 @@
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "register_form"
  },
- "src/web/register.rs:62": {
+ "src/web/register.rs:55": {
   "line": "}",
   "next": "",
   "fn": "register_form"
@@ -4317,7 +4385,7 @@
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "register_submit"
  },
- "src/web/register.rs:162": {
+ "src/web/register.rs:155": {
   "line": "}",
   "next": "",
   "fn": "register_submit"
@@ -4327,7 +4395,7 @@
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "register_email_challenge"
  },
- "src/web/register.rs:201": {
+ "src/web/register.rs:196": {
   "line": "}",
   "next": "",
   "fn": "register_email_challenge"
@@ -4357,9 +4425,9 @@
   "next": "p: &Provider,",
   "fn": "passkey_register_page"
  },
- "src/web/register.rs:368": {
-  "line": ".replace(\"__AFTER__\", &js_string_literal(invite_return.unwrap_or(\"\")))",
-  "next": ".replace(\"__WEB_ONLY__\", if web_only { \"true\" } else { \"false\" });",
+ "src/web/register.rs:375": {
+  "line": "}",
+  "next": "",
   "fn": "passkey_register_page"
  },
  "src/web/register.rs:391": {
@@ -4407,10 +4475,10 @@
   "next": ".await",
   "fn": "link_landing"
  },
- "src/web/register.rs:522": {
+ "src/web/register.rs:483": {
   "line": "}",
   "next": "",
-  "fn": "return_to_allowed"
+  "fn": "link_landing"
  },
  "src/web/register.rs:527": {
   "line": "pub(super) async fn invite_create(",
@@ -4507,10 +4575,10 @@
   "next": "fs,",
   "fn": "register_passkey_options"
  },
- "src/web/register.rs:875": {
+ "src/web/register.rs:826": {
   "line": "}",
   "next": "",
-  "fn": "creation_options"
+  "fn": "register_passkey_options"
  },
  "src/web/register.rs:877": {
   "line": "pub(super) async fn register_passkey_verify(",
@@ -4552,9 +4620,9 @@
   "next": "{",
   "fn": "register_passkey_verify"
  },
- "src/web/register.rs:1025": {
-  "line": "(",
-  "next": "StatusCode::CREATED,",
+ "src/web/register.rs:1036": {
+  "line": "}",
+  "next": "",
   "fn": "register_passkey_verify"
  }
 }
