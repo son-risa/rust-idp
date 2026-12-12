@@ -3561,7 +3561,9 @@
   "category": "結び",
   "from": [
    "A-020",
-   "A-024"
+   "A-023",
+   "A-024",
+   "A-060"
   ],
   "check": "web::ciba::tests::the_approval_page_without_a_session_links_to_sign_in_and_back_to_itself",
   "break": "承認の画面のサインインし直す link から ?next=ciba を外す",
@@ -3572,6 +3574,6 @@
    "date": "2026-12-12",
    "subject": "約束を足した時の main。コードと試験は #239（サインインし直して承認の画面へ戻る）で入った"
   },
-  "text_sha256": "20260fc173bf3338fb064737d20e3f36e59550d7590e3e9cdab2e424050cccfc"
+  "text_sha256": "7f001a22e9174ac8e7b74ce9c4c392e74f4c7fd656a49abd4643c7589b9f2902"
  }
 }

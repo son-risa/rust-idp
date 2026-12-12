@@ -1206,6 +1206,38 @@ mod tests {
         );
     }
 
+    /// 全部の端末からのログアウトと同じ秒に出した challenge も断る（境は「以前」）。
+    #[tokio::test]
+    async fn a_challenge_issued_in_the_same_second_as_signing_out_everywhere_cannot_approve() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let challenge = challenge_from_options(&p, &id, 0).await;
+        let fs = p.docs.as_deref().unwrap();
+        let issued_at = fs
+            .get_doc("webauthnChallenges", &challenge)
+            .await
+            .unwrap()
+            .unwrap()["issuedAt"]
+            .clone();
+        assert!(issued_at.get("timestampValue").is_some());
+        fs.update_field(
+            "accounts",
+            EMAIL,
+            crate::registration::SIGNED_OUT_BEFORE,
+            issued_at,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            approve_with_challenge(&p, &id, &challenge, &owner).await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Pending
+        );
+    }
+
     /// 承認の口に入れるのは、登録で `ciba:approve` を許された client の、その scope を持つ token だけ。
     /// 利用者の token を持つ RP でも、scope が無い・登録で許されていない・壊れた Authorization なら入れない。
     #[tokio::test]
@@ -1659,6 +1691,10 @@ mod tests {
                 "{base:?}"
             );
             assert!(html.contains("if(r.status===401){signInAgain();return;}"));
+            // 承認の口の 401 は、サインインが要るとき（本文 sign-in required）だけ案内に回す。
+            assert!(html.contains(
+                "if(v.status===401&&(await v.clone().text())==='sign-in required'){signInAgain();return;}"
+            ));
         }
 
         let p = Arc::new(Provider::new("https://idp.example"));
