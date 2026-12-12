@@ -58,7 +58,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/registration.rs:855"
+    "src/registration.rs:873"
    ]
   },
   {
@@ -77,7 +77,7 @@
      "via": "credentialId",
      "cf": "code",
      "why": "古い形の 1 本。credentials の id と突き合わせる",
-     "at": "src/registration.rs:531-533, 758"
+     "at": "src/registration.rs:549-551, 776"
     },
     {
      "sym": "~>",
@@ -98,8 +98,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/registration.rs:661",
-    "src/registration.rs:322-331"
+    "src/registration.rs:679",
+    "src/registration.rs:340-349"
    ]
   },
   {
@@ -118,7 +118,7 @@
      "via": "email",
      "cf": "code",
      "why": "accountId から email を引き、その email で accounts を引く",
-     "at": "src/registration.rs:1050-1059; src/web/login.rs:283, 293"
+     "at": "src/registration.rs:1068-1077; src/web/login.rs:283, 293"
     },
     {
      "sym": "~>",
@@ -376,7 +376,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "引いた passkey の accountId をアカウントと突き合わせる",
-     "at": "src/registration.rs:473, 445"
+     "at": "src/registration.rs:491, 463"
     }
    ],
    "skip": [
@@ -423,7 +423,7 @@
      "via": "email",
      "cf": "code",
      "why": "覗いた email で accounts を引く",
-     "at": "src/web/register.rs:212-213; src/registration.rs:480, 398"
+     "at": "src/web/register.rs:212-213; src/registration.rs:498, 416"
     },
     {
      "sym": "~>",
@@ -629,7 +629,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/registration.rs:1127"
+    "src/registration.rs:1145"
    ]
   },
   {
@@ -735,7 +735,7 @@
    "id": "webauthnChallenges",
    "did": "D-025",
    "kind": "コレクション",
-   "ncol": 5,
+   "ncol": 6,
    "pk": [
     "challenge"
    ],
@@ -755,14 +755,14 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "登録で、在るアカウントの accountId と突き合わせる",
-     "at": "src/registration.rs:631"
+     "at": "src/registration.rs:649"
     }
    ],
    "skip": [
     "uid: kind で中身が変わる（ログインは interactions の uid、CIBA 承認は auth_req_id、/account は \"account\"、復旧は \"recovery\"、登録は空）"
    ],
    "src": [
-    "webauthnChallenges: [{challenge:string @pk, email:string, kind:\"reg\"|\"auth\"|\"ciba-approve\", uid:string, accountId:string, expiresAt:timestamp}]"
+    "webauthnChallenges: [{challenge:string @pk, email:string, kind:\"reg\"|\"auth\"|\"ciba-approve\", uid:string, accountId:string, expiresAt:timestamp, issuedAt:timestamp}]"
    ],
    "pg": [],
    "gap": []
@@ -2278,7 +2278,7 @@
   {
    "note": 4,
    "at": [
-    "src/registration.rs:1127, 1063, 1118"
+    "src/registration.rs:1145, 1081, 1136"
    ]
   },
   {
@@ -2293,7 +2293,7 @@
    "note": 8,
    "at": [
     "src/account_admin.rs:253",
-    "src/registration.rs:817, 957"
+    "src/registration.rs:835, 975"
    ]
   },
   {
@@ -2319,7 +2319,7 @@
    "note": 15,
    "at": [
     "src/gcp.rs:791-826",
-    "src/registration.rs:558-593",
+    "src/registration.rs:576-611",
     "src/ciba.rs:410-424",
     "src/fcm.rs:176-205",
     "src/audit_log.rs:59-85"

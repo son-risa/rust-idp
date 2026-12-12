@@ -227,7 +227,7 @@
    "name": "CIBA の要求を承認する画面",
    "parent": null,
    "root": true,
-   "file": "src/web/ciba.rs:392-484",
+   "file": "src/web/ciba.rs:393-494",
    "ops": [
     "A-020",
     "A-023",
@@ -579,7 +579,7 @@
    "name": "試しの RP の入口",
    "parent": null,
    "root": true,
-   "file": "src/web/pages.rs:9-73",
+   "file": "src/web/pages.rs:10-74",
    "ops": [
     "A-060"
    ]
@@ -591,7 +591,7 @@
    "name": "試しの RP の profile の画面",
    "parent": "SC-038",
    "reach": "リンクで直接開く",
-   "file": "src/web/pages.rs:75-265",
+   "file": "src/web/pages.rs:76-267",
    "direct": "認可の後に /callback へ送り返される",
    "ops": [
     "A-060",
@@ -618,7 +618,7 @@
    "dest": {
     "t": "操作",
     "what": "/authorize へ送る",
-    "at": "src/web/pages.rs:28-42"
+    "at": "src/web/pages.rs:29-43"
    },
    "file": null
   },
@@ -635,7 +635,7 @@
    "dest": {
     "t": "操作",
     "what": "/end-session へ送る",
-    "at": "src/web/pages.rs:145-154"
+    "at": "src/web/pages.rs:146-155"
    },
    "file": null
   },
@@ -651,10 +651,10 @@
    "ops": [],
    "dest": {
     "t": "移る",
-    "what": "試しの RP の入口（未ログインのとき）",
-    "at": "src/web/ciba.rs:407"
+    "what": "サインインの画面（未ログインのとき。サインインの後は ?next=ciba で承認の画面へ戻る）",
+    "at": "src/web/ciba.rs:500"
    },
-   "file": "src/web/ciba.rs:407"
+   "file": "src/web/ciba.rs:500"
   }
  ],
  "CHECK": {
