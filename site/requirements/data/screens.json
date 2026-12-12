@@ -355,7 +355,7 @@
    "surface": "管理画面",
    "name": "監査の記録",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:750-785",
+   "file": "src/web/admin.rs:750-783",
    "ops": [
     "A-051"
    ]
