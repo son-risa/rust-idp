@@ -497,8 +497,8 @@ for (const f of PLACE_FILES) {
 }
 if (places === 0) fail("7 覧の元の file から在処が 1 つも読めない");
 
-// 9. 在処の始まりの行の印。8 は file と行数しか見ないので、code に行が足されて在処が別の関数を指しても緑のまま。
-// 7 覧の元の file・steps・config の全部の欄（文の欄も）に書いた「道:行」の範囲ごとに、始まりの行の印（行と次の行の、前後の空白を
+// 9. 在処の範囲の始まりと終わりの行の印。8 は file と行数しか見ないので、code に行が足されて在処が別の関数を指しても緑のまま。
+// 7 覧の元の file・steps・config の全部の欄（文の欄も）に書いた「道:行」の範囲ごとに、始まりと終わりの行の印（行と次の行の、前後の空白を
 // 除いた先頭 TEXT_MAX 字。.rs では直前の impl の行と fn の名も）を data/place_text.json に「道:行」の鍵で持ち、いまの file の
 // その行と比べる。印が file の中で 2 行以上に当たる鍵も赤にする（ずれて同じ印の別の行に当たると、比べても気づけない）。
 // src の行を動かしたら --fix で動かす。印だけ写し直すと、ずれた在処を緑にしてしまう。
@@ -519,7 +519,7 @@ const placeTextCheck = (where: string, text: string): void => {
     }
     const marks = marksNow(path!, src);
     for (const span of lines.split(/, ?/)) {
-      const from = Number(span.split("-")[0]);
+      const [from, to] = span.split("-").map(Number) as [number, number | undefined];
       const key = keyOf(path!, from);
       textChecked.add(key);
       const now = marks[from - 1];
@@ -529,6 +529,19 @@ const placeTextCheck = (where: string, text: string): void => {
         fail(`${where}: 在処 ${key} の行が覚えた印と違う（覚えた ${JSON.stringify(PLACE_TEXT[key])}、いま ${JSON.stringify(now)}）`);
       else if (marks.filter((m) => sameMark(path!, m, now)).length > 1)
         fail(`${where}: 在処 ${key} の印が file の中で 2 行以上に当たる（範囲の始まりを、印の重ならない行へ動かす）`);
+      // 範囲の終わりの行も印と比べる。範囲の中に行を足すと、始まりは動かず終わりだけが別の行に当たる（A-018 の
+      // src/registration.rs の範囲は、終わりが次の fn の頭に掛かっていた）。終わりの行は `}` のように file の中で重なりやすいので、重なりは見ない。そのため、終わりの印が file の中で 2 行以上に当たる範囲では（12-12 の数えで終わりの鍵 251 のうち 49）、範囲の中に行を足しても、ずれた終わりが同じ字面の別の行に当たって、その範囲は赤にならないことがある
+      if (to === undefined || to === from) continue;
+      const endKey = keyOf(path!, to);
+      textChecked.add(endKey);
+      const end = marks[to - 1];
+      if (end === undefined) {
+        fail(`${where}: 在処 ${ref} の終わり ${endKey} の行が file（${src.length} 行）に無い`);
+        continue;
+      }
+      if (!(endKey in PLACE_TEXT)) fail(`${where}: 在処 ${ref} の終わり ${endKey} の印が place_text.json に無い（いまの印 ${JSON.stringify(end)}）`);
+      else if (!sameMark(path!, PLACE_TEXT[endKey], end))
+        fail(`${where}: 在処 ${ref} の終わり ${endKey} の行が覚えた印と違う（覚えた ${JSON.stringify(PLACE_TEXT[endKey])}、いま ${JSON.stringify(end)}）`);
     }
   }
 };
@@ -566,7 +579,7 @@ process.stdout.write(`緑: 非機能要件 ${NF.length}\n`);
 process.stdout.write(`緑: 要件詳細を付けない行 ${ND.length}\n`);
 process.stdout.write(`緑: 実装の在処 ${places}\n`);
 process.stdout.write(`緑: 在処の印 ${textChecked.size}\n`);
-// 終わりだけが変えた塊に掛かる在処は、照合（始まりの行だけを見る）では緑のまま残るので、--fix の側で止める
+// 終わりだけが変えた塊に掛かる在処は、塊が終わりの行の印を変えなければ照合では緑のまま残るので、--fix の側で止める
 if (fixStuck) {
   process.stderr.write(`--fix が動かさなかった鍵が ${fixStuck} 件あります。code を読んで在処と place_text.json の印を手で直してください\n`);
   process.exit(1);

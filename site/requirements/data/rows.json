@@ -448,7 +448,7 @@
      "cond": "client が grant を許されていること（allows_grant）。code・refresh token・auth_req_id はその client に出たものだけ。code は redirect_uri と PKCE が合うとき。アカウントが止まっていれば断る",
      "rel": "自: その client に出た code・refresh token・CIBA の要求",
      "at": [
-      "src/web/oidc.rs:520-566",
+      "src/web/oidc.rs:520-564",
       "src/grants.rs:200-202",
       "src/grants.rs:226-251",
       "src/grants.rs:389-392",
@@ -559,7 +559,7 @@
      "cond": "confidential な client が、自分に出た access token の mandate を 1 度だけ使い切る（CAS）。INTROSPECTION_CLIENT_IDS に載った client は、ほかの client に出た token のものも使い切れる。それ以外には consumed=false だけ返す",
      "rel": "自: token の client_id が呼び手と同じ。他: 呼び手が INTROSPECTION_CLIENT_IDS に載っているときだけ（may_inspect）",
      "at": [
-      "src/web/oidc.rs:658-702",
+      "src/web/oidc.rs:658-700",
       "src/web/oidc.rs:579-590"
      ],
      "why": "handler と試験（src/web/oidc.rs:2824）を読んだ",
@@ -1004,7 +1004,7 @@
      "cond": "token の本人の profile を、編集できる claim だけ書き換える（送った欄だけ。検査は登録の画面と同じ）",
      "at": [
       "src/web/oidc.rs:1151-1179",
-      "src/registration.rs:1121-1149"
+      "src/registration.rs:1121-1147"
      ],
      "why": "handler を読んだ",
      "show": [
@@ -3021,7 +3021,7 @@
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:750-785"
+      "src/web/admin.rs:750-783"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3186,7 +3186,7 @@
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:1104-1126"
+      "src/web/admin.rs:1104-1124"
      ],
      "why": "handler を読んだ",
      "cells": [
