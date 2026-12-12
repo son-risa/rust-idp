@@ -3530,5 +3530,50 @@
    "subject": "約束を足した時の main（約束が入った commit ではない）。試験は #230 の仕分けで新しい約束の候補（n）に残したもの"
   },
   "text_sha256": "19f07b5041cc4e36445d90c7c5bbbab0593011543e8eb6dcd850137b0e80b59e"
+ },
+ "PRM-173": {
+  "detail": "RD-173",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "失効",
+  "from": [
+   "A-023",
+   "A-024",
+   "A-074"
+  ],
+  "check": "web::ciba::tests::a_challenge_issued_before_signing_out_everywhere_cannot_approve",
+  "break": "CIBA の承認で、challenge を出した時刻と全部の端末からのログアウトの時刻を比べない",
+  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "2eb8c68",
+   "date": "2026-12-12",
+   "subject": "約束を足した時の main。コードと試験は #239（CIBA のブラウザでの承認: サインアウトより前の challenge を断る）で入った"
+  },
+  "text_sha256": "63d6415699d8976b275e48e4e9adf0b391373d340b8ea9e25eaf4c6b22a1f2b5"
+ },
+ "PRM-174": {
+  "detail": "RD-174",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "結び",
+  "from": [
+   "A-020",
+   "A-023",
+   "A-024",
+   "A-060"
+  ],
+  "check": "web::ciba::tests::the_approval_page_without_a_session_links_to_sign_in_and_back_to_itself",
+  "break": "承認の画面のサインインし直す link から ?next=ciba を外す",
+  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "2eb8c68",
+   "date": "2026-12-12",
+   "subject": "約束を足した時の main。コードと試験は #239（サインインし直して承認の画面へ戻る）で入った"
+  },
+  "text_sha256": "7f001a22e9174ac8e7b74ce9c4c392e74f4c7fd656a49abd4643c7589b9f2902"
  }
 }

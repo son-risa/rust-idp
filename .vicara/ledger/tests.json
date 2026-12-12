@@ -10,7 +10,8 @@
   "2026-12-10（#230 の査読）: TST-248・383（PRM-87 の逆向き）と TST-379・381・385（材料が無い要求だけを見る）を外し、番号を空けたままにした。TST-446 を PRM-125 に結び直した。TST-456〜474 は、文が正の側を言う約束（PRM-1・31・35・45・53・54・55・95・131）に正の場合の試験を結んだもの",
   "2026-12-10（#230 の 2 巡目の査読）: TST-446 を PRM-21 に結び直した（管理者の全削除の TST-445 と同じ）。TST-460・471 を外して番号を空けた。TST-475・476 は PRM-56 の正の場合（PRM-54 とそろえた）",
   "2026-12-11: PRM-148〜172 を足し、#230 の仕分けで新しい約束の候補に残した 45 本と auth_checks の 1 本を TST-477〜522 で結んだ。TST-466・467（proof の鍵の thumbprint を返す）は PRM-31 に結んだまま PRM-171（cnf.jkt）にも結んだ。TST-523 は 8d7ab33 で足した PRM-147 の試験",
-  "2026-12-11（#233 の査読）: TST-488（none の材料が無い要求を断るだけ）と TST-509（自分の設定と RP の値を script に埋める部品）を外し、番号を空けた。TST-524 は系列の失効の札の期限が RT の寿命より長いことを見る試験で、PRM-17 の「以後その系列の RT を受けない」を時間の上で支える"
+  "2026-12-11（#233 の査読）: TST-488（none の材料が無い要求を断るだけ）と TST-509（自分の設定と RP の値を script に埋める部品）を外し、番号を空けた。TST-524 は系列の失効の札の期限が RT の寿命より長いことを見る試験で、PRM-17 の「以後その系列の RT を受けない」を時間の上で支える", "2026-12-12: #239 で足した CIBA の承認の試験を、新しい約束 PRM-173（サインアウトより前の challenge）と PRM-174（サインインし直して承認の画面へ戻る）に TST-525〜528 で結んだ（オーナーの allow PROMISE）",
+  "2026-12-12（#240 の査読）: TST-529 は、全部の端末からのログアウトと同じ秒に出した challenge を断る境の試験"
  ],
  "TST-1": {
   "name": "grants::tests::authorization_code::contract::redeems_once",
@@ -3629,6 +3630,41 @@
   "runner": "cargo",
   "promises": [
    "PRM-17"
+  ]
+ },
+ "TST-525": {
+  "name": "web::ciba::tests::a_challenge_issued_before_signing_out_everywhere_cannot_approve",
+  "runner": "cargo",
+  "promises": [
+   "PRM-173"
+  ]
+ },
+ "TST-526": {
+  "name": "web::ciba::tests::after_signing_out_everywhere_a_challenge_issued_later_can_approve",
+  "runner": "cargo",
+  "promises": [
+   "PRM-173"
+  ]
+ },
+ "TST-527": {
+  "name": "web::ciba::tests::a_challenge_without_issued_at_cannot_approve_after_signing_out_everywhere",
+  "runner": "cargo",
+  "promises": [
+   "PRM-173"
+  ]
+ },
+ "TST-528": {
+  "name": "web::ciba::tests::the_approval_page_without_a_session_links_to_sign_in_and_back_to_itself",
+  "runner": "cargo",
+  "promises": [
+   "PRM-174"
+  ]
+ },
+ "TST-529": {
+  "name": "web::ciba::tests::a_challenge_issued_in_the_same_second_as_signing_out_everywhere_cannot_approve",
+  "runner": "cargo",
+  "promises": [
+   "PRM-173"
   ]
  }
 }
