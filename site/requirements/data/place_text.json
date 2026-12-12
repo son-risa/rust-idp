@@ -3152,62 +3152,62 @@
   "next": "Ok(Some(t)) => t,",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:655": {
+ "src/web/ciba.rs:643": {
   "line": "let ciba_req = match p.ciba.get(&auth_req_id).await {",
   "next": "Ok(Some(r)) if r.account == account.account_id && !r.expired() => r,",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:680": {
+ "src/web/ciba.rs:668": {
   "line": "if let Err(e) = crate::registration::record_use(fs, &account, &cred, n).await {",
   "next": "tracing::warn!(event = \"passkey_use_not_recorded\", \"{e}\");",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:703": {
+ "src/web/ciba.rs:704": {
   "line": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Approved)",
   "next": ".await",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:710": {
+ "src/web/ciba.rs:711": {
   "line": "let _ = p.ciba.record_history(&entry).await;",
   "next": "}",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:719": {
+ "src/web/ciba.rs:720": {
   "line": "}",
   "next": "",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:721": {
+ "src/web/ciba.rs:722": {
   "line": "pub(super) async fn ciba_reject(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:741": {
+ "src/web/ciba.rs:742": {
   "line": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Denied)",
   "next": ".await",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:747": {
+ "src/web/ciba.rs:748": {
   "line": "let _ = p.ciba.record_history(&entry).await;",
   "next": "StatusCode::NO_CONTENT.into_response()",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:757": {
+ "src/web/ciba.rs:758": {
   "line": "}",
   "next": "",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:873": {
+ "src/web/ciba.rs:874": {
   "line": "async fn approval_needs_the_users_passkey() {",
   "next": "let owner = SigningKey::generate();",
   "fn": "approval_needs_the_users_passkey"
  },
- "src/web/ciba.rs:911": {
+ "src/web/ciba.rs:912": {
   "line": "}",
   "next": "",
   "fn": "a_challenge_issued_for_another_request_cannot_approve_this_one"
  },
- "src/web/ciba.rs:1017": {
+ "src/web/ciba.rs:1018": {
   "line": "let mut bad = app_of(&p, ACCOUNT).await;",
   "next": "bad.0",
   "fn": "only_the_addressed_user_can_reject"

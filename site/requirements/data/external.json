@@ -1141,7 +1141,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "更新",
-   "tool": "src/registration.rs:893（record_use）← src/web/login.rs:318, src/web/ciba.rs:680",
+   "tool": "src/registration.rs:893（record_use）← src/web/login.rs:318, src/web/ciba.rs:668",
    "gate": "WebAuthn の検証を通った時に使った回数を書く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1383,7 +1383,7 @@
    "system_name": "Firestore",
    "object": "CIBA の要求の文書（cibaRequests）",
    "verb": "取得",
-   "tool": "src/ciba.rs:321, 380（get・list_pending）← src/web/ciba.rs:42, 416, 543, 655, src/grants.rs:586",
+   "tool": "src/ciba.rs:321, 380（get・list_pending）← src/web/ciba.rs:42, 416, 543, 643, src/grants.rs:586",
    "gate": "本人の access token か、token を取りに来た client",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1402,7 +1402,7 @@
    "system_name": "Firestore",
    "object": "CIBA の要求の文書（cibaRequests）",
    "verb": "更新",
-   "tool": "src/ciba.rs:331（transition_if_pending）← src/web/ciba.rs:703, 741",
+   "tool": "src/ciba.rs:331（transition_if_pending）← src/web/ciba.rs:704, 742",
    "gate": "本人の access token。承認は passkey の検証も要る。保留の時だけ変える",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1435,7 +1435,7 @@
    "system_name": "Firestore",
    "object": "CIBA の履歴の文書（cibaHistory）",
    "verb": "追加",
-   "tool": "src/ciba.rs:389（record_history）← src/web/ciba.rs:710, 747",
+   "tool": "src/ciba.rs:389（record_history）← src/web/ciba.rs:711, 748",
    "gate": "承認・拒否が通った後",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1445,7 +1445,7 @@
     "A-069"
    ],
    "certainty": "確か",
-   "note": "書き込みの失敗は捨てる（src/web/ciba.rs:710, 747 の let _）。"
+   "note": "書き込みの失敗は捨てる（src/web/ciba.rs:711, 748 の let _）。"
   },
   {
    "id": "XO-059",
