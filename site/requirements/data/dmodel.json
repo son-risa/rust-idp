@@ -18,7 +18,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "Store::revoke_account。凍結・削除・passkey の削除・復旧で、accounts の accountId を鍵に accessTokens を引いて消す",
-     "at": "src/firestore_store.rs:547, 551"
+     "at": "src/firestore_store.rs:548, 551"
     },
     {
      "sym": "~>",
@@ -320,7 +320,7 @@
      "via": "(account) to (accountId)",
      "cf": "code",
      "why": "承認済みの要求で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）。未解決の要求を探して重複を除くときも accountId で引く",
-     "at": "src/grants.rs:618, 640, 181-194; src/web/ciba.rs:299"
+     "at": "src/grants.rs:618, 640, 181-194; src/web/ciba.rs:302"
     },
     {
      "sym": "~>",
@@ -423,7 +423,7 @@
      "via": "email",
      "cf": "code",
      "why": "覗いた email で accounts を引く",
-     "at": "src/web/register.rs:212-213; src/registration.rs:498, 416"
+     "at": "src/web/register.rs:212-213; src/registration.rs:498, 445"
     },
     {
      "sym": "~>",
@@ -667,7 +667,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "Store::revoke_account と、refresh で accounts を accountId で引いて凍結を見る所（呼ぶ所と、呼び先の ensure_account_active）",
-     "at": "src/firestore_store.rs:548, 551; src/grants.rs:449, 547, 181-194"
+     "at": "src/firestore_store.rs:549, 551; src/grants.rs:449, 547, 181-194"
     },
     {
      "sym": "~>",
@@ -721,7 +721,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "Store::revoke_account。accounts の accountId で引いて消す",
-     "at": "src/firestore_store.rs:546, 551"
+     "at": "src/firestore_store.rs:547, 551"
     }
    ],
    "skip": [],
@@ -2242,7 +2242,7 @@
    "name": "CIBA_RP_SECRET（CIBA の RP の client secret。移行コマンドが hash にして clients へ書く）",
    "place": "Secret Manager",
    "ops": [],
-   "at": "src/gcp.rs:697"
+   "at": "src/gcp.rs:788"
   }
  ],
  "notes": [

@@ -1047,11 +1047,6 @@
   "next": "let mut counts = RevocationCounts::default();",
   "fn": "impl Store for FirestoreStore { revoke_account"
  },
- "src/firestore_store.rs:546": {
-  "line": "for (col, n) in [",
-  "next": "(\"sessions\", &mut counts.sessions),",
-  "fn": "impl Store for FirestoreStore { revoke_account"
- },
  "src/firestore_store.rs:547": {
   "line": "(\"sessions\", &mut counts.sessions),",
   "next": "(\"accessTokens\", &mut counts.access_tokens),",
@@ -1060,6 +1055,11 @@
  "src/firestore_store.rs:548": {
   "line": "(\"accessTokens\", &mut counts.access_tokens),",
   "next": "(\"refreshTokens\", &mut counts.refresh_tokens),",
+  "fn": "impl Store for FirestoreStore { revoke_account"
+ },
+ "src/firestore_store.rs:549": {
+  "line": "(\"refreshTokens\", &mut counts.refresh_tokens),",
+  "next": "] {",
   "fn": "impl Store for FirestoreStore { revoke_account"
  },
  "src/firestore_store.rs:551": {
@@ -1285,11 +1285,6 @@
  "src/gcp.rs:692": {
   "line": "fn require_env(name: &str) -> String {",
   "next": "match std::env::var(name) {",
-  "fn": "require_env"
- },
- "src/gcp.rs:697": {
-  "line": "\"migrate-static-clients: 環境変数 {name} が必要です（未設定時のフォールバックは行いません）\"",
-  "next": ");",
   "fn": "require_env"
  },
  "src/gcp.rs:712": {
@@ -2061,11 +2056,6 @@
   "line": "// （前の版へ戻してもログインできるように）。",
   "next": "",
   "fn": "impl ChallengeKind { consume_webauthn_challenge_issued"
- },
- "src/registration.rs:416": {
-  "line": "/// 文書の保存先に登録された account の claim（sub・email・保存済みの編集できる claim）。",
-  "next": "/// 登録の無い sub には sub だけを返す（値をでっち上げない）。",
-  "fn": "impl ChallengeKind { account_from"
  },
  "src/registration.rs:445": {
   "line": "pub async fn get_account(fs: &dyn DocumentStore, email: &str) -> Result<Option<Account>, String> {",
@@ -3047,9 +3037,9 @@
   "next": "Ok(_) => return OAuthError::InvalidRequest(\"unknown user_id\".into()).into_response(),",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:299": {
-  "line": "// 既存の auth_req_id を返す（冪等）。連発時の端末スパム抑止。要求は account_id で保存しているので、探すのも account_id。",
-  "next": "match p",
+ "src/web/ciba.rs:302": {
+  "line": ".find_pending_for(&client.client_id, &account_id)",
+  "next": ".await",
   "fn": "backchannel_auth"
  },
  "src/web/ciba.rs:324": {
