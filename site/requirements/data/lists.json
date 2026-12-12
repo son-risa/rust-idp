@@ -1004,7 +1004,7 @@
      "cond": "token の本人の profile を、編集できる claim だけ書き換える（送った欄だけ。検査は登録の画面と同じ）",
      "at": [
       "src/web/oidc.rs:1151-1179",
-      "src/registration.rs:1121-1147"
+      "src/registration.rs:1139-1165"
      ],
      "why": "handler を読んだ",
      "show": [
@@ -1149,7 +1149,7 @@
      "auth": "cookie（sid）",
      "cond": "ログインしていなければ、サインインへの案内を出す。自分宛ての待っている要求だけ並べる",
      "at": [
-      "src/web/ciba.rs:392-484"
+      "src/web/ciba.rs:393-494"
      ],
      "why": "handler を読んだ",
      "deny": "断る",
@@ -1329,10 +1329,10 @@
      "cond": "要求の宛先の利用者だけ。名乗りが無ければ 401、cookie で他の origin から来れば 403、宛先が違うか期限切れなら 404",
      "rel": "自: 要求の宛先（account）が名乗った人",
      "at": [
-      "src/web/ciba.rs:534-593",
-      "src/web/ciba.rs:493-530"
+      "src/web/ciba.rs:553-612",
+      "src/web/ciba.rs:512-549"
      ],
-     "why": "handler と試験（src/web/ciba.rs:833-977）を読んだ",
+     "why": "handler と試験（src/web/ciba.rs:874-1018）を読んだ",
      "cells": [
       "断",
       "条件つき",
@@ -1383,9 +1383,9 @@
      "cond": "challenge がこの要求のために出たもので、宛先の利用者の passkey の署名が合い、アカウントが止まっておらず、要求が待ちのとき",
      "rel": "他: ほかの人の passkey は宛先と合わない",
      "at": [
-      "src/web/ciba.rs:595-688"
+      "src/web/ciba.rs:614-720"
      ],
-     "why": "handler と試験（src/web/ciba.rs:833-871）を読んだ",
+     "why": "handler と試験（src/web/ciba.rs:874-912）を読んだ",
      "cells": [
       "条件つき",
       "条件つき",
@@ -1435,8 +1435,8 @@
      "auth": "cookie（sid、自分の origin から）か access token",
      "cond": "要求の宛先の利用者だけ。期限切れは 409 で拒否として確定させない",
      "at": [
-      "src/web/ciba.rs:690-726",
-      "src/web/ciba.rs:493-530"
+      "src/web/ciba.rs:722-758",
+      "src/web/ciba.rs:512-549"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2565,7 +2565,7 @@
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:602-649"
      ],
-     "why": "handler と試験（src/web/admin.rs:1820）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1815）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2620,7 +2620,7 @@
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:560-600"
      ],
-     "why": "handler と試験（src/web/admin.rs:1989）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1984）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2740,7 +2740,7 @@
       "src/web/admin.rs:689-748",
       "src/web/admin.rs:736-740"
      ],
-     "why": "handler と試験（src/web/admin.rs:1747-1800）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1742-1795）を読んだ",
      "cells": [
       "断",
       "断",
@@ -3545,7 +3545,7 @@
       "src/web/admin.rs:1410-1490",
       "src/web/admin.rs:1435-1449"
      ],
-     "why": "handler と試験（src/web/admin.rs:1906、src/web/flow_tests.rs:866）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1901、src/web/flow_tests.rs:866）を読んだ",
      "doubt": "",
      "cells": [
       "断",
@@ -3595,7 +3595,7 @@
      "auth": "無し",
      "cond": "試しの RP（public client）の画面。管理画面とアカウントの画面のサインインの入口も兼ねる",
      "at": [
-      "src/web/pages.rs:9-73",
+      "src/web/pages.rs:10-74",
       "src/web/admin.rs:64-70"
      ],
      "why": "handler を読んだ",
@@ -3625,7 +3625,7 @@
      "auth": "無し",
      "cond": "code を受けて profile を出す画面（中の JS が /token と /me/profile を呼ぶ）",
      "at": [
-      "src/web/pages.rs:75-135"
+      "src/web/pages.rs:76-136"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -4309,7 +4309,7 @@
       "src/web/mod.rs:423-477（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:507-530"
      ],
-     "why": "handler と試験（src/web/admin.rs:2028）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:2023）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -4567,7 +4567,7 @@
    "name": "CIBA の要求を承認する画面",
    "parent": null,
    "root": true,
-   "file": "src/web/ciba.rs:392-484",
+   "file": "src/web/ciba.rs:393-494",
    "ops": [
     "A-020",
     "A-023",
@@ -4919,7 +4919,7 @@
    "name": "試しの RP の入口",
    "parent": null,
    "root": true,
-   "file": "src/web/pages.rs:9-73",
+   "file": "src/web/pages.rs:10-74",
    "ops": [
     "A-060"
    ]
@@ -4931,7 +4931,7 @@
    "name": "試しの RP の profile の画面",
    "parent": "SC-038",
    "reach": "リンクで直接開く",
-   "file": "src/web/pages.rs:75-265",
+   "file": "src/web/pages.rs:76-267",
    "direct": "認可の後に /callback へ送り返される",
    "ops": [
     "A-060",
@@ -4958,7 +4958,7 @@
    "dest": {
     "t": "操作",
     "what": "/authorize へ送る",
-    "at": "src/web/pages.rs:28-42"
+    "at": "src/web/pages.rs:29-43"
    },
    "file": null
   },
@@ -4975,7 +4975,7 @@
    "dest": {
     "t": "操作",
     "what": "/end-session へ送る",
-    "at": "src/web/pages.rs:145-154"
+    "at": "src/web/pages.rs:146-155"
    },
    "file": null
   },
@@ -4991,10 +4991,10 @@
    "ops": [],
    "dest": {
     "t": "移る",
-    "what": "試しの RP の入口（未ログインのとき）",
-    "at": "src/web/ciba.rs:407"
+    "what": "サインインの画面（未ログインのとき。サインインの後は ?next=ciba で承認の画面へ戻る）",
+    "at": "src/web/ciba.rs:500"
    },
-   "file": "src/web/ciba.rs:407"
+   "file": "src/web/ciba.rs:500"
   }
  ],
  "CHECK": {
@@ -7244,7 +7244,7 @@
    "system_name": "Firestore",
    "object": "アカウントの文書（accounts・accountsByUuid）",
    "verb": "取得",
-   "tool": "src/registration.rs:427（get_account）、src/registration.rs:480（has_passkey）、src/registration.rs:1050（find_email_by_account_id）",
+   "tool": "src/registration.rs:445（get_account）、src/registration.rs:498（has_passkey）、src/registration.rs:1068（find_email_by_account_id）",
    "gate": "操作ごとの関門の後に引く。email か account_id を鍵にする",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7276,7 +7276,7 @@
    "system_name": "Firestore",
    "object": "アカウントの文書（accounts・accountsByUuid）",
    "verb": "追加",
-   "tool": "src/registration.rs:602（save_credential）← src/web/register.rs:979",
+   "tool": "src/registration.rs:620（save_credential）← src/web/register.rs:979",
    "gate": "A-029 でメールの確かめの token を使い切り、passkey の検証を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7291,7 +7291,7 @@
    "system_name": "Firestore",
    "object": "アカウントの文書（accounts・accountsByUuid）",
    "verb": "更新",
-   "tool": "src/registration.rs:978（set_disabled）← src/account_admin.rs:104, 159。src/registration.rs:1033（mark_recovered）",
+   "tool": "src/registration.rs:996（set_disabled）← src/account_admin.rs:104, 159。src/registration.rs:1051（mark_recovered）",
    "gate": "止める・戻すは管理者か、招待を許した client（A-041 の RP の道）。管理者は止められない（src/web/register.rs:630）。復旧の印は A-038 で検証を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7324,7 +7324,7 @@
    "system_name": "Firestore",
    "object": "アカウントの文書（accounts・accountsByUuid）",
    "verb": "一覧",
-   "tool": "src/registration.rs:912（list_accounts）← src/web/admin.rs:236",
+   "tool": "src/registration.rs:930（list_accounts）← src/web/admin.rs:236",
    "gate": "管理者だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7339,7 +7339,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "追加",
-   "tool": "src/registration.rs:602（save_credential）← src/web/register.rs:979, src/web/account.rs:506, src/web/recover.rs:504",
+   "tool": "src/registration.rs:620（save_credential）← src/web/register.rs:979, src/web/account.rs:506, src/web/recover.rs:504",
    "gate": "登録・足す・復旧で WebAuthn の検証を通った時。足すのはサインイン中の本人だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。持ち主は利用者本人",
@@ -7357,7 +7357,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "取得",
-   "tool": "src/registration.rs:434, 456（list_credentials・find_credential）",
+   "tool": "src/registration.rs:452, 474（list_credentials・find_credential）",
    "gate": "ログイン・サインイン・CIBA の承認の検証と、本人と管理者の一覧",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7377,7 +7377,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "更新",
-   "tool": "src/registration.rs:875（record_use）← src/web/login.rs:318, src/web/ciba.rs:649",
+   "tool": "src/registration.rs:893（record_use）← src/web/login.rs:318, src/web/ciba.rs:668",
    "gate": "WebAuthn の検証を通った時に使った回数を書く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7394,7 +7394,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "削除",
-   "tool": "src/registration.rs:725（remove_credential）← src/web/account.rs:587。src/account_admin.rs:231（delete_passkeys）、src/account_admin.rs:177（delete_account）",
+   "tool": "src/registration.rs:743（remove_credential）← src/web/account.rs:587。src/account_admin.rs:231（delete_passkeys）、src/account_admin.rs:177（delete_account）",
    "gate": "本人がサインイン中に消す（最後の 1 本は残す）か、管理者が消す",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7411,7 +7411,7 @@
    "system_name": "Firestore",
    "object": "WebAuthn の challenge の文書（webauthnChallenges）",
    "verb": "追加",
-   "tool": "src/registration.rs:268（create_webauthn_challenge）← src/web/login.rs:197, src/web/register.rs:803, src/web/account.rs:352, 415, src/web/recover.rs:323, src/web/ciba.rs:570",
+   "tool": "src/registration.rs:268（create_webauthn_challenge）← src/web/login.rs:197, src/web/register.rs:803, src/web/account.rs:352, 415, src/web/recover.rs:323, src/web/ciba.rs:589",
    "gate": "options の道ごとの関門（認可の途中・メールの token・サインイン・access token）を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7431,7 +7431,7 @@
    "system_name": "Firestore",
    "object": "WebAuthn の challenge の文書（webauthnChallenges）",
    "verb": "削除",
-   "tool": "src/registration.rs:293（consume_webauthn_challenge。取り出して消す）← src/web/login.rs:257, src/web/register.rs:918, src/web/account.rs:457, src/web/recover.rs:373, src/web/ciba.rs:611",
+   "tool": "src/registration.rs:294（consume_webauthn_challenge。取り出して消す。CIBA 承認は consume_webauthn_challenge_issued で発行時刻も受け、全部の端末からサインアウトより前のものを断る）← src/web/login.rs:257, src/web/register.rs:918, src/web/account.rs:457, src/web/recover.rs:373, src/web/ciba.rs:630",
    "gate": "verify の道で 1 度だけ使い切る",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7504,7 +7504,7 @@
    "system_name": "Firestore",
    "object": "profile の文書（profiles）",
    "verb": "取得",
-   "tool": "src/registration.rs:1064（get_profile）← src/web/oidc.rs:1143, 1175, src/web/account.rs:194",
+   "tool": "src/registration.rs:1082（get_profile）← src/web/oidc.rs:1143, 1175, src/web/account.rs:194",
    "gate": "access token か、サインイン中の本人",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。持ち主は利用者本人で、scope に応じて client へ渡す",
@@ -7523,7 +7523,7 @@
    "system_name": "Firestore",
    "object": "profile の文書（profiles）",
    "verb": "更新",
-   "tool": "src/registration.rs:1121（save_profile）← src/web/oidc.rs:1168, src/web/account.rs:700, src/web/register.rs:992",
+   "tool": "src/registration.rs:1139（save_profile）← src/web/oidc.rs:1168, src/web/account.rs:700, src/web/register.rs:992",
    "gate": "access token かサインイン中の本人。登録の時は名を添えた時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7619,7 +7619,7 @@
    "system_name": "Firestore",
    "object": "CIBA の要求の文書（cibaRequests）",
    "verb": "取得",
-   "tool": "src/ciba.rs:321, 380（get・list_pending）← src/web/ciba.rs:42, 415, 524, 624, src/grants.rs:586",
+   "tool": "src/ciba.rs:321, 380（get・list_pending）← src/web/ciba.rs:42, 416, 543, 643, src/grants.rs:586",
    "gate": "本人の access token か、token を取りに来た client",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7638,7 +7638,7 @@
    "system_name": "Firestore",
    "object": "CIBA の要求の文書（cibaRequests）",
    "verb": "更新",
-   "tool": "src/ciba.rs:331（transition_if_pending）← src/web/ciba.rs:672, 710",
+   "tool": "src/ciba.rs:331（transition_if_pending）← src/web/ciba.rs:704, 742",
    "gate": "本人の access token。承認は passkey の検証も要る。保留の時だけ変える",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7671,7 +7671,7 @@
    "system_name": "Firestore",
    "object": "CIBA の履歴の文書（cibaHistory）",
    "verb": "追加",
-   "tool": "src/ciba.rs:389（record_history）← src/web/ciba.rs:679, 716",
+   "tool": "src/ciba.rs:389（record_history）← src/web/ciba.rs:711, 748",
    "gate": "承認・拒否が通った後",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7681,7 +7681,7 @@
     "A-069"
    ],
    "certainty": "確か",
-   "note": "書き込みの失敗は捨てる（src/web/ciba.rs:679, 716 の let _）。"
+   "note": "書き込みの失敗は捨てる（src/web/ciba.rs:711, 748 の let _）。"
   },
   {
    "id": "XO-059",
@@ -8317,7 +8317,7 @@
  "XO": {
   "not_listed": [
    {
-    "at": "src/web/pages.rs:127-257",
+    "at": "src/web/pages.rs:128-258",
     "entry": "試しの RP の画面の fetch",
     "why": "デモの RP の画面の JS が fetch で叩く先は自分の issuer（/token・/userinfo・/me/profile・/ciba）で、外部ではない。"
    },
@@ -8447,7 +8447,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/registration.rs:855"
+    "src/registration.rs:873"
    ]
   },
   {
@@ -8466,7 +8466,7 @@
      "via": "credentialId",
      "cf": "code",
      "why": "古い形の 1 本。credentials の id と突き合わせる",
-     "at": "src/registration.rs:531-533, 758"
+     "at": "src/registration.rs:549-551, 776"
     },
     {
      "sym": "~>",
@@ -8487,8 +8487,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/registration.rs:661",
-    "src/registration.rs:322-331"
+    "src/registration.rs:679",
+    "src/registration.rs:340-349"
    ]
   },
   {
@@ -8507,7 +8507,7 @@
      "via": "email",
      "cf": "code",
      "why": "accountId から email を引き、その email で accounts を引く",
-     "at": "src/registration.rs:1050-1059; src/web/login.rs:283, 293"
+     "at": "src/registration.rs:1068-1077; src/web/login.rs:283, 293"
     },
     {
      "sym": "~>",
@@ -8765,7 +8765,7 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "引いた passkey の accountId をアカウントと突き合わせる",
-     "at": "src/registration.rs:473, 445"
+     "at": "src/registration.rs:491, 463"
     }
    ],
    "skip": [
@@ -8812,7 +8812,7 @@
      "via": "email",
      "cf": "code",
      "why": "覗いた email で accounts を引く",
-     "at": "src/web/register.rs:212-213; src/registration.rs:480, 398"
+     "at": "src/web/register.rs:212-213; src/registration.rs:498, 416"
     },
     {
      "sym": "~>",
@@ -9018,7 +9018,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/registration.rs:1127"
+    "src/registration.rs:1145"
    ]
   },
   {
@@ -9124,7 +9124,7 @@
    "id": "webauthnChallenges",
    "did": "D-025",
    "kind": "コレクション",
-   "ncol": 5,
+   "ncol": 6,
    "pk": [
     "challenge"
    ],
@@ -9144,14 +9144,14 @@
      "via": "(accountId) to (accountId)",
      "cf": "code",
      "why": "登録で、在るアカウントの accountId と突き合わせる",
-     "at": "src/registration.rs:631"
+     "at": "src/registration.rs:649"
     }
    ],
    "skip": [
     "uid: kind で中身が変わる（ログインは interactions の uid、CIBA 承認は auth_req_id、/account は \"account\"、復旧は \"recovery\"、登録は空）"
    ],
    "src": [
-    "webauthnChallenges: [{challenge:string @pk, email:string, kind:\"reg\"|\"auth\"|\"ciba-approve\", uid:string, accountId:string, expiresAt:timestamp}]"
+    "webauthnChallenges: [{challenge:string @pk, email:string, kind:\"reg\"|\"auth\"|\"ciba-approve\", uid:string, accountId:string, expiresAt:timestamp, issuedAt:timestamp}]"
    ],
    "pg": [],
    "gap": []

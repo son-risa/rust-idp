@@ -1,6 +1,6 @@
 //! メール確認つき passkey 登録の永続化。Firestore を使う。
 //! - emailChallenges/{token}: メール所有確認待ち（email, expiresAt）。30分・単回。
-//! - webauthnChallenges/{challenge}: passkey セレモニーのチャレンジ（email, kind, uid, accountId, expiresAt）。5分・単回。
+//! - webauthnChallenges/{challenge}: passkey セレモニーのチャレンジ（email, kind, uid, accountId, issuedAt, expiresAt）。5分・単回。
 //! - accounts/{email}: 確認済みユーザー（accountId, disabled, credentialsMigrated, ...）。
 //! - credentials/{credentialId}: passkey（email, accountId, pubX, pubY, signCount, aaguid, createdAt, lastUsedAt）。
 //! - accountsByUuid/{accountId}: accounts/{email} への逆引き（email のみ）。discoverable な
@@ -281,6 +281,7 @@ pub async fn create_webauthn_challenge(
             "kind": firestore::s(kind.as_str()),
             "uid": firestore::s(uid),
             "accountId": firestore::s(account_id),
+            "issuedAt": firestore::ts(&firestore::rfc3339(now())),
             "expiresAt": firestore::ts(&firestore::rfc3339(now() + CEREMONY_TTL_SECS)),
         }),
     )
@@ -294,6 +295,17 @@ pub async fn consume_webauthn_challenge(
     fs: &dyn DocumentStore,
     challenge: &str,
 ) -> Result<Option<(String, ChallengeKind, String, String)>, String> {
+    Ok(consume_webauthn_challenge_issued(fs, challenge)
+        .await?
+        .map(|(t, _)| t))
+}
+
+/// consume_webauthn_challenge に、challenge を出した時刻（epoch 秒）を添えて返す。
+/// issuedAt の無い文書（この field を足す前に出したもの）は 0 とし、全部の端末からのログアウトがあれば断られる側に倒す。
+pub async fn consume_webauthn_challenge_issued(
+    fs: &dyn DocumentStore,
+    challenge: &str,
+) -> Result<Option<((String, ChallengeKind, String, String), u64)>, String> {
     if !token_ok(challenge) {
         return Ok(None);
     }
@@ -316,7 +328,13 @@ pub async fn consume_webauthn_challenge(
     let account_id = firestore::field_str(&fields, "accountId")
         .unwrap_or("")
         .to_string();
-    Ok(Some((email, kind, uid, account_id)))
+    let issued_at = fields
+        .get("issuedAt")
+        .and_then(|v| v.get("timestampValue"))
+        .and_then(|v| v.as_str())
+        .map(crate::firestore::parse_rfc3339_secs)
+        .unwrap_or(0);
+    Ok(Some(((email, kind, uid, account_id), issued_at)))
 }
 
 /* ===== アカウントと passkey ===== */

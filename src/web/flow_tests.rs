@@ -3186,7 +3186,8 @@ fn sets_a_session(r: &Response) -> bool {
         .any(|c| c.to_str().unwrap().starts_with(&format!("{SID_COOKIE}=")))
 }
 
-const BACK_TO_ADMIN: &str = "location.replace(ISSUER+'/admin')";
+/// 印（admin・ciba）の画面へ戻す行。
+const BACK_TO_ADMIN: &str = "location.replace(ISSUER+'/'+next)";
 
 /// 管理画面から送られたサインインが済むと、/callback へ code が届き（画面はそこで管理画面へ戻す）、
 /// そのとき張った sid で管理画面が開く。
@@ -3271,11 +3272,7 @@ async fn a_sign_in_sent_from_the_admin_console_does_not_return_to_it_when_it_fai
     let error_ends = callback
         .find("if(q.get('error')){sessionStorage.removeItem('next');}")
         .expect("error のときに印を消す行がある");
-    assert!(
-        callback
-            .find(BACK_TO_ADMIN)
-            .is_none_or(|back| error_ends < back)
-    );
+    assert!(error_ends < callback.find(BACK_TO_ADMIN).unwrap());
 
     // sid が無ければ、管理画面は入口へ送る。
     let console = admin_console(&p, bound_jar(&uid)).await;

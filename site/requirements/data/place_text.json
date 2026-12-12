@@ -2047,172 +2047,172 @@
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl ChallengeKind { create_webauthn_challenge"
  },
- "src/registration.rs:293": {
+ "src/registration.rs:294": {
   "line": "pub async fn consume_webauthn_challenge(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl ChallengeKind { consume_webauthn_challenge"
  },
- "src/registration.rs:322": {
+ "src/registration.rs:340": {
   "line": "/* ===== アカウントと passkey ===== */",
   "next": "//",
-  "fn": "impl ChallengeKind { consume_webauthn_challenge"
+  "fn": "impl ChallengeKind { consume_webauthn_challenge_issued"
  },
- "src/registration.rs:331": {
+ "src/registration.rs:349": {
   "line": "// （前の版へ戻してもログインできるように）。",
   "next": "",
-  "fn": "impl ChallengeKind { consume_webauthn_challenge"
+  "fn": "impl ChallengeKind { consume_webauthn_challenge_issued"
  },
- "src/registration.rs:398": {
+ "src/registration.rs:416": {
   "line": "/// 文書の保存先に登録された account の claim（sub・email・保存済みの編集できる claim）。",
   "next": "/// 登録の無い sub には sub だけを返す（値をでっち上げない）。",
   "fn": "impl ChallengeKind { account_from"
  },
- "src/registration.rs:427": {
+ "src/registration.rs:445": {
   "line": "pub async fn get_account(fs: &dyn DocumentStore, email: &str) -> Result<Option<Account>, String> {",
   "next": "Ok(fs",
   "fn": "impl ChallengeKind { get_account"
  },
- "src/registration.rs:434": {
+ "src/registration.rs:452": {
   "line": "pub async fn list_credentials(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl ChallengeKind { list_credentials"
  },
- "src/registration.rs:445": {
+ "src/registration.rs:463": {
   "line": ".query_eq(\"credentials\", \"accountId\", &account.account_id)",
   "next": ".await?",
   "fn": "impl ChallengeKind { list_credentials"
  },
- "src/registration.rs:456": {
+ "src/registration.rs:474": {
   "line": "pub async fn find_credential(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl ChallengeKind { find_credential"
  },
- "src/registration.rs:473": {
+ "src/registration.rs:491": {
   "line": ".filter(|f| firestore::field_str(f, \"accountId\") == Some(account.account_id.as_str()))",
   "next": ".map(|f| credential_from(credential_id, &f)))",
   "fn": "impl ChallengeKind { find_credential"
  },
- "src/registration.rs:480": {
+ "src/registration.rs:498": {
   "line": "pub async fn has_passkey(fs: &dyn DocumentStore, email: &str) -> Result<bool, String> {",
   "next": "match get_account(fs, email).await? {",
   "fn": "impl ChallengeKind { has_passkey"
  },
- "src/registration.rs:531": {
+ "src/registration.rs:549": {
   "line": "let holders = fs",
   "next": ".query_eq(\"accounts\", \"credentialId\", &c.credential_id)",
   "fn": "impl ChallengeKind { create_credential"
  },
- "src/registration.rs:533": {
+ "src/registration.rs:551": {
   "line": ".await?;",
   "next": "if holders",
   "fn": "impl ChallengeKind { create_credential"
  },
- "src/registration.rs:558": {
+ "src/registration.rs:576": {
   "line": "pub async fn migrate_account(fs: &dyn DocumentStore, email: &str) -> Result<bool, String> {",
   "next": "let lock = lock_account(fs, email).await?;",
   "fn": "impl ChallengeKind { migrate_account"
  },
- "src/registration.rs:593": {
+ "src/registration.rs:611": {
   "line": "Ok(true)",
   "next": "}",
   "fn": "impl ChallengeKind { migrate_locked"
  },
- "src/registration.rs:602": {
+ "src/registration.rs:620": {
   "line": "pub async fn save_credential(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl ChallengeKind { save_credential"
  },
- "src/registration.rs:631": {
+ "src/registration.rs:649": {
   "line": "if a.account_id != account_id {",
   "next": "return Err(format!(",
   "fn": "impl ChallengeKind { save_locked"
  },
- "src/registration.rs:661": {
+ "src/registration.rs:679": {
   "line": "if !fs.create_if_absent(\"accounts\", email, f).await? {",
   "next": "return Err(\"account created concurrently\".into());",
   "fn": "impl ChallengeKind { save_locked"
  },
- "src/registration.rs:725": {
+ "src/registration.rs:743": {
   "line": "pub async fn remove_credential(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl ChallengeKind { remove_credential"
  },
- "src/registration.rs:758": {
+ "src/registration.rs:776": {
   "line": "&& (mirrored == credential_id || !creds.iter().any(|c| c.credential_id == mirrored))",
   "next": "&& let Some(first) = rest.first()",
   "fn": "impl ChallengeKind { remove_locked"
  },
- "src/registration.rs:817": {
+ "src/registration.rs:835": {
   "line": "async fn remove_all_locked(fs: &dyn DocumentStore, email: &str) -> Result<Option<usize>, String> {",
   "next": "migrate_locked(fs, email).await?;",
   "fn": "impl ChallengeKind { remove_all_locked"
  },
- "src/registration.rs:855": {
+ "src/registration.rs:873": {
   "line": "if fs.create_if_absent(LOCKS, email, f).await? {",
   "next": "return Ok(AccountLock {",
   "fn": "impl AccountLock<'_> { lock_account"
  },
- "src/registration.rs:875": {
+ "src/registration.rs:893": {
   "line": "pub async fn record_use(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl AccountLock<'_> { record_use"
  },
- "src/registration.rs:912": {
+ "src/registration.rs:930": {
   "line": "pub async fn list_accounts(fs: &dyn DocumentStore) -> Result<Vec<AccountSummary>, String> {",
   "next": "let (rows, creds) = tokio::try_join!(",
   "fn": "impl AccountLock<'_> { list_accounts"
  },
- "src/registration.rs:957": {
+ "src/registration.rs:975": {
   "line": "pub async fn delete_all_credentials(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl AccountLock<'_> { delete_all_credentials"
  },
- "src/registration.rs:978": {
+ "src/registration.rs:996": {
   "line": "pub async fn set_disabled(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl AccountLock<'_> { set_disabled"
  },
- "src/registration.rs:1033": {
+ "src/registration.rs:1051": {
   "line": "pub async fn mark_recovered(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl AccountLock<'_> { mark_recovered"
  },
- "src/registration.rs:1050": {
+ "src/registration.rs:1068": {
   "line": "pub async fn find_email_by_account_id(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl AccountLock<'_> { find_email_by_account_id"
  },
- "src/registration.rs:1059": {
+ "src/registration.rs:1077": {
   "line": "}",
   "next": "",
   "fn": "impl AccountLock<'_> { find_email_by_account_id"
  },
- "src/registration.rs:1063": {
+ "src/registration.rs:1081": {
   "line": "/// profiles/{email} の編集可能 claim を返す（未保存なら空）。",
   "next": "pub async fn get_profile(",
   "fn": "impl AccountLock<'_> { find_email_by_account_id"
  },
- "src/registration.rs:1064": {
+ "src/registration.rs:1082": {
   "line": "pub async fn get_profile(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl AccountLock<'_> { get_profile"
  },
- "src/registration.rs:1118": {
+ "src/registration.rs:1136": {
   "line": "/// profiles/{email} の、updates に在る field だけを書く（EDITABLE 以外は無視、空にした field は消す）。",
   "next": "/// 他の field には触れないので、RP の PUT /me/profile と /account の保存が重なっても互いの更新を消さない。",
   "fn": "impl std::fmt::Display for ProfileError { fmt"
  },
- "src/registration.rs:1121": {
+ "src/registration.rs:1139": {
   "line": "pub async fn save_profile(",
   "next": "fs: &dyn DocumentStore,",
   "fn": "impl std::fmt::Display for ProfileError { save_profile"
  },
- "src/registration.rs:1127": {
+ "src/registration.rs:1145": {
   "line": "fields.insert(\"email\".into(), firestore::s(email));",
   "next": "let mut remove = Vec::new();",
   "fn": "impl std::fmt::Display for ProfileError { save_profile"
  },
- "src/registration.rs:1147": {
+ "src/registration.rs:1165": {
   "line": "}",
   "next": "",
   "fn": "impl std::fmt::Display for ProfileError { save_profile"
@@ -2463,7 +2463,7 @@
   "fn": "check_admin"
  },
  "src/web/admin.rs:64": {
-  "line": "fn sign_in_page(p: &Provider) -> String {",
+  "line": "pub(super) fn sign_in_page(p: &Provider) -> String {",
   "next": "if p.base_path.is_empty() {",
   "fn": "sign_in_page"
  },
@@ -2922,32 +2922,32 @@
   "next": "",
   "fn": "show_iat_once"
  },
- "src/web/admin.rs:1747": {
+ "src/web/admin.rs:1742": {
   "line": "async fn user_revoke_admin_self_returns_completion_page_instead_of_redirect_that_would_403() {",
   "next": "let (p, fs) = provider_with_firestore().await;",
   "fn": "user_revoke_admin_self_returns_completion_page_instead_of_redirect_that_would_403"
  },
- "src/web/admin.rs:1800": {
+ "src/web/admin.rs:1795": {
   "line": "}",
   "next": "",
   "fn": "user_revoke_admin_other_still_redirects_to_detail_page"
  },
- "src/web/admin.rs:1820": {
+ "src/web/admin.rs:1815": {
   "line": "async fn user_delete_needs_a_frozen_non_admin_account_and_returns_to_the_list() {",
   "next": "let (p, fs) = provider_with_firestore().await;",
   "fn": "user_delete_needs_a_frozen_non_admin_account_and_returns_to_the_list"
  },
- "src/web/admin.rs:1906": {
+ "src/web/admin.rs:1901": {
   "line": "async fn the_raw_iat_is_shown_to_only_one_of_two_concurrent_views() {",
   "next": "let (p, fs) = provider_with_firestore().await;",
   "fn": "the_raw_iat_is_shown_to_only_one_of_two_concurrent_views"
  },
- "src/web/admin.rs:1989": {
+ "src/web/admin.rs:1984": {
   "line": "async fn delete_passkeys_refuses_self_and_admins() {",
   "next": "let (p, fs) = provider_with_firestore().await;",
   "fn": "delete_passkeys_refuses_self_and_admins"
  },
- "src/web/admin.rs:2028": {
+ "src/web/admin.rs:2023": {
   "line": "async fn an_admin_signs_a_user_out_of_all_devices_without_disabling() {",
   "next": "use crate::model::{AccessToken, RefreshToken};",
   "fn": "an_admin_signs_a_user_out_of_all_devices_without_disabling"
@@ -3092,122 +3092,122 @@
   "next": "",
   "fn": "now_secs"
  },
- "src/web/ciba.rs:392": {
+ "src/web/ciba.rs:393": {
   "line": "pub(super) async fn ciba_pending(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_pending"
  },
- "src/web/ciba.rs:407": {
-  "line": "\"<!doctype html><html lang=\\\"__LANG__\\\"><meta charset=\\\"utf-8\\\"><p>[[You need to sign in to approve.]] <a href=\\\"{}\\\">[[",
-  "next": "p.path(\"/\")",
-  "fn": "ciba_pending"
- },
- "src/web/ciba.rs:415": {
+ "src/web/ciba.rs:416": {
   "line": "let pending = p.ciba.list_pending(&account).await.unwrap_or_default();",
   "next": "let esc = |s: &str| {",
   "fn": "ciba_pending"
  },
- "src/web/ciba.rs:484": {
+ "src/web/ciba.rs:494": {
   "line": "}",
   "next": "",
   "fn": "ciba_pending"
  },
- "src/web/ciba.rs:493": {
+ "src/web/ciba.rs:500": {
+  "line": "\"[[Please sign in again to approve.]] <a href=\\\"{}?next=ciba\\\">[[Sign in]]</a>\",",
+  "next": "super::admin::sign_in_page(p)",
+  "fn": "sign_in_again"
+ },
+ "src/web/ciba.rs:512": {
   "line": "async fn own_request(",
   "next": "p: &Provider,",
   "fn": "own_request"
  },
- "src/web/ciba.rs:524": {
+ "src/web/ciba.rs:543": {
   "line": "match p.ciba.get(auth_req_id).await {",
   "next": "Ok(Some(r)) if r.account == account => Ok(r),",
   "fn": "own_request"
  },
- "src/web/ciba.rs:530": {
+ "src/web/ciba.rs:549": {
   "line": "}",
   "next": "}",
   "fn": "own_request"
  },
- "src/web/ciba.rs:534": {
+ "src/web/ciba.rs:553": {
   "line": "pub(super) async fn ciba_approve_options(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_approve_options"
  },
- "src/web/ciba.rs:570": {
+ "src/web/ciba.rs:589": {
   "line": "let challenge = match crate::registration::create_webauthn_challenge(",
   "next": "fs,",
   "fn": "ciba_approve_options"
  },
- "src/web/ciba.rs:593": {
+ "src/web/ciba.rs:612": {
   "line": "}",
   "next": "",
   "fn": "ciba_approve_options"
  },
- "src/web/ciba.rs:595": {
+ "src/web/ciba.rs:614": {
   "line": "pub(super) async fn ciba_approve(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:611": {
-  "line": "match crate::registration::consume_webauthn_challenge(fs, &challenge).await {",
+ "src/web/ciba.rs:630": {
+  "line": "match crate::registration::consume_webauthn_challenge_issued(fs, &challenge).await {",
   "next": "Ok(Some(t)) => t,",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:624": {
+ "src/web/ciba.rs:643": {
   "line": "let ciba_req = match p.ciba.get(&auth_req_id).await {",
   "next": "Ok(Some(r)) if r.account == account.account_id && !r.expired() => r,",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:649": {
+ "src/web/ciba.rs:668": {
   "line": "if let Err(e) = crate::registration::record_use(fs, &account, &cred, n).await {",
   "next": "tracing::warn!(event = \"passkey_use_not_recorded\", \"{e}\");",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:672": {
+ "src/web/ciba.rs:704": {
   "line": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Approved)",
   "next": ".await",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:679": {
+ "src/web/ciba.rs:711": {
   "line": "let _ = p.ciba.record_history(&entry).await;",
   "next": "}",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:688": {
+ "src/web/ciba.rs:720": {
   "line": "}",
   "next": "",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:690": {
+ "src/web/ciba.rs:722": {
   "line": "pub(super) async fn ciba_reject(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:710": {
+ "src/web/ciba.rs:742": {
   "line": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Denied)",
   "next": ".await",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:716": {
+ "src/web/ciba.rs:748": {
   "line": "let _ = p.ciba.record_history(&entry).await;",
   "next": "StatusCode::NO_CONTENT.into_response()",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:726": {
+ "src/web/ciba.rs:758": {
   "line": "}",
   "next": "",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:833": {
+ "src/web/ciba.rs:874": {
   "line": "async fn approval_needs_the_users_passkey() {",
   "next": "let owner = SigningKey::generate();",
   "fn": "approval_needs_the_users_passkey"
  },
- "src/web/ciba.rs:871": {
+ "src/web/ciba.rs:912": {
   "line": "}",
   "next": "",
   "fn": "a_challenge_issued_for_another_request_cannot_approve_this_one"
  },
- "src/web/ciba.rs:977": {
+ "src/web/ciba.rs:1018": {
   "line": "let mut bad = app_of(&p, ACCOUNT).await;",
   "next": "bad.0",
   "fn": "only_the_addressed_user_can_reject"
@@ -4062,57 +4062,57 @@
   "next": "let confidential = |id: &str| crate::model::Client {",
   "fn": "impl World { only_the_token_holder_and_listed_resource_servers_may_inspect_a_token"
  },
- "src/web/pages.rs:9": {
+ "src/web/pages.rs:10": {
   "line": "pub(super) async fn demo_start(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Html<String> {",
   "next": "let page = r##\"<!doctype html><html lang=\"__LANG__\"><head><meta charset=\"utf-8\">",
   "fn": "demo_start"
  },
- "src/web/pages.rs:28": {
+ "src/web/pages.rs:29": {
   "line": "async function start(){",
   "next": "const v=b64url(crypto.getRandomValues(new Uint8Array(32)));",
   "fn": "demo_start"
  },
- "src/web/pages.rs:42": {
+ "src/web/pages.rs:43": {
   "line": "}",
   "next": "</script></body></html>\"##;",
   "fn": "demo_start"
  },
- "src/web/pages.rs:73": {
+ "src/web/pages.rs:74": {
   "line": "//   場合(リロードで消費済み)は保存トークン経路へ。保存トークンでライブに userinfo 取得",
   "next": "//   （リロード/再訪でも継続アクセス）。トークンが無い/失効ならサインインへ。",
   "fn": "demo_start"
  },
- "src/web/pages.rs:75": {
+ "src/web/pages.rs:76": {
   "line": "pub(super) async fn demo_callback(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "demo_callback"
  },
- "src/web/pages.rs:127": {
+ "src/web/pages.rs:128": {
   "line": "async function fetchProfile(){",
   "next": "const t=getTokens();if(!t)return {profile:{}};",
   "fn": "demo_callback"
  },
- "src/web/pages.rs:135": {
+ "src/web/pages.rs:136": {
   "line": "async function saveProfile(){",
   "next": "const t=getTokens();if(!t){fail('[[Your session has expired]]');return;}",
   "fn": "demo_callback"
  },
- "src/web/pages.rs:145": {
+ "src/web/pages.rs:146": {
   "line": "function logout(){",
   "next": "sessionStorage.removeItem('profile');",
   "fn": "demo_callback"
  },
- "src/web/pages.rs:154": {
+ "src/web/pages.rs:155": {
   "line": "}",
   "next": "function fail(msg){document.getElementById('out').innerHTML='<div class=\"center\">'+esc(msg)+'</div>';}",
   "fn": "demo_callback"
  },
- "src/web/pages.rs:257": {
+ "src/web/pages.rs:258": {
   "line": "const r=await fetch(ISSUER+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','DPoP':tp",
   "next": "const tok=await r.json();",
   "fn": "demo_callback"
  },
- "src/web/pages.rs:265": {
+ "src/web/pages.rs:267": {
   "line": "fail('[[Your session has expired. Please sign in again.]]');",
   "next": "})();",
   "fn": "demo_callback"

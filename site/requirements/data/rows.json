@@ -1004,7 +1004,7 @@
      "cond": "token の本人の profile を、編集できる claim だけ書き換える（送った欄だけ。検査は登録の画面と同じ）",
      "at": [
       "src/web/oidc.rs:1151-1179",
-      "src/registration.rs:1121-1147"
+      "src/registration.rs:1139-1165"
      ],
      "why": "handler を読んだ",
      "show": [
@@ -1149,7 +1149,7 @@
      "auth": "cookie（sid）",
      "cond": "ログインしていなければ、サインインへの案内を出す。自分宛ての待っている要求だけ並べる",
      "at": [
-      "src/web/ciba.rs:392-484"
+      "src/web/ciba.rs:393-494"
      ],
      "why": "handler を読んだ",
      "deny": "断る",
@@ -1329,10 +1329,10 @@
      "cond": "要求の宛先の利用者だけ。名乗りが無ければ 401、cookie で他の origin から来れば 403、宛先が違うか期限切れなら 404",
      "rel": "自: 要求の宛先（account）が名乗った人",
      "at": [
-      "src/web/ciba.rs:534-593",
-      "src/web/ciba.rs:493-530"
+      "src/web/ciba.rs:553-612",
+      "src/web/ciba.rs:512-549"
      ],
-     "why": "handler と試験（src/web/ciba.rs:833-977）を読んだ",
+     "why": "handler と試験（src/web/ciba.rs:874-1018）を読んだ",
      "cells": [
       "断",
       "条件つき",
@@ -1383,9 +1383,9 @@
      "cond": "challenge がこの要求のために出たもので、宛先の利用者の passkey の署名が合い、アカウントが止まっておらず、要求が待ちのとき",
      "rel": "他: ほかの人の passkey は宛先と合わない",
      "at": [
-      "src/web/ciba.rs:595-688"
+      "src/web/ciba.rs:614-720"
      ],
-     "why": "handler と試験（src/web/ciba.rs:833-871）を読んだ",
+     "why": "handler と試験（src/web/ciba.rs:874-912）を読んだ",
      "cells": [
       "条件つき",
       "条件つき",
@@ -1435,8 +1435,8 @@
      "auth": "cookie（sid、自分の origin から）か access token",
      "cond": "要求の宛先の利用者だけ。期限切れは 409 で拒否として確定させない",
      "at": [
-      "src/web/ciba.rs:690-726",
-      "src/web/ciba.rs:493-530"
+      "src/web/ciba.rs:722-758",
+      "src/web/ciba.rs:512-549"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -2565,7 +2565,7 @@
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:602-649"
      ],
-     "why": "handler と試験（src/web/admin.rs:1820）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1815）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2620,7 +2620,7 @@
       "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:560-600"
      ],
-     "why": "handler と試験（src/web/admin.rs:1989）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1984）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2740,7 +2740,7 @@
       "src/web/admin.rs:689-748",
       "src/web/admin.rs:736-740"
      ],
-     "why": "handler と試験（src/web/admin.rs:1747-1800）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1742-1795）を読んだ",
      "cells": [
       "断",
       "断",
@@ -3545,7 +3545,7 @@
       "src/web/admin.rs:1410-1490",
       "src/web/admin.rs:1435-1449"
      ],
-     "why": "handler と試験（src/web/admin.rs:1906、src/web/flow_tests.rs:866）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1901、src/web/flow_tests.rs:866）を読んだ",
      "doubt": "",
      "cells": [
       "断",
@@ -3595,7 +3595,7 @@
      "auth": "無し",
      "cond": "試しの RP（public client）の画面。管理画面とアカウントの画面のサインインの入口も兼ねる",
      "at": [
-      "src/web/pages.rs:9-73",
+      "src/web/pages.rs:10-74",
       "src/web/admin.rs:64-70"
      ],
      "why": "handler を読んだ",
@@ -3625,7 +3625,7 @@
      "auth": "無し",
      "cond": "code を受けて profile を出す画面（中の JS が /token と /me/profile を呼ぶ）",
      "at": [
-      "src/web/pages.rs:75-135"
+      "src/web/pages.rs:76-136"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -4309,7 +4309,7 @@
       "src/web/mod.rs:423-477（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:507-530"
      ],
-     "why": "handler と試験（src/web/admin.rs:2028）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:2023）を読んだ",
      "cells": [
       "断",
       "口無し",

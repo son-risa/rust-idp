@@ -389,6 +389,7 @@ fn now_secs() -> u64 {
 
 /// 承認 UI: ログイン済セッションが自分宛の pending 要求を承認/拒否する。
 /// script の setInterval: 新着の承認依頼を自動表示（FCM の代わりのポーリング）。承認/拒否操作中は止める。
+/// session が無い・承認の口が 401（sign-in required）のときは、サインインし直す案内（sign_in_again）を出す。
 pub(super) async fn ciba_pending(
     State(p): State<Arc<Provider>>,
     headers: HeaderMap,
@@ -404,12 +405,12 @@ pub(super) async fn ciba_pending(
         Ok(None) => {
             return Html(localize(
                 &format!(
-                    "<!doctype html><html lang=\"__LANG__\"><meta charset=\"utf-8\"><p>[[You need to sign in to approve.]] <a href=\"{}\">[[Sign in]]</a></p>",
-                    p.path("/")
+                    "<!doctype html><html lang=\"__LANG__\"><meta charset=\"utf-8\"><p>{}</p>",
+                    sign_in_again(&p)
                 ),
                 lang,
             ))
-            .into_response()
+            .into_response();
         }
     };
     let pending = p.ciba.list_pending(&account).await.unwrap_or_default();
@@ -444,6 +445,7 @@ button{padding:8px 14px;font-size:15px;background:#3367d6;color:#fff;border:0;bo
 button.rej{background:#999}#msg{color:#c00}</style></head><body>
 <h1>[[CIBA approval]]</h1>
 <div id="msg"></div>
+<p id="signin" hidden>__SIGN_IN_AGAIN__</p>
 __ROWS__
 <script>
 __WEBAUTHN_JS__
@@ -453,15 +455,18 @@ async function approve(id){
  const msg=document.getElementById('msg');msg.textContent='';window.__busy=true;
  try{
   const r=await fetch(B+'/ciba/'+id+'/passkey-options',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+  if(r.status===401){signInAgain();return;}
   if(!r.ok){msg.textContent=await errorText(r);window.__busy=false;return;}
   const o=await r.json();
   const cred=await navigator.credentials.get({publicKey:{challenge:b64ToBuf(o.challenge),rpId:o.rpId,timeout:o.timeout,userVerification:'required',allowCredentials:(o.allowCredentials||[]).map(c=>({type:'public-key',id:b64ToBuf(c.id),transports:c.transports}))}});
   const body={id:cred.id,response:{clientDataJSON:bufToB64(cred.response.clientDataJSON),authenticatorData:bufToB64(cred.response.authenticatorData),signature:bufToB64(cred.response.signature)}};
   const v=await fetch(B+'/ciba/'+id+'/approve',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  if(v.status===401&&(await v.clone().text())==='sign-in required'){signInAgain();return;}
   if(!v.ok){msg.textContent=await errorText(v);window.__busy=false;return;}
   location.reload();
  }catch(e){msg.textContent=passkeyErrorText(e);window.__busy=false;}
 }
+function signInAgain(){document.getElementById('signin').hidden=false;}
 async function reject(id){
  window.__busy=true;
  await fetch(B+'/ciba/'+id+'/reject',{method:'POST'});
@@ -475,12 +480,26 @@ setInterval(()=>{if(!window.__busy)location.reload();},4000);
         rows
     };
     Html(
-        localize(&body.replace("__SERVER_ERROR_JS__", SERVER_ERROR_JS), lang)
-            .replace("__WEBAUTHN_JS__", WEBAUTHN_JS)
-            .replace("__BASE__", &p.base_path)
-            .replace("__ROWS__", &localize(&rows, lang)),
+        localize(
+            &body
+                .replace("__SERVER_ERROR_JS__", SERVER_ERROR_JS)
+                .replace("__SIGN_IN_AGAIN__", &sign_in_again(&p)),
+            lang,
+        )
+        .replace("__WEBAUTHN_JS__", WEBAUTHN_JS)
+        .replace("__BASE__", &p.base_path)
+        .replace("__ROWS__", &localize(&rows, lang)),
     )
     .into_response()
+}
+
+/// サインインし直す案内。サインインの後は demo_callback が `?next=ciba` の印を見てこの画面へ戻す。
+/// 戻り先は印で決め、URL は持ち回らない（admin の require_admin と同じ形）。
+fn sign_in_again(p: &Provider) -> String {
+    format!(
+        "[[Please sign in again to approve.]] <a href=\"{}?next=ciba\">[[Sign in]]</a>",
+        super::admin::sign_in_page(p)
+    )
 }
 
 /// reject と passkey-options を呼べるのは、その要求の宛先の利用者だけ。auth_req_id は path に載ってログに残るので、
@@ -607,8 +626,8 @@ pub(super) async fn ciba_approve(
         Some(c) => c,
         None => return (StatusCode::BAD_REQUEST, "no challenge").into_response(),
     };
-    let (email, kind, uid, _) =
-        match crate::registration::consume_webauthn_challenge(fs, &challenge).await {
+    let ((email, kind, uid, _), issued_at) =
+        match crate::registration::consume_webauthn_challenge_issued(fs, &challenge).await {
             Ok(Some(t)) => t,
             _ => return (StatusCode::BAD_REQUEST, "challenge invalid/expired").into_response(),
         };
@@ -656,6 +675,19 @@ pub(super) async fn ciba_approve(
                 format!("passkey verify failed: {e}"),
             )
                 .into_response();
+        }
+    }
+    // approve は session を見ないので、全部の端末からのログアウトより前に passkey-options で出した challenge は
+    // ここで断る（passkey-options の名乗りが通る門と同じ時刻と比べる）。disabled と同じく署名の検証の後に置き、
+    // challenge だけを持つ第三者に「全部の端末からログアウトした」ことを判別させない。
+    match crate::registration::signed_out_before_of(fs, &account.account_id).await {
+        Ok(before) if crate::registration::signed_out_since(issued_at, before) => {
+            return (StatusCode::UNAUTHORIZED, "sign-in required").into_response();
+        }
+        Ok(_) => {}
+        Err(e) => {
+            tracing::error!("ciba approve: signed_out_before: {e}");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
         }
     }
     // disabled チェックは署名検証の後: login.rs と同じ理由で、実 passkey を持たない
@@ -810,8 +842,17 @@ mod tests {
         )
         .await
         .unwrap();
+        approve_with_challenge(p, auth_req_id, &challenge, signer).await
+    }
+
+    async fn approve_with_challenge(
+        p: &Arc<Provider>,
+        auth_req_id: &str,
+        challenge: &str,
+        signer: &SigningKey,
+    ) -> StatusCode {
         let auth_data = build_auth_data(&p.rp_id(), 0x01 | 0x04, 1, None);
-        let cdj = client_data_json("webauthn.get", &challenge, &p.origin());
+        let cdj = client_data_json("webauthn.get", challenge, &p.origin());
         let mut signed = auth_data.clone();
         signed.extend_from_slice(&Sha256::digest(&cdj));
         let sig: Signature = signer.sign(&signed);
@@ -1037,6 +1078,126 @@ mod tests {
         );
         assert_eq!(
             reject_as(&p, &id, browser().await).await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Pending
+        );
+    }
+
+    /// approve は session を見ない。全部の端末からログアウトする前に passkey-options で得た challenge は、
+    /// 本人の passkey の署名が付いていても承認に使えない。
+    #[tokio::test]
+    async fn a_challenge_issued_before_signing_out_everywhere_cannot_approve() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let options = options_as(
+            &p,
+            &id,
+            browser_of(&p, ACCOUNT, Some("https://idp.example")).await,
+        )
+        .await;
+        assert_eq!(options.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(options.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let options: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        let challenge = options["challenge"].as_str().unwrap().to_string();
+
+        crate::registration::mark_signed_out(p.docs.as_deref().unwrap(), EMAIL)
+            .await
+            .unwrap();
+        assert_eq!(
+            approve_with_challenge(&p, &id, &challenge, &owner).await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Pending
+        );
+    }
+
+    /// auth_time にサインインした session で passkey-options を頼み、出た challenge を返す。
+    async fn challenge_from_options(p: &Arc<Provider>, id: &str, auth_time: u64) -> String {
+        let (h, _) = browser_of(p, ACCOUNT, Some("https://idp.example")).await;
+        let sid = "sid-later";
+        p.store
+            .save_session(Session {
+                sid: sid.into(),
+                account_id: ACCOUNT.into(),
+                auth_time,
+            })
+            .await
+            .unwrap();
+        let mut c = HeaderMap::new();
+        c.insert(
+            header::COOKIE,
+            format!("{SID_COOKIE}={sid}").parse().unwrap(),
+        );
+        let options = options_as(p, id, (h, CookieJar::from_headers(&c))).await;
+        assert_eq!(options.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(options.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let options: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        options["challenge"].as_str().unwrap().to_string()
+    }
+
+    /// 全部の端末からログアウトした後でも、その後にサインインし直して得た challenge では承認できる。
+    #[tokio::test]
+    async fn after_signing_out_everywhere_a_challenge_issued_later_can_approve() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let past = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs()
+            - 10;
+        p.docs
+            .as_deref()
+            .unwrap()
+            .update_field(
+                "accounts",
+                EMAIL,
+                crate::registration::SIGNED_OUT_BEFORE,
+                crate::firestore::ts(&crate::firestore::rfc3339(past)),
+            )
+            .await
+            .unwrap();
+        let challenge = challenge_from_options(&p, &id, past + 5).await;
+        assert_eq!(
+            approve_with_challenge(&p, &id, &challenge, &owner).await,
+            StatusCode::OK
+        );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Approved
+        );
+    }
+
+    /// issuedAt を持たない challenge（この欄を足す前に出したもの）は、全部の端末からのログアウトがあれば断る。
+    #[tokio::test]
+    async fn a_challenge_without_issued_at_cannot_approve_after_signing_out_everywhere() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let challenge = challenge_from_options(&p, &id, 0).await;
+        let fs = p.docs.as_deref().unwrap();
+        let mut fields = fs
+            .take_doc("webauthnChallenges", &challenge)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(fields.as_object_mut().unwrap().remove("issuedAt").is_some());
+        fs.set_doc("webauthnChallenges", &challenge, fields)
+            .await
+            .unwrap();
+
+        crate::registration::mark_signed_out(fs, EMAIL)
+            .await
+            .unwrap();
+        assert_eq!(
+            approve_with_challenge(&p, &id, &challenge, &owner).await,
             StatusCode::UNAUTHORIZED
         );
         assert_eq!(
@@ -1463,5 +1624,56 @@ mod tests {
             assert_eq!(o["allowCredentials"][0]["id"], CRED);
         }
         assert_eq!(approve_with(&p, &id, &owner).await, StatusCode::OK);
+    }
+
+    async fn page_text(r: Response) -> String {
+        let body = axum::body::to_bytes(r.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        String::from_utf8(body.to_vec()).unwrap()
+    }
+
+    /// session の無い承認の画面は、サインインし直すと承認の画面へ戻る link（`?next=ciba`）を出す。
+    /// 戻り先は印の名前だけで、サインインの画面とその後の画面は admin と ciba の印しか受けない（URL を持ち回らない）。
+    #[tokio::test]
+    async fn the_approval_page_without_a_session_links_to_sign_in_and_back_to_itself() {
+        for (base, link) in [("", "/?next=ciba"), ("/oidc", "/oidc?next=ciba")] {
+            let p = Arc::new(Provider::new("https://idp.example").with_base_path(base));
+            let html = page_text(
+                ciba_pending(State(p.clone()), HeaderMap::new(), CookieJar::default()).await,
+            )
+            .await;
+            assert!(
+                html.contains("Please sign in again to approve."),
+                "{base:?}"
+            );
+            assert!(html.contains(&format!("<a href=\"{link}\">")), "{base:?}");
+
+            // session がある画面も、承認の口の 401 で同じ案内を出せるよう持っている。
+            let (_, jar) = browser_of(&p, ACCOUNT, None).await;
+            let html = page_text(ciba_pending(State(p.clone()), HeaderMap::new(), jar).await).await;
+            assert!(
+                html.contains(&format!(
+                    "<p id=\"signin\" hidden>Please sign in again to approve. <a href=\"{link}\">"
+                )),
+                "{base:?}"
+            );
+            assert!(html.contains("if(r.status===401){signInAgain();return;}"));
+        }
+
+        let p = Arc::new(Provider::new("https://idp.example"));
+        let entry = crate::web::pages::demo_start(State(p.clone()), HeaderMap::new())
+            .await
+            .0;
+        assert!(entry.contains(
+            "const NEXT=new URLSearchParams(location.search).get('next');if(NEXT==='admin'||NEXT==='ciba')sessionStorage.setItem('next',NEXT);"
+        ));
+        let back = crate::web::pages::demo_callback(State(p), HeaderMap::new())
+            .await
+            .0;
+        assert!(back.contains(
+            "if(next==='admin'||next==='ciba'){sessionStorage.removeItem('next');location.replace(ISSUER+'/'+next);return;}"
+        ));
+        assert_eq!(back.matches("location.replace(ISSUER+'/'+next)").count(), 1);
     }
 }

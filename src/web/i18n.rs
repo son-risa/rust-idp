@@ -311,8 +311,8 @@ pub(crate) const CATALOG: &[(&str, &str)] = &[
     ("Back to the app", "アプリに戻る"),
     // ciba.rs
     (
-        "You need to sign in to approve.",
-        "承認するにはログインが必要です。",
+        "Please sign in again to approve.",
+        "承認するには、もう一度ログインしてください。",
     ),
     ("CIBA approval", "CIBA 承認"),
     (

@@ -3,8 +3,9 @@ use super::*;
 /* ===== RP デモ（ブラウザ完結の authorization code + PKCE） ===== */
 
 // PKCE verifier は localStorage に置く。メールのリンク（別のタブ）でログインを終えて戻っても、タブごとの sessionStorage では消えているため。
-// ?next=admin は管理画面の require_admin が付ける。sessionStorage に印を残し、demo_callback が
-// コードを引き換えた後に管理画面へ戻す。管理画面は sid で入る（sid は login が引き換えの前に張る）ので、
+// ?next=admin は管理画面の require_admin が、?next=ciba は CIBA 承認の画面が付ける。sessionStorage に印を残し、
+// demo_callback がコードを引き換えた後にその画面へ戻す。印は admin と ciba の 2 つだけを受け、URL は持ち回らない
+// （戻り先を外から差し込ませない）。どちらの画面も sid で入る（sid は login が引き換えの前に張る）ので、
 // 引き換えの成否は問わない。サインインが error で終わったときは印を消す。
 pub(super) async fn demo_start(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Html<String> {
     let page = r##"<!doctype html><html lang="__LANG__"><head><meta charset="utf-8">
@@ -24,7 +25,7 @@ h1{font-size:1.3rem;font-weight:500;margin:18px 0 28px}
 <script>
 const ISSUER="__ISSUER__";
 function b64url(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-if(new URLSearchParams(location.search).get('next')==='admin')sessionStorage.setItem('next','admin');
+const NEXT=new URLSearchParams(location.search).get('next');if(NEXT==='admin'||NEXT==='ciba')sessionStorage.setItem('next',NEXT);
 async function start(){
   const v=b64url(crypto.getRandomValues(new Uint8Array(32)));
   localStorage.setItem('pkce_verifier',v);
@@ -257,7 +258,8 @@ async function doRefresh(){
     const r=await fetch(ISSUER+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','DPoP':tproof},body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:ISSUER+'/callback',client_id:'demo-rp',code_verifier:verifier})});
     const tok=await r.json();
     if(tok.access_token){saveTokens(tok);try{history.replaceState({},'',location.pathname);}catch(_){}}
-    if(sessionStorage.getItem('next')==='admin'){sessionStorage.removeItem('next');location.replace(ISSUER+'/admin');return;}
+    const next=sessionStorage.getItem('next');
+    if(next==='admin'||next==='ciba'){sessionStorage.removeItem('next');location.replace(ISSUER+'/'+next);return;}
   }
   const res=await fetchUserinfo(true);
   if(res){const prof=await fetchProfile();renderProfile(res.ui,prof,res.tok);pollCiba();setInterval(pollCiba,4000);return;}
