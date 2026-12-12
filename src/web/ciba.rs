@@ -640,18 +640,6 @@ pub(super) async fn ciba_approve(
         Ok(Some(a)) if !a.account_id.is_empty() => a,
         _ => return (StatusCode::BAD_REQUEST, "no passkey").into_response(),
     };
-    // approve は session を見ないので、全部の端末からのログアウトより前に passkey-options で出した challenge は
-    // ここで断る（passkey-options の名乗りが通る門と同じ時刻と比べる）。
-    match crate::registration::signed_out_before_of(fs, &account.account_id).await {
-        Ok(before) if crate::registration::signed_out_since(issued_at, before) => {
-            return (StatusCode::UNAUTHORIZED, "sign-in required").into_response();
-        }
-        Ok(_) => {}
-        Err(e) => {
-            tracing::error!("ciba approve: signed_out_before: {e}");
-            return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
-        }
-    }
     let ciba_req = match p.ciba.get(&auth_req_id).await {
         Ok(Some(r)) if r.account == account.account_id && !r.expired() => r,
         _ => return (StatusCode::NOT_FOUND, "request not found").into_response(),
@@ -687,6 +675,19 @@ pub(super) async fn ciba_approve(
                 format!("passkey verify failed: {e}"),
             )
                 .into_response();
+        }
+    }
+    // approve は session を見ないので、全部の端末からのログアウトより前に passkey-options で出した challenge は
+    // ここで断る（passkey-options の名乗りが通る門と同じ時刻と比べる）。disabled と同じく署名の検証の後に置き、
+    // challenge だけを持つ第三者に「全部の端末からログアウトした」ことを判別させない。
+    match crate::registration::signed_out_before_of(fs, &account.account_id).await {
+        Ok(before) if crate::registration::signed_out_since(issued_at, before) => {
+            return (StatusCode::UNAUTHORIZED, "sign-in required").into_response();
+        }
+        Ok(_) => {}
+        Err(e) => {
+            tracing::error!("ciba approve: signed_out_before: {e}");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
         }
     }
     // disabled チェックは署名検証の後: login.rs と同じ理由で、実 passkey を持たない
@@ -1105,6 +1106,94 @@ mod tests {
         let challenge = options["challenge"].as_str().unwrap().to_string();
 
         crate::registration::mark_signed_out(p.docs.as_deref().unwrap(), EMAIL)
+            .await
+            .unwrap();
+        assert_eq!(
+            approve_with_challenge(&p, &id, &challenge, &owner).await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Pending
+        );
+    }
+
+    /// auth_time にサインインした session で passkey-options を頼み、出た challenge を返す。
+    async fn challenge_from_options(p: &Arc<Provider>, id: &str, auth_time: u64) -> String {
+        let (h, _) = browser_of(p, ACCOUNT, Some("https://idp.example")).await;
+        let sid = "sid-later";
+        p.store
+            .save_session(Session {
+                sid: sid.into(),
+                account_id: ACCOUNT.into(),
+                auth_time,
+            })
+            .await
+            .unwrap();
+        let mut c = HeaderMap::new();
+        c.insert(
+            header::COOKIE,
+            format!("{SID_COOKIE}={sid}").parse().unwrap(),
+        );
+        let options = options_as(p, id, (h, CookieJar::from_headers(&c))).await;
+        assert_eq!(options.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(options.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let options: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        options["challenge"].as_str().unwrap().to_string()
+    }
+
+    /// 全部の端末からログアウトした後でも、その後にサインインし直して得た challenge では承認できる。
+    #[tokio::test]
+    async fn after_signing_out_everywhere_a_challenge_issued_later_can_approve() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let past = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs()
+            - 10;
+        p.docs
+            .as_deref()
+            .unwrap()
+            .update_field(
+                "accounts",
+                EMAIL,
+                crate::registration::SIGNED_OUT_BEFORE,
+                crate::firestore::ts(&crate::firestore::rfc3339(past)),
+            )
+            .await
+            .unwrap();
+        let challenge = challenge_from_options(&p, &id, past + 5).await;
+        assert_eq!(
+            approve_with_challenge(&p, &id, &challenge, &owner).await,
+            StatusCode::OK
+        );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Approved
+        );
+    }
+
+    /// issuedAt を持たない challenge（この欄を足す前に出したもの）は、全部の端末からのログアウトがあれば断る。
+    #[tokio::test]
+    async fn a_challenge_without_issued_at_cannot_approve_after_signing_out_everywhere() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let challenge = challenge_from_options(&p, &id, 0).await;
+        let fs = p.docs.as_deref().unwrap();
+        let mut fields = fs
+            .take_doc("webauthnChallenges", &challenge)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(fields.as_object_mut().unwrap().remove("issuedAt").is_some());
+        fs.set_doc("webauthnChallenges", &challenge, fields)
+            .await
+            .unwrap();
+
+        crate::registration::mark_signed_out(fs, EMAIL)
             .await
             .unwrap();
         assert_eq!(
