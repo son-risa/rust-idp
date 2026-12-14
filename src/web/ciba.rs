@@ -49,6 +49,11 @@ async fn close_requests_from_before_signing_out(
             kept.push(req);
             continue;
         }
+        // 一覧を読んだ後に期限が過ぎた要求は閉じず、掃除（sweep_expired）に expired として任せる。
+        // 拒否の口と同じく、期限の過ぎた要求を denied で確定させない。
+        if req.expired() {
+            continue;
+        }
         let closed = p
             .ciba
             .transition_if_pending(req.auth_req_id.as_str(), crate::ciba::CibaStatus::Denied)
@@ -340,13 +345,14 @@ pub(super) async fn backchannel_auth(
     // dedup: 同 (client_id, account) に未解決の pending があれば、新規発行も push もせず
     // 既存の auth_req_id を返す（冪等）。連発時の端末スパム抑止。要求は account_id で保存しているので、探すのも account_id。
     // 全部の端末からのログアウトより前の要求は token を出せないので返さず、閉じてから新しく作る。
-    let existing = match p
-        .ciba
-        .find_pending_for(&client.client_id, &account_id)
-        .await
-    {
-        Ok(found) => {
-            close_requests_from_before_signing_out(&p, &account_id, found.into_iter().collect())
+    // 同じ組の Pending が 2 件以上ある（同時の要求で作られうる）ときも、古いものを 1 件ずつ残さないよう、組の Pending を全部渡す。
+    let existing = match p.ciba.list_pending(&account_id).await {
+        Ok(all) => {
+            let mine = all
+                .into_iter()
+                .filter(|r| r.client_id == client.client_id)
+                .collect();
+            close_requests_from_before_signing_out(&p, &account_id, mine)
                 .await
                 .map(|kept| kept.into_iter().next())
         }
@@ -367,7 +373,7 @@ pub(super) async fn backchannel_auth(
         }
         Ok(None) => {}
         Err(e) => {
-            tracing::error!("ciba find_pending_for: {e}");
+            tracing::error!("ciba dedup: {e}");
             return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
         }
     }
@@ -1378,6 +1384,28 @@ mod tests {
             ciba.get(&id).await.unwrap().unwrap().status,
             CibaStatus::Denied
         );
+    }
+
+    /// 一覧を読んだ後に期限の過ぎた要求は、ログアウトより前のものでも denied で閉じず、Pending のまま掃除に任せる。
+    #[tokio::test]
+    async fn an_expired_request_from_before_signing_out_is_left_to_the_sweep() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let now = now_epoch();
+        ciba.set_expires_at(&id, now - 1);
+        set_signed_out_before(&p, now).await;
+        let req = ciba.get(&id).await.unwrap().unwrap();
+        assert!(req.expired());
+
+        let kept = close_requests_from_before_signing_out(&p, ACCOUNT, vec![req])
+            .await
+            .unwrap();
+        assert!(kept.is_empty());
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Pending
+        );
+        assert!(ciba.list_history(ACCOUNT, 10).await.unwrap().is_empty());
     }
 
     /// ログアウトの後に作られた要求は、そのまま一覧に出し、閉じない。
