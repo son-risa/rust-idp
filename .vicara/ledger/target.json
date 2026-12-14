@@ -4,13 +4,14 @@
   "台帳は rust-idp の repo の .vicara/ledger/ に置く（2026-12-10 に req-lists の systems/rust-idp/ledger/ から移した）。vicara の器は .vicara/ledger/ を先に読む。走らせ役の script（cargo-tap.sh など）は .vicara/ に置く",
   "promises.json・tests.json・mutations.json・runners.json・このファイルは手で書く（生成物は無い）",
   "synced（2026-12-04）: 台帳を rust-idp のコードに最後に合わせた commit。check-drift.sh が、この後に src/ を変えた commit（merge を除く）を「台帳にまだ結ばれていないもの」に並べる。新しいコードを読み、約束・試験を足すか、足さないと決めたら進める。2f6d135 は約束と試験を最後に足した時（11-27 の更新）。12-04 の 7d761dc は食い違いを直しただけで、新しいコードを読んでいないので synced にしない。2026-12-04 に 5d3c85b まで読んで進めた",
-  "2026-12-15: ad1da9c から 724f8fb まで、src/ を変えた 16 commit を読んで進めた。全部の端末からのログアウト（#226・#227・#229）は RD-147 の文が、CIBA の承認の challenge と時刻（#239・#240）は RD-173・RD-174 の文が言い表し、足された試験は全部 PRM-147・173・174 に結ばれている。a31861f は PRM-45 の試験の直し、5ea6ae7・4e9ae59 は注だけ（注を除く変更行は 0）、a111950 は読むだけで使わない field を消し、a17c99d は試験だけ。査読（2 体）で、文の外の細部が見つかった。約束にはせず候補として残す: 押した後の戻り先と cookie（本人は /account へ 303、管理者は /admin/users/{id}、利用者が無ければ 404、自分にも使える）、本人の画面で監査を書けないときの 503（RD-142 は管理画面だけを言う）、読めない signedOutBefore と auth_time の無い RT を断る側に倒すこと（server_error・500）、押す前の confirm()、issuedAt を reg・auth の challenge にも書くこと、CIBA の承認で record_use が時刻の断りより前に走ること、?next=ciba の印がサインインの error で消えること。ログアウト前の Pending の CIBA 要求が dedup で返り token が出ない件はコードの直しとして別の PR で扱う"
+  "2026-12-15: ad1da9c から 724f8fb まで、src/ を変えた 16 commit を読んで進めた。全部の端末からのログアウト（#226・#227・#229）は RD-147 の文が、CIBA の承認の challenge と時刻（#239・#240）は RD-173・RD-174 の文が言い表し、足された試験は全部 PRM-147・173・174 に結ばれている。a31861f は PRM-45 の試験の直し、5ea6ae7・4e9ae59 は注だけ（注を除く変更行は 0）、a111950 は読むだけで使わない field を消し、a17c99d は試験だけ。査読（2 体）で、文の外の細部が見つかった。約束にはせず候補として残す: 押した後の戻り先と cookie（本人は /account へ 303、管理者は /admin/users/{id}、利用者が無ければ 404、自分にも使える）、本人の画面で監査を書けないときの 503（RD-142 は管理画面だけを言う）、読めない signedOutBefore と auth_time の無い RT を断る側に倒すこと（server_error・500）、押す前の confirm()、issuedAt を reg・auth の challenge にも書くこと、CIBA の承認で record_use が時刻の断りより前に走ること、?next=ciba の印がサインインの error で消えること。ログアウト前の Pending の CIBA 要求が dedup で返り token が出ない件はコードの直しとして別の PR で扱う",
+  "2026-12-15: 847c6fa（ログアウト前の Pending の CIBA 要求を、一覧と dedup で拒否として閉じる）まで進めた。RD-147 の文に「その時刻以前に作られた Pending の CIBA の要求は、一覧を出すときと要求し直したときに拒否として閉じる」を足し、PRM-147 の text_sha256 を直し、試験 TST-530〜533 を PRM-147 に結んだ"
  ],
  "name": "rust-idp",
  "synced": {
   "repo": "son-risa/rust-idp",
-  "commit": "724f8fb6756bcd65a248159af819be2d72005448",
-  "date": "2026-12-12",
-  "subject": "#242 の merge。ad1da9c からの間の約束は PRM-147〜174 で足した（全部の端末からのログアウトは PRM-147、CIBA の承認は PRM-173・174）"
+  "commit": "847c6faa1de2e8a40af159af851e74e1855605b1",
+  "date": "2026-12-15",
+  "subject": "ログアウト前の Pending の CIBA 要求を閉じる直し。RD-147 に句を足し、TST-530〜533 を PRM-147 に結んだ"
  }
 }

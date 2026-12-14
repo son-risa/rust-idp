@@ -3666,5 +3666,33 @@
   "promises": [
    "PRM-173"
   ]
+ },
+ "TST-530": {
+  "name": "web::ciba::tests::a_pending_request_from_before_signing_out_everywhere_is_closed_and_not_listed",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-531": {
+  "name": "web::ciba::tests::the_approval_page_does_not_list_a_request_from_before_signing_out_everywhere",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-532": {
+  "name": "web::ciba::tests::a_request_made_after_signing_out_everywhere_stays_listed",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-533": {
+  "name": "web::flow_tests::after_signing_out_everywhere_a_new_ciba_request_replaces_the_old_pending_one",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
  }
 }
