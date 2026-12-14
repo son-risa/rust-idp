@@ -3010,262 +3010,262 @@
   "next": "use crate::model::{AccessToken, RefreshToken};",
   "fn": "an_admin_signs_a_user_out_of_all_devices_without_disabling"
  },
- "src/web/ciba.rs:65": {
+ "src/web/ciba.rs:70": {
   "line": "pub(super) async fn ciba_pending_list(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_pending_list"
  },
- "src/web/ciba.rs:74": {
+ "src/web/ciba.rs:79": {
   "line": "let _ = p.ciba.sweep_expired(&at.account_id).await;",
   "next": "let pending = p",
   "fn": "ciba_pending_list"
  },
- "src/web/ciba.rs:77": {
+ "src/web/ciba.rs:82": {
   "line": ".list_pending(&at.account_id)",
   "next": ".await",
   "fn": "ciba_pending_list"
  },
- "src/web/ciba.rs:109": {
+ "src/web/ciba.rs:114": {
   "line": "}",
   "next": "",
   "fn": "ciba_pending_list"
  },
- "src/web/ciba.rs:112": {
+ "src/web/ciba.rs:117": {
   "line": "pub(super) async fn ciba_history(State(p): State<Arc<Provider>>, headers: HeaderMap) -> Response {",
   "next": "let at = match approver_token(&p, &headers, \"GET\", \"/ciba/history\").await {",
   "fn": "ciba_history"
  },
- "src/web/ciba.rs:113": {
+ "src/web/ciba.rs:118": {
   "line": "let at = match approver_token(&p, &headers, \"GET\", \"/ciba/history\").await {",
   "next": "Ok(at) => at,",
   "fn": "ciba_history"
  },
- "src/web/ciba.rs:118": {
+ "src/web/ciba.rs:123": {
   "line": "let _ = p.ciba.sweep_expired(&at.account_id).await;",
   "next": "let entries = p",
   "fn": "ciba_history"
  },
- "src/web/ciba.rs:121": {
+ "src/web/ciba.rs:126": {
   "line": ".list_history(&at.account_id, 50)",
   "next": ".await",
   "fn": "ciba_history"
  },
- "src/web/ciba.rs:123": {
+ "src/web/ciba.rs:128": {
   "line": ".unwrap_or_default();",
   "next": "let items: Vec<serde_json::Value> = entries",
   "fn": "ciba_history"
  },
- "src/web/ciba.rs:149": {
+ "src/web/ciba.rs:154": {
   "line": "}",
   "next": "",
   "fn": "ciba_history"
  },
- "src/web/ciba.rs:152": {
+ "src/web/ciba.rs:157": {
   "line": "pub(super) async fn fcm_token_register(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "fcm_token_register"
  },
- "src/web/ciba.rs:165": {
+ "src/web/ciba.rs:170": {
   "line": "match crate::fcm::save_token(",
   "next": "fs,",
   "fn": "fcm_token_register"
  },
- "src/web/ciba.rs:179": {
+ "src/web/ciba.rs:184": {
   "line": "}",
   "next": "",
   "fn": "fcm_token_register"
  },
- "src/web/ciba.rs:188": {
+ "src/web/ciba.rs:193": {
   "line": "pub(super) async fn fcm_token_delete(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "fcm_token_delete"
  },
- "src/web/ciba.rs:201": {
+ "src/web/ciba.rs:206": {
   "line": "match crate::fcm::delete_token(fs, &at.account_id, &req.token).await {",
   "next": "Ok(()) => StatusCode::NO_CONTENT.into_response(),",
   "fn": "fcm_token_delete"
  },
- "src/web/ciba.rs:208": {
+ "src/web/ciba.rs:213": {
   "line": "}",
   "next": "",
   "fn": "fcm_token_delete"
  },
- "src/web/ciba.rs:213": {
+ "src/web/ciba.rs:218": {
   "line": "pub(super) async fn backchannel_auth(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:321": {
+ "src/web/ciba.rs:326": {
   "line": "// disabled なアカウントは unknown と同じ扱いにする(別分岐にしない): 凍結先へ push を",
   "next": "// 送って pending 要求を作る無駄を避けつつ、認証済みRPへも「unknown」以上の情報は返さない。",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:325": {
+ "src/web/ciba.rs:330": {
   "line": "Ok(Some(a)) if !a.account_id.is_empty() && !a.disabled => a,",
   "next": "Ok(_) => return OAuthError::InvalidRequest(\"unknown user_id\".into()).into_response(),",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:345": {
-  "line": ".find_pending_for(&client.client_id, &account_id)",
-  "next": ".await",
+ "src/web/ciba.rs:349": {
+  "line": "let existing = match p.ciba.list_pending(&account_id).await {",
+  "next": "Ok(all) => {",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:375": {
+ "src/web/ciba.rs:381": {
   "line": "match p",
   "next": ".ciba_rate",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:387": {
+ "src/web/ciba.rs:393": {
   "line": "],",
   "next": "Json(serde_json::json!({",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:402": {
+ "src/web/ciba.rs:408": {
   "line": ".create(",
   "next": "&client.client_id,",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:412": {
+ "src/web/ciba.rs:418": {
   "line": "// FCM で iPhone に承認要求を通知（Cloud Run suspend を避けるため await）。",
   "next": "// token 未登録/送信失敗でも Web 承認は可能なのでベストエフォート。",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:417": {
+ "src/web/ciba.rs:423": {
   "line": "let _ =",
   "next": "crate::fcm::send_ciba_request(fcm, &account_id, &client.client_id, id.as_str())",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:418": {
+ "src/web/ciba.rs:424": {
   "line": "crate::fcm::send_ciba_request(fcm, &account_id, &client.client_id, id.as_str())",
   "next": ".await;",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:420": {
+ "src/web/ciba.rs:426": {
   "line": "}",
   "next": "(",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:432": {
+ "src/web/ciba.rs:438": {
   "line": "}",
   "next": "",
   "fn": "backchannel_auth"
  },
- "src/web/ciba.rs:444": {
+ "src/web/ciba.rs:450": {
   "line": "pub(super) async fn ciba_pending(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_pending"
  },
- "src/web/ciba.rs:467": {
+ "src/web/ciba.rs:473": {
   "line": "let pending = p.ciba.list_pending(&account).await.unwrap_or_default();",
   "next": "let pending = match close_requests_from_before_signing_out(&p, &account, pending).await {",
   "fn": "ciba_pending"
  },
- "src/web/ciba.rs:552": {
+ "src/web/ciba.rs:558": {
   "line": "}",
   "next": "",
   "fn": "ciba_pending"
  },
- "src/web/ciba.rs:558": {
+ "src/web/ciba.rs:564": {
   "line": "\"[[Please sign in again to approve.]] <a href=\\\"{}?next=ciba\\\">[[Sign in]]</a>\",",
   "next": "super::admin::sign_in_page(p)",
   "fn": "sign_in_again"
  },
- "src/web/ciba.rs:570": {
+ "src/web/ciba.rs:576": {
   "line": "async fn own_request(",
   "next": "p: &Provider,",
   "fn": "own_request"
  },
- "src/web/ciba.rs:601": {
+ "src/web/ciba.rs:607": {
   "line": "match p.ciba.get(auth_req_id).await {",
   "next": "Ok(Some(r)) if r.account == account => Ok(r),",
   "fn": "own_request"
  },
- "src/web/ciba.rs:607": {
+ "src/web/ciba.rs:613": {
   "line": "}",
   "next": "}",
   "fn": "own_request"
  },
- "src/web/ciba.rs:611": {
+ "src/web/ciba.rs:617": {
   "line": "pub(super) async fn ciba_approve_options(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_approve_options"
  },
- "src/web/ciba.rs:647": {
+ "src/web/ciba.rs:653": {
   "line": "let challenge = match crate::registration::create_webauthn_challenge(",
   "next": "fs,",
   "fn": "ciba_approve_options"
  },
- "src/web/ciba.rs:670": {
+ "src/web/ciba.rs:676": {
   "line": "}",
   "next": "",
   "fn": "ciba_approve_options"
  },
- "src/web/ciba.rs:672": {
+ "src/web/ciba.rs:678": {
   "line": "pub(super) async fn ciba_approve(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:688": {
+ "src/web/ciba.rs:694": {
   "line": "match crate::registration::consume_webauthn_challenge_issued(fs, &challenge).await {",
   "next": "Ok(Some(t)) => t,",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:701": {
+ "src/web/ciba.rs:707": {
   "line": "let ciba_req = match p.ciba.get(&auth_req_id).await {",
   "next": "Ok(Some(r)) if r.account == account.account_id && !r.expired() => r,",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:726": {
+ "src/web/ciba.rs:732": {
   "line": "if let Err(e) = crate::registration::record_use(fs, &account, &cred, n).await {",
   "next": "tracing::warn!(event = \"passkey_use_not_recorded\", \"{e}\");",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:762": {
+ "src/web/ciba.rs:768": {
   "line": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Approved)",
   "next": ".await",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:769": {
+ "src/web/ciba.rs:775": {
   "line": "let _ = p.ciba.record_history(&entry).await;",
   "next": "}",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:778": {
+ "src/web/ciba.rs:784": {
   "line": "}",
   "next": "",
   "fn": "ciba_approve"
  },
- "src/web/ciba.rs:780": {
+ "src/web/ciba.rs:786": {
   "line": "pub(super) async fn ciba_reject(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:800": {
+ "src/web/ciba.rs:806": {
   "line": ".transition_if_pending(&auth_req_id, crate::ciba::CibaStatus::Denied)",
   "next": ".await",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:806": {
+ "src/web/ciba.rs:812": {
   "line": "let _ = p.ciba.record_history(&entry).await;",
   "next": "StatusCode::NO_CONTENT.into_response()",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:816": {
+ "src/web/ciba.rs:822": {
   "line": "}",
   "next": "",
   "fn": "ciba_reject"
  },
- "src/web/ciba.rs:932": {
+ "src/web/ciba.rs:938": {
   "line": "async fn approval_needs_the_users_passkey() {",
   "next": "let owner = SigningKey::generate();",
   "fn": "approval_needs_the_users_passkey"
  },
- "src/web/ciba.rs:970": {
+ "src/web/ciba.rs:976": {
   "line": "}",
   "next": "",
   "fn": "a_challenge_issued_for_another_request_cannot_approve_this_one"
  },
- "src/web/ciba.rs:1076": {
+ "src/web/ciba.rs:1082": {
   "line": "let mut bad = app_of(&p, ACCOUNT).await;",
   "next": "bad.0",
   "fn": "only_the_addressed_user_can_reject"

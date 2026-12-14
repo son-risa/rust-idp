@@ -3694,5 +3694,19 @@
   "promises": [
    "PRM-147"
   ]
+ },
+ "TST-534": {
+  "name": "web::ciba::tests::an_expired_request_from_before_signing_out_is_left_to_the_sweep",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-535": {
+  "name": "web::flow_tests::after_signing_out_everywhere_every_old_pending_request_of_the_client_is_closed",
+  "runner": "cargo",
+  "promises": [
+   "PRM-147"
+  ]
  }
 }
