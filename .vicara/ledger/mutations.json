@@ -2001,7 +2001,7 @@
  },
  {
   "file": "src/web/pages.rs",
-  "find": "if(new URLSearchParams(location.search).get('next')==='admin')sessionStorage.setItem('next','admin');",
+  "find": "if(NEXT==='admin'||NEXT==='ciba')sessionStorage.setItem('next',NEXT);",
   "replace": "",
   "expect_red": [
    "TST-334"
@@ -2012,7 +2012,7 @@
  },
  {
   "file": "src/web/pages.rs",
-  "find": "    if(sessionStorage.getItem('next')==='admin'){sessionStorage.removeItem('next');location.replace(ISSUER+'/admin');return;}",
+  "find": "    if(next==='admin'||next==='ciba'){sessionStorage.removeItem('next');location.replace(ISSUER+'/'+next);return;}",
   "replace": "",
   "expect_red": [
    "TST-335"
