@@ -3011,7 +3011,7 @@
    "date": "2026-12-10",
    "subject": "約束を足した時の main（約束が入った commit ではない）。全部の端末からのログアウトと試験は rust-idp の下書き PR の枝 sign-out-everywhere で足した"
   },
-  "text_sha256": "4b66ab430845dc215b39d1753e6ab0e8c7db152b345413bccb429fe617ccf86a"
+  "text_sha256": "1d09af80ea20811999d5f22cedf9d853454e0293dd71798078c7637a9b29cd0d"
  },
  "PRM-148": {
   "detail": "RD-148",

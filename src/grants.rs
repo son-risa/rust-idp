@@ -614,7 +614,7 @@ impl GrantHandler for CibaGrant {
                 // 消費に成功した呼び出しだけがトークンを発行できる。
                 // 消費の前に見る。ここで読みに失敗して 5xx を返すなら、承認は残り RP が試し直せる（多くの場合。
                 // 発行の後の確かめで読みに失敗すると、要求は消費済みで、RP は要求し直す）。
-                let requested_at = req.expires_at.saturating_sub(crate::ciba::TTL_SECS);
+                let requested_at = req.requested_at();
                 ensure_account_active(p, &req.account, Some(requested_at)).await?;
                 let req = p
                     .ciba

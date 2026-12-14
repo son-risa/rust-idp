@@ -227,7 +227,7 @@
    "name": "CIBA の要求を承認する画面",
    "parent": null,
    "root": true,
-   "file": "src/web/ciba.rs:393-494",
+   "file": "src/web/ciba.rs:450-558",
    "ops": [
     "A-020",
     "A-023",
@@ -652,9 +652,9 @@
    "dest": {
     "t": "移る",
     "what": "サインインの画面（未ログインのとき。サインインの後は ?next=ciba で承認の画面へ戻る）",
-    "at": "src/web/ciba.rs:500"
+    "at": "src/web/ciba.rs:564"
    },
-   "file": "src/web/ciba.rs:500"
+   "file": "src/web/ciba.rs:564"
   }
  ],
  "CHECK": {

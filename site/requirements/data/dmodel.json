@@ -300,8 +300,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/ciba.rs:390-392",
-    "src/web/ciba.rs:71-81"
+    "src/ciba.rs:394-396",
+    "src/web/ciba.rs:118-128"
    ]
   },
   {
@@ -320,7 +320,7 @@
      "via": "(account) to (accountId)",
      "cf": "code",
      "why": "承認済みの要求で accounts を accountId で引き、凍結を見る（呼ぶ所と、呼び先の ensure_account_active）。未解決の要求を探して重複を除くときも accountId で引く",
-     "at": "src/grants.rs:618, 640, 181-194; src/web/ciba.rs:302"
+     "at": "src/grants.rs:618, 640, 181-194; src/web/ciba.rs:349"
     },
     {
      "sym": "~>",
@@ -2270,7 +2270,7 @@
    "at": [
     "src/document_store.rs:102",
     "src/store.rs:212",
-    "src/ciba.rs:431",
+    "src/ciba.rs:435",
     "src/nonce.rs:46",
     "src/fido/mod.rs:82"
    ]
@@ -2320,7 +2320,7 @@
    "at": [
     "src/gcp.rs:791-826",
     "src/registration.rs:576-611",
-    "src/ciba.rs:410-424",
+    "src/ciba.rs:414-428",
     "src/fcm.rs:176-205",
     "src/audit_log.rs:59-85"
    ]

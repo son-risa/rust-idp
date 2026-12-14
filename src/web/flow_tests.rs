@@ -1177,6 +1177,84 @@ async fn ciba_flow_uses_account_id_consistently() {
     assert_eq!(approved.account, account_id);
 }
 
+/// 全部の端末からログアウトした後に同じ RP が同じ人へ要求し直すと、ログアウト前の Pending の要求は返さず、
+/// 拒否として閉じて新しい要求を作る。閉じた要求の poll には access_denied が届く（期限まで待たせない）。
+#[tokio::test]
+async fn after_signing_out_everywhere_a_new_ciba_request_replaces_the_old_pending_one() {
+    let p = test_provider().await;
+    let email = format!("probe-{}@example.com", uuid::Uuid::new_v4());
+    let (_key, _cred_id, _account_id) = register_test_account(&p, &email).await;
+    let request = || {
+        let mut form = HashMap::new();
+        form.insert("client_id".to_string(), "test-ciba-rp".to_string());
+        form.insert("login_hint".to_string(), email.clone());
+        form.insert("scope".to_string(), "openid".to_string());
+        form
+    };
+    let first = body_json(
+        ciba::backchannel_auth(State(p.clone()), HeaderMap::new(), Form(request())).await,
+    )
+    .await;
+    let old_id = first["auth_req_id"].as_str().unwrap().to_string();
+
+    crate::registration::mark_signed_out(p.docs.as_deref().unwrap(), &email)
+        .await
+        .unwrap();
+
+    let again = body_json(
+        ciba::backchannel_auth(State(p.clone()), HeaderMap::new(), Form(request())).await,
+    )
+    .await;
+    let new_id = again["auth_req_id"]
+        .as_str()
+        .expect("新しい要求が返らない")
+        .to_string();
+    assert_ne!(new_id, old_id, "ログアウト前の要求が dedup で返った");
+    assert_eq!(
+        p.ciba.get(&old_id).await.unwrap().unwrap().status,
+        CibaStatus::Denied
+    );
+}
+
+/// 同じ RP と同じ人にログアウト前の Pending が 2 件ある（同時の要求で作られうる）ときも、要求し直し 1 回で両方を閉じる。
+#[tokio::test]
+async fn after_signing_out_everywhere_every_old_pending_request_of_the_client_is_closed() {
+    let p = test_provider().await;
+    let email = format!("probe-{}@example.com", uuid::Uuid::new_v4());
+    let (_key, _cred_id, account_id) = register_test_account(&p, &email).await;
+    let a = p
+        .ciba
+        .create("test-ciba-rp", &account_id, "openid", "", None)
+        .await
+        .unwrap();
+    let b = p
+        .ciba
+        .create("test-ciba-rp", &account_id, "openid", "", None)
+        .await
+        .unwrap();
+    crate::registration::mark_signed_out(p.docs.as_deref().unwrap(), &email)
+        .await
+        .unwrap();
+
+    let mut form = HashMap::new();
+    form.insert("client_id".to_string(), "test-ciba-rp".to_string());
+    form.insert("login_hint".to_string(), email.clone());
+    form.insert("scope".to_string(), "openid".to_string());
+    let body =
+        body_json(ciba::backchannel_auth(State(p.clone()), HeaderMap::new(), Form(form)).await)
+            .await;
+    let new_id = body["auth_req_id"].as_str().expect("新しい要求が返らない");
+    assert_ne!(new_id, a.0);
+    assert_ne!(new_id, b.0);
+    for old in [&a.0, &b.0] {
+        assert_eq!(
+            p.ciba.get(old).await.unwrap().unwrap().status,
+            CibaStatus::Denied,
+            "ログアウト前の要求 {old} が残った"
+        );
+    }
+}
+
 /// 凍結したアカウントは、正しい passkey を持っていても CIBA を承認できない（ciba_approve の disabled 検査の配線）。
 #[tokio::test]
 async fn disabled_account_cannot_approve_ciba() {
