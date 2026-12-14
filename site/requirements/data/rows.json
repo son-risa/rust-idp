@@ -1086,9 +1086,9 @@
      "auth": "client 認証",
      "cond": "client が CIBA の grant を許されていること。private_key_jwt の client は署名した request object が要る。宛先が止まっているか居なければ、居ないのと同じに扱う。client と login_hint ごとの回数の上限",
      "at": [
-      "src/web/ciba.rs:171-381",
-      "src/web/ciba.rs:279-283",
-      "src/web/ciba.rs:324-336"
+      "src/web/ciba.rs:213-432",
+      "src/web/ciba.rs:321-325",
+      "src/web/ciba.rs:375-387"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1150,7 +1150,7 @@
      "auth": "cookie（sid）",
      "cond": "ログインしていなければ、サインインへの案内を出す。自分宛ての待っている要求だけ並べる",
      "at": [
-      "src/web/ciba.rs:393-494"
+      "src/web/ciba.rs:444-552"
      ],
      "why": "handler を読んだ",
      "deny": "断る",
@@ -1181,7 +1181,7 @@
      "auth": "access token",
      "cond": "token の本人宛ての要求だけ返す。ついでに期限の切れた要求を片づける",
      "at": [
-      "src/web/ciba.rs:30-67"
+      "src/web/ciba.rs:65-109"
      ],
      "why": "handler を読んだ",
      "deny": "断る",
@@ -1225,7 +1225,7 @@
      "auth": "access token",
      "cond": "token の本人宛ての履歴だけ。ついでに期限切れを片づける",
      "at": [
-      "src/web/ciba.rs:70-107"
+      "src/web/ciba.rs:112-149"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1277,7 +1277,7 @@
      "auth": "access token",
      "cond": "token の本人の通知先として保存する",
      "at": [
-      "src/web/ciba.rs:110-137"
+      "src/web/ciba.rs:152-179"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1330,10 +1330,10 @@
      "cond": "要求の宛先の利用者だけ。名乗りが無ければ 401、cookie で他の origin から来れば 403、宛先が違うか期限切れなら 404",
      "rel": "自: 要求の宛先（account）が名乗った人",
      "at": [
-      "src/web/ciba.rs:553-612",
-      "src/web/ciba.rs:512-549"
+      "src/web/ciba.rs:611-670",
+      "src/web/ciba.rs:570-607"
      ],
-     "why": "handler と試験（src/web/ciba.rs:874-1018）を読んだ",
+     "why": "handler と試験（src/web/ciba.rs:932-1076）を読んだ",
      "cells": [
       "断",
       "条件つき",
@@ -1384,9 +1384,9 @@
      "cond": "challenge がこの要求のために出たもので、宛先の利用者の passkey の署名が合い、アカウントが止まっておらず、要求が待ちのとき",
      "rel": "他: ほかの人の passkey は宛先と合わない",
      "at": [
-      "src/web/ciba.rs:614-720"
+      "src/web/ciba.rs:672-778"
      ],
-     "why": "handler と試験（src/web/ciba.rs:874-912）を読んだ",
+     "why": "handler と試験（src/web/ciba.rs:932-970）を読んだ",
      "cells": [
       "条件つき",
       "条件つき",
@@ -1436,8 +1436,8 @@
      "auth": "cookie（sid、自分の origin から）か access token",
      "cond": "要求の宛先の利用者だけ。期限切れは 409 で拒否として確定させない",
      "at": [
-      "src/web/ciba.rs:722-758",
-      "src/web/ciba.rs:512-549"
+      "src/web/ciba.rs:780-816",
+      "src/web/ciba.rs:570-607"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -4144,8 +4144,8 @@
    "note": "時間（定期の掃除）と、/ciba/pending・/ciba/history の中で動く",
    "at": [
     "src/provider.rs:190-203",
-    "src/web/ciba.rs:39",
-    "src/web/ciba.rs:76"
+    "src/web/ciba.rs:74",
+    "src/web/ciba.rs:118"
    ],
    "children": []
   },
@@ -4160,7 +4160,7 @@
    "status": "内部のきっかけで動く",
    "note": "CIBA の要求（A-019）の中で、宛先の利用者の端末へ送る",
    "at": [
-    "src/web/ciba.rs:361-369"
+    "src/web/ciba.rs:412-420"
    ],
    "children": []
   },
@@ -4220,7 +4220,7 @@
      "auth": "access token",
      "cond": "token の本人が登録した通知先だけを消す。ほかの人の token・知らない token にも 204 を返し、有無を漏らさない",
      "at": [
-      "src/web/ciba.rs:146-166",
+      "src/web/ciba.rs:188-208",
       "src/fcm.rs:146-161"
      ],
      "why": "handler を読んだ",

@@ -194,7 +194,7 @@
    ],
    "fail": {
     "look": "黙って落ちる",
-    "what": "送れなくても結果を捨てて CIBA の応答を返す（Web の承認に任せる）。端末の token が無ければ何もしない（src/fcm.rs:223）。HTTP の client に時間の上限が無い。握りつぶす所: src/web/ciba.rs:366"
+    "what": "送れなくても結果を捨てて CIBA の応答を返す（Web の承認に任せる）。端末の token が無ければ何もしない（src/fcm.rs:223）。HTTP の client に時間の上限が無い。握りつぶす所: src/web/ciba.rs:417"
    },
    "exits": [
     {
@@ -1141,7 +1141,7 @@
    "system_name": "Firestore",
    "object": "passkey の文書（credentials）",
    "verb": "更新",
-   "tool": "src/registration.rs:893（record_use）← src/web/login.rs:318, src/web/ciba.rs:668",
+   "tool": "src/registration.rs:893（record_use）← src/web/login.rs:318, src/web/ciba.rs:726",
    "gate": "WebAuthn の検証を通った時に使った回数を書く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1175,7 +1175,7 @@
    "system_name": "Firestore",
    "object": "WebAuthn の challenge の文書（webauthnChallenges）",
    "verb": "追加",
-   "tool": "src/registration.rs:268（create_webauthn_challenge）← src/web/login.rs:197, src/web/register.rs:803, src/web/account.rs:352, 415, src/web/recover.rs:323, src/web/ciba.rs:589",
+   "tool": "src/registration.rs:268（create_webauthn_challenge）← src/web/login.rs:197, src/web/register.rs:803, src/web/account.rs:352, 415, src/web/recover.rs:323, src/web/ciba.rs:647",
    "gate": "options の道ごとの関門（認可の途中・メールの token・サインイン・access token）を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1195,7 +1195,7 @@
    "system_name": "Firestore",
    "object": "WebAuthn の challenge の文書（webauthnChallenges）",
    "verb": "削除",
-   "tool": "src/registration.rs:294（consume_webauthn_challenge。取り出して消す。CIBA 承認は consume_webauthn_challenge_issued で発行時刻も受け、全部の端末からサインアウトより前のものを断る）← src/web/login.rs:257, src/web/register.rs:918, src/web/account.rs:457, src/web/recover.rs:373, src/web/ciba.rs:630",
+   "tool": "src/registration.rs:294（consume_webauthn_challenge。取り出して消す。CIBA 承認は consume_webauthn_challenge_issued で発行時刻も受け、全部の端末からサインアウトより前のものを断る）← src/web/login.rs:257, src/web/register.rs:918, src/web/account.rs:457, src/web/recover.rs:373, src/web/ciba.rs:688",
    "gate": "verify の道で 1 度だけ使い切る",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1368,7 +1368,7 @@
    "system_name": "Firestore",
    "object": "CIBA の要求の文書（cibaRequests）",
    "verb": "追加",
-   "tool": "src/ciba.rs:297（create）← src/web/ciba.rs:351",
+   "tool": "src/ciba.rs:301（create）← src/web/ciba.rs:402",
    "gate": "A-019 で client 認証・login_hint の解決・速さの制限を通った時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。持ち主は要求された利用者本人",
@@ -1383,7 +1383,7 @@
    "system_name": "Firestore",
    "object": "CIBA の要求の文書（cibaRequests）",
    "verb": "取得",
-   "tool": "src/ciba.rs:321, 380（get・list_pending）← src/web/ciba.rs:42, 416, 543, 643, src/grants.rs:586",
+   "tool": "src/ciba.rs:325, 384（get・list_pending）← src/web/ciba.rs:77, 467, 601, 701, src/grants.rs:586",
    "gate": "本人の access token か、token を取りに来た client",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1402,7 +1402,7 @@
    "system_name": "Firestore",
    "object": "CIBA の要求の文書（cibaRequests）",
    "verb": "更新",
-   "tool": "src/ciba.rs:331（transition_if_pending）← src/web/ciba.rs:704, 742",
+   "tool": "src/ciba.rs:335（transition_if_pending）← src/web/ciba.rs:762, 800",
    "gate": "本人の access token。承認は passkey の検証も要る。保留の時だけ変える",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1418,7 +1418,7 @@
    "system_name": "Firestore",
    "object": "CIBA の要求の文書（cibaRequests）",
    "verb": "削除",
-   "tool": "src/ciba.rs:352, 376（consume_if_approved・delete）← src/grants.rs:597, 607",
+   "tool": "src/ciba.rs:356, 380（consume_if_approved・delete）← src/grants.rs:597, 607",
    "gate": "A-009 の CIBA の grant で承認済みを使い切る時と、拒否・期限切れを返す時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1435,7 +1435,7 @@
    "system_name": "Firestore",
    "object": "CIBA の履歴の文書（cibaHistory）",
    "verb": "追加",
-   "tool": "src/ciba.rs:389（record_history）← src/web/ciba.rs:711, 748",
+   "tool": "src/ciba.rs:393（record_history）← src/web/ciba.rs:769, 806",
    "gate": "承認・拒否が通った後",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1445,7 +1445,7 @@
     "A-069"
    ],
    "certainty": "確か",
-   "note": "書き込みの失敗は捨てる（src/web/ciba.rs:711, 748 の let _）。"
+   "note": "書き込みの失敗は捨てる（src/web/ciba.rs:769, 806 の let _）。"
   },
   {
    "id": "XO-059",
@@ -1453,7 +1453,7 @@
    "system_name": "Firestore",
    "object": "CIBA の履歴の文書（cibaHistory）",
    "verb": "一覧",
-   "tool": "src/ciba.rs:395（list_history）← src/web/ciba.rs:79",
+   "tool": "src/ciba.rs:399（list_history）← src/web/ciba.rs:121",
    "gate": "本人の access token",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1468,7 +1468,7 @@
    "system_name": "Firestore",
    "object": "端末の通知先の文書（fcmDevices。古い形の fcmTokens も読む）",
    "verb": "追加",
-   "tool": "src/fcm.rs:51（save_token）← src/web/ciba.rs:123",
+   "tool": "src/fcm.rs:51（save_token）← src/web/ciba.rs:165",
    "gate": "本人の access token。token ごとに 1 文書で、持ち主は最後に登録したアカウント。1 アカウントは新しい順に 10 台まで残す。古い形の fcmTokens は、そのアカウントの次の登録で移す",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1514,7 +1514,7 @@
    "system_name": "Firestore",
    "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
    "verb": "削除",
-   "tool": "src/fcm.rs:146（delete_token）← src/web/ciba.rs:159",
+   "tool": "src/fcm.rs:146（delete_token）← src/web/ciba.rs:201",
    "gate": "本人の access token。持ち主が本人の文書だけを消す",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1529,7 +1529,7 @@
    "system_name": "Firestore",
    "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
    "verb": "削除",
-   "tool": "src/fcm.rs:101, 70, 128（migrate_legacy・drop_other_legacy・trim）← src/fcm.rs:51（save_token）← src/web/ciba.rs:123",
+   "tool": "src/fcm.rs:101, 70, 128（migrate_legacy・drop_other_legacy・trim）← src/fcm.rs:51（save_token）← src/web/ciba.rs:165",
    "gate": "本人の access token で端末の token を登録する時。そのアカウントの古い形の fcmTokens は fcmDevices へ移して（その token が既に在れば移さずに）消す。同じ token を古い形で持つ別のアカウントの fcmTokens も消す。そのアカウントの fcmDevices が 10 台を超えたら、古い順に、持ち主がそのアカウントのままの文書だけを消す",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1545,7 +1545,7 @@
    "system_name": "Firestore",
    "object": "端末の通知先の文書（fcmDevices と古い形の fcmTokens）",
    "verb": "削除",
-   "tool": "src/fcm.rs:236-240（send_ciba_request）← src/web/ciba.rs:367 ← POST /backchannel-authentication（src/web/mod.rs:366）",
+   "tool": "src/fcm.rs:236-240（send_ciba_request）← src/web/ciba.rs:418 ← POST /backchannel-authentication（src/web/mod.rs:366）",
    "gate": "A-019 で CIBA の要求を作り、FCM（X-05）への送信に 404（token を知らない）が返った時。fcmDevices は持ち主が宛先のアカウントのままのときだけ消し、古い形の fcmTokens は宛先のアカウントの文書を消す。gcp の feature の binary だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -1554,7 +1554,7 @@
     "A-070"
    ],
    "certainty": "確か",
-   "note": "消せなかった誤りは send_ciba_request が返すが、呼ぶ側が捨てる（src/web/ciba.rs:366）。"
+   "note": "消せなかった誤りは send_ciba_request が返すが、呼ぶ側が捨てる（src/web/ciba.rs:417）。"
   },
   {
    "id": "XO-063",
@@ -1672,7 +1672,7 @@
    "system_name": "Firebase Cloud Messaging（FCM）",
    "object": "端末への通知の message",
    "verb": "送る",
-   "tool": "src/fcm.rs:215（send_ciba_request）← src/web/ciba.rs:367 ← POST /backchannel-authentication（src/web/mod.rs:366）",
+   "tool": "src/fcm.rs:215（send_ciba_request）← src/web/ciba.rs:418 ← POST /backchannel-authentication（src/web/mod.rs:366）",
    "gate": "A-019 で client 認証・login_hint の解決・速さの制限を通り、CIBA の要求を作れた時。宛先の端末の token が fcmDevices（か古い形の fcmTokens）に在る時だけ。gcp の feature の binary だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に FCM の送信の役（firebase の messaging 相当）が要る見込み",
    "destination": "入らない（通知は利用者の端末へ届き、本体には残らない）。通知の表書きには client_id、data には type と auth_req_id だけが入る（scope・binding_message・authorization_details は入れず、アプリが GET /ciba/pending で取り直す）",
@@ -1862,7 +1862,7 @@
   "Secret Manager（X-02）と KMS の公開鍵の取得は起動時と管理者の副命令だけで、表の操作から呼ばないので parents・a_ops が空。",
   "メタデータサーバ（X-04）は token を持ち回すので毎回は呼ばないが、Firestore・KMS・FCM の前に必ず通るので parents と OPEXT が X-03 と同じになるよう a_ops を結んだ。",
   "見込みにした行は、呼び手の道を辿り切っていないもの（issue_code・find_account・record_use・アカウントの取得など）と、DPoP・client_assertion の印のように条件次第で通るもの。外部側の IAM の役の名は external_gate の文の中で「見込み」と書いたが、行の certainty は本体の側の鎖で付けた。",
-  "黙って落ちる所: FCM の送信の結果を捨てる（src/web/ciba.rs:366）、メールの送信の失敗（src/web/register.rs:92-109, src/web/mod.rs:166-168）、監査の記録に結果を足す書き込みの失敗（src/audit_log.rs:88-101）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
+  "黙って落ちる所: FCM の送信の結果を捨てる（src/web/ciba.rs:417）、メールの送信の失敗（src/web/register.rs:92-109, src/web/mod.rs:166-168）、監査の記録に結果を足す書き込みの失敗（src/audit_log.rs:88-101）。KMS・FCM・Resend・MDS の HTTP の client には時間の上限が無い（Firestore は 10 秒、jwks_uri は 5 秒）。",
   "Firestore を通らない操作は A-001・A-002・A-060・A-061・A-063 で、どの外部にも結ばない（unlinked_parents）。A-066 は X-08 だけに結ぶ。",
   "MAIL_FROM や APP_* が無いときに落とす互換の差出人とアプリの値は、25b90e2 でコードから消えた。MAIL_FROM が無ければメールはログへ出る（src/gcp.rs:83-91）。",
   "sector_identifier_uri はコードに無い（pairwise の sub を取りに行く出口は無い）。素の request_uri も取りに行かない。"
