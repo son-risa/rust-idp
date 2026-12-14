@@ -26,6 +26,41 @@ async fn approver_token(
     Ok(at)
 }
 
+/// 全部の端末からのログアウトの時刻以前に作られた Pending の要求を、拒否として閉じ、残りを返す。
+/// そうした要求は承認されても token の口で断られる（grants.rs の ensure_account_active）。一覧に出すと利用者が
+/// 無駄に承認し、dedup で返すと RP は期限まで同じ要求を待ち続ける。閉じると RP の poll には access_denied が届き、
+/// RP が要求し直せば新しい要求になる。履歴には利用者の拒否と同じく denied と残す（履歴の状態は 3 つに留める）。
+/// ログアウトの時刻を読めなければ誤り（読めない時刻は断る側に倒す。registration::signed_out_before）。
+async fn close_requests_from_before_signing_out(
+    p: &Provider,
+    account_id: &str,
+    pending: Vec<crate::ciba::BackchannelAuthRequest>,
+) -> Result<Vec<crate::ciba::BackchannelAuthRequest>, String> {
+    let Some(fs) = p.docs.as_deref() else {
+        return Ok(pending);
+    };
+    if pending.is_empty() {
+        return Ok(pending);
+    }
+    let before = crate::registration::signed_out_before_of(fs, account_id).await?;
+    let mut kept = Vec::with_capacity(pending.len());
+    for req in pending {
+        if !crate::registration::signed_out_since(req.requested_at(), before) {
+            kept.push(req);
+            continue;
+        }
+        let closed = p
+            .ciba
+            .transition_if_pending(req.auth_req_id.as_str(), crate::ciba::CibaStatus::Denied)
+            .await?;
+        if closed {
+            let entry = crate::ciba::CibaHistoryEntry::from_request(&req, "denied", now_secs());
+            let _ = p.ciba.record_history(&entry).await;
+        }
+    }
+    Ok(kept)
+}
+
 /// プロフィール画面のポーリング用: 自分宛の pending CIBA 依頼一覧（access token 認証）。
 pub(super) async fn ciba_pending_list(
     State(p): State<Arc<Provider>>,
@@ -42,6 +77,13 @@ pub(super) async fn ciba_pending_list(
         .list_pending(&at.account_id)
         .await
         .unwrap_or_default();
+    let pending = match close_requests_from_before_signing_out(&p, &at.account_id, pending).await {
+        Ok(kept) => kept,
+        Err(e) => {
+            tracing::error!("ciba_pending_list: close requests from before signing out: {e}");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
+        }
+    };
     // 残りは秒で返す。アプリは端末の時計でなく受け取った時刻から数えるので、時計がずれていても残りを取り違えない。
     let now = now_secs();
     let items: Vec<serde_json::Value> = pending
@@ -297,11 +339,20 @@ pub(super) async fn backchannel_auth(
     };
     // dedup: 同 (client_id, account) に未解決の pending があれば、新規発行も push もせず
     // 既存の auth_req_id を返す（冪等）。連発時の端末スパム抑止。要求は account_id で保存しているので、探すのも account_id。
-    match p
+    // 全部の端末からのログアウトより前の要求は token を出せないので返さず、閉じてから新しく作る。
+    let existing = match p
         .ciba
         .find_pending_for(&client.client_id, &account_id)
         .await
     {
+        Ok(found) => {
+            close_requests_from_before_signing_out(&p, &account_id, found.into_iter().collect())
+                .await
+                .map(|kept| kept.into_iter().next())
+        }
+        Err(e) => Err(e),
+    };
+    match existing {
         Ok(Some(existing)) => {
             let remaining = existing.expires_at.saturating_sub(now_secs());
             return (
@@ -414,6 +465,13 @@ pub(super) async fn ciba_pending(
         }
     };
     let pending = p.ciba.list_pending(&account).await.unwrap_or_default();
+    let pending = match close_requests_from_before_signing_out(&p, &account, pending).await {
+        Ok(kept) => kept,
+        Err(e) => {
+            tracing::error!("ciba_pending: close requests from before signing out: {e}");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "error").into_response();
+        }
+    };
     let esc = |s: &str| {
         s.replace('&', "&amp;")
             .replace('<', "&lt;")
@@ -1232,6 +1290,110 @@ mod tests {
             approve_with_challenge(&p, &id, &challenge, &owner).await,
             StatusCode::UNAUTHORIZED
         );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Pending
+        );
+    }
+
+    fn now_epoch() -> u64 {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs()
+    }
+
+    async fn set_signed_out_before(p: &Provider, at: u64) {
+        p.docs
+            .as_deref()
+            .unwrap()
+            .update_field(
+                "accounts",
+                EMAIL,
+                crate::registration::SIGNED_OUT_BEFORE,
+                crate::firestore::ts(&crate::firestore::rfc3339(at)),
+            )
+            .await
+            .unwrap();
+    }
+
+    /// 全部の端末からのログアウトより前に作った Pending の要求は、アプリの一覧にも承認の画面にも出さず、拒否として閉じる。
+    /// 承認しても token の口で断られる要求を、利用者に承認させない。RP の poll には access_denied が届く。
+    #[tokio::test]
+    async fn a_pending_request_from_before_signing_out_everywhere_is_closed_and_not_listed() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        set_signed_out_before(&p, now_epoch()).await;
+
+        let r = ciba_pending_list(State(p.clone()), app_of(&p, ACCOUNT).await.0).await;
+        assert_eq!(r.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(r.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let list: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(
+            list,
+            serde_json::json!([]),
+            "ログアウト前の要求が一覧に出た"
+        );
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Denied
+        );
+        let history = ciba.list_history(ACCOUNT, 10).await.unwrap();
+        assert_eq!(history.len(), 1);
+        assert_eq!(history[0].outcome, "denied");
+    }
+
+    /// 承認の画面（ブラウザ）も、ログアウトの後にサインインし直した session で開いたとき、ログアウト前の要求を出さない。
+    #[tokio::test]
+    async fn the_approval_page_does_not_list_a_request_from_before_signing_out_everywhere() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        let now = now_epoch();
+        set_signed_out_before(&p, now).await;
+        p.store
+            .save_session(Session {
+                sid: "sid-later".into(),
+                account_id: ACCOUNT.into(),
+                auth_time: now + 5,
+            })
+            .await
+            .unwrap();
+        let mut c = HeaderMap::new();
+        c.insert(
+            header::COOKIE,
+            format!("{SID_COOKIE}=sid-later").parse().unwrap(),
+        );
+        let r = ciba_pending(
+            State(p.clone()),
+            HeaderMap::new(),
+            CookieJar::from_headers(&c),
+        )
+        .await;
+        assert_eq!(r.status(), StatusCode::OK);
+        let text = page_text(r).await;
+        assert!(!text.contains(&id), "ログアウト前の要求が承認の画面に出た");
+        assert_eq!(
+            ciba.get(&id).await.unwrap().unwrap().status,
+            CibaStatus::Denied
+        );
+    }
+
+    /// ログアウトの後に作られた要求は、そのまま一覧に出し、閉じない。
+    #[tokio::test]
+    async fn a_request_made_after_signing_out_everywhere_stays_listed() {
+        let owner = SigningKey::generate();
+        let (p, ciba, id) = seeded(&owner).await;
+        set_signed_out_before(&p, now_epoch() - 10).await;
+
+        let r = ciba_pending_list(State(p.clone()), app_of(&p, ACCOUNT).await.0).await;
+        assert_eq!(r.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(r.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let list: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(list[0]["auth_req_id"].as_str(), Some(id.as_str()));
         assert_eq!(
             ciba.get(&id).await.unwrap().unwrap().status,
             CibaStatus::Pending

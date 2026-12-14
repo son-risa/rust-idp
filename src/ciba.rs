@@ -103,6 +103,10 @@ impl BackchannelAuthRequest {
     pub fn expired(&self) -> bool {
         self.expires_at < now()
     }
+    /// 要求を作った時刻（epoch 秒）。要求は作った時刻を持たないので、期限から [`TTL_SECS`] を引いて求める。
+    pub fn requested_at(&self) -> u64 {
+        self.expires_at.saturating_sub(TTL_SECS)
+    }
     #[cfg(any(feature = "gcp", feature = "sqlite"))]
     fn fields(&self) -> serde_json::Value {
         let mut obj = serde_json::Map::new();
