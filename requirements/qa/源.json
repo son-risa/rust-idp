@@ -11,7 +11,7 @@
   "site/requirements/data/no_detail.json": "70ce212f86d12ba5e0a165c7a676cebe7aa911c5330c3f57b4a8b6c7853d5607",
   "site/requirements/data/lists.json": "424c65c344a5b691ef7904207b1f82e5891ac6a85ef5dfe3c09f2028bcff8ae3",
   ".vicara/ledger/promises.json": "0c7c3dc743b0e4c102963110ea48b0fe4830bbaaf7a710224f5a1bad53528012",
-  "requirements/qa/手書き/決め.md": "f2b5fde513e6c7ef7bfd5efd524e17f4ff82b72e242f6a686f09d6b15d9a3c2c"
+  "requirements/qa/手書き/決め.md": "709dcf0ae707976050cdda46ba3fd7d8fff912ae4b66428c6c0f033781c16718"
  },
  "promises": {
   "active": 171,
@@ -23,7 +23,7 @@
   "qa/答え方.md": "7383a6d9f7eeefb59b2ec54bff9e79a355e20ad4f6183bdd88d445c66d936c80"
  },
  "files": {
-  "SKILL.md": "85ec404839a52464c16b32e9e21c38824510fbf6fd40d370882de0af6b31e49e",
+  "SKILL.md": "091cf6108cb4dd4b6b0812ea919dff2e6fe2c7b755bdb22c34fb457277f98110",
   "データ/accessTokens.md": "15fd21512db8dc7a8fe3e4d40ee548a4049faf9a47e8aee1dcc2f131bea0bd69",
   "データ/accountLocks.md": "a4f095190d6c1484a32958615b8d0b40d76c6cfcde0a552921b74a176a7925b3",
   "データ/accounts.md": "f8e1222008584d60bcecfb0816f80fd31896209de054b0dbf354223baf5f3f3d",

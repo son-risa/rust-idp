@@ -86,9 +86,12 @@ jobs:
           persist-credentials: false
       - name: QA の資料（requirements/qa/）が 7 覧と台帳から作り直してあるか
         if: ${{ !cancelled() }}
-        run: >-
-          node .req-tools/qa/generate.ts --data site/requirements/data --ledger .vicara/ledger
-          --out requirements/qa --repo son-risa/rust-idp --check
+        run: |
+          node .req-tools/qa/generate.ts --data site/requirements/data --ledger .vicara/ledger \
+            --out requirements/qa --repo son-risa/rust-idp --check || {
+            echo "::error::requirements/qa/ が 7 覧・台帳と合わない。req-tools を $(git -C .req-tools rev-parse --short HEAD) で取り出し、repo の根で node <req-tools>/qa/generate.ts --data site/requirements/data --ledger .vicara/ledger --out requirements/qa --repo son-risa/rust-idp を流して commit する"
+            exit 1
+          }
 
   # サプライチェーン監査: 既知 CVE / ライセンス / 重複 / 出所（deny.toml）。シークレット不使用。
   audit:
