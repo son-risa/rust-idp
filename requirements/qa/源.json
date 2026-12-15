@@ -18,12 +18,12 @@
   "retired": 3
  },
  "tool": {
-  "qa/generate.ts": "13f91c3a76b029729d36daba6b9be8a46f0de05165e9f2fb9ffc7acb9ad8b451",
-  "qa/SKILL.template.md": "8194582c143bca33ce61bb646aa75c8d056f6fc97142eb13cc4a3e5180f9f8e8",
+  "qa/generate.ts": "0fcee839b363380071f6ce95d9bf74fc67f6464aa8d5d10b1e5a0a843450e85e",
+  "qa/SKILL.template.md": "80e2317078f9de218c863cbd740dde2fff94d62687b3caf08c06a5b53cf6089c",
   "qa/答え方.md": "7383a6d9f7eeefb59b2ec54bff9e79a355e20ad4f6183bdd88d445c66d936c80"
  },
  "files": {
-  "SKILL.md": "091cf6108cb4dd4b6b0812ea919dff2e6fe2c7b755bdb22c34fb457277f98110",
+  "SKILL.md": "fe92cee5b4b94bceaebcf720742601a51d2192abc7dbd29da16f392927f8bf17",
   "データ/accessTokens.md": "15fd21512db8dc7a8fe3e4d40ee548a4049faf9a47e8aee1dcc2f131bea0bd69",
   "データ/accountLocks.md": "a4f095190d6c1484a32958615b8d0b40d76c6cfcde0a552921b74a176a7925b3",
   "データ/accounts.md": "f8e1222008584d60bcecfb0816f80fd31896209de054b0dbf354223baf5f3f3d",
