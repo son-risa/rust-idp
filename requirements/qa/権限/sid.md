@@ -1,0 +1,71 @@
+# 物×処理×権限: SSO のセッション（sid）
+
+## A-008 SSO のセッション（sid） × ログインして code を出す
+- 型: 動作。処理: ログインして code を出す。元の名: login/passkey/verify。経由: 親
+- 権限: 匿名 条件つき／利用者（自分の物） 条件つき／利用者（自分のでない物） 断／管理者（自分の物） 条件つき／管理者（自分のでない物） 断／RP（自分の物） 該当しない／RP（自分のでない物） 該当しない／仕組み 該当しない
+- 断るときの見え方: 断る
+- 画面: SC-001（passkey でサインインする画面）
+- 外部システム: X-03（Firestore）、X-04（GCP のメタデータサーバ）
+- 記録する表: D-003 accounts（確か）、D-004 accountsByUuid（確か）、D-012 credentials（確か）、D-018 interactions（確か）、D-021 profiles（確か）、D-024 sessions（確か）、D-025 webauthnChallenges（確か）
+- 約束: PRM-7（RD-7）、PRM-20（RD-20）、PRM-38（RD-38）、PRM-41（RD-41）、PRM-42（RD-42）、PRM-43（RD-43）、PRM-44（RD-44）、PRM-93（RD-93）、PRM-122（RD-122）、PRM-124（RD-124）、PRM-154（RD-154）、PRM-160（RD-160）
+- 要件詳細 RD-7: WebAuthn の challenge は 1 度だけ使える（並走でも 1 本だけ通る）
+- 要件詳細 RD-20: 止めた・消したアカウントは、code・refresh token・CIBA のどれからも token を得られず、ログインも CIBA の承認もできない
+- 要件詳細 RD-38: ログインは、それを始めたブラウザでだけ完了し、取り消せる（interaction の印の cookie）
+- 要件詳細 RD-41: passkey は、その持ち主のアカウントにだけログインさせ、ほかのアカウントの credential id を受けない
+- 要件詳細 RD-42: passkey の assertion は、登録した公開鍵の署名で確かめる
+- 要件詳細 RD-43: WebAuthn は clientData の origin・type・challenge と rpIdHash を自分のものと照らす
+- 要件詳細 RD-44: sign count が増えない assertion（複製の疑い）を断る。0 のままの認証器は受ける
+- 要件詳細 RD-93: セッションの cookie は SameSite=Lax・HttpOnly・Secure
+- 要件詳細 RD-122: 台が入れ替わっても（ログインの途中で台が止まり、新しい台が立っても）、ログインの途中の状態・session・認可コード・access token は保存先に残り、新しい台で続きができる
+- 要件詳細 RD-124: session を読む・書く・消すときに保存先が答えなければ、誤りを捨てず、成功と返さない。読めなければ「ログインしていない」とみなして進めずに 500 を返し（/authorize は RP へ server_error と state を返す）、ログアウトの確かめと、別のアカウントでログイン中かの確かめを飛ばさない。書けなければ sid cookie を渡さない。ログアウトで消せなければ、RP へ戻さず、cookie を残して、500 ともう一度押す form を返す
+- 要件詳細 RD-154: passkey の確かめは、利用者の在席（UP）の印を要り、利用者の確かめ（UV）を求めたときは UV の印も要る
+- 要件詳細 RD-160: 消した passkey は、古い形の欄からも、使った記録の書き込みからも戻らない
+- 入口 1: API の道 `POST /login/{uid}/passkey/verify`
+  - 認証の種類: `passkey、cookie（印）`
+  - 条件: passkey の署名が合い、アカウントが止まっておらず、interaction を始めたブラウザのとき。セッションを張って /authorize/resume へ送る
+  - 関係の決まり方: 自: passkey の持ち主。他: ほかの人の passkey は署名が合わない
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/login.rs:222-242、src/web/login.rs:150-182、src/web/login.rs:335-341`
+
+## A-014 SSO のセッション（sid） × 削除
+- 型: 削除。処理: （無し）。元の名: end-session（ログアウト）。経由: 尋ねた人
+- 権限: 匿名 該当しない／利用者（自分の物） 条件つき／利用者（自分のでない物） 断／管理者（自分の物） 条件つき／管理者（自分のでない物） 断／RP（自分の物） 条件つき／RP（自分のでない物） 該当しない／仕組み 該当しない
+- 断るときの見え方: 断る
+- 画面: SC-014（サインアウト）、SC-030（ログアウト）、SC-041（ログアウト）
+- 外部システム: X-03（Firestore）、X-04（GCP のメタデータサーバ）
+- 記録する表: D-011 clients（確か）、D-024 sessions（確か）、D-026 static_clients（見込み）
+- 約束: PRM-52（RD-52）、PRM-53（RD-53）、PRM-120（RD-120）、PRM-123（RD-123）、PRM-124（RD-124）、PRM-168（RD-168）
+- 要件詳細 RD-52: end-session は、その client が登録した post_logout_redirect_uri にだけ戻す。登録の無い戻り先なら確かめを出し戻さない
+- 要件詳細 RD-53: end-session は、署名・iss・aud が合い今の本人を指す id_token_hint があるときだけ確かめずにセッションを消す
+- 要件詳細 RD-120: revoke で消した token、ログアウトで消した session、止めたアカウントの session と token は、別の台でもすぐ通らない
+- 要件詳細 RD-123: 1 つの rust-idp は 1 つの issuer だけを名乗る。aud が自分の issuer でない request object・client_assertion と、iss が自分の issuer でない id_token_hint は受けない
+- 要件詳細 RD-124: session を読む・書く・消すときに保存先が答えなければ、誤りを捨てず、成功と返さない。読めなければ「ログインしていない」とみなして進めずに 500 を返し（/authorize は RP へ server_error と state を返す）、ログアウトの確かめと、別のアカウントでログイン中かの確かめを飛ばさない。書けなければ sid cookie を渡さない。ログアウトで消せなければ、RP へ戻さず、cookie を残して、500 ともう一度押す form を返す
+- 要件詳細 RD-168: ログアウトの確かめの POST は、自分の origin から来たものだけを受ける
+- 入口 1: API の道 `GET /end-session`
+  - 認証の種類: `id_token_hint（無いか確かめに失敗すれば、確かめの画面を出すだけ）`
+  - 条件: hint の署名・iss・aud が合い sub が今のセッションの本人なら、確かめずにセッションを消す。それ以外でセッションがあれば確かめの画面を出す。post_logout_redirect_uri は client の登録と合うときだけ戻す
+  - 関係の決まり方: 自: セッションの本人。RP の自: id_token_hint の aud が呼んだ client。他: hint の sub が別の人なら確かめの画面を出す
+  - 確かめ方: handler と試験（src/web/oidc.rs:1577-2225）を読んだ
+  - 根拠: `src/web/oidc.rs:815-822、src/web/oidc.rs:840-979`
+- 入口 2: API の道 `POST /end-session`
+  - 認証の種類: `id_token_hint、または確かめの画面の form（自分の origin に限る）`
+  - 条件: GET と同じ。confirm を付けた form の POST は、自分の origin から来たものだけ（違えば 403）
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/oidc.rs:826-838、src/web/mod.rs:565-576`
+
+## A-032 SSO のセッション（sid） × 追加
+- 型: 追加。処理: （無し）。元の名: account/signin/verify（アカウントの画面に入る）。経由: 尋ねた人
+- 権限: 匿名 条件つき／利用者（自分の物） 条件つき／利用者（自分のでない物） 断／管理者（自分の物） 条件つき／管理者（自分のでない物） 断／RP（自分の物） 該当しない／RP（自分のでない物） 該当しない／仕組み 該当しない
+- 断るときの見え方: 断る
+- 画面: SC-007（復旧の passkey を作る画面）、SC-011（アカウントの画面（passkey と名前））
+- 外部システム: X-03（Firestore）、X-04（GCP のメタデータサーバ）
+- 記録する表: D-003 accounts（確か）、D-004 accountsByUuid（確か）、D-012 credentials（確か）、D-024 sessions（確か）、D-025 webauthnChallenges（確か）
+- 約束: PRM-41（RD-41）、PRM-93（RD-93）、PRM-124（RD-124）
+- 要件詳細 RD-41: passkey は、その持ち主のアカウントにだけログインさせ、ほかのアカウントの credential id を受けない
+- 要件詳細 RD-93: セッションの cookie は SameSite=Lax・HttpOnly・Secure
+- 要件詳細 RD-124: session を読む・書く・消すときに保存先が答えなければ、誤りを捨てず、成功と返さない。読めなければ「ログインしていない」とみなして進めずに 500 を返し（/authorize は RP へ server_error と state を返す）、ログアウトの確かめと、別のアカウントでログイン中かの確かめを飛ばさない。書けなければ sid cookie を渡さない。ログアウトで消せなければ、RP へ戻さず、cookie を残して、500 ともう一度押す form を返す
+- 入口 1: API の道 `POST /account/signin/verify`
+  - 認証の種類: `passkey`
+  - 条件: passkey の署名が合い、アカウントが止まっていないとき。前のセッションは消して新しく張る
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/account.rs:375-399、src/web/login.rs:246-347`
