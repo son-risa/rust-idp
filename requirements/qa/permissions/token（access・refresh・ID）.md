@@ -1,0 +1,60 @@
+# Objects × operations × permissions: token（access・refresh・ID）
+
+## A-009 token（access・refresh・ID） × 発行する
+- Page: https://docs.amate.ai/idp/requirements/#op-A-009
+- Type: 動作. Operation: 発行する. Original name: token. Via: 直接
+- Permissions: 匿名 断 / 利用者 (自分の物) 該当しない / 利用者 (自分のでない物) 該当しない / 管理者 (自分の物) 該当しない / 管理者 (自分のでない物) 該当しない / RP (自分の物) 条件つき / RP (自分のでない物) 断 / 仕組み 該当しない
+- When refused: 断る
+- Screens: SC-039 (試しの RP の profile の画面)
+- External systems: X-01 (Cloud KMS（署名鍵）), X-03 (Firestore), X-04 (GCP のメタデータサーバ), X-07 (client の jwks_uri（RP の公開鍵の置き場）)
+- Tables written: D-001 accessTokens (sure), D-003 accounts (sure), D-008 authCodes (sure), D-010 cibaRequests (sure), D-022 refreshFamilyRevocations (sure), D-023 refreshTokens (sure)
+- Promises: PRM-1 (RD-1), PRM-6 (RD-6), PRM-8 (RD-8), PRM-9 (RD-9), PRM-17 (RD-17), PRM-18 (RD-18), PRM-20 (RD-20), PRM-23 (RD-23), PRM-26 (RD-26), PRM-29 (RD-29), PRM-30 (RD-30), PRM-31 (RD-31), PRM-32 (RD-32), PRM-33 (RD-33), PRM-34 (RD-34), PRM-35 (RD-35), PRM-47 (RD-47), PRM-48 (RD-48), PRM-49 (RD-49), PRM-50 (RD-50), PRM-58 (RD-58), PRM-60 (RD-60), PRM-67 (RD-67), PRM-69 (RD-69), PRM-86 (RD-86), PRM-87 (RD-87), PRM-108 (RD-108), PRM-110 (RD-110), PRM-111 (RD-111), PRM-122 (RD-122), PRM-123 (RD-123), PRM-126 (RD-126), PRM-127 (RD-127), PRM-136 (RD-136), PRM-137 (RD-137), PRM-151 (RD-151), PRM-152 (RD-152), PRM-155 (RD-155), PRM-156 (RD-156), PRM-157 (RD-157), PRM-158 (RD-158), PRM-167 (RD-167), PRM-171 (RD-171)
+- Requirement detail RD-1: An authorization code can be exchanged for tokens only once. A second exchange is refused, and the tokens issued from that code are revoked as well.
+- Requirement detail RD-6: An approved CIBA request (auth_req_id) is exchanged for tokens only once.
+- Requirement detail RD-8: The jti of a DPoP proof is accepted only once (replays are refused).
+- Requirement detail RD-9: The jti of a client_assertion is accepted only once.
+- Requirement detail RD-17: When a used refresh token is presented, the whole family is revoked, and no refresh token of that family is accepted afterwards (regardless of the family's length).
+- Requirement detail RD-18: A leaked used code alone cannot revoke a legitimate user's refresh tokens (revocation happens only after every check matches).
+- Requirement detail RD-20: A disabled or deleted account cannot obtain tokens from a code, a refresh token or CIBA, and can neither log in nor approve CIBA.
+- Requirement detail RD-23: A refresh token cannot be rotated after its absolute lifetime has passed.
+- Requirement detail RD-26: An authorization code is exchanged for tokens only when the S256 of the PKCE verifier matches the challenge.
+- Requirement detail RD-29: A code for which authorize or PAR named a dpop_jkt is exchanged for tokens only with a DPoP proof from the same key.
+- Requirement detail RD-30: A refresh token bound to DPoP inherits the binding, and a stolen refresh token cannot be rebound to another key. A public client's refresh token must be bound.
+- Requirement detail RD-31: A DPoP proof is accepted only when its signature, embedded key, typ, alg, htm, htu, iat window and ath all match.
+- Requirement detail RD-32: A private_key_jwt client_assertion is accepted only when the signature by the registered key, iss = sub = client_id, aud, alg and the upper bound of exp all match.
+- Requirement detail RD-33: client_secret_basic compares the hash of the presented secret with the registered hash. Unknown clients and wrong secrets are refused.
+- Requirement detail RD-34: The none authentication method does not let a confidential client through.
+- Requirement detail RD-35: A code, refresh token or auth_req_id is exchanged for tokens only by the client it was issued to.
+- Requirement detail RD-47: The redirect_uri at the token endpoint is accepted only when it equals the redirect_uri used when the code was issued.
+- Requirement detail RD-48: The aud of an id_token is the client_id that requested it, and iss is its own issuer.
+- Requirement detail RD-49: The nonce of an id_token carries the nonce of the authorization request unchanged.
+- Requirement detail RD-50: An id_token is signed only with a key of the alg registered for the client (an unregistered alg does not fall back to a default).
+- Requirement detail RD-58: Fetching a jwks_uri uses https only, refuses internal addresses after name resolution, and does not follow redirects (SSRF).
+- Requirement detail RD-60: A refresh cannot widen the scope (narrowing is allowed).
+- Requirement detail RD-67: sub is not written to logs in plain text (it is pseudonymised).
+- Requirement detail RD-69: The Authorization header of a token request is not written to logs.
+- Requirement detail RD-86: At the token endpoint, a client can use only the grants it is allowed (allows_grant).
+- Requirement detail RD-87: A private_key_jwt client does not get through with client_secret_basic.
+- Requirement detail RD-108: When the store cannot answer, it fails closed (rotation, interactions and nonce consumption do not go through; the response is a 5xx).
+- Requirement detail RD-110: Revoking a family leaves no refresh token of the family, even with a partial deletion failure, a cycle, or a rotation between reading and deleting.
+- Requirement detail RD-111: When a rotation loses the compare-and-swap, no new refresh token is left, and when it races with family revocation, revocation wins.
+- Requirement detail RD-122: Even when instances are replaced (an instance stops in the middle of a login and a new one starts), the in-progress login state, sessions, authorization codes and access tokens remain in the store, and the new instance can continue.
+- Requirement detail RD-123: One rust-idp claims only one issuer. It does not accept a request object or client_assertion whose aud is not its own issuer, nor an id_token_hint whose iss is not its own issuer.
+- Requirement detail RD-126: When the store does not answer, the rate-limited endpoints (signup and recovery emails, DCR, CIBA requests), one-time exchanges (authorization codes, refresh tokens, CIBA), use of in-progress login state (interactions) and the access token endpoints all refuse instead of letting the request through.
+- Requirement detail RD-127: The ciba:approve scope can be requested only by a client whose registered scope lists ciba:approve. Another client that asks for it at /authorize (including through PAR) or in a CIBA request is refused with invalid_scope, and a refresh cannot add ciba:approve when the original grant lacked it (the refused refresh does not use up the refresh token). Clients registered through DCR do not get it.
+- Requirement detail RD-136: A refresh token can be rotated only once (the used mark is set exactly once by compare-and-swap). Even concurrent requests let at most one through; when they arrive together, both may be refused.
+- Requirement detail RD-137: Authorization codes, approved CIBA requests and DPoP proof jtis go through only once, even when they arrive concurrently at two instances that share the same store. A refresh token that arrives concurrently at two such instances goes through at most once (when both arrive together, both may be refused).
+- Requirement detail RD-151: A client_id that is not registered is refused even with the none client authentication method (with invalid_client at both authorize and the token endpoint).
+- Requirement detail RD-152: With a private_key_jwt assertion, only a client registered for private_key_jwt gets through.
+- Requirement detail RD-155: If signing a token fails, no token is issued (the access token is not stored either), and the error does not reveal where the key is (the KMS name).
+- Requirement detail RD-156: A refresh token that has no family (and so would escape revoking the family) is not rotated; the user has to sign in again.
+- Requirement detail RD-157: A rejected CIBA request and a CIBA request still waiting for approval are not exchanged for tokens (access_denied and authorization_pending are returned).
+- Requirement detail RD-158: Tokens issued from a refresh token do not carry over the acr of the earlier sign-in.
+- Requirement detail RD-167: The sub in the ID token and userinfo is the account id, not the email address, and it does not change when the passkey is created again.
+- Requirement detail RD-171: A token obtained at the token endpoint with a DPoP proof is bound to that proof's key (cnf.jkt holds the key's thumbprint).
+- Entry 1: API の道 `POST /token`
+  - 認証の種類: `client 認証（client_secret_basic・private_key_jwt・none）、DPoP（client が dpop_bound なら必須）`
+  - 条件: client が grant を許されていること（allows_grant）。code・refresh token・auth_req_id はその client に出たものだけ。code は redirect_uri と PKCE が合うとき。アカウントが止まっていれば断る
+  - 関係の決まり方: 自: その client に出た code・refresh token・CIBA の要求
+  - 確かめ方: handler と grant を読んだ
+  - 根拠: `src/web/oidc.rs:520-564, src/grants.rs:200-202, src/grants.rs:226-251, src/grants.rs:389-392, src/grants.rs:591-594`

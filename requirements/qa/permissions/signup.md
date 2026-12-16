@@ -1,0 +1,54 @@
+# Objects × operations × permissions: 登録の申し込み（signup）
+
+## A-026 登録の申し込み（signup） × 確かめのメールを送る
+- Page: https://docs.amate.ai/idp/requirements/#op-A-026
+- Type: 動作. Operation: 確かめのメールを送る. Original name: signup・signup/email-challenge. Via: 全体
+- Permissions: 匿名 条件つき / 利用者 (自分の物) 条件つき / 利用者 (自分のでない物) 可 / 管理者 (自分の物) 条件つき / 管理者 (自分のでない物) 可 / RP (自分の物) 該当しない / RP (自分のでない物) 該当しない / 仕組み 該当しない
+- When refused: 断る
+- Screens: SC-003 (メールで登録する画面), SC-034 (確かめのメール（登録のリンク）), SC-035 (登録済みの知らせのメール), SC-036 (復旧のメール)
+- External systems: X-03 (Firestore), X-04 (GCP のメタデータサーバ), X-06 (Resend（メールの送り手）)
+- Tables written: D-003 accounts (sure), D-012 credentials (sure), D-014 emailChallenges (sure), D-018 interactions (sure)
+- Promises: PRM-90 (RD-90), PRM-91 (RD-91), PRM-118 (RD-118), PRM-126 (RD-126), PRM-159 (RD-159)
+- Requirement detail RD-90: Signup and recovery emails are sent only within the per-IP and per-address rate limits.
+- Requirement detail RD-91: The sender cannot choose the IP used as the rate limit key.
+- Requirement detail RD-118: The rate limits (signup and recovery emails: 30 per hour per IP and 5 per hour per address; DCR: 5 per hour per IP; CIBA requests: 3 per 60 seconds per client and login_hint) are a single limit across all instances that share the same store. Concurrent requests do not get past the limit.
+- Requirement detail RD-126: When the store does not answer, the rate-limited endpoints (signup and recovery emails, DCR, CIBA requests), one-time exchanges (authorization codes, refresh tokens, CIBA), use of in-progress login state (interactions) and the access token endpoints all refuse instead of letting the request through.
+- Requirement detail RD-159: Rate limit records do not hold email addresses or IP addresses as they are.
+- Entry 1: 画面の道 `GET /signup`
+  - 認証の種類: `無し`
+  - 条件: 登録の画面を出す
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/register.rs:24-55`
+- Entry 2: API の道 `POST /signup`
+  - 認証の種類: `無し`
+  - 条件: IP とメールアドレスごとの回数の上限の内で、確かめのメールを送る。登録済みのアドレスには、登録済みの知らせか復旧のメールを送る
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/register.rs:115-155, src/web/register.rs:66-113`
+- Entry 3: API の道 `POST /signup/email-challenge`
+  - 認証の種類: `無し`
+  - 条件: アプリから。上限は画面と同じ
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/register.rs:164-196`
+
+## A-027 登録の申し込み（signup） × 取得
+- Page: https://docs.amate.ai/idp/requirements/#op-A-027
+- Type: 取得. Operation: (none). Original name: メールの token を確かめる. Via: 直接
+- Permissions: 匿名 条件つき / 利用者 (自分の物) 条件つき / 利用者 (自分のでない物) 条件つき / 管理者 (自分の物) 条件つき / 管理者 (自分のでない物) 条件つき / RP (自分の物) 該当しない / RP (自分のでない物) 該当しない / 仕組み 該当しない
+- When refused: 断る
+- Screens: SC-005 (登録の passkey を作る画面)
+- External systems: X-03 (Firestore), X-04 (GCP のメタデータサーバ)
+- Tables written: D-003 accounts (sure), D-004 accountsByUuid (sure), D-012 credentials (sure), D-014 emailChallenges (sure), D-024 sessions (sure)
+- Promises: PRM-14 (RD-14), PRM-40 (RD-40), PRM-165 (RD-165)
+- Requirement detail RD-14: An email token or invitation left over after registration can no longer create a passkey.
+- Requirement detail RD-40: Tokens and challenges for registration, recovery and the account page cannot be used in place of one another.
+- Requirement detail RD-165: When an email link (registration, recovery or invitation) for another account is opened in a browser that is signed in, the user is asked before switching accounts.
+- Entry 1: 画面の道 `GET /signup/verify`
+  - 認証の種類: `メールの token`
+  - 条件: メールのリンクの着地。token が生きていれば passkey を作る画面を出す
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/register.rs:438-483`
+- Entry 2: API の道 `POST /signup/verify-email`
+  - 認証の種類: `メールの token`
+  - 条件: アプリから token を確かめる。登録済みなら 409
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/register.rs:204-224`

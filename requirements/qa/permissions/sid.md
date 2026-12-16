@@ -1,0 +1,74 @@
+# Objects × operations × permissions: SSO のセッション（sid）
+
+## A-008 SSO のセッション（sid） × ログインして code を出す
+- Page: https://docs.amate.ai/idp/requirements/#op-A-008
+- Type: 動作. Operation: ログインして code を出す. Original name: login/passkey/verify. Via: 親
+- Permissions: 匿名 条件つき / 利用者 (自分の物) 条件つき / 利用者 (自分のでない物) 断 / 管理者 (自分の物) 条件つき / 管理者 (自分のでない物) 断 / RP (自分の物) 該当しない / RP (自分のでない物) 該当しない / 仕組み 該当しない
+- When refused: 断る
+- Screens: SC-001 (passkey でサインインする画面)
+- External systems: X-03 (Firestore), X-04 (GCP のメタデータサーバ)
+- Tables written: D-003 accounts (sure), D-004 accountsByUuid (sure), D-012 credentials (sure), D-018 interactions (sure), D-021 profiles (sure), D-024 sessions (sure), D-025 webauthnChallenges (sure)
+- Promises: PRM-7 (RD-7), PRM-20 (RD-20), PRM-38 (RD-38), PRM-41 (RD-41), PRM-42 (RD-42), PRM-43 (RD-43), PRM-44 (RD-44), PRM-93 (RD-93), PRM-122 (RD-122), PRM-124 (RD-124), PRM-154 (RD-154), PRM-160 (RD-160)
+- Requirement detail RD-7: A WebAuthn challenge can be used only once (even concurrent requests let only one through).
+- Requirement detail RD-20: A disabled or deleted account cannot obtain tokens from a code, a refresh token or CIBA, and can neither log in nor approve CIBA.
+- Requirement detail RD-38: A login can be completed or cancelled only in the browser that started it (the interaction marker cookie).
+- Requirement detail RD-41: A passkey logs in only to its owner's account and does not accept the credential id of another account.
+- Requirement detail RD-42: A passkey assertion is verified with the signature of the registered public key.
+- Requirement detail RD-43: WebAuthn checks clientData's origin, type and challenge, and the rpIdHash, against its own values.
+- Requirement detail RD-44: An assertion whose sign count does not increase (suspected clone) is refused. Authenticators that keep the count at 0 are accepted.
+- Requirement detail RD-93: The session cookie is SameSite=Lax, HttpOnly and Secure.
+- Requirement detail RD-122: Even when instances are replaced (an instance stops in the middle of a login and a new one starts), the in-progress login state, sessions, authorization codes and access tokens remain in the store, and the new instance can continue.
+- Requirement detail RD-124: When the store does not answer while reading, writing or deleting a session, the error is not discarded and success is not reported. If the session cannot be read, the user is treated as not logged in and the request does not proceed but returns 500 (/authorize returns server_error and state to the RP); the logout confirmation and the check for being logged in with another account are not skipped. If it cannot be written, no sid cookie is issued. If logout cannot delete it, the user is not sent back to the RP; the cookie is kept, and a 500 with a form to try again is returned.
+- Requirement detail RD-154: Verifying a passkey requires the user presence (UP) flag, and also the user verification (UV) flag when user verification was required.
+- Requirement detail RD-160: A removed passkey does not come back, neither from fields in the old format nor by recording a use of it.
+- Entry 1: API の道 `POST /login/{uid}/passkey/verify`
+  - 認証の種類: `passkey、cookie（印）`
+  - 条件: passkey の署名が合い、アカウントが止まっておらず、interaction を始めたブラウザのとき。セッションを張って /authorize/resume へ送る
+  - 関係の決まり方: 自: passkey の持ち主。他: ほかの人の passkey は署名が合わない
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/login.rs:222-242, src/web/login.rs:150-182, src/web/login.rs:335-341`
+
+## A-014 SSO のセッション（sid） × 削除
+- Page: https://docs.amate.ai/idp/requirements/#op-A-014
+- Type: 削除. Operation: (none). Original name: end-session（ログアウト）. Via: 尋ねた人
+- Permissions: 匿名 該当しない / 利用者 (自分の物) 条件つき / 利用者 (自分のでない物) 断 / 管理者 (自分の物) 条件つき / 管理者 (自分のでない物) 断 / RP (自分の物) 条件つき / RP (自分のでない物) 該当しない / 仕組み 該当しない
+- When refused: 断る
+- Screens: SC-014 (サインアウト), SC-030 (ログアウト), SC-041 (ログアウト)
+- External systems: X-03 (Firestore), X-04 (GCP のメタデータサーバ)
+- Tables written: D-011 clients (sure), D-024 sessions (sure), D-026 static_clients (likely)
+- Promises: PRM-52 (RD-52), PRM-53 (RD-53), PRM-120 (RD-120), PRM-123 (RD-123), PRM-124 (RD-124), PRM-168 (RD-168)
+- Requirement detail RD-52: end-session returns only to a post_logout_redirect_uri registered by that client. For an unregistered destination it shows a confirmation and does not return.
+- Requirement detail RD-53: end-session removes the session without confirmation only when there is an id_token_hint whose signature, iss and aud match and that names the current user.
+- Requirement detail RD-120: A token removed by revocation, a session removed by logout, and the sessions and tokens of a disabled account stop being accepted immediately on other instances too.
+- Requirement detail RD-123: One rust-idp claims only one issuer. It does not accept a request object or client_assertion whose aud is not its own issuer, nor an id_token_hint whose iss is not its own issuer.
+- Requirement detail RD-124: When the store does not answer while reading, writing or deleting a session, the error is not discarded and success is not reported. If the session cannot be read, the user is treated as not logged in and the request does not proceed but returns 500 (/authorize returns server_error and state to the RP); the logout confirmation and the check for being logged in with another account are not skipped. If it cannot be written, no sid cookie is issued. If logout cannot delete it, the user is not sent back to the RP; the cookie is kept, and a 500 with a form to try again is returned.
+- Requirement detail RD-168: The confirmation POST for logout is accepted only when it comes from our own origin.
+- Entry 1: API の道 `GET /end-session`
+  - 認証の種類: `id_token_hint（無いか確かめに失敗すれば、確かめの画面を出すだけ）`
+  - 条件: hint の署名・iss・aud が合い sub が今のセッションの本人なら、確かめずにセッションを消す。それ以外でセッションがあれば確かめの画面を出す。post_logout_redirect_uri は client の登録と合うときだけ戻す
+  - 関係の決まり方: 自: セッションの本人。RP の自: id_token_hint の aud が呼んだ client。他: hint の sub が別の人なら確かめの画面を出す
+  - 確かめ方: handler と試験（src/web/oidc.rs:1577-2225）を読んだ
+  - 根拠: `src/web/oidc.rs:815-822, src/web/oidc.rs:840-979`
+- Entry 2: API の道 `POST /end-session`
+  - 認証の種類: `id_token_hint、または確かめの画面の form（自分の origin に限る）`
+  - 条件: GET と同じ。confirm を付けた form の POST は、自分の origin から来たものだけ（違えば 403）
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/oidc.rs:826-838, src/web/mod.rs:565-576`
+
+## A-032 SSO のセッション（sid） × 追加
+- Page: https://docs.amate.ai/idp/requirements/#op-A-032
+- Type: 追加. Operation: (none). Original name: account/signin/verify（アカウントの画面に入る）. Via: 尋ねた人
+- Permissions: 匿名 条件つき / 利用者 (自分の物) 条件つき / 利用者 (自分のでない物) 断 / 管理者 (自分の物) 条件つき / 管理者 (自分のでない物) 断 / RP (自分の物) 該当しない / RP (自分のでない物) 該当しない / 仕組み 該当しない
+- When refused: 断る
+- Screens: SC-007 (復旧の passkey を作る画面), SC-011 (アカウントの画面（passkey と名前）)
+- External systems: X-03 (Firestore), X-04 (GCP のメタデータサーバ)
+- Tables written: D-003 accounts (sure), D-004 accountsByUuid (sure), D-012 credentials (sure), D-024 sessions (sure), D-025 webauthnChallenges (sure)
+- Promises: PRM-41 (RD-41), PRM-93 (RD-93), PRM-124 (RD-124)
+- Requirement detail RD-41: A passkey logs in only to its owner's account and does not accept the credential id of another account.
+- Requirement detail RD-93: The session cookie is SameSite=Lax, HttpOnly and Secure.
+- Requirement detail RD-124: When the store does not answer while reading, writing or deleting a session, the error is not discarded and success is not reported. If the session cannot be read, the user is treated as not logged in and the request does not proceed but returns 500 (/authorize returns server_error and state to the RP); the logout confirmation and the check for being logged in with another account are not skipped. If it cannot be written, no sid cookie is issued. If logout cannot delete it, the user is not sent back to the RP; the cookie is kept, and a 500 with a form to try again is returned.
+- Entry 1: API の道 `POST /account/signin/verify`
+  - 認証の種類: `passkey`
+  - 条件: passkey の署名が合い、アカウントが止まっていないとき。前のセッションは消して新しく張る
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/account.rs:375-399, src/web/login.rs:246-347`
