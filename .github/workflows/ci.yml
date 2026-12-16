@@ -81,7 +81,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           repository: son-risa/req-tools
-          ref: c7fbf38a12aff3ad9e333c9d0f0b1171d46f3d55
+          ref: 985e1be4762651c1b71a9e96754cf9f894ad2b09
           path: .req-tools
           persist-credentials: false
       - name: QA の資料（requirements/qa/）が 7 覧と台帳から作り直してあるか
