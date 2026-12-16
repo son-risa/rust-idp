@@ -52,13 +52,13 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
       <h3>サーバレスで安価に動かす</h3>
       <p>Cloud Run の 1 サービスに、状態は Firestore、署名鍵は Cloud KMS。独自のドメインは Cloud Run に直に割り当てるので、LB も、自分で持つ仮想機械も、パスワードの DB も運用しない。</p>
       <p class="rh-gaveup"><span>諦めたこと</span>mTLS。送り主の束縛は DPoP で行い、TLS の終端は Google に任せる。</p>
-      <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/docs/zero-trust-assessment.md">docs/zero-trust-assessment.md</a></p>
+      <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/docs/zero-trust-assessment_ja.md">docs/zero-trust-assessment.md</a></p>
     </article>
     <article class="rh-card">
       <h3>AI と書き、機械で確かめる</h3>
       <p>commit の多くは AI のコーディング支援と共著。それを信じてとは言わない。主張は「性質 Z は、攻撃者 X に対し、前提 Y の下で成り立つ」の形で書く。コードかモデルを触る PR ごとに Tamarin のモデルを回し、守りを 1 つ外した版は破れなければならない。</p>
       <p class="rh-gaveup"><span>諦めたこと</span>コードそのものの証明。モデルは手書きで、モデルとコードの一致は確かめていない。</p>
-      <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/docs/security-ladder.md">docs/security-ladder.md</a></p>
+      <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/docs/security-ladder_ja.md">docs/security-ladder.md</a></p>
     </article>
     <article class="rh-card">
       <h3>規格の拡張に追従する</h3>
@@ -100,7 +100,7 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
       <h3>適合試験</h3>
       <p>FIDO Alliance と OpenID Foundation の試験の道具を、開発の検査に使う。</p>
       <p class="rh-scope">範囲：認定は未取得。証跡は準備中。</p>
-      <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/docs/verification-map.md">docs/verification-map.md</a></p>
+      <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/docs/verification-map_ja.md">docs/verification-map.md</a></p>
     </article>
     <article class="rh-card rh-feature">
       <h3>形式検証</h3>
@@ -248,7 +248,7 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
       </tbody>
     </table>
   </div>
-  <p class="rh-src">全体の表：<a href="https://github.com/son-risa/rust-idp/blob/main/docs/verification-map.md">docs/verification-map.md</a> · 前提：<a href="https://github.com/son-risa/rust-idp/blob/main/formal/premises.json">formal/premises.json</a></p>
+  <p class="rh-src">全体の表：<a href="https://github.com/son-risa/rust-idp/blob/main/docs/verification-map_ja.md">docs/verification-map.md</a> · 前提：<a href="https://github.com/son-risa/rust-idp/blob/main/formal/premises.json">formal/premises.json</a></p>
 </section>
 
 <section class="rh-section" aria-labelledby="start">

@@ -1,9 +1,9 @@
-<!-- source: README.md@9e0b42a78b00 -->
+<!-- source: README.md@db787af46399 -->
 # docs.amate.ai の Worker
 
 docs.amate.ai の道の頭ごとに、GitHub Pages の紹介サイトへ回す Cloudflare Worker。`/idp/` は `son-risa.github.io/rust-idp`、`/apple/` は `son-risa.github.io/amate-apple`（2026-12-07 に足した）、`/maynae/` は `son-risa.github.io/maynae`（2026-12-10 に足した）、`/amate/` は `son-risa.github.io/amate`（2026-12-16 に足した）。ほかの道はすべて `son-risa.github.io/docs-amate-ai`（トップの頁、2026-12-11 に足した）へ回し、知らない道にはその 404.html が返る。
 
-- `worker.mjs`: Worker の本体。`/idp` は `/idp/` へ 301（`/apple` も同じ）。Pages が返す `/rust-idp/...` への転送は `/idp/...` に書き換える（`/amate-apple/...` は `/apple/...`、`/maynae/...` は `/maynae/...`、`/amate/...` は `/amate/...`）。足すときは `SITES` に 1 行足す。どれにも当たらない道は `ROOT` へ回し、`/` は 301 しない。GET と HEAD 以外は 405。
+- `worker.mjs`: Worker の本体。`SITES` の頭は、末尾の `/` が無いと 301 で付けた道へ送る（`/idp` は `/idp/` へ。`/apple`・`/maynae`・`/amate` も同じ）。Pages が返す `/rust-idp/...` への転送は `/idp/...` に書き換える（`/amate-apple/...` は `/apple/...`、`/maynae/...` は `/maynae/...`、`/amate/...` は `/amate/...`）。足すときは `SITES` に 1 行足す。どれにも当たらない道は `ROOT` へ回し、`/` は 301 しない。GET と HEAD 以外は 405。
 - `worker.test.mjs`: `node site/worker/worker.test.mjs` で回す。上流へは出ない。
 - `deploy.sh`: 試験を回してから、Worker `docs-amate-ai` を上げる。`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が要る。
 
@@ -22,6 +22,6 @@ Cloudflare の側で一度だけ設定したもの（この repo からは変え
 - route `docs.amate.ai/*` → Worker `docs-amate-ai`
 - DNS: `docs.amate.ai` の AAAA `100::`（proxied）。Worker だけで答えるための名前で、`*.amate.ai` の wildcard より優先される。
 
-GitHub Pages の側は、それぞれの repo の変数 `SITE_URL`（`https://docs.amate.ai/idp/`・`https://docs.amate.ai/apple/`・`https://docs.amate.ai/maynae/`・`https://docs.amate.ai/amate/`）で canonical を合わせている。トップの docs-amate-ai は canonical を `https://docs.amate.ai/` にし、`/idp`・`/apple`・`/maynae`・`/amate` の下には何も置かない（置いても Worker が製品の Pages へ回すので見えない）。
+GitHub Pages の側は、それぞれの repo の `SITE_URL`（`https://docs.amate.ai/idp/`・`https://docs.amate.ai/apple/`・`https://docs.amate.ai/maynae/`・`https://docs.amate.ai/amate/`）で canonical を合わせている。repo の変数か、変数が無いときはその repo の Pages の workflow に書いた既定の値を使う（amate は既定の値）。トップの docs-amate-ai は canonical を `https://docs.amate.ai/` にし、`/idp`・`/apple`・`/maynae`・`/amate` の下には何も置かない（置いても Worker が製品の Pages へ回すので見えない）。
 
 道に符号化した `/`・`\`（`%2f`・`%5c`）を含む要求は、上流へ渡さず 404 にする。
