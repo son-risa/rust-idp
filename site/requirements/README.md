@@ -37,12 +37,12 @@
 
 ## 作り直し
 
-データを直したら、repo の根で次を順に流します。頁の台本 `kit/seven-lists/build.ts` は非公開の repo に在り、ここには置いていません。`<kit>` はその置き場です。
+データを直したら、repo の根で次を順に流します。頁の台本 `build.ts`（雛形は `page.html`）は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。頁は req-tools 51b8a19 以降の雛形で作ります（# つきの住所で開いたとき、描いてから飛んで光る）。
 
 ```sh
 node site/requirements/assemble.ts
 node site/requirements/check.ts
-node <kit>/build.ts --config site/requirements/data/config.json --lists site/requirements/data/lists.json --steps site/requirements/data/steps.json --out site/requirements
+node <req-tools>/build.ts --config site/requirements/data/config.json --lists site/requirements/data/lists.json --steps site/requirements/data/steps.json --out site/requirements
 node <req-tools>/qa/generate.ts --data site/requirements/data --ledger .vicara/ledger --out requirements/qa --repo son-risa/rust-idp
 ```
 
@@ -54,7 +54,7 @@ src の行を足したり消したりした PR では、`node site/requirements/
 
 ## 結びの穴
 
-kit の `links.ts` は、kit の側に置いたこの repo の設定（7 覧の file の道と欄の名前）を読み、7 覧の行から要件詳細・非機能要件・経路への結びを、要件詳細の `from` と非機能要件の `links` から毎回導き、覆いの穴を数えます。結びはどの file にも保存しません（両向きに書くとずれるため）。
+req-tools の `links.ts` は、req-tools の側に置いたこの repo の設定（7 覧の file の道と欄の名前）を読み、7 覧の行から要件詳細・非機能要件・経路への結びを、要件詳細の `from` と非機能要件の `links` から毎回導き、覆いの穴を数えます。結びはどの file にも保存しません（両向きに書くとずれるため）。
 
 - 7 覧の一覧ごとに、要件詳細が直接指す行・結ぶ操作（物×処理×権限の行）に要件詳細がある行・確かめ方の有る非機能要件（手だけのものを含む）が指す行・どれも無い行（穴）
   - 結ぶ操作: 画面は `ops`、設定は `GPID` と `GATE`、外部システムは `parents` と `OPEXT`、外部の物×処理は `a_ops`、データモデルは `DMOP` の確かな操作（`o`。見込みの `m` は数えない）、手順の段は `ops`
@@ -64,12 +64,12 @@ kit の `links.ts` は、kit の側に置いたこの repo の設定（7 覧の 
 - `data/no_detail.json` に載せた行は穴に数えず、「要件詳細を付けないと決めた行」として別に出す
 
 ```sh
-node <kit>/links.ts --config <kit>/systems/rust-idp/links.json --root .            # Markdown
-node <kit>/links.ts --config <kit>/systems/rust-idp/links.json --root . --json     # 同じ中身を JSON で
-node <kit>/links.ts --config <kit>/systems/rust-idp/links.json --root . --places   # 実装の在処の照合
+node <req-tools>/links.ts --config <req-tools>/systems/rust-idp/links.json --root .            # Markdown
+node <req-tools>/links.ts --config <req-tools>/systems/rust-idp/links.json --root . --json     # 同じ中身を JSON で
+node <req-tools>/links.ts --config <req-tools>/systems/rust-idp/links.json --root . --places   # 実装の在処の照合
 ```
 
-いまは数えるだけで、穴があっても 0 で終わります（7 覧の一覧が空のときや、要件詳細の from がどの一覧にも無いときは 1）。数えるのは kit の側の CI で、この repo の main を取り出して数えます（この repo の CI では数えません）。赤にするかは件数を見てから決めます。
+いまは数えるだけで、穴があっても 0 で終わります（7 覧の一覧が空のときや、要件詳細の from がどの一覧にも無いときは 1）。数えるのは req-tools の側の CI で、この repo の main を取り出して数えます（この repo の CI では数えません）。赤にするかは件数を見てから決めます。
 
 紹介サイトへは、`site/build.sh` が Zensical の build の後に `index.html` を `site/public/requirements/index.html` へ写します。写すときに `details.ts` が要件詳細と要件詳細を付けない行を「要件詳細」の、`nonfunctional.ts` が非機能要件リストを「非機能要件」の切り替えとして足します（`index.html` そのものには入れません）。英語の nav の Requirements (Japanese) と日本語の nav の 要件一覧 がここを指します。
 
