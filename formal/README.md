@@ -1,763 +1,763 @@
-# formal/ — rust-idp のプロトコルを Tamarin で検証する
+# formal/ — verifying the rust-idp protocols with Tamarin
 
-[`docs/security-ladder.md`](../docs/security-ladder.md) の「検証アーキテクチャ」の実体。
-**プロトコル論理層**を記号的（Dolev-Yao 攻撃者）に検証し、各性質を支える**前提を表に出す**。
-前提（抽象）→ rust-idp の担保（具体）への対応づけが、この層の成果物。
+This is the working part of the "verification architecture" in [`docs/security-ladder.md`](../docs/security-ladder.md).
+It verifies the **protocol logic layer** symbolically (against a Dolev-Yao attacker) and **brings out the premises** each property rests on.
+The output of this layer is the mapping from each premise (abstract) to what rust-idp does to guarantee it (concrete).
 
-## 実行
+## Running
 
 ```sh
-brew install tamarin-prover          # maxima/graphviz 等も入る
+brew install tamarin-prover          # also installs maxima/graphviz etc.
 tamarin-prover --prove formal/oauth_code_pkce.spthy
-# 対話GUIで眺める場合:
+# to browse in the interactive GUI:
 tamarin-prover interactive formal/oauth_code_pkce.spthy   # → http://127.0.0.1:3001
 ```
 
-第一版は `sources`/`reuse` 補題が要る場合がある（open-chain や非終了が出たら追加して iterate）。
-**「Tamarin が詰まる = 足りない前提が見える」こと自体が収穫**であって、最初から完璧な証明である必要はない。
+A first version may need `sources`/`reuse` lemmas (if open chains or non-termination show up, add them and iterate).
+**"Tamarin gets stuck = a missing premise becomes visible" is itself a gain**; the proof does not have to be perfect from the start.
 
-## CI で回す（`.github/workflows/formal.yml`）
+## Running in CI (`.github/workflows/formal.yml`)
 
-`src/**`・`formal/**`・`Cargo.toml`・`Cargo.lock` を触る PR と main への push で、次の 2 つを回す。
+On PRs that touch `src/**`, `formal/**`, `Cargo.toml` or `Cargo.lock`, and on pushes to main, the following two run.
 
-- **Tamarin**: `formal/check.sh` が `formal/*.spthy` を全部 `--prove --auto-sources` にかけ、lemma ごとの結果を
-  [`expected.tsv`](./expected.tsv) と突き合わせる。本体のモデルは全 lemma が verified、NEG 版は下の各節に書いた lemma が
-  falsified であることを期待する。結果が違う・表に無いモデルや lemma がある・表にあるのに走らなかった・wellformedness が
-  通らない、のどれでも赤。モデルを足したり lemma を変えたら、`expected.tsv` も同じ PR で直す（`--auto-sources` が
-  足す `AUTO_typing` も表に入れる）。
-- **Kani**: `formal/check-kani.sh` が `cargo kani` で全ハーネスを回し、SUCCESSFUL になったハーネスの名前を
-  [`kani-harnesses.txt`](./kani-harnesses.txt) と突き合わせる（Kani 0.68.0）。ハーネスが消えた・増えた・名前が変わった・
-  失敗した、のどれでも赤。ハーネスを足したり消したりしたら、一覧も同じ PR で直す。
+- **Tamarin**: `formal/check.sh` runs every `formal/*.spthy` with `--prove --auto-sources` and checks the result of each lemma against
+  [`expected.tsv`](./expected.tsv). For the main models every lemma is expected to be verified; for the NEG versions, the lemmas named in
+  each section below are expected to be falsified. The job is red if a result differs, a model or lemma is missing from the table, one in
+  the table did not run, or wellformedness does not pass. When you add a model or change a lemma, fix `expected.tsv` in the same PR (also
+  put the `AUTO_typing` that `--auto-sources` adds into the table).
+- **Kani**: `formal/check-kani.sh` runs every harness with `cargo kani` and checks the names of the harnesses that came out SUCCESSFUL
+  against [`kani-harnesses.txt`](./kani-harnesses.txt) (Kani 0.68.0). The job is red if a harness disappeared, was added, was renamed or
+  failed. When you add or remove a harness, fix the list in the same PR.
 
 ```sh
-formal/check.sh      # 手元で Tamarin の期待表を照合
-formal/check-kani.sh # 手元で Kani の全ハーネスを一覧と照合
+formal/check.sh      # check against the Tamarin expectations table locally
+formal/check-kani.sh # check all Kani harnesses against the list locally
 ```
 
-下の各節の「表に出た前提 → rust-idp の担保」の表は、[`premises.json`](./premises.json)（担保のコード・試験・Kani ハーネス、
-または試験にできない理由を持つ前提の一覧）から作る。`<!-- premises: {model} -->` と `<!-- /premises -->` の間は手で書かず、
-`UPDATE_PREMISE_TABLES=1 cargo test formal_ledger` で作り直す。前提の表は範囲の中だけに置き、範囲の外に前提の表を書かない（範囲の外の行は照合しない）。`cargo test` の `formal_ledger_tests` が、その範囲が前提の一覧から
-作った表とバイト一致すること、前提の一覧の ID の形と (id, model) の重なり、前提の一覧が指すモデル・関数が在ること、Kani ハーネスが
-`kani-harnesses.txt` に在ることを検める。前提の一覧の試験の名前は、CI の test の job で `formal/check-ledger-tests.sh` が
-`cargo test -- --list` の一覧と完全一致で照らし、`#[ignore]` の試験も断る。
+The "premises brought out → what rust-idp does to guarantee them" tables in the sections below are generated from [`premises.json`](./premises.json) (the list of premises, each with its guarding code, tests and Kani harnesses,
+or the reason it cannot be tested). This file uses the `en` text of each premise; [`README_ja.md`](./README_ja.md) uses the Japanese `premise` and `assurance`. Do not write the part between `<!-- premises: {model} -->` and `<!-- /premises -->` by hand;
+regenerate it with `UPDATE_PREMISE_TABLES=1 cargo test formal_ledger` (this rewrites the regions of both READMEs). Put premise tables only inside these regions and do not write premise tables outside them (lines outside the regions are not checked). `formal_ledger_tests` in `cargo test` checks that each region in both READMEs is byte-identical to the table generated from
+the list of premises, the form of the IDs in the list and overlaps of (id, model), that the models and functions the list points to exist, and that the Kani harnesses
+are in `kani-harnesses.txt`. In the CI test job, `formal/check-ledger-tests.sh` checks the test names in the list of premises for an exact match against
+the output of `cargo test -- --list`, and also rejects tests marked `#[ignore]`.
 
-## モデル #1: 認可コード + PKCE + クライアント認証 → トークン
+## Model #1: authorization code + PKCE + client authentication → token
 
-対象は confidential client（private_key_jwt 相当 = DCR/FAPI クライアント）。フロー:
+The target is a confidential client (equivalent to private_key_jwt = DCR/FAPI clients). Flow:
 
-1. クライアントが `~v`(code_verifier) を生成し、`h(~v)`(code_challenge) を**フロントチャネル**（攻撃者可視）で送る
-2. AS が認可コード `~code` を発行し redirect（攻撃者は code を**横取りできる**）
-3. クライアントが code + `~v` + 署名(client_assertion) で**トークン要求**
-4. AS が **code 単回消費 + クライアント認証 + PKCE(`h(v)=challenge`)** を検査し、トークンを**クライアント鍵へ暗号化(TLS抽象)** して配送
+1. The client generates `~v` (code_verifier) and sends `h(~v)` (code_challenge) over the **front channel** (visible to the attacker)
+2. The AS issues the authorization code `~code` and redirects (the attacker **can intercept** the code)
+3. The client makes a **token request** with code + `~v` + a signature (client_assertion)
+4. The AS checks **single use of the code + client authentication + PKCE (`h(v)=challenge`)**, and delivers the token **encrypted to the client key (TLS abstraction)**
 
-### 検証する性質（lemma）
-| lemma | 主張 | 意味 |
+### Properties verified (lemmas)
+| lemma | Claim | Meaning |
 |---|---|---|
-| `executable` | 正直な実行が完了しうる | モデルが死んでいないことの健全性チェック |
-| `code_single_use` | 同じ code から2トークンは出ない | 認可コードの単回性 |
-| `token_secrecy` | 攻撃者は honest client のトークンを知り得ない（鍵漏洩がなければ） | 回線支配攻撃者への耐性 |
+| `executable` | An honest run can complete | Sanity check that the model is not dead |
+| `code_single_use` | Two tokens never come from the same code | Single use of the authorization code |
+| `token_secrecy` | The attacker cannot learn the honest client's token (unless keys leak) | Resistance to an attacker who controls the network |
 
-## 検証結果（Tamarin 1.12.0 / maude 3.5.1, 2026-06-09 実測）
+## Verification results (Tamarin 1.12.0 / maude 3.5.1, measured 2026-06-09)
 
 - `tamarin-prover --prove --auto-sources formal/oauth_code_pkce.spthy`
-  → **3 lemma すべて verified**（処理 ~0.6s、wellformedness 全合格、追加 sources 補題は不要）。
-  = 前提集合 {P-SINGLEUSE, P-VERIFIER, P-CKEY, P-REG, P-TLS} の下で、回線支配攻撃者に対し性質が**十分**に成り立つ。
-  `token_secrecy` の証明は「攻撃者がトークンを知る唯一の道はクライアント鍵の Reveal」を示す＝**P-CKEY の必要性**を裏取り。
-- **必要性の実験**: `oauth_code_NEG_no_singleuse.spthy`（`AS_Code` を persistent にして単回消費を外した変種）
-  → `code_single_use` が **falsified（攻撃トレース発見）**、`token_secrecy` は verified のまま。
-  = **原子的単回消費（P-SINGLEUSE）は“必要”**。外すと同一コードから2トークン（トークン要求のリプレイ）。
-    単回性の役割は**コード再利用の阻止に特定**される（token_secrecy には影響しない）。
-  = 段0「引換券は一度きり」の、**機械検証された必要十分**。
-- **public client 変種** `oauth_code_pkce_public.spthy`（demo-rp 相当 = `none` + PKCE、クライアント認証なし）
-  → 3 lemma すべて verified。**PKCE が唯一の防御**として機能。
-- **必要性の実験(PKCE)** `oauth_code_public_NEG_no_pkce.spthy`（public client から PKCE 検査を外す）
-  → `token_secrecy` が **falsified（コード横取り攻撃トレース発見）**。
-  = public client では **PKCE は“個別に必要”**。外すと攻撃者が横取りした code をそのまま交換しトークンを得る。
-- **まとめ（#1 の前提導出が完成、nuance まで機械検証）**:
-  - **confidential client**（private_key_jwt = DCR/FAPI）: クライアント認証 と PKCE は**冗長な多層防御**（各々単独で攻撃を阻止）。
-  - **public client**（none = demo-rp・DCR の public）: **PKCE が単独で必要**（外すと code 横取りが成立）。
-  - **単回消費**（P-SINGLEUSE）は両者で必要。
+  → **all 3 lemmas verified** (about 0.6s, all wellformedness checks pass, no extra sources lemmas needed).
+  = Under the premise set {P-SINGLEUSE, P-VERIFIER, P-CKEY, P-REG, P-TLS}, the properties hold **sufficiently** against an attacker who controls the network.
+  The proof of `token_secrecy` shows that "the only way for the attacker to learn the token is a Reveal of the client key" = it backs up **the necessity of P-CKEY**.
+- **Necessity experiment**: `oauth_code_NEG_no_singleuse.spthy` (a variant that makes `AS_Code` persistent, removing single use)
+  → `code_single_use` is **falsified (attack trace found)**; `token_secrecy` stays verified.
+  = **Atomic single use (P-SINGLEUSE) is "necessary"**. Without it, two tokens come from one code (replay of the token request).
+    The role of single use is **specific to stopping code reuse** (it does not affect token_secrecy).
+  = A **machine-checked necessary and sufficient** condition for stage 0, "a claim ticket is good only once".
+- **Public client variant** `oauth_code_pkce_public.spthy` (like demo-rp = `none` + PKCE, no client authentication)
+  → all 3 lemmas verified. **PKCE works as the only defense**.
+- **Necessity experiment (PKCE)** `oauth_code_public_NEG_no_pkce.spthy` (removes the PKCE check from the public client)
+  → `token_secrecy` is **falsified (code interception attack trace found)**.
+  = For a public client, **PKCE is "individually necessary"**. Without it, the attacker exchanges the intercepted code as-is and gets the token.
+- **Summary (the derivation of premises for #1 is complete, machine-checked down to the nuances)**:
+  - **Confidential client** (private_key_jwt = DCR/FAPI): client authentication and PKCE are **redundant defense in depth** (each one alone stops the attack).
+  - **Public client** (none = demo-rp, public DCR clients): **PKCE alone is necessary** (without it, code interception succeeds).
+  - **Single use** (P-SINGLEUSE) is necessary in both.
 
-## 表に出た前提 → rust-idp の担保（本層の成果物）
+## Premises brought out → what rust-idp does to guarantee them (the output of this layer)
 
 <!-- premises: oauth_code_pkce.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-SINGLEUSE | 認可コードは**原子的に単回消費**される（`AS_Code` が linear） | store の code 消費（単回）。`Store` の契約の試験 `code_reuse_revokes_issued_tokens`（メモリと Firestore の両方に当てる） |
-| P-CODEFRESH | 認可コードは**推測不能**（CSPRNG = Fr） | code 生成（乱数） |
-| P-VERIFIER | PKCE の verifier は**秘密**で、`h(verifier)=challenge` を AS が検査 | `CheckPkce`（S256 のみ受理、`auth_checks.rs`） |
-| P-CKEY | クライアント秘密鍵は**秘匿**（漏れると token_secrecy が破れる） | private_key_jwt（`client_auth.rs`）。rust-idp は**公開鍵のみ保持** |
-| P-REG | クライアントは**事前登録**され AS が公開鍵を知る | `with_client` / DCR（`clients` 登録、`resolve_client`） |
-| P-TLS | トークン配送路は**機密**で正しいクライアントへ届く（モデルでは鍵への暗号化で抽象化） | TLS（Firebase Hosting / Cloud Run）＋ token endpoint |
+| P-SINGLEUSE | The authorization code is **consumed once, atomically** (`AS_Code` is linear) | Code consumption in the store (single use). The `Store` contract test `code_reuse_revokes_issued_tokens` (run against both memory and Firestore) |
+| P-CODEFRESH | The authorization code is **unguessable** (CSPRNG = Fr) | Code generation (random) |
+| P-VERIFIER | The PKCE verifier is **secret**, and the AS checks `h(verifier)=challenge` | `CheckPkce` (accepts S256 only, `auth_checks.rs`) |
+| P-CKEY | The client private key is **kept secret** (if it leaks, token_secrecy breaks) | private_key_jwt (`client_auth.rs`). rust-idp **holds only the public key** |
+| P-REG | The client is **registered in advance** and the AS knows its public key | `with_client` / DCR (`clients` registration, `resolve_client`) |
+| P-TLS | The token delivery channel is **confidential** and reaches the right client (abstracted in the model as encryption to a key) | TLS (Firebase Hosting / Cloud Run) + token endpoint |
 <!-- /premises -->
 
-- （攻撃者モデル） In/Out を完全支配する回線攻撃者に耐える（担保: —）
+- (Attacker model) Withstands a network attacker with full control of In/Out (guarantee: —)
 
-→ 「**`token_secrecy` は、攻撃者X(回線支配)に対し、前提 {P-SINGLEUSE, P-VERIFIER, P-CKEY, P-REG, P-TLS} の下で成り立つ**」。
-これが目標「前提の明示」の1行。
+→ "**`token_secrecy` holds against attacker X (controls the network), under the premises {P-SINGLEUSE, P-VERIFIER, P-CKEY, P-REG, P-TLS}**".
+This is the one line for the goal "make the premises explicit".
 
-## このモデルが示す“設計の洞察”
+## "Design insights" this model shows
 
-- **confidential client では、クライアント認証 と PKCE の両方が攻撃を止め、どちらか一方でも交換を阻止できる（多層防御）。**
-  PKCE が**主役（必要）になるのは public client（クライアント認証なし）**の場合。→ 次版で public client を別 variant としてモデル化すると「PKCE の必要性」が見える。
-- **単回性の必要性**は `token_secrecy` ではなく `code_single_use` に現れる。`AS_Code` を persistent にすると `code_single_use` が破れる（手元で試すと良い）。
-- redirect_uri 完全一致は本版では未モデル（code 横取りは前提し、交換を client 認証+PKCE で阻止）。次版で redirect を明示するとコード**配送先**の制御が入る。
+- **For a confidential client, both client authentication and PKCE stop the attack, and either one alone can block the exchange (defense in depth).**
+  PKCE becomes **the main actor (necessary) for a public client (no client authentication)**. → Modeling the public client as a separate variant in the next version makes "the necessity of PKCE" visible.
+- **The necessity of single use** shows up in `code_single_use`, not in `token_secrecy`. Making `AS_Code` persistent breaks `code_single_use` (worth trying locally).
+- Exact redirect_uri matching is not modeled in this version (code interception is assumed, and the exchange is blocked by client auth + PKCE). Making redirect explicit in the next version brings in control over **where** the code is delivered.
 
-## 既知の限界 / 次版（ロードマップ）
+## Known limits / next version (roadmap)
 
-- ユーザ認証/同意は抽象化（**WebAuthn は roadmap #4**）。
-- public client（client auth 無し・PKCE 主役）は別 variant（次版）。
-- TLS は「クライアント鍵への暗号化」で抽象化（実 TLS はサーバ認証）。次版で TLS セッションを明示。
-- 第一版の lemma は `sources`/`reuse` 補題が要る場合あり。
+- User authentication/consent is abstracted (**WebAuthn is roadmap #4**).
+- The public client (no client auth, PKCE as the main actor) is a separate variant (next version).
+- TLS is abstracted as "encryption to the client key" (real TLS is server authentication). The next version makes the TLS session explicit.
+- The lemmas in a first version may need `sources`/`reuse` lemmas.
 
-ロードマップ（[`docs/security-ladder.md`](../docs/security-ladder.md) の「Tamarin モデリング・ロードマップ」）:
-**#1 認可コード+PKCE（本ファイル）→ #2 DPoP 送り主束縛 → #3 CIBA+RAR マンデート → #4 WebAuthn → #5 ID token → #6 合成**。
-各モデルが「防げる攻撃＋必要前提」を1セット産み、積むほど rust-idp の前提集合が埋まる。
+Roadmap (the "Tamarin modeling roadmap" in [`docs/security-ladder.md`](../docs/security-ladder.md)):
+**#1 authorization code + PKCE (this file) → #2 DPoP sender constraining → #3 CIBA + RAR mandate → #4 WebAuthn → #5 ID token → #6 composition**.
+Each model produces one set of "attacks it prevents + premises it needs", and the more we stack, the more of rust-idp's premise set gets filled in.
 
 ---
 
-## モデル #2: DPoP 送り主束縛（RFC 9449）
+## Model #2: DPoP sender constraining (RFC 9449)
 
-`dpop_binding.spthy` — トークンの**利用フェーズ**（リソースサーバ RS での検証）に焦点。発行は #1 から抽象化。
-**「盗まれた bearer アクセストークンは DPoP 秘密鍵なしには使えない」** を検証する。
+`dpop_binding.spthy` — focuses on the token **use phase** (verification at the resource server, RS). Issuance is abstracted from #1.
+It verifies that **"a stolen bearer access token cannot be used without the DPoP private key"**.
 
-フロー: AS が token に `cnf.jkt = h(DPoP公開鍵)` を束縛して発行 → クライアントは token + DPoP proof
-（DPoP 鍵で署名、htm/htu/jti/ath を含む）を RS に提示 → RS は cnf.jkt 一致・proof 署名・jti 単回 を検査して許可。
-攻撃者は token を窃取できる（`Steal_Token`）。
+Flow: the AS issues the token bound to `cnf.jkt = h(DPoP public key)` → the client presents the token + a DPoP proof
+(signed with the DPoP key, containing htm/htu/jti/ath) to the RS → the RS checks the cnf.jkt match, the proof signature and single-use jti, and allows access.
+The attacker can steal the token (`Steal_Token`).
 
-### 検証結果（Tamarin 1.12.0, 2026-06-09 実測）
-- `dpop_binding.spthy` → `executable` / `dpop_sender_constraining` **verified**（処理 ~0.8s）。
-- 必要性の実験 `dpop_NEG_no_cnf.spthy`（cnf.jkt 検査を外す）→ `dpop_sender_constraining` **falsified（攻撃トレース発見）**。
-  = **cnf.jkt 束縛検査は必要**。外すと攻撃者が盗んだ token に**自分の鍵の proof** を付けて RS を通せる。
+### Verification results (Tamarin 1.12.0, measured 2026-06-09)
+- `dpop_binding.spthy` → `executable` / `dpop_sender_constraining` **verified** (about 0.8s).
+- Necessity experiment `dpop_NEG_no_cnf.spthy` (removes the cnf.jkt check) → `dpop_sender_constraining` **falsified (attack trace found)**.
+  = **The cnf.jkt binding check is necessary**. Without it, the attacker can attach **a proof made with their own key** to a stolen token and get past the RS.
 
-### 表に出た前提 → rust-idp の担保
+### Premises brought out → what rust-idp does to guarantee them
 <!-- premises: dpop_binding.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-DKEY | DPoP 秘密鍵は秘匿（漏れると束縛が無効） | クライアント側保持。rust-idp は proof を検証するだけで**鍵を持たない** |
-| P-CNF | RS は「proof の鍵 thumbprint = token の cnf.jkt」を検査 | `authenticate_token`（`at.jkt` と proof の jkt 一致）。introspection が cnf.jkt 公開 |
-| P-PROOFSIG | DPoP proof の署名検証（ES256） | `Es256Dpop`（`dpop.rs`） |
-| P-JTI | DPoP proof の jti 単回（リプレイ防止） | jti 単回ストア（`NonceStore` / Firestore 分散） |
+| P-DKEY | The DPoP private key is kept secret (if it leaks, the binding is void) | Held on the client side. rust-idp only verifies the proof and **holds no key** |
+| P-CNF | The RS checks "key thumbprint of the proof = cnf.jkt of the token" | `authenticate_token` (`at.jkt` matches the proof's jkt). Introspection exposes cnf.jkt |
+| P-PROOFSIG | Signature verification of the DPoP proof (ES256) | `Es256Dpop` (`dpop.rs`) |
+| P-JTI | Single-use jti of the DPoP proof (replay prevention) | Single-use jti store (`NonceStore` / distributed on Firestore) |
 <!-- /premises -->
 
-→ 導出された運用要件: **RS は token の cnf.jkt と DPoP proof の鍵 thumbprint の一致を検査せよ**（外すと盗難トークンが通る）。
+→ Derived operational requirement: **the RS must check that the token's cnf.jkt matches the key thumbprint of the DPoP proof** (without it, stolen tokens get through).
 
-### 限界 / 次版
-- トークン発行は #1 から抽象化（**#6 合成**で #1×#2 を繋ぐ）。
-- htm/htu は payload に持たせる（厳密一致は部分モデル）。jti 単回は含むが「proof 非リプレイ」の個別 lemma は別途。
+### Limits / next version
+- Token issuance is abstracted from #1 (**#6 composition** joins #1 × #2).
+- htm/htu are carried in the payload (exact matching is a partial model). Single-use jti is included, but a separate lemma for "proof non-replay" is left for later.
 
 ---
 
-## モデル #3: CIBA（切り離し承認）+ RAR マンデート
+## Model #3: CIBA (decoupled approval) + RAR mandate
 
-`ciba_rar.spthy` — rust-idp 固有・学術的にも手薄。中心の脅威は**「ユーザが見たものと違う要求を承認させられる」**。
-登場人物: クライアント（消費デバイス = ciba-rp）/ AS / ユーザ（認証デバイス, passkey）。
-攻撃者は**ユーザへの通知チャネルを操作できる**（表示すり替えの脅威）。
+`ciba_rar.spthy` — specific to rust-idp and thinly covered in academic work too. The central threat is **"the user is made to approve a request different from what they saw"**.
+Parties: the client (consumption device = ciba-rp) / the AS / the user (authentication device, passkey).
+The attacker **can manipulate the notification channel to the user** (the threat of a swapped display).
 
-検証する性質: **binding 完全性**（(arid,m) のトークン発行 ⇒ ユーザは“まさにその”(arid,m) を承認していた）と
-**マンデート単回**（同じ auth_req_id から2トークンは出ない）。
+Properties verified: **binding integrity** (a token issued for (arid,m) ⇒ the user approved "exactly that" (arid,m)) and
+**single-use mandate** (two tokens never come from the same auth_req_id).
 
-### 検証結果（Tamarin 1.12.0, 2026-06-09 実測）
-| モデル | 結果 |
+### Verification results (Tamarin 1.12.0, measured 2026-06-09)
+| Model | Result |
 |---|---|
 | `ciba_rar.spthy` | `executable` / `binding_integrity` / `mandate_single_use` **verified** |
-| `ciba_NEG_no_binding.spthy`（承認の mandate 束縛を外す）| `binding_integrity` **falsified（表示すり替え攻撃トレース）** |
-| `ciba_NEG_no_singleuse.spthy`（Pending を persistent に）| `mandate_single_use` **falsified（リプレイ）** |
+| `ciba_NEG_no_binding.spthy` (removes the binding of the approval to the mandate) | `binding_integrity` **falsified (swapped-display attack trace)** |
+| `ciba_NEG_no_singleuse.spthy` (makes Pending persistent) | `mandate_single_use` **falsified (replay)** |
 
-→ **束縛検査が必要**（外すとユーザが承認した mandate と発行 mandate が食い違う＝CIBA 中心の脅威）。
-→ **マンデート単回が必要**（外すと同一 auth_req_id から複数トークン）。
+→ **The binding check is necessary** (without it, the mandate the user approved and the mandate issued differ = the central CIBA threat).
+→ **Single use of the mandate is necessary** (without it, multiple tokens come from the same auth_req_id).
 
-### 表に出た前提 → rust-idp の担保
+### Premises brought out → what rust-idp does to guarantee them
 <!-- premises: ciba_rar.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-BIND | ユーザ承認は**具体的 mandate に commit** し、AS は承認された mandate のみ発行 | binding_message + authorization_details を auth_req_id に紐付け表示・承認、token に approved mandate |
-| P-UREAD | **ユーザが binding_message を読む**（モデル外の人間前提） | UI で binding_message を提示（"見たものに commit" を前提）。amate は authorization_details（mandate）をまだ見せない。Web の /ciba も見せないので、mandate を見せる承認画面はいま無い（amate-apple で対応予定） |
-| P-MSINGLE | マンデート(auth_req_id) は**単回消費** | `mandate_consumed` CAS（/oauth/mandate/consume）+ CIBA store の単回 |
-| P-CAUTH | backchannel と poll で**クライアント認証** | ciba-rp Basic（live e2e で実機確認済） |
-| P-UAUTH | 承認は**ユーザ認証**（passkey） | 承認アプリ（amate）・Web の /ciba で passkey 承認 |
+| P-BIND | The user's approval **commits to a concrete mandate**, and the AS issues only the approved mandate | binding_message + authorization_details tied to auth_req_id for display and approval; the approved mandate goes into the token |
+| P-UREAD | **The user reads the binding_message** (a human premise outside the model) | The UI shows the binding_message (assuming "commit to what you saw"). amate does not show authorization_details (the mandate) yet. The Web /ciba does not show it either, so there is no approval screen that shows the mandate today (planned in amate-apple) |
+| P-MSINGLE | The mandate (auth_req_id) is **consumed once** | `mandate_consumed` CAS (/oauth/mandate/consume) + single use in the CIBA store |
+| P-CAUTH | **Client authentication** on backchannel and poll | ciba-rp Basic (confirmed on a real device with live e2e) |
+| P-UAUTH | Approval is **user authentication** (passkey) | Passkey approval in the approval app (amate) and the Web /ciba |
 <!-- /premises -->
 
-- （反スパム） 無認証トリガの**レート制限**（担保: `ciba_rate`（**記号的検証の対象外**＝量的性質））
+- (Anti-spam) **Rate limiting** of unauthenticated triggers (guarantee: `ciba_rate` (**outside symbolic verification** = a quantitative property))
 
-→ 導出された運用要件: **ユーザ承認を具体的 mandate に暗号的に束縛し、AS は承認された mandate のみ発行せよ**（外すと表示すり替え）。**マンデートは単回消費せよ**。
+→ Derived operational requirements: **cryptographically bind the user's approval to the concrete mandate, and have the AS issue only the approved mandate** (without it, the display can be swapped). **Consume the mandate only once**.
 
-### 限界
-- 「ユーザが読む」は記号的に捉えられない人間前提（P-UREAD）。モデルは「ユーザは見た m に commit する」までを表現。
-- 反スパム（量的）は Tamarin の対象外（rust-idp は `ciba_rate` で対処）。
+### Limits
+- "The user reads it" is a human premise that cannot be captured symbolically (P-UREAD). The model expresses only up to "the user commits to the m they saw".
+- Anti-spam (quantitative) is outside Tamarin's scope (rust-idp handles it with `ciba_rate`).
 
 ---
 
-## モデル #4: WebAuthn / FIDO2 ユーザ認証（passkey）
+## Model #4: WebAuthn / FIDO2 user authentication (passkey)
 
-`webauthn.spthy` — 段1〜3 の「認証」の正体。OAuth/CIBA の中で AS がユーザを認証する所。
-攻撃者は**ユーザを任意のオリジンへ誘導できる**（フィッシングを表現）。
+`webauthn.spthy` — what "authentication" in stages 1–3 really is: the place inside OAuth/CIBA where the AS authenticates the user.
+The attacker **can lead the user to any origin** (this represents phishing).
 
-検証する性質: **認証**（偽造不能）+ **オリジン束縛**（anti-phishing, passkey の核）+ **challenge 単回**（anti-replay）。
+Properties verified: **authentication** (unforgeability) + **origin binding** (anti-phishing, the core of passkeys) + **single-use challenge** (anti-replay).
 
-### 検証結果（Tamarin 1.12.0, 2026-06-09 実測）
-| モデル | 結果 |
+### Verification results (Tamarin 1.12.0, measured 2026-06-09)
+| Model | Result |
 |---|---|
 | `webauthn.spthy` | `executable` / `authentication` / `challenge_single_use` **verified** |
-| `webauthn_NEG_no_origin.spthy`（origin 検査を外す）| `authentication` **falsified（フィッシング攻撃トレース）** |
-| `webauthn_NEG_no_singleuse.spthy`（Pending を persistent に）| `challenge_single_use` **falsified（リプレイ）** |
+| `webauthn_NEG_no_origin.spthy` (removes the origin check) | `authentication` **falsified (phishing attack trace)** |
+| `webauthn_NEG_no_singleuse.spthy` (makes Pending persistent) | `challenge_single_use` **falsified (replay)** |
 
-→ **オリジン束縛が必要**（外すと偽オリジンのアサーションを本物 RP が受理＝フィッシング）。
-→ **challenge 単回が必要**（外すとアサーション再送）。
+→ **Origin binding is necessary** (without it, the real RP accepts an assertion from a fake origin = phishing).
+→ **Single use of the challenge is necessary** (without it, assertions can be resent).
 
-### 表に出た前提 → rust-idp の担保
+### Premises brought out → what rust-idp does to guarantee them
 <!-- premises: webauthn.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-AKEY | 認証器 credential 鍵は秘匿 | secure enclave。rust-idp は**公開鍵のみ保持** |
-| P-ORIGIN | RP は origin/rpId == 自分 を検査 | `webauthn::verify_authentication`（origin + rpIdHash） |
-| P-CHAL | challenge 新鮮 + 単回 | `create/consume_webauthn_challenge`（単回。updateTime の CAS 削除 `Firestore::take_doc` で、並行した 2 つの要求の片方だけが通る） |
-| P-SIG | 登録公開鍵で署名検証 | `webauthn::verify_authentication` |
+| P-AKEY | The authenticator credential key is kept secret | Secure enclave. rust-idp **holds only the public key** |
+| P-ORIGIN | The RP checks origin/rpId == itself | `webauthn::verify_authentication` (origin + rpIdHash) |
+| P-CHAL | The challenge is fresh + single use | `create/consume_webauthn_challenge` (single use. With the updateTime CAS delete `Firestore::take_doc`, only one of two concurrent requests gets through) |
+| P-SIG | Signature verification with the registered public key | `webauthn::verify_authentication` |
 <!-- /premises -->
 
-- （anti-clone） signCount 単調増加（担保: signcount 検査（**記号的モデル対象外**＝異常検知））
+- (Anti-clone) signCount increases monotonically (guarantee: the signcount check (**outside the symbolic model** = anomaly detection))
 
-→ 導出された運用要件: **RP は origin/rpId が自分のものか検査せよ**（外すとフィッシング）／**challenge は単回**。
+→ Derived operational requirements: **the RP must check that origin/rpId are its own** (without it, phishing) / **the challenge is single use**.
 
-### 限界
-- signCount（anti-clone）は「偽造防止」でなく「クローン異常検知」で、記号的モデルの対象外。
-- ブラウザの SOP（rpId=origin 強制）を「認証器は文脈の o に署名」で抽象化。
+### Limits
+- signCount (anti-clone) is "clone anomaly detection", not "forgery prevention", and is outside the scope of the symbolic model.
+- The browser's SOP (enforcing rpId=origin) is abstracted as "the authenticator signs the o of the context".
 
 ---
 
-## モデル #5: OIDC ID token（フェデレーションの原子）
+## Model #5: OIDC ID token (the atom of federation)
 
-`id_token.spthy` — OP がユーザの身元を RP に主張（署名付き）。複数 RP（aud 束縛が効く）。
-攻撃者は**悪意 RP として被害 RP の nonce を自分の OP ログインに転送できる**（audience-confusion / cut-and-paste）。
+`id_token.spthy` — the OP asserts the user's identity to the RP (signed). Multiple RPs (so aud binding matters).
+The attacker, **as a malicious RP, can forward the victim RP's nonce into its own OP login** (audience confusion / cut-and-paste).
 
-検証する性質: **偽造不能** + **aud 束縛**（RP1 宛 token を RP2 で使えない）+ **nonce 新鮮**（古い token 再送防止）を `idtoken_integrity` に集約。
+Properties verified: **unforgeability** + **aud binding** (a token for RP1 cannot be used at RP2) + **nonce freshness** (prevents resending old tokens), combined into `idtoken_integrity`.
 
-### 検証結果（Tamarin 1.12.0, 2026-06-09 実測）
-| モデル | 結果 |
+### Verification results (Tamarin 1.12.0, measured 2026-06-09)
+| Model | Result |
 |---|---|
 | `id_token.spthy` | `executable` / `idtoken_integrity` **verified** |
-| `id_token_NEG_no_aud.spthy`（aud 検査を外す）| `idtoken_integrity` **falsified（audience confusion）** |
-| `id_token_NEG_no_nonce.spthy`（nonce 検査を外す）| `idtoken_integrity` **falsified（replay）** |
+| `id_token_NEG_no_aud.spthy` (removes the aud check) | `idtoken_integrity` **falsified (audience confusion)** |
+| `id_token_NEG_no_nonce.spthy` (removes the nonce check) | `idtoken_integrity` **falsified (replay)** |
 
-→ **aud 束縛が必要**（外すと RP1 宛 token を RP2 が受理）／**nonce 新鮮が必要**（外すと古い token 再送）。
+→ **aud binding is necessary** (without it, RP2 accepts a token meant for RP1) / **nonce freshness is necessary** (without it, old tokens can be resent).
 
-### 表に出た前提 → rust-idp の担保
+### Premises brought out → what rust-idp does to guarantee them
 <!-- premises: id_token.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-OPKEY | OP 署名鍵は秘匿 | ES256 / Cloud KMS（鍵をプロセスに展開しない） |
-| P-AUD | RP は aud == 自分の client_id を検査 | OP 側: token に aud=client_id。RP 側: 各 RP の責任。内蔵の demo-rp は token endpoint から直接受け取り、aud は見ていない |
-| P-NONCE | nonce 新鮮 + RP が一致検査 | OP: 認可要求の nonce を token へ。RP: nonce 検証 |
-| P-SIG | RP は OP の JWKS で署名検証 | discovery / JWKS 公開、RP が検証 |
-| P-ISS | iss（発行者）確認（IdP mix-up 防止） | token の iss=OP。RP は OP の鍵で検証（モデルは OP 鍵束縛で表現） |
+| P-OPKEY | The OP signing key is kept secret | ES256 / Cloud KMS (the key is never loaded into the process) |
+| P-AUD | The RP checks aud == its own client_id | OP side: aud=client_id in the token. RP side: each RP's responsibility. The built-in demo-rp receives the token directly from the token endpoint and does not look at aud |
+| P-NONCE | The nonce is fresh + the RP checks it matches | OP: puts the nonce of the authorization request into the token. RP: verifies the nonce |
+| P-SIG | The RP verifies the signature with the OP's JWKS | discovery / JWKS published; the RP verifies |
+| P-ISS | Checking iss (the issuer) (prevents IdP mix-up) | iss=OP in the token. The RP verifies with the OP's key (the model expresses this as binding to the OP key) |
 <!-- /premises -->
 
-→ 導出された運用要件: **RP は aud==自分・nonce==自 flow・iss==期待 OP・署名を検査せよ**（外すと audience confusion / replay / mix-up）。
+→ Derived operational requirement: **the RP must check aud == itself, nonce == its own flow, iss == the expected OP, and the signature** (without these: audience confusion / replay / mix-up).
 
-### 限界
-- ユーザ認証/同意は #4 で抽象化（**#6 合成**で繋ぐ）。
-- iss/mix-up は OP 鍵束縛で部分表現（明示的な mix-up 実験は別途）。
+### Limits
+- User authentication/consent is abstracted in #4 (joined in **#6 composition**).
+- iss/mix-up is partly expressed through binding to the OP key (an explicit mix-up experiment is left for later).
 
 ---
 
-## モデル #6: 合成（#1 認可コード+PKCE+クライアント認証 × #2 DPoP × #4 ユーザ同意）
+## Model #6: composition (#1 authorization code + PKCE + client authentication × #2 DPoP × #4 user consent)
 
-`composition_code_dpop.spthy` — rust-idp の FAPI2 ログイン（confidential client = DCR/FAPI）。
-**エンドツーエンドのリソース秘匿**: 正規ユーザの保護リソースは、DPoP 鍵もユーザ鍵も漏れない限り攻撃者に漏れない。
+`composition_code_dpop.spthy` — rust-idp's FAPI2 login (confidential client = DCR/FAPI).
+**End-to-end resource secrecy**: a legitimate user's protected resource does not leak to the attacker as long as neither the DPoP key nor the user key leaks.
 
-### ★ 合成は一筋縄ではいかなかった（formal verification が隠れた前提を炙り出した）
-最初の合成は **2度 falsify** され、抽象化で落としていた前提を Tamarin が強制的に明示させた:
-1. **ユーザ同意の束縛が必要**: コードは「ユーザが“その特定クライアント”に同意した」ときだけ出るべき。
-   無いと誰のクライアントでもユーザの認可を得られる（1度目の falsify）。→ `U_Consent` を追加。
-2. **public client は client_id 詐称で乗っ取れる**（本来 **redirect_uri 完全一致** が防ぐもの）。
-   モデルが redirect_uri を抽象化していた（2度目の falsify）。→ confidential client（クライアント認証）に切替。
-3. さらに `executable` が falsify（no trace）→ token-use メッセージ形式の不一致という**モデルのバグ**を発見・修正。
+### ★ The composition was not straightforward (formal verification brought hidden premises to light)
+The first composition was **falsified twice**, and Tamarin forced us to make explicit the premises that the abstraction had dropped:
+1. **Binding of user consent is necessary**: a code should come out only when "the user consented to *that particular client*".
+   Without it, anyone's client could get the user's authorization (first falsify). → Added `U_Consent`.
+2. **A public client can be taken over by spoofing client_id** (which **exact redirect_uri matching** is supposed to prevent).
+   The model had abstracted redirect_uri away (second falsify). → Switched to a confidential client (client authentication).
+3. Then `executable` was falsified (no trace) → found and fixed **a bug in the model**: a mismatch in the token-use message format.
 
-これは「個々に安全でも合成は別物」「証明が完成しないと前提を隠せない」の生きた実例。
+This is a living example of "individually safe does not mean the composition is safe" and "you cannot hide premises until the proof is complete".
 
-### 検証結果（Tamarin 1.12.0, 2026-06-09 実測）
-| モデル | 結果 |
+### Verification results (Tamarin 1.12.0, measured 2026-06-09)
+| Model | Result |
 |---|---|
-| `composition_code_dpop.spthy` | `executable` / `comp_resource_secrecy` **verified**（空虚でない＝honest flow が通る） |
-| `composition_NEG_no_cnf.spthy`（cnf を外す, #2）| `comp_resource_secrecy` **falsified（盗難トークンが RS を通る）** |
-| `composition_NEG_no_clientauth.spthy`（クライアント認証を外す, #1）| `comp_resource_secrecy` **falsified（攻撃者が盗んだコードを償還）** |
+| `composition_code_dpop.spthy` | `executable` / `comp_resource_secrecy` **verified** (not vacuous = the honest flow goes through) |
+| `composition_NEG_no_cnf.spthy` (removes cnf, #2) | `comp_resource_secrecy` **falsified (a stolen token gets past the RS)** |
+| `composition_NEG_no_clientauth.spthy` (removes client authentication, #1) | `comp_resource_secrecy` **falsified (the attacker redeems a stolen code)** |
 
-→ **#2(cnf) と #1(クライアント認証) は各々個別に必要**（外すとエンドツーエンドが破れる）。
-→ PKCE・consent は confidential client では**多層防御で冗長**（client auth が償還を守る）。
-   これらの個別の必要性は **public client の文脈**で現れる（上記の 2 度の falsify がそれ）。
+→ **#2 (cnf) and #1 (client authentication) are each individually necessary** (removing either breaks end-to-end security).
+→ PKCE and consent are **redundant as defense in depth** for a confidential client (client auth protects redemption).
+   Their individual necessity shows up **in the context of a public client** (the two falsifies above are exactly that).
 
-### 合成の結論
-**#1（償還の保護）と #2（盗難トークンの無効化）が重なって初めて、エンドツーエンドの安全性が出る**:
-- #1 だけ: トークンは正規クライアントに届くが、盗まれたら使える（#2 が無いと）。
-- #2 だけ: 盗難トークンは無効だが、攻撃者が最初から償還できる（#1 が無いと）。
-- 両方 + ユーザ同意: 攻撃者は正規ユーザの認可で RS に到達できない。
+### Conclusion of the composition
+**End-to-end security appears only when #1 (protecting redemption) and #2 (making stolen tokens useless) overlap**:
+- #1 only: the token reaches the legitimate client, but if stolen it can be used (without #2).
+- #2 only: stolen tokens are useless, but the attacker can redeem from the start (without #1).
+- Both + user consent: the attacker cannot reach the RS with the legitimate user's authorization.
 
-### 限界
-- ID token(#5) の合成は別（本モデルはアクセストークンの送り主束縛に焦点）。
-- public client の完全な合成（redirect_uri / プラットフォーム束縛込み）は follow-up。
+### Limits
+- Composition with the ID token (#5) is separate (this model focuses on sender constraining of the access token).
+- A full composition for public clients (including redirect_uri / platform binding) is a follow-up.
 
 ---
 
-## モデル #7: 合成（#3 CIBA 切り離し承認 × #3 RAR マンデート × #2 DPoP 送り主束縛）
+## Model #7: composition (#3 CIBA decoupled approval × #3 RAR mandate × #2 DPoP sender constraining)
 
-`composition_ciba_dpop_rar.spthy`。rust-idp の CIBA ログイン（confidential client、トークンは DPoP 束縛、
-authorization_details = mandate）の end-to-end。#6（認可コード系の合成）と対になる **CIBA 系の合成**。
+`composition_ciba_dpop_rar.spthy`. The end-to-end of rust-idp's CIBA login (confidential client, DPoP-bound tokens,
+authorization_details = mandate). The **CIBA-side composition** that pairs with #6 (the authorization-code-side composition).
 
-### 検証する性質（lemma）
-- `comp_resource_secrecy`: 正規ユーザ U の保護リソースは、**DPoP 鍵もユーザ鍵も漏れない限り**攻撃者に漏れない。
-- `binding_integrity`: (arid, m) のトークン発行 ⇒ ユーザは**まさにその** (arid, m) を承認していた（表示すり替え不可）。
-- `mandate_single_use`: 同じ auth_req_id から2トークンは出ない（Pending が linear）。
+### Properties verified (lemmas)
+- `comp_resource_secrecy`: a legitimate user U's protected resource does not leak to the attacker **as long as neither the DPoP key nor the user key leaks**.
+- `binding_integrity`: a token issued for (arid, m) ⇒ the user approved **exactly that** (arid, m) (the display cannot be swapped).
+- `mandate_single_use`: two tokens never come from the same auth_req_id (Pending is linear).
 
-### 検証結果（Tamarin 1.12.0, 2026-06-09 実測）
+### Verification results (Tamarin 1.12.0, measured 2026-06-09)
 - `executable` verified (14 steps) / `comp_resource_secrecy` verified (12) / `binding_integrity` verified (8) /
-  `mandate_single_use` verified (12)。**一発で verified**（#6 で踏んだ payload 不整合バグを学習し `let` で両側統一）。
-- 必要性（NEG）:
-  - `composition_ciba_NEG_no_cnf.spthy`: RS の cnf.jkt 検査を外す → `comp_resource_secrecy` **falsified**（盗難トークンを
-    攻撃者の鍵で使用しリソース漏洩）＝**DPoP 送り主束縛が必要**。
-  - `composition_ciba_NEG_no_binding.spthy`: AS の「承認 mandate = 保存 mandate」検査を外す → `binding_integrity`
-    **falsified**（通知すり替えで承認 m′ ≠ 発行 m）＝**CIBA/RAR の mandate 束縛が必要**。
+  `mandate_single_use` verified (12). **Verified on the first try** (learning from the payload mismatch bug hit in #6, both sides were unified with `let`).
+- Necessity (NEG):
+  - `composition_ciba_NEG_no_cnf.spthy`: removes the RS's cnf.jkt check → `comp_resource_secrecy` **falsified** (a stolen token is
+    used with the attacker's key and the resource leaks) = **DPoP sender constraining is necessary**.
+  - `composition_ciba_NEG_no_binding.spthy`: removes the AS check "approved mandate = stored mandate" → `binding_integrity`
+    **falsified** (with a swapped notification, the approved m′ ≠ the issued m) = **the CIBA/RAR mandate binding is necessary**.
 
-### 表に出た前提 → rust-idp の担保
-| 前提（抽象） | rust-idp の担保（具体） |
+### Premises brought out → what rust-idp does to guarantee them
+| Premise (abstract) | What rust-idp does (concrete) |
 |---|---|
-| ユーザは**見た mandate に commit**して承認（passkey 署名） | CIBA 承認時の passkey 署名（`ciba.rs` / `webauthn.rs`） |
-| AS は **承認 mandate = backchannel 要求の mandate** を検査 | CIBA token endpoint の mandate 束縛（`ciba.rs`、authorization_details 照合） |
-| トークンは **cnf.jkt で送り主束縛**（盗まれても無効） | DPoP（`dpop.rs`、grants の `dpop_jkt` 一致） |
-| auth_req_id は **単回消費** | CIBA `consume_if_approved` の CAS 単回（前提 A1 に依存） |
-| クライアント認証（backchannel / poll 両方） | private_key_jwt（`client_auth.rs`） |
+| The user **commits to the mandate they saw** and approves (passkey signature) | The passkey signature at CIBA approval (`ciba.rs` / `webauthn.rs`) |
+| The AS checks **approved mandate = the mandate of the backchannel request** | Mandate binding at the CIBA token endpoint (`ciba.rs`, matching authorization_details) |
+| The token is **sender-constrained by cnf.jkt** (useless if stolen) | DPoP (`dpop.rs`, matching `dpop_jkt` in grants) |
+| auth_req_id is **consumed once** | Single-use CAS in CIBA `consume_if_approved` (depends on premise A1) |
+| Client authentication (on both backchannel and poll) | private_key_jwt (`client_auth.rs`) |
 
-### 攻撃者モデルと結論
-攻撃者は**ユーザ通知チャネルを操作可（表示すり替え）かつトークン窃取可**。それでも、cnf 束縛（盗難無効化）と
-mandate 束縛（すり替え無効化）が**重なって初めて** end-to-end のリソース秘匿が出る。どちらを外しても NEG が falsify する。
+### Attacker model and conclusion
+The attacker **can manipulate the user notification channel (swapped display) and can steal tokens**. Even so, end-to-end resource secrecy
+appears **only when** cnf binding (making theft useless) and mandate binding (making swaps useless) **overlap**. Removing either one makes the NEG falsify.
 
-### 限界
-- ID token(#5) の合成は別。public client（CIBA は通常 confidential なので該当は限定的）は対象外。
+### Limits
+- Composition with the ID token (#5) is separate. Public clients (CIBA is normally confidential, so this applies only in limited cases) are out of scope.
 
 ---
 
-## モデル #8: 合成（public client 認可コード × redirect_uri 完全一致 × PKCE × #2 DPoP × ユーザ同意）
+## Model #8: composition (public client authorization code × exact redirect_uri matching × PKCE × #2 DPoP × user consent)
 
-`composition_public_pkce_dpop.spthy` — rust-idp の **public client**（`token_endpoint_auth_method="none"`、
-demo-rp 型）の end-to-end。#6（confidential = private_key_jwt の合成）と対になる **public 版**。
-クライアント認証が無い分、**何がその穴を埋めているか**を炙り出すのが主眼。
+`composition_public_pkce_dpop.spthy` — the end-to-end of rust-idp's **public client** (`token_endpoint_auth_method="none"`,
+demo-rp style). The **public version** that pairs with #6 (the composition for confidential = private_key_jwt).
+The main aim is to bring out **what fills the hole** left by the lack of client authentication.
 
-### ★ 形式検証が再び隠れた前提を炙り出した（#6 に続く2例目）
-最初 redirect_uri 束縛**無し**（code を平文 `Out`）でモデル化すると、`executable` は verified のまま
-`comp_resource_secrecy` だけが **falsified（11 steps）**＝モデルは健全で**本物の攻撃**が見つかった:
-**攻撃者が自分の verifier `~v_adv` で `authreq(C,U,h(~v_adv))` を作り、ユーザに同意させ、出た code を
-自分で償還して自鍵束縛トークンを得る**（public はクライアント認証が無く、PKCE challenge も攻撃者が選べるので
-PKCE は素通り）。これを止める唯一の防御が **redirect_uri 完全一致**（code を登録エンドポイントにだけ配送）。
-モデルに endpoint 制御（秘密ハンドル `~ep`、never Out）を入れて code をそこへだけ届けると **verified（13 steps）** になる。
-→ **修正がそのまま診断の検証**になっている（redirect 束縛を入れて verify したことで、攻撃の原因が redirect 欠如だと確定）。
+### ★ Formal verification again brought a hidden premise to light (the second case after #6)
+When first modeled **without** redirect_uri binding (code sent in the clear with `Out`), `executable` stayed verified and
+only `comp_resource_secrecy` was **falsified (11 steps)** = the model was sound and **a real attack** was found:
+**the attacker builds `authreq(C,U,h(~v_adv))` with its own verifier `~v_adv`, gets the user to consent, and redeems the resulting code
+itself to get a token bound to its own key** (a public client has no client authentication, and the attacker can choose the PKCE challenge too, so
+PKCE lets it through). The only defense that stops this is **exact redirect_uri matching** (deliver the code only to the registered endpoint).
+Adding endpoint control to the model (a secret handle `~ep`, never Out) and delivering the code only there makes it **verified (13 steps)**.
+→ **The fix itself confirms the diagnosis** (verifying after adding redirect binding settles that the cause of the attack was the missing redirect).
 
-### 検証結果（Tamarin 1.12.0 / maude 3.5.1, 2026-06-09 実測）
-| モデル | 結果 |
+### Verification results (Tamarin 1.12.0 / maude 3.5.1, measured 2026-06-09)
+| Model | Result |
 |---|---|
 | `composition_public_pkce_dpop.spthy` | `executable` (13) / `comp_resource_secrecy` (13) / `code_single_use` (10) **verified** |
-| `composition_public_NEG_no_redirect.spthy`（redirect 束縛を外し `Out(~code)` に戻す）| `comp_resource_secrecy` **falsified（11 steps）** ＝ 上記の自鍵束縛トークン攻撃 |
-| `composition_public_NEG_no_cnf.spthy`（RS の cnf.jkt 検査を外す, #2）| `comp_resource_secrecy` **falsified（9 steps）** ＝ 平文配送トークンを窃取し自鍵 proof で使用 |
+| `composition_public_NEG_no_redirect.spthy` (removes redirect binding, back to `Out(~code)`) | `comp_resource_secrecy` **falsified (11 steps)** = the own-key-bound token attack above |
+| `composition_public_NEG_no_cnf.spthy` (removes the RS's cnf.jkt check, #2) | `comp_resource_secrecy` **falsified (9 steps)** = steals the token delivered in the clear and uses it with an own-key proof |
 
-→ **redirect_uri 完全一致 と cnf 束縛が各々個別に必要**（どちらを外しても end-to-end が破れる）。両 NEG とも
-`executable` は verified のまま（モデルが健全な証拠）。
+→ **Exact redirect_uri matching and cnf binding are each individually necessary** (removing either breaks end-to-end security). In both NEGs,
+`executable` stays verified (evidence that the model is sound).
 
-### このモデルが証明すること / しないこと（正直に）
-- **証明する**: public client では **redirect_uri 完全一致**（= code の配送先制御）と **cnf 束縛**が load-bearing。
-- **証明しない（前提として置く）**: 本モデルは code が登録エンドポイントにだけ届くため、**PKCE は冗長**
-  （横取り code が存在しないので `h(v)=challenge` 検査は攻撃を1つも止めていない）。PKCE の**個別の必要性**は
-  code 可視（横取り）シナリオの `oauth_code_pkce_public.spthy` + `oauth_code_public_NEG_no_pkce.spthy` で別途証明済み。
-  **#8 が PKCE の必要性を示すと主張してはいけない**——#8 が示すのは redirect + cnf の必要性。
+### What this model proves / does not prove (honestly)
+- **Proves**: for a public client, **exact redirect_uri matching** (= control over where the code is delivered) and **cnf binding** are load-bearing.
+- **Does not prove (kept as a premise)**: in this model the code reaches only the registered endpoint, so **PKCE is redundant**
+  (there is no intercepted code, so the `h(v)=challenge` check does not stop a single attack). The **individual necessity** of PKCE is
+  proven separately in the code-visible (interception) scenario by `oauth_code_pkce_public.spthy` + `oauth_code_public_NEG_no_pkce.spthy`.
+  **Do not claim that #8 shows the necessity of PKCE** — what #8 shows is the necessity of redirect + cnf.
 
-### L1 ↔ L3 の層対応が閉じる
-#8 の falsify は、**なぜ redirect_uri 完全一致が public client で load-bearing か**をプロトコル論理で示す。
-これは L3 Kani の `redirect_uri_match_is_exact`（実コード `auth_checks::redirect_uri_registered` がバイト完全一致で、
-正規化の抜け道が無いことをロック）の**プロトコル側の正当化**になる:
-- **L1（#8）= なぜ**厳密一致が必要か（外すと自鍵束縛トークン攻撃が成立）。
-- **L3（Kani）= 実コードが**その厳密一致を本当に担保しているか（`u==ru` の完全一致、空リストは不一致）。
+### The L1 ↔ L3 layer correspondence closes
+The falsify in #8 shows in protocol logic **why exact redirect_uri matching is load-bearing for public clients**.
+This is the **protocol-side justification** for L3 Kani's `redirect_uri_match_is_exact` (which locks in that the real code `auth_checks::redirect_uri_registered` matches byte-for-byte exactly,
+with no normalization loophole):
+- **L1 (#8) = why** exact matching is needed (without it, the own-key-bound token attack succeeds).
+- **L3 (Kani) = whether the real code** actually guarantees that exact matching (`u==ru` exact match; an empty list does not match).
 
-これで「L1 の前提＝L3 の証明義務」が redirect_uri について両側から閉じる（#6 で「redirect_uri 束縛が public で
-load-bearing」と気づいた所を、#8 が記号モデルで明示し、Kani が実コードで固めた）。
+With this, "L1's premise = L3's proof obligation" closes from both sides for redirect_uri (what we noticed in #6, "redirect_uri binding is
+load-bearing for public clients", #8 made explicit in a symbolic model and Kani locked in on the real code).
 
-### 表に出た前提 → rust-idp の担保
-| 前提（抽象） | rust-idp の担保（具体） |
+### Premises brought out → what rust-idp does to guarantee them
+| Premise (abstract) | What rust-idp does (concrete) |
 |---|---|
-| code は**登録エンドポイントにだけ**配送（redirect_uri 完全一致） | `auth_checks::redirect_uri_registered`（バイト完全一致、Kani `redirect_uri_match_is_exact` でロック） |
-| トークンは **cnf.jkt で送り主束縛**（盗まれても無効） | DPoP（`dpop.rs`、grants の `dpop_jkt` 一致） |
-| ユーザ同意は**その client への同意**（passkey 署名） | login/consent の passkey 署名（`webauthn.rs`） |
-| 認可コードは**単回消費** | store の CAS 単回（前提 A1 に依存、Tamarin `Once` で表現） |
-| （PKCE）verifier 秘密 + `h(v)=challenge` | `auth_checks::pkce_method_is_s256`。本合成では冗長だが多層防御として保持 |
+| The code is delivered **only to the registered endpoint** (exact redirect_uri matching) | `auth_checks::redirect_uri_registered` (exact byte match, locked in by Kani `redirect_uri_match_is_exact`) |
+| The token is **sender-constrained by cnf.jkt** (useless if stolen) | DPoP (`dpop.rs`, matching `dpop_jkt` in grants) |
+| User consent is **consent to that client** (passkey signature) | The passkey signature at login/consent (`webauthn.rs`) |
+| The authorization code is **consumed once** | Single-use CAS in the store (depends on premise A1; expressed with Tamarin `Once`) |
+| (PKCE) the verifier is secret + `h(v)=challenge` | `auth_checks::pkce_method_is_s256`. Redundant in this composition, but kept as defense in depth |
 
-### 限界
-- フィッシング/同意すり替え（ユーザが偽 client に同意）はスコープ外（client は1つに固定）。redirect 束縛は
-  「code の**配送先**が攻撃者に渡らない」ことだけを表現。
-- ID token(#5) の合成は別。
+### Limits
+- Phishing / swapped consent (the user consents to a fake client) is out of scope (the client is fixed to one). Redirect binding expresses
+  only that "the code's **delivery target** does not pass to the attacker".
+- Composition with the ID token (#5) is separate.
 
 ---
 
-## モデル #9: 招待の登録リンク（token の単回）
+## Model #9: invitation registration link (single-use token)
 
-`invite.spthy` — 招待を許した RP が、クライアント認証つきで AS に「E を招待」と頼む。AS は token を作り、TLS の応答で
-RP にだけ返す。RP はリンクを E のメール箱へ送り、利用者はその token と自分の passkey 公開鍵を AS に送って登録する。
-攻撃者は AS の登録口へ自分で要求を送れ、使い終わったリンクが後から漏れること（転送・メール箱の侵害）も起こせる。
+`invite.spthy` — an RP that is allowed to invite asks the AS, with client authentication, to "invite E". The AS makes a token and returns it
+only to the RP in the TLS response. The RP sends the link to E's mailbox, and the user sends that token and their own passkey public key to the AS to register.
+The attacker can send its own requests to the AS's registration endpoint, and can also cause a used link to leak later (forwarding, a compromised mailbox).
 
-AS の登録は 2 段に分けてある。先に「E がまだ登録済みでない」ことを確かめ（`refuse_invite_for_registered`）、
-そのあとで招待を消費して passkey を保存する。2 つの段の間には別の要求が割り込める。
+Registration at the AS is split into 2 steps. It first checks that "E is not registered yet" (`refuse_invite_for_registered`),
+and then consumes the invitation and stores the passkey. Another request can cut in between the 2 steps.
 
-### 検証する性質（lemma）
-| lemma | 主張 |
+### Properties verified (lemmas)
+| lemma | Claim |
 |---|---|
-| `executable` | 正直な実行（依頼 → メール → 登録）が完了しうる |
-| `invite_single_use` | 1 つの token から登録は 1 回しか起きない |
-| `invite_binding` | token で E に登録された鍵は E のメール箱の持ち主の鍵である（リンクの漏れか、招待を頼んだ RP の鍵の漏れを除く） |
+| `executable` | An honest run (request → mail → registration) can complete |
+| `invite_single_use` | Registration from one token happens only once |
+| `invite_binding` | The key registered for E with the token belongs to the owner of E's mailbox (except when the link leaks, or the key of the RP that requested the invitation leaks) |
 
-### 検証結果（Tamarin 1.12.0 / maude 3.5.1, 2026-10-18 実測）
-| モデル | 結果 |
+### Verification results (Tamarin 1.12.0 / maude 3.5.1, measured 2026-10-18)
+| Model | Result |
 |---|---|
 | `invite.spthy` | `executable` / `invite_single_use` / `invite_binding` **verified** |
-| `invite_NEG_no_singleuse.spthy`（`Invite` を persistent にして単回消費を外す）| `invite_single_use` **falsified**、`invite_binding` は verified のまま |
+| `invite_NEG_no_singleuse.spthy` (makes `Invite` persistent, removing single use) | `invite_single_use` **falsified**; `invite_binding` stays verified |
 
-→ **単回消費が必要**。「登録済みなら断る」確認だけでは足りない。確認と消費の間に割り込んだ 2 つ目の要求
-（同じ要求の再送や、漏れたリンクを持つ攻撃者の要求）も、確認を通ってしまう。NEG の攻撃の跡はこの競合になっている。
-→ 単回の役割は「1 token 1 登録」に限られる。鍵の持ち主の束縛（`invite_binding`）は、単回が無くても崩れない。
+→ **Single use is necessary**. The "refuse if already registered" check alone is not enough. A second request that cuts in between the check and
+the consumption (a resend of the same request, or a request from an attacker holding a leaked link) also passes the check. The attack trace of the NEG is this race.
+→ The role of single use is limited to "one token, one registration". The binding to the key owner (`invite_binding`) does not break even without single use.
 
-### 表に出た前提 → rust-idp の担保
+### Premises brought out → what rust-idp does to guarantee them
 <!-- premises: invite.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-ICLIENT | 招待を頼めるのは、招待を許した confidential client だけ（クライアント認証） | `authorize_invite_client`（`web/register.rs`、許可リストと public client の拒否） |
-| P-ITOKEN | token は推測不能（Fr） | `random_token`（OsRng の 32 バイト） |
-| P-ISINGLE | 招待は**原子的に単回消費**される（`Invite` が linear） | `consume_email_challenge`（`registration.rs`）。updateTime の CAS 削除で、勝った 1 つの要求だけが通る |
-| P-IMAIL | リンクは E のメール箱の持ち主にだけ届く | RP とメールの配送の基盤（モデルの外。漏れは `Leak_Link` で表す） |
+| P-ICLIENT | Only confidential clients allowed to invite can request an invitation (client authentication) | `authorize_invite_client` (`web/register.rs`, allow list and refusal of public clients) |
+| P-ITOKEN | The token is unguessable (Fr) | `random_token` (32 bytes from OsRng) |
+| P-ISINGLE | The invitation is **consumed once, atomically** (`Invite` is linear) | `consume_email_challenge` (`registration.rs`). With the updateTime CAS delete, only the one winning request gets through |
+| P-IMAIL | The link reaches only the owner of E's mailbox | The RP and the mail delivery infrastructure (outside the model; a leak is expressed by `Leak_Link`) |
 <!-- /premises -->
 
-→ 導出された運用要件: **招待の token は、確認とは別に、消費そのものを原子的に行え**（確認だけでは並行した要求を止められない）。
+→ Derived operational requirement: **consume the invitation token itself atomically, separately from the check** (the check alone cannot stop concurrent requests).
 
-**直す前の版とのずれ（このモデルが見つけたもの）**: このモデルを書いた時点（main d924873）の `consume_email_challenge` と
-`consume_webauthn_challenge` は、`get_doc` で読んだあとに `delete_doc(..).ok()` で消すだけで、原子的でなく、削除の失敗も
-無視していた。P-ISINGLE は成り立っておらず、NEG 版の攻撃の跡（確認を通った 2 つの要求が両方とも登録する）がコードでも
-起きた。fake Firestore で同じ token の消費を 2 つ並べると、5 回とも 2 つが通った。updateTime の CAS 削除
-（`Firestore::take_doc`）に直した PR が P-ISINGLE と P-CHAL の担保で、試験
-`registration::tests::two_concurrent_consumes_of_one_invite_let_only_one_through` と
-`two_concurrent_consumes_of_one_webauthn_challenge_let_only_one_through` が、直しを戻すと赤になる。
+**Gap with the version before the fix (what this model found)**: when this model was written (main d924873), `consume_email_challenge` and
+`consume_webauthn_challenge` only read with `get_doc` and then deleted with `delete_doc(..).ok()`; this was not atomic, and failures to delete were
+ignored. P-ISINGLE did not hold, and the NEG version's attack trace (two requests that passed the check both register) also
+happened in the code. Running two consumptions of the same token side by side on the fake Firestore, both went through all 5 times. The PR that changed this to an updateTime CAS delete
+(`Firestore::take_doc`) is the guarantee for P-ISINGLE and P-CHAL, and the tests
+`registration::tests::two_concurrent_consumes_of_one_invite_let_only_one_through` and
+`two_concurrent_consumes_of_one_webauthn_challenge_let_only_one_through` turn red if the fix is reverted.
 
-### 限界
-- 有効期限（7 日）は記号モデルの外。
-- 「登録済みなら断る」確認の段（restriction `NotRegisteredAtCheck`）は、モデルでは効いていない。外しても、どの lemma の結果も
-  変わらない（2026-10-18 実測）。1 つの E に複数の招待が残る場合を守るのはコードの側で、担保は試験
-  `leftover_invite_cannot_replace_a_registered_passkey`。本モデルは 1 token の単回に焦点を当てている。
+### Limits
+- The expiry (7 days) is outside the symbolic model.
+- The "refuse if already registered" check step (restriction `NotRegisteredAtCheck`) has no effect in the model. Removing it does not change the result of
+  any lemma (measured 2026-10-18). Protecting the case where several invitations remain for one E is the code's job, guaranteed by the test
+  `leftover_invite_cannot_replace_a_registered_passkey`. This model focuses on single use of one token.
 
 ---
 
-## モデル #10: refresh token のローテーションと系列の失効
+## Model #10: refresh token rotation and family revocation
 
-`refresh.spthy` — RT を出すたびに使用済みにして同じ系列の新しい RT を返し（ローテーション）、使用済みの RT が
-もう一度出されたら（盗難の兆し）系列を丸ごと失効させる（OAuth Security BCP の refresh token rotation と reuse detection）。
-盗難を最大に見るため、発行した RT はすべて攻撃者に見える（`Out`）。性質は RT の秘匿に頼らず、AS の状態の遷移だけから出る。
-DPoP 束縛・クライアント認証・期限は外してある（DPoP 束縛は grants の試験、系列の walk の停止は Kani が見る）。
+`refresh.spthy` — each time an RT is presented, it is marked used and a new RT of the same family is returned (rotation), and if a used RT
+is presented again (a sign of theft), the whole family is revoked (refresh token rotation and reuse detection in the OAuth Security BCP).
+To model theft at its worst, every issued RT is visible to the attacker (`Out`). The properties do not rely on the RT being secret; they come only from the AS's state transitions.
+DPoP binding, client authentication and expiry are left out (the grants tests cover DPoP binding, and Kani covers termination of the family walk).
 
-### 検証する性質（lemma）
-| lemma | 主張 |
+### Properties verified (lemmas)
+| lemma | Claim |
 |---|---|
-| `executable` | 発行 → ローテーション 2 回が起きうる |
-| `rt_single_use` | 1 つの RT から 2 回ローテーションは起きない |
-| `no_rotation_after_revoke` | 失効した系列でローテーションは起きない（補助。`reuse_stops_the_family` の証明に使う） |
-| `reuse_stops_the_family` | ローテーション済みの RT がもう一度出されたら、その後その系列でローテーションは起きない |
+| `executable` | Issuance → two rotations can happen |
+| `rt_single_use` | Two rotations never happen from one RT |
+| `no_rotation_after_revoke` | No rotation happens in a revoked family (auxiliary; used in the proof of `reuse_stops_the_family`) |
+| `reuse_stops_the_family` | Once an already rotated RT is presented again, no rotation happens in that family afterwards |
 
-### 検証結果（Tamarin 1.12.0 / maude 3.5.1, 2026-10-18 実測）
-| モデル | 結果 |
+### Verification results (Tamarin 1.12.0 / maude 3.5.1, measured 2026-10-18)
+| Model | Result |
 |---|---|
-| `refresh.spthy` | 4 lemma すべて **verified** |
-| `refresh_NEG_no_singleuse.spthy`（`Fresh` を persistent にして単回の使用済み化を外す）| `rt_single_use` と `reuse_stops_the_family` が **falsified** |
-| `refresh_NEG_no_family_revoke.spthy`（再利用を拒むだけで系列を失効させない）| `reuse_stops_the_family` が **falsified**（`rt_single_use` は verified のまま） |
+| `refresh.spthy` | all 4 lemmas **verified** |
+| `refresh_NEG_no_singleuse.spthy` (makes `Fresh` persistent, removing single-use marking) | `rt_single_use` and `reuse_stops_the_family` are **falsified** |
+| `refresh_NEG_no_family_revoke.spthy` (only refuses the reuse, without revoking the family) | `reuse_stops_the_family` is **falsified** (`rt_single_use` stays verified) |
 
-→ **使用済み化の単回と、系列の失効の両方が要る**。単回が無いと、同じ RT から 2 つの系列の枝が生える。
-系列の失効が無いと、盗んだ側が先にローテーションしていた場合、正規の側が古い RT を出して再利用が見つかっても、
-盗んだ側は新しい RT で使い続けられる。
-→ `refresh_NEG_no_family_revoke.spthy` では `no_rotation_after_revoke` は空虚に verified になる（失効の action が無いため）。
-→ 筋書き（盗んだ側が先にローテーションし、正規の側が古い RT を出す）を lemma で表すと、`reuse_stops_the_family` の前件の式
-そのものになる。その表し方が正しいことは、`refresh_NEG_no_family_revoke` の反例の跡（Issue → 先に持った側の Rotate → 古い RT の
-Present → 新しい RT での Rotate の続き）が示している。
+→ **Both single-use marking and family revocation are needed**. Without single use, two branches of the family grow from the same RT.
+Without family revocation, if the thief rotated first, then even when the legitimate side presents the old RT and the reuse is detected,
+the thief can keep going with the new RT.
+→ In `refresh_NEG_no_family_revoke.spthy`, `no_rotation_after_revoke` is vacuously verified (because there is no revocation action).
+→ Expressing the scenario (the thief rotates first and the legitimate side presents the old RT) as a lemma gives exactly the antecedent of
+`reuse_stops_the_family`. That this expression is right is shown by the counterexample trace of `refresh_NEG_no_family_revoke` (Issue → Rotate by the side
+that held it first → Present of the old RT → continued Rotate with the new RT).
 
-### 表に出た前提 → rust-idp の担保
+### Premises brought out → what rust-idp does to guarantee them
 <!-- premises: refresh.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-RSINGLE | RT の使用済み化は**原子的に単回**（`Fresh` が linear） | `mark_refresh_used`（`store.rs` の Mutex、`firestore_store.rs` の updateTime CAS） |
-| P-RFAMILY | 使用済みの RT が出されたら、系列を**丸ごと失効**させ、以後その系列のどの RT も受け付けない | 系列の失効の札（#75）: `RefreshTokenGrant::handle` の `pre.used` 分岐で `revoke_refresh_family` が `refreshFamilyRevocations/{familyId}` に札を書き、ローテーションは読んだ時と書き込みの後に `refresh_family_revoked` で札を見て断る（札を引けなければ断る）。鎖を辿って消すのは後片付けで、消し漏れがあっても札が使わせない。モデルの `Family(F, 'revoked')` が札に当たる。familyId を持たない古い RT はローテーションさせない。札が入る前の版は鎖を辿って消すだけで、上限 64・周の打ち切り・読みの誤り・書き込みの間の失効で使える RT が残った |
+| P-RSINGLE | Marking an RT as used is **atomic and single use** (`Fresh` is linear) | `mark_refresh_used` (a Mutex in `store.rs`, an updateTime CAS in `firestore_store.rs`) |
+| P-RFAMILY | When a used RT is presented, the **whole family is revoked**, and no RT of that family is accepted afterwards | Family revocation tombstone (#75): in the `pre.used` branch of `RefreshTokenGrant::handle`, `revoke_refresh_family` writes a tombstone to `refreshFamilyRevocations/{familyId}`, and rotation checks the tombstone with `refresh_family_revoked` both when reading and after writing, and refuses (it also refuses if the tombstone cannot be read). Walking the chain to delete is cleanup; even if some deletions are missed, the tombstone prevents use. The tombstone corresponds to `Family(F, 'revoked')` in the model. Old RTs without a familyId are not rotated. Versions before the tombstone only walked the chain to delete, and usable RTs remained because of the limit of 64, cutting off cycles, read errors and revocation between writes |
 <!-- /premises -->
 
-### 限界
-- 系列の失効は、コードでは系列の札（#75）で表し、モデルの系列の状態 1 つ（`Family(F, 'revoked')`）とそのまま対応する。
-  札の期限（RT の TTL ＋ 2 日）が過ぎた後の振る舞いは、モデルの外（その系列の RT はそれまでに全部切れている）。
-- 期限・DPoP 束縛・クライアントの束縛は別のモデルと試験が見る。
+### Limits
+- In the code, family revocation is expressed by the family tombstone (#75), which corresponds directly to the single family state in the model (`Family(F, 'revoked')`).
+  Behavior after the tombstone's expiry (RT TTL + 2 days) is outside the model (every RT of that family has expired by then).
+- Expiry, DPoP binding and client binding are covered by other models and tests.
 
 
 ---
 
-## モデル #11: 合成（認可コード + PKCE + client 認証 + Bearer。本番の主な RP の形）
+## Model #11: composition (authorization code + PKCE + client authentication + Bearer; the shape of the main production RP)
 
-#6（`composition_code_dpop.spthy`）の `comp_resource_secrecy` は DPoP の束縛（cnf）を前提にしていて、cnf を外した
-`composition_NEG_no_cnf.spthy` は破れる。本番の主な RP は ConfidentialSecret の profile（`client_secret_basic` + PKCE S256、
-PAR なし・DPoP なし・Bearer）で動いているので、#6 は当てはまらない。#11 はその形を、そのまま書いたモデル。
-client 認証を private_key_jwt に変えた形（PAR と DPoP は入れない）も、同じ骨組みの変種として並べる。
+`comp_resource_secrecy` in #6 (`composition_code_dpop.spthy`) assumes DPoP binding (cnf), and
+`composition_NEG_no_cnf.spthy`, which removes cnf, breaks. The main production RP runs with the ConfidentialSecret profile (`client_secret_basic` + PKCE S256,
+no PAR, no DPoP, Bearer), so #6 does not apply. #11 is a model that writes that shape as it is.
+The shape with client authentication changed to private_key_jwt (without PAR or DPoP) is placed alongside as a variant with the same skeleton.
 
-| file | client 認証 | 違う所 |
+| file | Client authentication | Difference |
 |---|---|---|
-| `composition_code_bearer_secret.spthy` | `client_secret_basic` | client は毎回秘密そのものを TLS の中で送る。AS は秘密のハッシュだけを持つ |
-| `composition_code_bearer_pkjwt.spthy` | `private_key_jwt` | client は毎回新しい jti の assertion を送る。AS は公開鍵だけを持ち、jti を 1 回だけ受ける |
-| `composition_bearer_NEG_no_pkce.spthy` | `client_secret_basic` | NEG 版。token endpoint の PKCE の検査を外す |
+| `composition_code_bearer_secret.spthy` | `client_secret_basic` | The client sends the secret itself inside TLS every time. The AS holds only a hash of the secret |
+| `composition_code_bearer_pkjwt.spthy` | `private_key_jwt` | The client sends an assertion with a new jti every time. The AS holds only the public key and accepts each jti only once |
+| `composition_bearer_NEG_no_pkce.spthy` | `client_secret_basic` | NEG version. Removes the PKCE check at the token endpoint |
 
-2 つの変種は、client の登録・償還・token endpoint の client 認証の検査・漏れの規則だけが違い、他の規則と lemma の式は同じ。
-変種を file で分けたのは、既存のモデルが public と confidential、本体と NEG を file で分けているのに合わせたため。
+The two variants differ only in client registration, redemption, the client authentication check at the token endpoint and the leak rules; the other rules and the lemma formulas are the same.
+The variants are split into files to match the existing models, which split public and confidential, and main and NEG, into files.
 
-モデルの作り（#1・#6 との違い）:
-- token endpoint と RS の TLS を、AS の公開鍵への暗号化と、client が作る応答用の鍵で表す（サーバ認証の TLS）。
-  #1 の「client の鍵への暗号化」より実際の TLS に近く、`client_secret_basic` の秘密を通信路に載せられる。
-- 認可コードはフロントチャネルに `Out` する（横取りできる）。redirect_uri の完全一致は効いていない最悪の場合として置く。
-- 利用者は、フロントチャネルに来た client C 宛ての要求なら、攻撃者が始めた要求にも passkey で同意する。
-- ID token は (iss, aud=C, sub=U, nonce, at_hash) に OP の鍵で署名する。client は署名・aud・nonce を確かめる。
-- RS（`/userinfo` などの token で守る口）は Bearer。token を持って来た者に、その者の TLS の鍵でリソースを返す。
-- 漏れの規則を 4 つ置く: client の秘密（鍵）の漏れ、処理を終えた token 要求の記録の漏れ、client が持つ Bearer token の漏れ、
-  利用者の passkey の漏れ。lemma の条件にどれが出てくるかが、その性質が何に頼っているかを表す。
+How the model is built (differences from #1 and #6):
+- TLS to the token endpoint and the RS is expressed by encryption to the AS's public key and a response key the client makes (server-authenticated TLS).
+  This is closer to real TLS than #1's "encryption to the client's key", and lets the `client_secret_basic` secret travel over the channel.
+- The authorization code is sent with `Out` on the front channel (it can be intercepted). Exact redirect_uri matching is treated as the worst case where it has no effect.
+- The user consents with a passkey to any request for client C that arrives on the front channel, including requests the attacker started.
+- The ID token is (iss, aud=C, sub=U, nonce, at_hash) signed with the OP's key. The client checks the signature, aud and nonce.
+- The RS (endpoints protected by the token, such as `/userinfo`) is Bearer. It returns the resource to whoever brings the token, with that party's TLS key.
+- Four leak rules are placed: leak of the client's secret (key), leak of the record of a processed token request, leak of a Bearer token held by the client,
+  and leak of the user's passkey. Which of these appear in a lemma's conditions shows what that property relies on.
 
-### 示す性質（lemma。両方の変種で verified）
-| lemma | 主張 | 条件（漏れてもよいもの / 漏れてはいけないもの） |
+### Properties shown (lemmas; verified in both variants)
+| lemma | Claim | Conditions (what may leak / what must not leak) |
 |---|---|---|
-| `executable` | 正直な流れ（同意 → code → token → RS）が最後まで通る | 漏れなし |
-| `intercepted_code_unusable` | 正直な client の要求から出た code を横取りしても、その code の token を攻撃者は知らない（PKCE） | client の秘密（鍵）が漏れていても成り立つ。Bearer token の漏れだけを除く |
-| `token_secrecy` | 正直な client が受け取った access token と ID token を、攻撃者は知らない | 同上 |
-| `no_injection` | 正直な client が要求 (v, n) で受け取った token は、AS がこの client に、challenge h(v) と nonce n に結び付いた code に対して出したもの。別の要求の code・token・ID token を混ぜられない | 条件なし（どの漏れの下でも） |
-| `consent_agreement` | その token の利用者 U は、まさにこの要求 (C, h(v), n) に同意している | U の passkey の漏れを除く |
-| `client_auth_sound` | AS が C として認めた token 要求は、C 自身が送ったもの（なりすましへの耐性）。pkjwt では assertion 単位で、「AS が受けた (jti, code) の組は、C 自身がその code の償還のために作ったもの」 | secret: 秘密が保管庫からも記録からも漏れない限り。pkjwt: 秘密鍵が漏れない限り（記録の漏れは条件に無い） |
-| `resource_secrecy` | 利用者のリソースは攻撃者に漏れない | 利用者の passkey、client の秘密（鍵）、記録、Bearer token のどれも漏れない限り |
+| `executable` | The honest flow (consent → code → token → RS) goes all the way through | No leaks |
+| `intercepted_code_unusable` | Even if the code from an honest client's request is intercepted, the attacker does not learn that code's token (PKCE) | Holds even if the client's secret (key) leaks. Excludes only a leak of the Bearer token |
+| `token_secrecy` | The attacker does not learn the access token and ID token the honest client received | Same as above |
+| `no_injection` | A token the honest client received for request (v, n) is one the AS issued to this client for a code tied to challenge h(v) and nonce n. Codes, tokens and ID tokens from other requests cannot be mixed in | No conditions (under any leak) |
+| `consent_agreement` | The user U of that token consented to exactly this request (C, h(v), n) | Excludes a leak of U's passkey |
+| `client_auth_sound` | A token request the AS accepted as C was sent by C itself (resistance to impersonation). For pkjwt, per assertion: "a (jti, code) pair the AS received was made by C itself to redeem that code" | secret: as long as the secret leaks neither from the vault nor from the records. pkjwt: as long as the private key does not leak (a leak of records is not in the conditions) |
+| `resource_secrecy` | The user's resource does not leak to the attacker | As long as none of the user's passkey, the client's secret (key), the records or the Bearer token leaks |
 
-### 示せない性質（exists-trace の lemma。verified = 攻撃の跡が在る = その性質は成り立たない）
-| lemma | 変種 | 示すこと |
+### Properties that cannot be shown (exists-trace lemmas; verified = an attack trace exists = the property does not hold)
+| lemma | Variant | What it shows |
 |---|---|---|
-| `limit_bearer_theft_usable` | 両方 | 漏れた Bearer token は、client の秘密も passkey も無事なまま、そのまま使える（DPoP が無いため） |
-| `limit_secret_leak_impersonation` | secret | 共有の秘密が漏れると、C になりすまして token endpoint を通れる |
-| `limit_logged_secret_is_reusable` | secret | 処理を終えた token 要求の記録が漏れると、攻撃者は秘密そのものを知る（毎回同じ値を送るため）。あとは上と同じ |
-| `limit_secret_leak_resource` | secret | 秘密が漏れ、攻撃者が始めた要求に利用者が同意すると、利用者のリソースが漏れる（PKCE は攻撃者自身の verifier なので止めない） |
-| `limit_key_leak_impersonation` | pkjwt | 秘密鍵が漏れると、C になりすまして token endpoint を通れる |
-| `limit_key_leak_resource` | pkjwt | 秘密鍵が漏れ、利用者が攻撃者の要求に同意すると、利用者のリソースが漏れる |
+| `limit_bearer_theft_usable` | both | A leaked Bearer token can be used as-is, with the client secret and passkey still safe (because there is no DPoP) |
+| `limit_secret_leak_impersonation` | secret | If the shared secret leaks, one can impersonate C and get through the token endpoint |
+| `limit_logged_secret_is_reusable` | secret | If the record of a processed token request leaks, the attacker learns the secret itself (because the same value is sent every time). From there it is the same as above |
+| `limit_secret_leak_resource` | secret | If the secret leaks and the user consents to a request the attacker started, the user's resource leaks (PKCE does not stop it, since it is the attacker's own verifier) |
+| `limit_key_leak_impersonation` | pkjwt | If the private key leaks, one can impersonate C and get through the token endpoint |
+| `limit_key_leak_resource` | pkjwt | If the private key leaks and the user consents to the attacker's request, the user's resource leaks |
 
-`limit_logged_secret_is_reusable` は、はじめ「記録の漏れ → C 以外が token endpoint を通る」を 1 つの exists-trace に書いたが、
-手元で 2 分を超えても跡が出なかったので、「記録から秘密そのものを知る」に分けた。なりすましへのつながりは
-`limit_secret_leak_impersonation` が示す。
+`limit_logged_secret_is_reusable` was first written as one exists-trace for "record leak → someone other than C gets through the token endpoint",
+but no trace came out locally after more than 2 minutes, so it was split into "learn the secret itself from the record". The link to impersonation is
+shown by `limit_secret_leak_impersonation`.
 
-### 検証結果（Tamarin 1.12.0 / maude 3.5.1, 2026-11-25 実測。手元の Apple Silicon で 1 つずつ）
-| モデル | 結果 | 時間 |
+### Verification results (Tamarin 1.12.0 / maude 3.5.1, measured 2026-11-25; one at a time on a local Apple Silicon machine)
+| Model | Result | Time |
 |---|---|---|
-| `composition_code_bearer_secret.spthy` | 示す性質 7 つ（`executable` を含む）と示せない性質 4 つが、すべて **verified** | 約 45 秒 |
-| `composition_code_bearer_pkjwt.spthy` | 示す性質 7 つと示せない性質 3 つが、すべて **verified** | 約 40 秒 |
-| `composition_bearer_NEG_no_pkce.spthy` | `intercepted_code_unusable`（16 steps）と `no_injection`（10 steps）が **falsified**。`executable` は verified | 約 12 秒 |
+| `composition_code_bearer_secret.spthy` | The 7 properties shown (including `executable`) and the 4 properties that cannot be shown are all **verified** | about 45 seconds |
+| `composition_code_bearer_pkjwt.spthy` | The 7 properties shown and the 3 properties that cannot be shown are all **verified** | about 40 seconds |
+| `composition_bearer_NEG_no_pkce.spthy` | `intercepted_code_unusable` (16 steps) and `no_injection` (10 steps) are **falsified**. `executable` is verified | about 12 seconds |
 
-派生の検査（wellformedness の 1 つ）が手元でも 3〜4 秒かかり、既定の 5 秒の打ち切りに近いので、`check.sh` は
-`--derivcheck-timeout=60` で走らせる。
+The derivation check (one of the wellformedness checks) takes 3–4 seconds even locally, close to the default 5-second cutoff, so `check.sh`
+runs with `--derivcheck-timeout=60`.
 
-jti の単回（`OnceJti`）を外した NEG 版（記録から漏れた assertion を、攻撃者が自分の要求で得た別の code に使い回す）では、
-`client_auth_sound` が **falsified（29 steps）** になる。つまり pkjwt の `client_auth_sound` は jti の単回（P-AJTI）に頼っている。
-ただし、全 lemma（`executable` と `client_auth_sound`）を証明すると手元で約 670 秒かかり、CI の tamarin の job の上限（15 分）を超えるおそれがあるので、
-NEG 版は formal/ に置いていない（`--prove=client_auth_sound` に絞ると約 265 秒）。作り方は、`composition_code_bearer_pkjwt.spthy` から
-`OnceJti` の action と restriction を外すだけ。コードの側の jti の単回は試験 `client_auth::tests::pkjwt_rejects_jti_replay` が見る。
+In a NEG version without single-use jti (`OnceJti`) (the attacker reuses an assertion leaked from the records on a different code obtained with its own request),
+`client_auth_sound` is **falsified (29 steps)**. That is, `client_auth_sound` for pkjwt relies on single-use jti (P-AJTI).
+However, proving all lemmas (`executable` and `client_auth_sound`) takes about 670 seconds locally and may exceed the limit of the CI tamarin job (15 minutes), so
+the NEG version is not placed in formal/ (narrowed to `--prove=client_auth_sound` it takes about 265 seconds). To build it, just remove
+the `OnceJti` action and restriction from `composition_code_bearer_pkjwt.spthy`. Single-use jti on the code side is covered by the test `client_auth::tests::pkjwt_rejects_jti_replay`.
 
-→ **PKCE は、client の秘密が漏れた場合の横取りと注入を止める**。NEG 版で外すと `intercepted_code_unusable` と `no_injection`
-が破れる。#1 では「confidential client では client 認証と PKCE は冗長な多層防御」としたが、秘密の漏れを入れると、
-PKCE が個別に効く場面がはっきりする。
-→ **2 つの client 認証の差は、送った値が後から漏れた場合に出る**。`client_secret_basic` は毎回同じ秘密を送るので、
-記録（前段のログ、RP の側の記録）に残れば秘密が漏れたのと同じになる。`private_key_jwt` は jti を 1 回だけ受けるので、
-記録から漏れた assertion では通れない（`client_auth_sound` の条件に記録の漏れが無い）。保管庫から鍵が漏れた場合は、どちらも同じく破れる。
-ただしこれは、private_key_jwt の client が Basic では通らないこと（P-NOLEGACYSECRET）を前提にしている。
-`ClientSecretBasic::authenticate`（`src/client_auth.rs`）は、登録された方式が `client_secret_basic` でなければ断るので、
-移した client に秘密のハッシュが残っていても Basic では通らない。
-→ **Bearer は盗まれれば使える**。これは仕様どおりで、防ぐのは DPoP（#6）の役目。この形では、access token の寿命（900 秒）と、
-RP の側の保管が守りになる。
+→ **PKCE stops interception and injection when the client's secret has leaked**. Removing it in the NEG version breaks `intercepted_code_unusable` and `no_injection`.
+In #1 we said "for a confidential client, client authentication and PKCE are redundant defense in depth", but once secret leaks are included,
+the situations where PKCE works individually become clear.
+→ **The difference between the two client authentication methods shows when a value that was sent leaks later**. `client_secret_basic` sends the same secret every time, so
+if it stays in records (front-end logs, records on the RP side), that is the same as the secret leaking. `private_key_jwt` accepts each jti only once, so
+an assertion leaked from records cannot get through (a leak of records is not in the conditions of `client_auth_sound`). If the key leaks from the vault, both break alike.
+However, this assumes that a private_key_jwt client cannot get through with Basic (P-NOLEGACYSECRET).
+`ClientSecretBasic::authenticate` (`src/client_auth.rs`) refuses unless the registered method is `client_secret_basic`, so
+even if a hash of the secret remains on a migrated client, it cannot get through with Basic.
+→ **A Bearer token can be used if stolen**. This is as specified, and preventing it is the job of DPoP (#6). In this shape, the access token's lifetime (900 seconds) and
+storage on the RP side are the protection.
 
-### 表に出た前提 → rust-idp の担保
+### Premises brought out → what rust-idp does to guarantee them
 
-client_secret_basic の変種:
+The client_secret_basic variant:
 <!-- premises: composition_code_bearer_secret.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-VERIFIER | PKCE の verifier は**秘密**で、token endpoint が `h(verifier)=challenge` を検査（横取りした code を償還させず、別の要求の code を差し込ませない） | `CheckPkce`（S256 のみ受理）。client の旗 `require_pkce=true`（ConfidentialSecret の profile は必ず立てる） |
-| P-TLS | token endpoint と RS への通信路は**サーバ認証の TLS**（モデルでは AS の公開鍵への暗号化と、client が作る応答の鍵） | TLS（Cloud Run のドメインのマッピング）。HSTS |
-| P-ENVSEP | ID token の署名鍵は**本番の版だけ**が使える（staging と本番で鍵を分ける）。モデルは署名鍵の漏れの規則を置かない | Cloud KMS の鍵（`KMS_ES256_KEY`・`KMS_RS256_KEY`）と実行 SA。staging の鍵と SA を分けるのは配備の仕事 |
-| P-ATSTORE | Bearer の access token は client の側で**漏れない**（漏れれば使える: `limit_bearer_theft_usable`） | RP の実装（token を記録やブラウザへ出さない）。rust-idp の側は寿命を 900 秒にし、失効（`/revoke`）を受ける |
-| P-CSECRET | client の共有の秘密は client の保管庫から**漏れない**（漏れればなりすませる: `limit_secret_leak_impersonation`） | RP の秘密の保管（Secret Manager など）。rust-idp は秘密のハッシュだけを持つ（`dcr::hash_token`） |
-| P-SECRETCMP | AS は提示された秘密の**ハッシュ**を、登録したハッシュと比べる（`h(cs) = hs`） | `ClientSecretBasic::authenticate`（`hash_token` を定数時間で比べる。平文は保存しない） |
-| P-NOCREDLOG | token 要求の `Authorization` の見出し（秘密そのもの）が、処理の後も**記録に残らない**（残れば秘密が漏れたのと同じ: `limit_logged_secret_is_reusable`） | rust-idp は見出しを記録しない。前段（Cloud Run のリクエストログ）と RP の側の記録の設定に依る |
+| P-VERIFIER | The PKCE verifier is **secret**, and the token endpoint checks `h(verifier)=challenge` (an intercepted code cannot be redeemed, and a code from another request cannot be slipped in) | `CheckPkce` (accepts S256 only). The client flag `require_pkce=true` (the ConfidentialSecret profile always sets it) |
+| P-TLS | The channels to the token endpoint and the RS are **server-authenticated TLS** (in the model, encryption to the AS's public key and a response key the client makes) | TLS (Cloud Run domain mapping). HSTS |
+| P-ENVSEP | Only **the production version** can use the ID token signing key (staging and production use separate keys). The model has no rule for leaking the signing key | Cloud KMS keys (`KMS_ES256_KEY`, `KMS_RS256_KEY`) and the runtime SA. Keeping the staging keys and SA separate is the deployment's job |
+| P-ATSTORE | The Bearer access token **does not leak** on the client side (if it leaks, it can be used: `limit_bearer_theft_usable`) | The RP implementation (does not put the token in records or the browser). On the rust-idp side, the lifetime is 900 seconds, and revocation (`/revoke`) is accepted |
+| P-CSECRET | The client's shared secret **does not leak** from the client's vault (if it leaks, the client can be impersonated: `limit_secret_leak_impersonation`) | Secret storage at the RP (Secret Manager etc.). rust-idp holds only a hash of the secret (`dcr::hash_token`) |
+| P-SECRETCMP | The AS compares the **hash** of the presented secret with the registered hash (`h(cs) = hs`) | `ClientSecretBasic::authenticate` (compares `hash_token` in constant time; the plaintext is not stored) |
+| P-NOCREDLOG | The `Authorization` header of the token request (the secret itself) **does not remain in records** after processing (if it does, it is the same as the secret leaking: `limit_logged_secret_is_reusable`) | rust-idp does not record the header. Depends on the record settings of the front end (Cloud Run request logs) and the RP side |
 <!-- /premises -->
 
-private_key_jwt の変種:
+The private_key_jwt variant:
 <!-- premises: composition_code_bearer_pkjwt.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-VERIFIER | PKCE の verifier は**秘密**で、token endpoint が `h(verifier)=challenge` を検査（横取りした code を償還させず、別の要求の code を差し込ませない） | `CheckPkce`（S256 のみ受理）。client の旗 `require_pkce=true`（ConfidentialSecret の profile は必ず立てる） |
-| P-TLS | token endpoint と RS への通信路は**サーバ認証の TLS**（モデルでは AS の公開鍵への暗号化と、client が作る応答の鍵） | TLS（Cloud Run のドメインのマッピング）。HSTS |
-| P-ENVSEP | ID token の署名鍵は**本番の版だけ**が使える（staging と本番で鍵を分ける）。モデルは署名鍵の漏れの規則を置かない | Cloud KMS の鍵（`KMS_ES256_KEY`・`KMS_RS256_KEY`）と実行 SA。staging の鍵と SA を分けるのは配備の仕事 |
-| P-ATSTORE | Bearer の access token は client の側で**漏れない**（漏れれば使える: `limit_bearer_theft_usable`） | RP の実装（token を記録やブラウザへ出さない）。rust-idp の側は寿命を 900 秒にし、失効（`/revoke`）を受ける |
-| P-CPRIVKEY | client の秘密鍵は client の保管庫から**漏れない**（漏れればなりすませる: `limit_key_leak_impersonation`） | RP の鍵の保管。rust-idp は公開鍵（jwks / jwks_uri）だけを持つ |
-| P-AJTI | client_assertion の jti は **1 回だけ**受ける（記録から漏れた assertion を使い回させない） | `PrivateKeyJwt::authenticate` が `NonceStore::claim` で jti を exp まで覚える。aud は issuer の文字列だけ |
-| P-NOLEGACYSECRET | private_key_jwt の client は **client_secret_basic では通らない**（モデルの client は秘密を持たない） | `ClientSecretBasic::authenticate` は、登録された `token_endpoint_auth_method` が `client_secret_basic`（空は RFC 7591 §2 の既定として同じ扱い）でなければ `invalid_client` で断る。private_key_jwt に移した client にハッシュが残っていても、Basic では通らない |
+| P-VERIFIER | The PKCE verifier is **secret**, and the token endpoint checks `h(verifier)=challenge` (an intercepted code cannot be redeemed, and a code from another request cannot be slipped in) | `CheckPkce` (accepts S256 only). The client flag `require_pkce=true` (the ConfidentialSecret profile always sets it) |
+| P-TLS | The channels to the token endpoint and the RS are **server-authenticated TLS** (in the model, encryption to the AS's public key and a response key the client makes) | TLS (Cloud Run domain mapping). HSTS |
+| P-ENVSEP | Only **the production version** can use the ID token signing key (staging and production use separate keys). The model has no rule for leaking the signing key | Cloud KMS keys (`KMS_ES256_KEY`, `KMS_RS256_KEY`) and the runtime SA. Keeping the staging keys and SA separate is the deployment's job |
+| P-ATSTORE | The Bearer access token **does not leak** on the client side (if it leaks, it can be used: `limit_bearer_theft_usable`) | The RP implementation (does not put the token in records or the browser). On the rust-idp side, the lifetime is 900 seconds, and revocation (`/revoke`) is accepted |
+| P-CPRIVKEY | The client's private key **does not leak** from the client's vault (if it leaks, the client can be impersonated: `limit_key_leak_impersonation`) | Key storage at the RP. rust-idp holds only the public key (jwks / jwks_uri) |
+| P-AJTI | The jti of a client_assertion is accepted **only once** (an assertion leaked from records cannot be reused) | `PrivateKeyJwt::authenticate` remembers the jti until exp with `NonceStore::claim`. aud is the issuer string only |
+| P-NOLEGACYSECRET | A private_key_jwt client **cannot get through with client_secret_basic** (the client in the model has no secret) | `ClientSecretBasic::authenticate` refuses with `invalid_client` unless the registered `token_endpoint_auth_method` is `client_secret_basic` (an empty value is treated the same, as the RFC 7591 §2 default). Even if a hash remains on a client moved to private_key_jwt, it cannot get through with Basic |
 <!-- /premises -->
 
-- （攻撃者モデル）フロントチャネルを完全に支配し、認可コードを横取りできる（担保: —。redirect_uri の完全一致は効いていない場合として置く）
-- 認可コードの単回（P-SINGLEUSE）は、#11 のどの lemma も頼っていないので、#11 の前提の表に置かない（#1 が見る）。
-- 利用者の同意は passkey の署名（#4 の前提）。ID token の検査（署名・aud・nonce）は RP の側の実装で、このモデルでは TLS と PKCE が先に
-  注入を止めるため、単独では効いていない（ID token の署名の効き目は #5 `id_token.spthy` が見る）
+- (Attacker model) Fully controls the front channel and can intercept the authorization code (guarantee: —. Exact redirect_uri matching is treated as having no effect)
+- Single use of the authorization code (P-SINGLEUSE) is not relied on by any lemma of #11, so it is not placed in #11's premise table (#1 covers it).
+- User consent is the passkey signature (a premise of #4). Checking the ID token (signature, aud, nonce) is the RP-side implementation; in this model TLS and PKCE stop
+  injection first, so it has no effect on its own (the effect of the ID token signature is covered by #5 `id_token.spthy`)
 
-### 限界
-- 時刻（code の 60 秒、assertion の exp、token の 900 秒）は記号モデルの外。assertion の exp の窓は Kani の `exp_in_window_spec` が見る。
-- 記録の漏れ（`Leak_TokenRequestLog`）は、AS が要求を処理して token を出した後だけを置いている。処理の前の漏れ（前段で記録され、
-  AS に届く前に読まれる）と、断られた要求の記録の漏れは置いていない。
-- 同意は、モデルでは要求ごとの passkey の署名（`U_Consent`）で表す。実装では、ログイン済みの session（SSO）が要求ごとの passkey の
-  代わりをする。session の盗難や、session がある間に攻撃者の要求へ黙って同意が出る場合は、モデルの外。
-- 利用者の同意の画面のすり替え（利用者が偽の client に同意する）は外。client は登録された名前だけで区別する。
-- refresh token は外（ローテーションと系列の失効は #10 が見る）。
-- private_key_jwt の変種（PAR・DPoP なし）は、いまの DCR の profile には無い組み合わせ（ConfidentialKey は PAR と DPoP を必ず付ける）。
-  移すときは、profile を足すか、client の記録の旗を個別に決める。
+### Limits
+- Time (the code's 60 seconds, the assertion's exp, the token's 900 seconds) is outside the symbolic model. The assertion's exp window is covered by Kani's `exp_in_window_spec`.
+- The record leak (`Leak_TokenRequestLog`) is placed only after the AS has processed the request and issued the token. Leaks before processing (recorded at the front end and
+  read before reaching the AS) and leaks of records of refused requests are not placed.
+- In the model, consent is expressed by a passkey signature per request (`U_Consent`). In the implementation, a logged-in session (SSO) stands in for the per-request
+  passkey. Session theft, and consent silently given to an attacker's request while a session exists, are outside the model.
+- Swapping of the user consent screen (the user consents to a fake client) is out of scope. Clients are distinguished only by their registered name.
+- Refresh tokens are out of scope (rotation and family revocation are covered by #10).
+- The private_key_jwt variant (no PAR, no DPoP) is a combination that does not exist in the current DCR profiles (ConfidentialKey always adds PAR and DPoP).
+  When migrating, either add a profile or decide the flags in the client record individually.
 
 ---
 
-## モデル #12: 合成（認可コード + PKCE + PAR + private_key_jwt + Bearer。AMATE の形）
+## Model #12: composition (authorization code + PKCE + PAR + private_key_jwt + Bearer; the AMATE shape)
 
-#11 の private_key_jwt の変種に、PAR（RFC 9126）の段を足したモデル。AMATE は private_key_jwt と PAR を使い、DPoP は使わないので、
-この形を書いた。client の旗は `token_endpoint_auth_method=private_key_jwt`、`require_par=true`、`require_pkce=true`、`dpop_bound=false`。
+A model that adds the PAR (RFC 9126) step to the private_key_jwt variant of #11. AMATE uses private_key_jwt and PAR and does not use DPoP, so
+this shape was written. The client flags are `token_endpoint_auth_method=private_key_jwt`, `require_par=true`, `require_pkce=true`, `dpop_bound=false`.
 
-| file | 違う所 |
+| file | Difference |
 |---|---|
-| `composition_code_par_pkjwt.spthy` | client は認可要求の中身（PKCE の challenge、nonce、scope）を、private_key_jwt で名乗って /par に TLS の中で預ける。フロントチャネルには client_id と request_uri だけが通る |
-| `composition_par_NEG_no_par.spthy` | NEG 版。PAR を外し、中身をフロントチャネルに並べる（AS はフロントチャネルで届いた中身で code を出す） |
+| `composition_code_par_pkjwt.spthy` | The client deposits the contents of the authorization request (PKCE challenge, nonce, scope) at /par inside TLS, identifying itself with private_key_jwt. Only client_id and request_uri pass over the front channel |
+| `composition_par_NEG_no_par.spthy` | NEG version. Removes PAR and lists the contents on the front channel (the AS issues the code with the contents that arrived over the front channel) |
 
-#11 との違い:
-- 要求の中身の代表として scope を置く。#11 には、フロントチャネルでの中身の差し替えを見る値が無い（PKCE と nonce は client の
-  手元の値と照らすので、差し替えは注入として #11 の `no_injection` が見る）。
-- /par は token endpoint と同じ client_assertion で名乗る。jti は 2 つの口をまたいで 1 回だけ受ける（`OnceJti`）。
-- request_uri は、code を出すときに 1 回だけ消費する（`PARReq` が linear）。フロントチャネルの client_id は、預けた client と同じでなければならない。
-- 記録の漏れ（`Leak_TokenRequestLog`）は置かない。jti の単回が記録の漏れを止めることは #11 が示す。
+Differences from #11:
+- scope is placed as a representative of the request contents. #11 has no value that watches for the contents being replaced on the front channel (PKCE and nonce are checked against the client's
+  own values, so replacement is covered as injection by #11's `no_injection`).
+- /par identifies the client with the same client_assertion as the token endpoint. Each jti is accepted only once across the two endpoints (`OnceJti`).
+- request_uri is consumed only once, when the code is issued (`PARReq` is linear). The client_id on the front channel must be the same as the client that deposited the request.
+- The record leak (`Leak_TokenRequestLog`) is not placed. #11 shows that single-use jti stops record leaks.
 
-### 示す性質（lemma。すべて verified）
-| lemma | 主張 | 条件 |
+### Properties shown (lemmas; all verified)
+| lemma | Claim | Conditions |
 |---|---|---|
-| `executable` | 正直な流れ（/par → 同意 → code → token → RS）が最後まで通る | 漏れなし |
-| `par_integrity` | AS が code を出したなら、その要求の中身（challenge、nonce、scope）は、client C 自身が /par に預けたもの | C の秘密鍵の漏れを除く |
-| `request_integrity` | 正直な client が要求 (v, n, s) で受け取った token は、AS がこの client に、この要求の challenge・nonce・scope で出した code に対するもの。応答の scope も預けた scope と同じ | 条件なし |
-| `request_uri_single_use` | request_uri は 1 回だけ code になる | 条件なし |
-| `intercepted_code_unusable` | 正直な client の要求から出た code を横取りしても、その code の token を攻撃者は知らない | Bearer token の漏れだけを除く |
-| `consent_agreement` | その token の利用者 U は、まさにこの client が預けた要求（の request_uri）に同意している | U の passkey の漏れを除く |
-| `client_auth_sound` | AS が /par と token endpoint で C として認めた assertion は、C 自身がその口のために作ったもの | C の秘密鍵の漏れを除く |
-| `resource_secrecy` | 利用者のリソースは攻撃者に漏れない | 利用者の passkey、client の秘密鍵、Bearer token のどれも漏れない限り |
+| `executable` | The honest flow (/par → consent → code → token → RS) goes all the way through | No leaks |
+| `par_integrity` | If the AS issued a code, the contents of that request (challenge, nonce, scope) are what client C itself deposited at /par | Excludes a leak of C's private key |
+| `request_integrity` | A token the honest client received for request (v, n, s) is for a code the AS issued to this client with this request's challenge, nonce and scope. The scope in the response is also the same as the deposited scope | No conditions |
+| `request_uri_single_use` | A request_uri becomes a code only once | No conditions |
+| `intercepted_code_unusable` | Even if the code from an honest client's request is intercepted, the attacker does not learn that code's token | Excludes only a leak of the Bearer token |
+| `consent_agreement` | The user U of that token consented to exactly the request (its request_uri) this client deposited | Excludes a leak of U's passkey |
+| `client_auth_sound` | An assertion the AS accepted as C at /par and the token endpoint was made by C itself for that endpoint | Excludes a leak of C's private key |
+| `resource_secrecy` | The user's resource does not leak to the attacker | As long as none of the user's passkey, the client's private key or the Bearer token leaks |
 
-### 検証結果（Tamarin 1.12.0 / maude 3.5.1, 2026-11-27 実測。手元の Apple Silicon で 1 つずつ）
-| モデル | 結果 | 時間 |
+### Verification results (Tamarin 1.12.0 / maude 3.5.1, measured 2026-11-27; one at a time on a local Apple Silicon machine)
+| Model | Result | Time |
 |---|---|---|
-| `composition_code_par_pkjwt.spthy` | 示す性質 8 つ（`executable` を含む）が、すべて **verified** | 約 60 秒 |
-| `composition_par_NEG_no_par.spthy` | `par_integrity`（5 steps）と `request_integrity`（12 steps）が **falsified**。`executable` は verified | 約 8 秒 |
+| `composition_code_par_pkjwt.spthy` | The 8 properties shown (including `executable`) are all **verified** | about 60 seconds |
+| `composition_par_NEG_no_par.spthy` | `par_integrity` (5 steps) and `request_integrity` (12 steps) are **falsified**. `executable` is verified | about 8 seconds |
 
-→ **PAR は、要求の中身をフロントチャネルの改ざんから守る**。NEG 版では、攻撃者がフロントチャネルの scope を差し替え、利用者が
-それに同意すると、client は預けたつもりと違う scope の token を受け取る（`request_integrity` が破れる）。PKCE と private_key_jwt は
-これを止めない（challenge は client の手元の値のままなので、償還は通る）。
-→ ただし PAR が効くのは、その client が PAR を経ない要求を受けない場合だけ（P-REQUIREPAR）。`require_par` を立てないと、
-攻撃者はフロントチャネルに中身を並べた要求を作れ、NEG 版と同じになる。PAR に移す client は、`require_par=true` にする。
+→ **PAR protects the request contents from tampering on the front channel**. In the NEG version, the attacker replaces the scope on the front channel, and when the user
+consents to it, the client receives a token with a scope different from what it meant to deposit (`request_integrity` breaks). PKCE and private_key_jwt
+do not stop this (the challenge stays the client's own value, so redemption goes through).
+→ However, PAR works only when that client does not accept requests that skip PAR (P-REQUIREPAR). Without `require_par`,
+the attacker can build a request with the contents listed on the front channel, and it is the same as the NEG version. Clients moving to PAR should set `require_par=true`.
 
-### 表に出た前提 → rust-idp の担保
+### Premises brought out → what rust-idp does to guarantee them
 
 <!-- premises: composition_code_par_pkjwt.spthy -->
-| ID | 前提（抽象） | rust-idp の担保 |
+| ID | Premise (abstract) | What rust-idp does |
 |---|---|---|
-| P-VERIFIER | PKCE の verifier は**秘密**で、token endpoint が `h(verifier)=challenge` を検査（横取りした code を償還させず、別の要求の code を差し込ませない） | `CheckPkce`（S256 のみ受理）。client の旗 `require_pkce=true`（ConfidentialSecret の profile は必ず立てる） |
-| P-TLS | /par・token endpoint・RS への通信路は**サーバ認証の TLS**（モデルでは AS の公開鍵への暗号化と、client が作る応答の鍵） | TLS（Cloud Run のドメインのマッピング）。HSTS |
-| P-ENVSEP | ID token の署名鍵は**本番の版だけ**が使える（staging と本番で鍵を分ける）。モデルは署名鍵の漏れの規則を置かない | Cloud KMS の鍵（`KMS_ES256_KEY`・`KMS_RS256_KEY`）と実行 SA。staging の鍵と SA を分けるのは配備の仕事 |
-| P-ATSTORE | Bearer の access token は client の側で**漏れない**（漏れれば使える: `limit_bearer_theft_usable`） | RP の実装（token を記録やブラウザへ出さない）。rust-idp の側は寿命を 900 秒にし、失効（`/revoke`）を受ける |
-| P-CPRIVKEY | client の秘密鍵は client の保管庫から**漏れない**（漏れればなりすませる: `limit_key_leak_impersonation`） | RP の鍵の保管。rust-idp は公開鍵（jwks / jwks_uri）だけを持つ |
-| P-AJTI | client_assertion の jti は、/par と token endpoint をまたいで **1 回だけ**受ける（記録から漏れた assertion を使い回させない） | /par と token endpoint は同じ `authenticate_client` を通り、Provider に 1 つだけ登録した `PrivateKeyJwt` が `NonceStore::claim` で jti を exp まで覚える。aud は issuer の文字列だけ |
-| P-NOLEGACYSECRET | private_key_jwt の client は **client_secret_basic では通らない**（モデルの client は秘密を持たない） | `ClientSecretBasic::authenticate` は、登録された `token_endpoint_auth_method` が `client_secret_basic`（空は RFC 7591 §2 の既定として同じ扱い）でなければ `invalid_client` で断る。private_key_jwt に移した client にハッシュが残っていても、Basic では通らない |
-| P-REQUIREPAR | この client の認可要求は **PAR を経たものだけ**を受ける（モデルには、フロントチャネルに中身を並べる道が無い） | client の旗 `require_par=true` のとき、authorize は request_uri を経ない要求を `invalid_request` で断る。旗を立てるのは client の登録（本番の client の記録） |
-| P-PARSTORED | request_uri で来た要求は、**預けた値だけ**で進む（フロントチャネルに並べた値で上書きしない） | authorize は request_uri が PAR の urn なら、`par::peek` で読んだ保存済みの値で要求を置き換える |
-| P-PARBIND | request_uri は**預けた client だけ**が使える（フロントチャネルの client_id が違っても、省かれても） | authorize が、PAR を作った client を、フロントチャネルの client_id と、預けた値から引いた code の宛先の client の両方と比べる。/par も、本体の client_id が認証した client と違えば断る |
-| P-PARONCE | request_uri は code を出すときに**原子的に 1 回だけ**消費される（`PARReq` が linear） | `issue_code` が `par::consume`（`take_doc`）で消し、消せなければ code を出さない |
-| P-PARFRESH | request_uri は**推測できない**（モデルでは Fr） | `par::create` が OS の乱数源から 32 byte を取る。期限は 60 秒で、authorize に来た時点（`par::peek`）で見る |
+| P-VERIFIER | The PKCE verifier is **secret**, and the token endpoint checks `h(verifier)=challenge` (an intercepted code cannot be redeemed, and a code from another request cannot be slipped in) | `CheckPkce` (accepts S256 only). The client flag `require_pkce=true` (the ConfidentialSecret profile always sets it) |
+| P-TLS | The channels to /par, the token endpoint and the RS are **server-authenticated TLS** (in the model, encryption to the AS's public key and a response key the client makes) | TLS (Cloud Run domain mapping). HSTS |
+| P-ENVSEP | Only **the production version** can use the ID token signing key (staging and production use separate keys). The model has no rule for leaking the signing key | Cloud KMS keys (`KMS_ES256_KEY`, `KMS_RS256_KEY`) and the runtime SA. Keeping the staging keys and SA separate is the deployment's job |
+| P-ATSTORE | The Bearer access token **does not leak** on the client side (if it leaks, it can be used: `limit_bearer_theft_usable`) | The RP implementation (does not put the token in records or the browser). On the rust-idp side, the lifetime is 900 seconds, and revocation (`/revoke`) is accepted |
+| P-CPRIVKEY | The client's private key **does not leak** from the client's vault (if it leaks, the client can be impersonated: `limit_key_leak_impersonation`) | Key storage at the RP. rust-idp holds only the public key (jwks / jwks_uri) |
+| P-AJTI | The jti of a client_assertion is accepted **only once** across /par and the token endpoint (an assertion leaked from records cannot be reused) | /par and the token endpoint go through the same `authenticate_client`, and the single `PrivateKeyJwt` registered in the Provider remembers the jti until exp with `NonceStore::claim`. aud is the issuer string only |
+| P-NOLEGACYSECRET | A private_key_jwt client **cannot get through with client_secret_basic** (the client in the model has no secret) | `ClientSecretBasic::authenticate` refuses with `invalid_client` unless the registered `token_endpoint_auth_method` is `client_secret_basic` (an empty value is treated the same, as the RFC 7591 §2 default). Even if a hash remains on a client moved to private_key_jwt, it cannot get through with Basic |
+| P-REQUIREPAR | This client's authorization requests are accepted **only through PAR** (the model has no path that lists the contents on the front channel) | When the client flag `require_par=true` is set, authorize refuses requests that do not go through request_uri with `invalid_request`. The flag is set in the client registration (the production client record) |
+| P-PARSTORED | A request that comes with a request_uri proceeds **only with the deposited values** (values listed on the front channel do not override them) | If the request_uri is a PAR urn, authorize replaces the request with the stored values read by `par::peek` |
+| P-PARBIND | A request_uri can be used **only by the client that deposited it** (even if the front-channel client_id differs or is omitted) | authorize compares the client that made the PAR with both the front-channel client_id and the client the code is addressed to, taken from the deposited values. /par also refuses if the client_id in the body differs from the authenticated client |
+| P-PARONCE | A request_uri is consumed **atomically, only once**, when the code is issued (`PARReq` is linear) | `issue_code` removes it with `par::consume` (`take_doc`), and does not issue a code if it cannot be removed |
+| P-PARFRESH | A request_uri is **unguessable** (Fr in the model) | `par::create` takes 32 bytes from the OS random source. The expiry is 60 seconds, checked when the request reaches authorize (`par::peek`) |
 <!-- /premises -->
 
-### 限界
-- request_uri の期限（60 秒）、assertion の exp、token の 900 秒は記号モデルの外。
-- 同意は、モデルでは要求ごとの passkey の署名で表す（#11 と同じ）。同意の画面に scope をどう見せるかは外。
-- JAR（PAR の中の request object）と、PAR での DPoP の束縛（`dpop_jkt`）は外。AMATE の形は使わない。
-- refresh token は外（#10 が見る）。
+### Limits
+- The request_uri expiry (60 seconds), the assertion's exp and the token's 900 seconds are outside the symbolic model.
+- In the model, consent is expressed by a passkey signature per request (same as #11). How scope is shown on the consent screen is out of scope.
+- JAR (a request object inside PAR) and DPoP binding in PAR (`dpop_jkt`) are out of scope. The AMATE shape does not use them.
+- Refresh tokens are out of scope (covered by #10).
 
 ---
 
-## ロードマップ達成状況
-**#1 ✅ #2 ✅ #3 ✅ #4 ✅ #5 ✅ #6 ✅ #7 ✅ #8 ✅** — 全モデルが Tamarin 1.12.0 で verified、各前提の必要性も
-NEG 変種の falsify で実証。各モデルが「防げる攻撃 ＋ 必要前提（→ rust-idp の運用要件）」を1セット産んだ。
-合成 #6（confidential 認可コード系）・#7（CIBA 系）・#8（public 認可コード系）は、複数防御が**重なって初めて**
-end-to-end の安全性が出ることを示す。#6 と #8 は形式検証が隠れた前提（consent 束縛・redirect_uri 完全一致）を
-炙り出した実例でもある（#8 は redirect 束縛の load-bearing 性を記号モデルで明示し、L3 Kani の redirect ロックと層対応が閉じた）。
+## Roadmap status
+**#1 ✅ #2 ✅ #3 ✅ #4 ✅ #5 ✅ #6 ✅ #7 ✅ #8 ✅** — every model is verified with Tamarin 1.12.0, and the necessity of each premise is also
+demonstrated by the falsify of a NEG variant. Each model produced one set of "attacks it prevents + premises it needs (→ operational requirements for rust-idp)".
+Compositions #6 (confidential authorization code side), #7 (CIBA side) and #8 (public authorization code side) show that end-to-end security appears
+**only when** several defenses **overlap**. #6 and #8 are also real examples of formal verification bringing hidden premises (consent binding, exact redirect_uri matching)
+to light (#8 made the load-bearing role of redirect binding explicit in a symbolic model, closing the layer correspondence with L3 Kani's redirect lock).
 
 ---
 
-## L3: コード↔モデル橋（Kani 0.68.0 / CBMC）
+## L3: the code ↔ model bridge (Kani 0.68.0 / CBMC)
 
-Tamarin（L1）は記号モデル上で前提が成り立てば性質が成り立つことを示す。が、**その前提を実コードが本当に担保しているか**、また
-**記号モデルが見ない実装固有の落とし穴（整数オーバーフロー等）が無いか**は L1 では分からない。これを埋めるのが Kani による
-有界モデル検査（L3）。`#[cfg(kani)] mod kani_harness`（`src/kani_harness.rs`）に置き、通常ビルド・テストからは除外される。
+Tamarin (L1) shows that if the premises hold in the symbolic model, the properties hold. But **whether the real code actually guarantees those premises**, and
+**whether there are implementation-specific pitfalls the symbolic model does not see (such as integer overflow)**, cannot be told at L1. Bounded model checking with Kani
+(L3) fills this gap. The harnesses live in `#[cfg(kani)] mod kani_harness` (`src/kani_harness.rs`) and are excluded from normal builds and tests.
 
 ```sh
 cargo install --locked kani-verifier && cargo kani setup
-cargo kani                       # 全ハーネス
+cargo kani                       # all harnesses
 cargo kani --harness exp_in_window_spec
 ```
 
-### 検証結果（Kani 0.67.0 / CBMC, 2026-06-09 実測）
+### Verification results (Kani 0.67.0 / CBMC, measured 2026-06-09)
 
-| ハーネス | 検証した命題 | 結果 |
+| Harness | Proposition verified | Result |
 |---|---|---|
-| `exp_in_window_spec` | `exp_in_window(exp,now,max)` は全 i64 で **panic せず**（saturating_add でオーバーフロー無し）、定義どおり `ok ⇔ now<exp≤now+max` | ✅ 4/4 checks |
-| `jti_ttl_is_bounded` | 受理された exp に対し jti TTL = `exp-now` が **(0, 3600] に有界・溢れない** | ✅ SUCCESSFUL |
+| `exp_in_window_spec` | `exp_in_window(exp,now,max)` **does not panic** for any i64 (no overflow, thanks to saturating_add), and matches its definition `ok ⇔ now<exp≤now+max` | ✅ 4/4 checks |
+| `jti_ttl_is_bounded` | For an accepted exp, the jti TTL = `exp-now` is **bounded to (0, 3600] and does not overflow** | ✅ SUCCESSFUL |
 
-### 橋の意味（Tamarin の前提 → Kani が機械検証した実コード述語）
+### What the bridge means (Tamarin premise → real-code predicate machine-checked by Kani)
 
-| Tamarin 側 | Kani 側の担保 |
+| Tamarin side | What guarantees it on the Kani side |
 |---|---|
-| #1 の client_assertion 新鮮性の **時間有効性**の半分（リプレイ不能の半分は jti 単回ストアが担い、本ハーネス対象外） | `exp_in_window`（`client_auth.rs`）が窓検査を一点に集約し、Kani が全 i64 でオーバーフロー非発生＋定義一致を証明 |
-| jti を覚える窓が有界であること（さもなくば保持無限肥大／TTL オーバーフロー） | `jti_ttl_is_bounded` が `exp-now ∈ (0,3600]` を機械保証。**exp_in_window は jti 単回防御を健全かつ有界にする load-bearing な前提**だと位置づく |
+| The **time-validity** half of the freshness of #1's client_assertion (the non-replay half is carried by the single-use jti store and is not covered by this harness) | `exp_in_window` (`client_auth.rs`) puts the window check in one place, and Kani proves no overflow and agreement with the definition for all i64 |
+| The window for remembering jti is bounded (otherwise unbounded retention growth / TTL overflow) | `jti_ttl_is_bounded` machine-guarantees `exp-now ∈ (0,3600]`. **exp_in_window is placed as a load-bearing premise that makes the single-use jti defense sound and bounded** |
 
-→ **記号モデルが算術を見ない死角（遠未来 exp による TTL オーバーフロー／jti 保持の無限肥大）を、Kani が実コード上で閉じた**。
-これが「L1 の前提＝L3 の証明義務」を1つ履行した形。
+→ **Kani closed, on the real code, the blind spot where the symbolic model does not see arithmetic (TTL overflow from a far-future exp / unbounded growth of jti retention)**.
+This fulfills one instance of "L1's premise = L3's proof obligation".
 
-### 追加の橋 #1〜#4（2026-06-09）— 階層を正直に分ける
+### Additional bridges #1–#4 (2026-06-09) — separating the levels honestly
 
-候補4つを実コードに当たって精査すると、**Tamarin の前提が「比較(`==`)」か「変換/パース」か**で Kani の効き方が分かれた。
-比較は言語意味論で厳密ゆえ Kani は**回帰ロック**止まり（恒真寄り）、変換は panic/正当性の**本物の検証面**になる。
-4つを同列の「verified」と並べず、効能を正直に区別する。
+Examining the four candidates against the real code, how well Kani works split on **whether the Tamarin premise is a "comparison (`==`)" or a "conversion/parse"**.
+Comparisons are exact by language semantics, so Kani only gives a **regression lock** (close to a tautology); conversions are a **real verification surface** for panics/correctness.
+Rather than listing the four side by side as equally "verified", we honestly distinguish what each one gives.
 
-**正直な結論: 4つのうち潜在バグを実際に発見したものは無い**。#1/#2/#4 は「既に安全なものを固定する回帰ロック」、#3 は層の割当（Kani 射程外）。
-特に #4 は当初「本物のバグ狩り」と見積もったが**過大評価だった**: `strip_query_fragment` は `str::find` を使っており、`str::find` は
-**文字境界を返す**契約ゆえ `&u[..end]` は構造的に panic しえない（クラッシュ事例は作ろうにも作れない）。安全イディオムが既に
-適用済みで、Kani は「やはり起きない」を確認しただけ。**この見積もり違いのせいで、起こりえないクラッシュの記号探索に
-状態爆発で時間を浪費した**（教訓として残す）。→ Kani が本当にバグ狩りになるのは、安全 API を使わず生バイト index 演算や
-`unsafe`・ビット操作をする**変換コード**（`b64url`／thumbprint）であって、strip_query_fragment はそこではなかった。
+**Honest conclusion: none of the four actually found a latent bug**. #1/#2/#4 are "regression locks that fix in place something already safe", and #3 is a layer assignment (outside Kani's reach).
+In particular, #4 was first estimated as "real bug hunting", but **that was an overestimate**: `strip_query_fragment` uses `str::find`, and since `str::find`
+has the contract that it **returns a character boundary**, `&u[..end]` structurally cannot panic (a crash case cannot be built even if you try). The safe idiom was already
+in place, and Kani only confirmed "it indeed does not happen". **Because of this misestimate, time was wasted on state explosion in a symbolic search for
+a crash that could not happen** (kept as a lesson). → Where Kani really becomes bug hunting is **conversion code** that does raw byte index arithmetic,
+`unsafe` or bit operations instead of safe APIs (`b64url` / thumbprint); strip_query_fragment was not that.
 
-| 橋 | 実コード | Kani の効能 | ハーネス / 結果 |
+| Bridge | Real code | What Kani gives | Harness / result |
 |---|---|---|---|
-| #1 redirect_uri 完全一致 | `auth_checks::redirect_uri_registered`（`iter().any(\|u\| u==ru)`） | **回帰ロック**: 照合がバイト完全一致で正規化の抜け道が無いことを固定（`match ⟺ a==b`、空リストは不一致）。将来正規化が紛れ込むと破れる | `redirect_uri_match_is_exact` ✅ |
-| #2 PKCE S256 | `auth_checks::pkce_method_is_s256`（`method.unwrap_or("plain")=="S256"`） | **回帰ロック**: `m`が`Some("S256")`ちょうどのみ受理＝None/plain/大小違いへのダウングレード不可を固定 | `pkce_method_no_downgrade` ✅ |
-| #3 認可コード単回 | store の CAS 単回消費（Firestore `take_code`） | **Kani 射程外**（下記） | — |
-| #4 DPoP htu 正規化 | `dpop::strip_query_fragment`（`&u[..u.find(['?','#'])..]`） | **回帰ロック**（当初「バグ狩り」と誤見積）: `str::find` が文字境界を返すゆえ `&u[..end]` は元から panic しえない。安全イディオム（`str::find`+slice）が保たれることを固定し、生 index 化等の危険な refactor を検出（入力は下記の通り有界化） | `strip_query_fragment_safe` ✅ |
+| #1 exact redirect_uri matching | `auth_checks::redirect_uri_registered` (`iter().any(\|u\| u==ru)`) | **Regression lock**: fixes that matching is an exact byte match with no normalization loophole (`match ⟺ a==b`, an empty list does not match). Breaks if normalization slips in later | `redirect_uri_match_is_exact` ✅ |
+| #2 PKCE S256 | `auth_checks::pkce_method_is_s256` (`method.unwrap_or("plain")=="S256"`) | **Regression lock**: fixes that only `m` exactly `Some("S256")` is accepted = no downgrade to None/plain/different case | `pkce_method_no_downgrade` ✅ |
+| #3 single-use authorization code | Single-use CAS consumption in the store (Firestore `take_code`) | **Outside Kani's reach** (see below) | — |
+| #4 DPoP htu normalization | `dpop::strip_query_fragment` (`&u[..u.find(['?','#'])..]`) | **Regression lock** (first misestimated as "bug hunting"): since `str::find` returns a character boundary, `&u[..end]` could never panic in the first place. Fixes that the safe idiom (`str::find` + slice) stays in place, and detects dangerous refactors such as switching to raw indexes (the input is bounded as described below) | `strip_query_fragment_safe` ✅ |
 
-**#3 は「スキップ」ではなく層の割当**: 認可コード単回は **Firestore の分散 CAS 原子性**に依存する。Kani は**単一プロセスの有界モデル検査器**で、
-分散ストアの原子性は射程外（見えない）。この義務は **L1（Tamarin の `Once` ＝ #1 で verified 済）** と **L4（回帰テスト
-`store::tests::contract::code_reuse_revokes_issued_tokens`）** で履行済み。「どの前提がどの層の責務か」を明示するのが、この演習の狙いそのもの。
+**#3 is not "skipped" but a layer assignment**: single use of the authorization code depends on **the atomicity of Firestore's distributed CAS**. Kani is a **single-process bounded model checker**, and
+the atomicity of a distributed store is outside its reach (it cannot see it). This obligation is already fulfilled by **L1 (Tamarin's `Once` = verified in #1)** and **L4 (the regression test
+`store::tests::contract::code_reuse_revokes_issued_tokens`)**. Making explicit "which premise is the responsibility of which layer" is the very aim of this exercise.
 
-**なぜ panic しえないか（#4 の核心）**: `strip_query_fragment` は `end = u.find(['?','#']).unwrap_or(u.len())` を使う。
-`str::find` は **文字単位**で走査しマッチ文字の**先頭バイト位置**を返す契約なので、`end` は**常に文字境界**（`u.len()` も境界）。
-ゆえに `&u[..end]` は構造的に文字の途中を割らず panic しえない。「区切りが多バイト文字を割る」クラッシュ事例は
-`str::find` 経由では**構成不能**。Kani の役割はこの安全性の再確認＝**ロック**であって、潜在バグの発見ではない。
+**Why it cannot panic (the core of #4)**: `strip_query_fragment` uses `end = u.find(['?','#']).unwrap_or(u.len())`.
+`str::find` has the contract that it scans **by character** and returns the **byte position of the start** of the matching character, so `end` is **always a character boundary** (`u.len()` is also a boundary).
+Therefore `&u[..end]` structurally never splits a character in the middle and cannot panic. A crash case where "the delimiter splits a multi-byte character" is
+**impossible to construct** through `str::find`. Kani's role is to reconfirm this safety = a **lock**, not to find latent bugs.
 
-**カバレッジ境界（silent cap を作らない）**: それでも記号文字列で `find` を走らせるとパターンマッチャの UTF-8 デコードが
-状態爆発する（この 8GB 環境では全 UTF-8 シンボリック化は収束しない）。そこで入力を `"é<tail>"`（先頭 2 バイト文字 `é` を
-具体値固定、`tail` は ASCII 全域の記号バイト）に有界化し、`tail` が `?`/`#` のとき `&u[..2]`（`é` 直後＝多バイト境界）で切れることを
-検証した。**任意の先頭文字長・任意長文字列の全証明ではない**点を明示する（そもそも上記契約より全入力で安全なので、ここは確認）。
+**Coverage boundary (no silent cap)**: even so, running `find` on a symbolic string makes the pattern matcher's UTF-8 decoding
+explode in states (in this 8GB environment, fully symbolic UTF-8 does not converge). So the input was bounded to `"é<tail>"` (the leading 2-byte character `é`
+fixed as a concrete value, `tail` a symbolic byte over the whole ASCII range), and we verified that when `tail` is `?`/`#` it is cut at `&u[..2]` (right after `é` = a multi-byte boundary).
+**We state clearly that this is not a full proof for any leading character length and any string length** (by the contract above it is safe for all inputs anyway, so this is a confirmation).
 
-### 次に橋を架ける候補
-JWK thumbprint（RFC 7638 正準化＝**変換**ゆえ本物の Kani 面）、`b64url`（ビット操作・アルファベット/パディング＝変換）、
-id_token `aud`/`nonce` 照合（比較＝ロック）。比較系はロック、変換/パース系は panic/正当性。新しい橋もこの判別則で仕分ける。
+### Candidates for the next bridges
+JWK thumbprint (RFC 7638 canonicalization = a **conversion**, so a real Kani surface), `b64url` (bit operations, alphabet/padding = conversion),
+id_token `aud`/`nonce` matching (comparison = lock). Comparisons get locks; conversions/parsing get panic/correctness checks. New bridges are sorted by this same rule.

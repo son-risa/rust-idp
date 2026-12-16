@@ -1110,9 +1110,9 @@
   "next": "Ok(rows) => {",
   "fn": "impl Store for FirestoreStore { revoke_account"
  },
- "src/formal_ledger_tests.rs:192": {
-  "line": "if std::env::var_os(\"UPDATE_PREMISE_TABLES\").is_some() {",
-  "next": "std::fs::write(root().join(\"formal/README.md\"), &expected).unwrap();",
+ "src/formal_ledger_tests.rs:222": {
+  "line": "let update = std::env::var_os(\"UPDATE_PREMISE_TABLES\").is_some();",
+  "next": "let mut errors = Vec::new();",
   "fn": "readme_premise_tables_are_generated_from_the_premises"
  },
  "src/gcp.rs:24": {

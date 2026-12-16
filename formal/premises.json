@@ -4,6 +4,7 @@
     "model": "oauth_code_pkce.spthy",
     "premise": "認可コードは**原子的に単回消費**される（`AS_Code` が linear）",
     "assurance": "store の code 消費（単回）。`Store` の契約の試験 `code_reuse_revokes_issued_tokens`（メモリと Firestore の両方に当てる）",
+    "en": {"premise": "The authorization code is **consumed once, atomically** (`AS_Code` is linear)", "assurance": "Code consumption in the store (single use). The `Store` contract test `code_reuse_revokes_issued_tokens` (run against both memory and Firestore)"},
     "guard": ["src/store.rs: MemoryStore::take_code", "src/firestore_store.rs: FirestoreStore::take_code"],
     "tests": ["store::tests::contract::code_reuse_revokes_issued_tokens", "grants::tests::authorization_code::contract::redeems_once", "firestore_store::tests::contract::code_reuse_revokes_issued_tokens"]
   },
@@ -12,6 +13,7 @@
     "model": "oauth_code_pkce.spthy",
     "premise": "認可コードは**推測不能**（CSPRNG = Fr）",
     "assurance": "code 生成（乱数）",
+    "en": {"premise": "The authorization code is **unguessable** (CSPRNG = Fr)", "assurance": "Code generation (random)"},
     "guard": ["src/web/oidc.rs: issue_code"],
     "outside": "乱数源（uuid v4 = OS の CSPRNG）の性質で、試験で示せる形をしていない"
   },
@@ -20,6 +22,7 @@
     "model": "oauth_code_pkce.spthy",
     "premise": "PKCE の verifier は**秘密**で、`h(verifier)=challenge` を AS が検査",
     "assurance": "`CheckPkce`（S256 のみ受理、`auth_checks.rs`）",
+    "en": {"premise": "The PKCE verifier is **secret**, and the AS checks `h(verifier)=challenge`", "assurance": "`CheckPkce` (accepts S256 only, `auth_checks.rs`)"},
     "guard": ["src/auth_checks.rs: CheckPkce::check", "src/auth_checks.rs: pkce_method_is_s256", "src/grants.rs: AuthorizationCodeGrant::handle"],
     "tests": ["auth_checks::tests::check_pkce_rules", "grants::tests::authorization_code::contract::redeems_what_was_issued_to_the_client", "grants::tests::authorization_code::contract::refuses_any_altered_value"],
     "kani": ["pkce_method_no_downgrade"]
@@ -29,6 +32,7 @@
     "model": "oauth_code_pkce.spthy",
     "premise": "クライアント秘密鍵は**秘匿**（漏れると token_secrecy が破れる）",
     "assurance": "private_key_jwt（`client_auth.rs`）。rust-idp は**公開鍵のみ保持**",
+    "en": {"premise": "The client private key is **kept secret** (if it leaks, token_secrecy breaks)", "assurance": "private_key_jwt (`client_auth.rs`). rust-idp **holds only the public key**"},
     "outside": "鍵はクライアントが持つ。rust-idp は公開鍵だけを持つ"
   },
   {
@@ -36,6 +40,7 @@
     "model": "oauth_code_pkce.spthy",
     "premise": "クライアントは**事前登録**され AS が公開鍵を知る",
     "assurance": "`with_client` / DCR（`clients` 登録、`resolve_client`）",
+    "en": {"premise": "The client is **registered in advance** and the AS knows its public key", "assurance": "`with_client` / DCR (`clients` registration, `resolve_client`)"},
     "guard": ["src/provider.rs: Provider::resolve_client"],
     "tests": ["auth_checks::tests::resolve_addressee_resolves_and_rejects_unknown_client", "client_auth::tests::client_secret_basic::contract::refuses_an_unknown_client"]
   },
@@ -44,6 +49,7 @@
     "model": "oauth_code_pkce.spthy",
     "premise": "トークン配送路は**機密**で正しいクライアントへ届く（モデルでは鍵への暗号化で抽象化）",
     "assurance": "TLS（Firebase Hosting / Cloud Run）＋ token endpoint",
+    "en": {"premise": "The token delivery channel is **confidential** and reaches the right client (abstracted in the model as encryption to a key)", "assurance": "TLS (Firebase Hosting / Cloud Run) + token endpoint"},
     "outside": "TLS は配備の基盤（Firebase Hosting / Cloud Run）が担う"
   },
   {
@@ -51,6 +57,7 @@
     "model": "dpop_binding.spthy",
     "premise": "DPoP 秘密鍵は秘匿（漏れると束縛が無効）",
     "assurance": "クライアント側保持。rust-idp は proof を検証するだけで**鍵を持たない**",
+    "en": {"premise": "The DPoP private key is kept secret (if it leaks, the binding is void)", "assurance": "Held on the client side. rust-idp only verifies the proof and **holds no key**"},
     "outside": "鍵はクライアントが持つ。rust-idp は proof を検証するだけで鍵を持たない"
   },
   {
@@ -58,6 +65,7 @@
     "model": "dpop_binding.spthy",
     "premise": "RS は「proof の鍵 thumbprint = token の cnf.jkt」を検査",
     "assurance": "`authenticate_token`（`at.jkt` と proof の jkt 一致）。introspection が cnf.jkt 公開",
+    "en": {"premise": "The RS checks \"key thumbprint of the proof = cnf.jkt of the token\"", "assurance": "`authenticate_token` (`at.jkt` matches the proof's jkt). Introspection exposes cnf.jkt"},
     "guard": ["src/web/mod.rs: authenticate_token"],
     "tests": ["web::token_auth_tests::bound_token_needs_a_proof_from_the_key_it_was_bound_to", "web::oidc::tests::introspection_dpop_token_includes_cnf_jkt"]
   },
@@ -66,6 +74,7 @@
     "model": "dpop_binding.spthy",
     "premise": "DPoP proof の署名検証（ES256）",
     "assurance": "`Es256Dpop`（`dpop.rs`）",
+    "en": {"premise": "Signature verification of the DPoP proof (ES256)", "assurance": "`Es256Dpop` (`dpop.rs`)"},
     "guard": ["src/dpop.rs: Es256Dpop::verify"],
     "tests": ["dpop::tests::memory::contract::rejects_a_signature_the_embedded_key_did_not_make", "dpop::tests::firestore::contract::rejects_a_signature_the_embedded_key_did_not_make"]
   },
@@ -74,6 +83,7 @@
     "model": "dpop_binding.spthy",
     "premise": "DPoP proof の jti 単回（リプレイ防止）",
     "assurance": "jti 単回ストア（`NonceStore` / Firestore 分散）",
+    "en": {"premise": "Single-use jti of the DPoP proof (replay prevention)", "assurance": "Single-use jti store (`NonceStore` / distributed on Firestore)"},
     "guard": ["src/nonce.rs: NonceStore::claim"],
     "tests": ["dpop::tests::memory::contract::rejects_jti_replay", "dpop::tests::firestore::contract::rejects_jti_replay", "nonce::tests::memory_claim_is_single_use", "nonce::tests::firestore_claim_is_single_use"]
   },
@@ -82,6 +92,7 @@
     "model": "ciba_rar.spthy",
     "premise": "ユーザ承認は**具体的 mandate に commit** し、AS は承認された mandate のみ発行",
     "assurance": "binding_message + authorization_details を auth_req_id に紐付け表示・承認、token に approved mandate",
+    "en": {"premise": "The user's approval **commits to a concrete mandate**, and the AS issues only the approved mandate", "assurance": "binding_message + authorization_details tied to auth_req_id for display and approval; the approved mandate goes into the token"},
     "guard": ["src/web/ciba.rs: ciba_approve", "src/grants.rs: CibaGrant::handle"],
     "tests": ["grants::tests::ciba_token_carries_the_mandate_stored_with_the_request", "web::ciba::tests::a_challenge_issued_for_another_request_cannot_approve_this_one"]
   },
@@ -90,6 +101,7 @@
     "model": "ciba_rar.spthy",
     "premise": "**ユーザが binding_message を読む**（モデル外の人間前提）",
     "assurance": "UI で binding_message を提示（\"見たものに commit\" を前提）。amate は authorization_details（mandate）をまだ見せない。Web の /ciba も見せないので、mandate を見せる承認画面はいま無い（amate-apple で対応予定）",
+    "en": {"premise": "**The user reads the binding_message** (a human premise outside the model)", "assurance": "The UI shows the binding_message (assuming \"commit to what you saw\"). amate does not show authorization_details (the mandate) yet. The Web /ciba does not show it either, so there is no approval screen that shows the mandate today (planned in amate-apple)"},
     "outside": "人間の前提。モデルの外"
   },
   {
@@ -97,6 +109,7 @@
     "model": "ciba_rar.spthy",
     "premise": "マンデート(auth_req_id) は**単回消費**",
     "assurance": "`mandate_consumed` CAS（/oauth/mandate/consume）+ CIBA store の単回",
+    "en": {"premise": "The mandate (auth_req_id) is **consumed once**", "assurance": "`mandate_consumed` CAS (/oauth/mandate/consume) + single use in the CIBA store"},
     "guard": ["src/ciba.rs: MemoryCibaStore::consume_if_approved", "src/ciba.rs: FirestoreCibaStore::consume_if_approved", "src/store.rs: MemoryStore::consume_mandate_if_unused", "src/firestore_store.rs: FirestoreStore::consume_mandate_if_unused"],
     "tests": ["ciba::tests::memory::contract::consume_if_approved_is_single_use", "store::tests::contract::consume_mandate_is_single_use", "firestore_store::tests::contract::consume_mandate_is_single_use", "grants::tests::ciba::contract::redeems_once", "ciba::tests::firestore::contract::consume_if_approved_is_single_use"]
   },
@@ -105,6 +118,7 @@
     "model": "ciba_rar.spthy",
     "premise": "backchannel と poll で**クライアント認証**",
     "assurance": "ciba-rp Basic（live e2e で実機確認済）",
+    "en": {"premise": "**Client authentication** on backchannel and poll", "assurance": "ciba-rp Basic (confirmed on a real device with live e2e)"},
     "guard": ["src/client_auth.rs: ClientSecretBasic::authenticate", "src/client_auth.rs: PrivateKeyJwt::authenticate"],
     "tests": ["client_auth::tests::client_secret_basic::contract::refuses_forged_material", "client_auth::tests::pkjwt_rejects_iss_sub_mismatch", "client_auth::tests::private_key_jwt::contract::refuses_forged_material", "grants::tests::ciba::contract::refuses_what_was_issued_to_another_client", "grants::tests::ciba::contract::refuses_any_altered_value"]
   },
@@ -113,6 +127,7 @@
     "model": "ciba_rar.spthy",
     "premise": "承認は**ユーザ認証**（passkey）",
     "assurance": "承認アプリ（amate）・Web の /ciba で passkey 承認",
+    "en": {"premise": "Approval is **user authentication** (passkey)", "assurance": "Passkey approval in the approval app (amate) and the Web /ciba"},
     "guard": ["src/web/ciba.rs: ciba_approve"],
     "tests": ["web::ciba::tests::approval_needs_the_users_passkey"]
   },
@@ -121,6 +136,7 @@
     "model": "webauthn.spthy",
     "premise": "認証器 credential 鍵は秘匿",
     "assurance": "secure enclave。rust-idp は**公開鍵のみ保持**",
+    "en": {"premise": "The authenticator credential key is kept secret", "assurance": "Secure enclave. rust-idp **holds only the public key**"},
     "outside": "鍵は認証器（secure enclave）が持つ。rust-idp は公開鍵だけを持つ"
   },
   {
@@ -128,6 +144,7 @@
     "model": "webauthn.spthy",
     "premise": "RP は origin/rpId == 自分 を検査",
     "assurance": "`webauthn::verify_authentication`（origin + rpIdHash）",
+    "en": {"premise": "The RP checks origin/rpId == itself", "assurance": "`webauthn::verify_authentication` (origin + rpIdHash)"},
     "guard": ["src/fido/verify.rs: check_client_data", "src/fido/verify.rs: check_rp_id_hash"],
     "tests": ["fido::verify::tests::check_client_data_validates_all_fields", "fido::verify::tests::check_rp_id_hash_matches_and_mismatches", "webauthn::tests::registration_rejects_wrong_origin_and_challenge"]
   },
@@ -136,6 +153,7 @@
     "model": "webauthn.spthy",
     "premise": "challenge 新鮮 + 単回",
     "assurance": "`create/consume_webauthn_challenge`（単回。updateTime の CAS 削除 `Firestore::take_doc` で、並行した 2 つの要求の片方だけが通る）",
+    "en": {"premise": "The challenge is fresh + single use", "assurance": "`create/consume_webauthn_challenge` (single use. With the updateTime CAS delete `Firestore::take_doc`, only one of two concurrent requests gets through)"},
     "guard": ["src/registration.rs: create_webauthn_challenge", "src/registration.rs: consume_webauthn_challenge", "src/firestore.rs: Firestore::take_doc"],
     "tests": ["registration::tests::webauthn_challenge_is_consumed_once", "registration::tests::two_concurrent_consumes_of_one_webauthn_challenge_let_only_one_through"]
   },
@@ -144,6 +162,7 @@
     "model": "webauthn.spthy",
     "premise": "登録公開鍵で署名検証",
     "assurance": "`webauthn::verify_authentication`",
+    "en": {"premise": "Signature verification with the registered public key", "assurance": "`webauthn::verify_authentication`"},
     "guard": ["src/webauthn.rs: verify_authentication"],
     "tests": ["webauthn::tests::authentication_rejects_signature_from_other_key", "fido::verify::tests::verify_assertion_accepts_valid_es256_and_rejects_tampered"]
   },
@@ -152,6 +171,7 @@
     "model": "id_token.spthy",
     "premise": "OP 署名鍵は秘匿",
     "assurance": "ES256 / Cloud KMS（鍵をプロセスに展開しない）",
+    "en": {"premise": "The OP signing key is kept secret", "assurance": "ES256 / Cloud KMS (the key is never loaded into the process)"},
     "outside": "鍵は Cloud KMS に置き、プロセスに展開しない（配備の構成）"
   },
   {
@@ -159,6 +179,7 @@
     "model": "id_token.spthy",
     "premise": "RP は aud == 自分の client_id を検査",
     "assurance": "OP 側: token に aud=client_id。RP 側: 各 RP の責任。内蔵の demo-rp は token endpoint から直接受け取り、aud は見ていない",
+    "en": {"premise": "The RP checks aud == its own client_id", "assurance": "OP side: aud=client_id in the token. RP side: each RP's responsibility. The built-in demo-rp receives the token directly from the token endpoint and does not look at aud"},
     "guard": ["src/grants.rs: issue_access_and_id"],
     "tests": ["grants::tests::id_token_names_the_issuer_the_client_and_the_request_nonce"]
   },
@@ -167,6 +188,7 @@
     "model": "id_token.spthy",
     "premise": "nonce 新鮮 + RP が一致検査",
     "assurance": "OP: 認可要求の nonce を token へ。RP: nonce 検証",
+    "en": {"premise": "The nonce is fresh + the RP checks it matches", "assurance": "OP: puts the nonce of the authorization request into the token. RP: verifies the nonce"},
     "guard": ["src/grants.rs: issue_access_and_id"],
     "tests": ["grants::tests::id_token_names_the_issuer_the_client_and_the_request_nonce"]
   },
@@ -175,6 +197,7 @@
     "model": "id_token.spthy",
     "premise": "RP は OP の JWKS で署名検証",
     "assurance": "discovery / JWKS 公開、RP が検証",
+    "en": {"premise": "The RP verifies the signature with the OP's JWKS", "assurance": "discovery / JWKS published; the RP verifies"},
     "guard": ["src/jws.rs: Es256Signer::sign"],
     "tests": ["jws::tests::es256::contract::a_signature_verifies_with_the_published_jwk","jws::tests::es256::contract::the_jwk_names_the_alg_and_its_thumbprint_as_kid"]
   },
@@ -183,6 +206,7 @@
     "model": "id_token.spthy",
     "premise": "iss（発行者）確認（IdP mix-up 防止）",
     "assurance": "token の iss=OP。RP は OP の鍵で検証（モデルは OP 鍵束縛で表現）",
+    "en": {"premise": "Checking iss (the issuer) (prevents IdP mix-up)", "assurance": "iss=OP in the token. The RP verifies with the OP's key (the model expresses this as binding to the OP key)"},
     "guard": ["src/grants.rs: issue_access_and_id"],
     "tests": ["grants::tests::id_token_names_the_issuer_the_client_and_the_request_nonce"]
   },
@@ -191,6 +215,7 @@
     "model": "invite.spthy",
     "premise": "招待を頼めるのは、招待を許した confidential client だけ（クライアント認証）",
     "assurance": "`authorize_invite_client`（`web/register.rs`、許可リストと public client の拒否）",
+    "en": {"premise": "Only confidential clients allowed to invite can request an invitation (client authentication)", "assurance": "`authorize_invite_client` (`web/register.rs`, allow list and refusal of public clients)"},
     "guard": ["src/web/register.rs: authorize_invite_client"],
     "tests": ["web::register::invite_tests::clients_outside_the_allow_list_are_refused"]
   },
@@ -199,6 +224,7 @@
     "model": "invite.spthy",
     "premise": "token は推測不能（Fr）",
     "assurance": "`random_token`（OsRng の 32 バイト）",
+    "en": {"premise": "The token is unguessable (Fr)", "assurance": "`random_token` (32 bytes from OsRng)"},
     "guard": ["src/registration.rs: random_token"],
     "outside": "乱数源（OsRng の 32 バイト）の性質で、試験で示せる形をしていない"
   },
@@ -207,6 +233,7 @@
     "model": "invite.spthy",
     "premise": "招待は**原子的に単回消費**される（`Invite` が linear）",
     "assurance": "`consume_email_challenge`（`registration.rs`）。updateTime の CAS 削除で、勝った 1 つの要求だけが通る",
+    "en": {"premise": "The invitation is **consumed once, atomically** (`Invite` is linear)", "assurance": "`consume_email_challenge` (`registration.rs`). With the updateTime CAS delete, only the one winning request gets through"},
     "guard": ["src/registration.rs: consume_email_challenge", "src/firestore.rs: Firestore::take_doc"],
     "tests": ["registration::tests::invite_token_is_consumed_once", "registration::tests::two_concurrent_consumes_of_one_invite_let_only_one_through", "web::register::invite_tests::allowed_client_gets_link_that_registers_and_returns_to_rp"]
   },
@@ -215,6 +242,7 @@
     "model": "invite.spthy",
     "premise": "リンクは E のメール箱の持ち主にだけ届く",
     "assurance": "RP とメールの配送の基盤（モデルの外。漏れは `Leak_Link` で表す）",
+    "en": {"premise": "The link reaches only the owner of E's mailbox", "assurance": "The RP and the mail delivery infrastructure (outside the model; a leak is expressed by `Leak_Link`)"},
     "outside": "メールの配送は RP とメールの基盤が担う。漏れはモデルの Leak_Link で表す"
   },
   {
@@ -222,6 +250,7 @@
     "model": "refresh.spthy",
     "premise": "RT の使用済み化は**原子的に単回**（`Fresh` が linear）",
     "assurance": "`mark_refresh_used`（`store.rs` の Mutex、`firestore_store.rs` の updateTime CAS）",
+    "en": {"premise": "Marking an RT as used is **atomic and single use** (`Fresh` is linear)", "assurance": "`mark_refresh_used` (a Mutex in `store.rs`, an updateTime CAS in `firestore_store.rs`)"},
     "guard": ["src/store.rs: MemoryStore::mark_refresh_used", "src/firestore_store.rs: FirestoreStore::mark_refresh_used"],
     "tests": ["store::tests::contract::mark_refresh_used_is_single_use", "firestore_store::tests::contract::mark_refresh_used_is_single_use", "grants::tests::refresh_rotates_and_reuse_rejected"]
   },
@@ -230,6 +259,7 @@
     "model": "refresh.spthy",
     "premise": "使用済みの RT が出されたら、系列を**丸ごと失効**させ、以後その系列のどの RT も受け付けない",
     "assurance": "系列の失効の札（#75）: `RefreshTokenGrant::handle` の `pre.used` 分岐で `revoke_refresh_family` が `refreshFamilyRevocations/{familyId}` に札を書き、ローテーションは読んだ時と書き込みの後に `refresh_family_revoked` で札を見て断る（札を引けなければ断る）。鎖を辿って消すのは後片付けで、消し漏れがあっても札が使わせない。モデルの `Family(F, 'revoked')` が札に当たる。familyId を持たない古い RT はローテーションさせない。札が入る前の版は鎖を辿って消すだけで、上限 64・周の打ち切り・読みの誤り・書き込みの間の失効で使える RT が残った",
+    "en": {"premise": "When a used RT is presented, the **whole family is revoked**, and no RT of that family is accepted afterwards", "assurance": "Family revocation tombstone (#75): in the `pre.used` branch of `RefreshTokenGrant::handle`, `revoke_refresh_family` writes a tombstone to `refreshFamilyRevocations/{familyId}`, and rotation checks the tombstone with `refresh_family_revoked` both when reading and after writing, and refuses (it also refuses if the tombstone cannot be read). Walking the chain to delete is cleanup; even if some deletions are missed, the tombstone prevents use. The tombstone corresponds to `Family(F, 'revoked')` in the model. Old RTs without a familyId are not rotated. Versions before the tombstone only walked the chain to delete, and usable RTs remained because of the limit of 64, cutting off cycles, read errors and revocation between writes"},
     "guard": ["src/grants.rs: RefreshTokenGrant::handle", "src/store.rs: MemoryStore::revoke_refresh_family", "src/firestore_store.rs: FirestoreStore::revoke_refresh_family"],
     "tests": ["grants::tests::refresh_reuse_detected_revokes_family", "grants::tests::refresh_reuse_revokes_family_any_length", "store::tests::contract::revoke_family_deletes_entire_chain", "firestore_store::tests::contract::revoke_family_deletes_entire_chain"],
     "kani": ["refresh_family_walk_terminates"]
@@ -239,6 +269,7 @@
     "model": "composition_code_bearer_secret.spthy",
     "premise": "PKCE の verifier は**秘密**で、token endpoint が `h(verifier)=challenge` を検査（横取りした code を償還させず、別の要求の code を差し込ませない）",
     "assurance": "`CheckPkce`（S256 のみ受理）。client の旗 `require_pkce=true`（ConfidentialSecret の profile は必ず立てる）",
+    "en": {"premise": "The PKCE verifier is **secret**, and the token endpoint checks `h(verifier)=challenge` (an intercepted code cannot be redeemed, and a code from another request cannot be slipped in)", "assurance": "`CheckPkce` (accepts S256 only). The client flag `require_pkce=true` (the ConfidentialSecret profile always sets it)"},
     "guard": ["src/auth_checks.rs: CheckPkce::check", "src/auth_checks.rs: pkce_method_is_s256", "src/grants.rs: AuthorizationCodeGrant::handle"],
     "tests": ["auth_checks::tests::check_pkce_rules", "grants::tests::authorization_code::contract::redeems_what_was_issued_to_the_client", "grants::tests::authorization_code::contract::refuses_any_altered_value"],
     "kani": ["pkce_method_no_downgrade"]
@@ -248,6 +279,7 @@
     "model": "composition_code_bearer_secret.spthy",
     "premise": "token endpoint と RS への通信路は**サーバ認証の TLS**（モデルでは AS の公開鍵への暗号化と、client が作る応答の鍵）",
     "assurance": "TLS（Cloud Run のドメインのマッピング）。HSTS",
+    "en": {"premise": "The channels to the token endpoint and the RS are **server-authenticated TLS** (in the model, encryption to the AS's public key and a response key the client makes)", "assurance": "TLS (Cloud Run domain mapping). HSTS"},
     "outside": "TLS は配備の基盤（Cloud Run）が担う"
   },
   {
@@ -255,6 +287,7 @@
     "model": "composition_code_bearer_secret.spthy",
     "premise": "ID token の署名鍵は**本番の版だけ**が使える（staging と本番で鍵を分ける）。モデルは署名鍵の漏れの規則を置かない",
     "assurance": "Cloud KMS の鍵（`KMS_ES256_KEY`・`KMS_RS256_KEY`）と実行 SA。staging の鍵と SA を分けるのは配備の仕事",
+    "en": {"premise": "Only **the production version** can use the ID token signing key (staging and production use separate keys). The model has no rule for leaking the signing key", "assurance": "Cloud KMS keys (`KMS_ES256_KEY`, `KMS_RS256_KEY`) and the runtime SA. Keeping the staging keys and SA separate is the deployment's job"},
     "outside": "配備の構成（KMS の鍵の IAM と、サービスごとの実行 SA）で決まり、試験の形をしていない"
   },
   {
@@ -262,6 +295,7 @@
     "model": "composition_code_bearer_secret.spthy",
     "premise": "Bearer の access token は client の側で**漏れない**（漏れれば使える: `limit_bearer_theft_usable`）",
     "assurance": "RP の実装（token を記録やブラウザへ出さない）。rust-idp の側は寿命を 900 秒にし、失効（`/revoke`）を受ける",
+    "en": {"premise": "The Bearer access token **does not leak** on the client side (if it leaks, it can be used: `limit_bearer_theft_usable`)", "assurance": "The RP implementation (does not put the token in records or the browser). On the rust-idp side, the lifetime is 900 seconds, and revocation (`/revoke`) is accepted"},
     "outside": "token の保管は RP の側の実装で、rust-idp の試験で示せない"
   },
   {
@@ -269,6 +303,7 @@
     "model": "composition_code_bearer_secret.spthy",
     "premise": "client の共有の秘密は client の保管庫から**漏れない**（漏れればなりすませる: `limit_secret_leak_impersonation`）",
     "assurance": "RP の秘密の保管（Secret Manager など）。rust-idp は秘密のハッシュだけを持つ（`dcr::hash_token`）",
+    "en": {"premise": "The client's shared secret **does not leak** from the client's vault (if it leaks, the client can be impersonated: `limit_secret_leak_impersonation`)", "assurance": "Secret storage at the RP (Secret Manager etc.). rust-idp holds only a hash of the secret (`dcr::hash_token`)"},
     "outside": "秘密は RP が持つ。rust-idp はハッシュだけを持つ"
   },
   {
@@ -276,6 +311,7 @@
     "model": "composition_code_bearer_secret.spthy",
     "premise": "AS は提示された秘密の**ハッシュ**を、登録したハッシュと比べる（`h(cs) = hs`）",
     "assurance": "`ClientSecretBasic::authenticate`（`hash_token` を定数時間で比べる。平文は保存しない）",
+    "en": {"premise": "The AS compares the **hash** of the presented secret with the registered hash (`h(cs) = hs`)", "assurance": "`ClientSecretBasic::authenticate` (compares `hash_token` in constant time; the plaintext is not stored)"},
     "guard": ["src/client_auth.rs: ClientSecretBasic::authenticate", "src/client_auth.rs: secret_eq"],
     "tests": ["client_auth::tests::client_secret_basic::contract::authenticates_its_client_with_its_material", "client_auth::tests::client_secret_basic::contract::refuses_forged_material", "client_auth::tests::client_secret_basic::contract::refuses_an_unknown_client", "client_auth::tests::secret_client_helper_never_stores_plaintext"]
   },
@@ -284,6 +320,7 @@
     "model": "composition_code_bearer_secret.spthy",
     "premise": "token 要求の `Authorization` の見出し（秘密そのもの）が、処理の後も**記録に残らない**（残れば秘密が漏れたのと同じ: `limit_logged_secret_is_reusable`）",
     "assurance": "rust-idp は見出しを記録しない。前段（Cloud Run のリクエストログ）と RP の側の記録の設定に依る",
+    "en": {"premise": "The `Authorization` header of the token request (the secret itself) **does not remain in records** after processing (if it does, it is the same as the secret leaking: `limit_logged_secret_is_reusable`)", "assurance": "rust-idp does not record the header. Depends on the record settings of the front end (Cloud Run request logs) and the RP side"},
     "outside": "記録の設定は配備と RP の側にあり、rust-idp の試験で示せない"
   },
   {
@@ -291,6 +328,7 @@
     "model": "composition_code_bearer_pkjwt.spthy",
     "premise": "PKCE の verifier は**秘密**で、token endpoint が `h(verifier)=challenge` を検査（横取りした code を償還させず、別の要求の code を差し込ませない）",
     "assurance": "`CheckPkce`（S256 のみ受理）。client の旗 `require_pkce=true`（ConfidentialSecret の profile は必ず立てる）",
+    "en": {"premise": "The PKCE verifier is **secret**, and the token endpoint checks `h(verifier)=challenge` (an intercepted code cannot be redeemed, and a code from another request cannot be slipped in)", "assurance": "`CheckPkce` (accepts S256 only). The client flag `require_pkce=true` (the ConfidentialSecret profile always sets it)"},
     "guard": ["src/auth_checks.rs: CheckPkce::check", "src/auth_checks.rs: pkce_method_is_s256", "src/grants.rs: AuthorizationCodeGrant::handle"],
     "tests": ["auth_checks::tests::check_pkce_rules", "grants::tests::authorization_code::contract::redeems_what_was_issued_to_the_client", "grants::tests::authorization_code::contract::refuses_any_altered_value"],
     "kani": ["pkce_method_no_downgrade"]
@@ -300,6 +338,7 @@
     "model": "composition_code_bearer_pkjwt.spthy",
     "premise": "token endpoint と RS への通信路は**サーバ認証の TLS**（モデルでは AS の公開鍵への暗号化と、client が作る応答の鍵）",
     "assurance": "TLS（Cloud Run のドメインのマッピング）。HSTS",
+    "en": {"premise": "The channels to the token endpoint and the RS are **server-authenticated TLS** (in the model, encryption to the AS's public key and a response key the client makes)", "assurance": "TLS (Cloud Run domain mapping). HSTS"},
     "outside": "TLS は配備の基盤（Cloud Run）が担う"
   },
   {
@@ -307,6 +346,7 @@
     "model": "composition_code_bearer_pkjwt.spthy",
     "premise": "ID token の署名鍵は**本番の版だけ**が使える（staging と本番で鍵を分ける）。モデルは署名鍵の漏れの規則を置かない",
     "assurance": "Cloud KMS の鍵（`KMS_ES256_KEY`・`KMS_RS256_KEY`）と実行 SA。staging の鍵と SA を分けるのは配備の仕事",
+    "en": {"premise": "Only **the production version** can use the ID token signing key (staging and production use separate keys). The model has no rule for leaking the signing key", "assurance": "Cloud KMS keys (`KMS_ES256_KEY`, `KMS_RS256_KEY`) and the runtime SA. Keeping the staging keys and SA separate is the deployment's job"},
     "outside": "配備の構成（KMS の鍵の IAM と、サービスごとの実行 SA）で決まり、試験の形をしていない"
   },
   {
@@ -314,6 +354,7 @@
     "model": "composition_code_bearer_pkjwt.spthy",
     "premise": "Bearer の access token は client の側で**漏れない**（漏れれば使える: `limit_bearer_theft_usable`）",
     "assurance": "RP の実装（token を記録やブラウザへ出さない）。rust-idp の側は寿命を 900 秒にし、失効（`/revoke`）を受ける",
+    "en": {"premise": "The Bearer access token **does not leak** on the client side (if it leaks, it can be used: `limit_bearer_theft_usable`)", "assurance": "The RP implementation (does not put the token in records or the browser). On the rust-idp side, the lifetime is 900 seconds, and revocation (`/revoke`) is accepted"},
     "outside": "token の保管は RP の側の実装で、rust-idp の試験で示せない"
   },
   {
@@ -321,6 +362,7 @@
     "model": "composition_code_bearer_pkjwt.spthy",
     "premise": "client の秘密鍵は client の保管庫から**漏れない**（漏れればなりすませる: `limit_key_leak_impersonation`）",
     "assurance": "RP の鍵の保管。rust-idp は公開鍵（jwks / jwks_uri）だけを持つ",
+    "en": {"premise": "The client's private key **does not leak** from the client's vault (if it leaks, the client can be impersonated: `limit_key_leak_impersonation`)", "assurance": "Key storage at the RP. rust-idp holds only the public key (jwks / jwks_uri)"},
     "outside": "鍵は RP が持つ。rust-idp は公開鍵だけを持つ"
   },
   {
@@ -328,6 +370,7 @@
     "model": "composition_code_bearer_pkjwt.spthy",
     "premise": "client_assertion の jti は **1 回だけ**受ける（記録から漏れた assertion を使い回させない）",
     "assurance": "`PrivateKeyJwt::authenticate` が `NonceStore::claim` で jti を exp まで覚える。aud は issuer の文字列だけ",
+    "en": {"premise": "The jti of a client_assertion is accepted **only once** (an assertion leaked from records cannot be reused)", "assurance": "`PrivateKeyJwt::authenticate` remembers the jti until exp with `NonceStore::claim`. aud is the issuer string only"},
     "guard": ["src/client_auth.rs: PrivateKeyJwt::authenticate", "src/nonce.rs: NonceStore::claim"],
     "tests": ["client_auth::tests::pkjwt_rejects_jti_replay", "client_auth::tests::pkjwt_rejects_alg_aud_and_expiry", "client_auth::tests::pkjwt_rejects_iss_sub_mismatch", "client_auth::tests::private_key_jwt::contract::refuses_forged_material"],
     "kani": ["jti_ttl_is_bounded", "exp_in_window_spec"]
@@ -337,6 +380,7 @@
     "model": "composition_code_bearer_pkjwt.spthy",
     "premise": "private_key_jwt の client は **client_secret_basic では通らない**（モデルの client は秘密を持たない）",
     "assurance": "`ClientSecretBasic::authenticate` は、登録された `token_endpoint_auth_method` が `client_secret_basic`（空は RFC 7591 §2 の既定として同じ扱い）でなければ `invalid_client` で断る。private_key_jwt に移した client にハッシュが残っていても、Basic では通らない",
+    "en": {"premise": "A private_key_jwt client **cannot get through with client_secret_basic** (the client in the model has no secret)", "assurance": "`ClientSecretBasic::authenticate` refuses with `invalid_client` unless the registered `token_endpoint_auth_method` is `client_secret_basic` (an empty value is treated the same, as the RFC 7591 §2 default). Even if a hash remains on a client moved to private_key_jwt, it cannot get through with Basic"},
     "guard": ["src/client_auth.rs: ClientSecretBasic::authenticate"],
     "tests": ["web::oidc::tests::a_private_key_jwt_client_with_a_stored_secret_is_still_refused_with_client_secret_basic"]
   },
@@ -345,6 +389,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "PKCE の verifier は**秘密**で、token endpoint が `h(verifier)=challenge` を検査（横取りした code を償還させず、別の要求の code を差し込ませない）",
     "assurance": "`CheckPkce`（S256 のみ受理）。client の旗 `require_pkce=true`（ConfidentialSecret の profile は必ず立てる）",
+    "en": {"premise": "The PKCE verifier is **secret**, and the token endpoint checks `h(verifier)=challenge` (an intercepted code cannot be redeemed, and a code from another request cannot be slipped in)", "assurance": "`CheckPkce` (accepts S256 only). The client flag `require_pkce=true` (the ConfidentialSecret profile always sets it)"},
     "guard": ["src/auth_checks.rs: CheckPkce::check", "src/auth_checks.rs: pkce_method_is_s256", "src/grants.rs: AuthorizationCodeGrant::handle"],
     "tests": ["auth_checks::tests::check_pkce_rules", "grants::tests::authorization_code::contract::redeems_what_was_issued_to_the_client", "grants::tests::authorization_code::contract::refuses_any_altered_value"],
     "kani": ["pkce_method_no_downgrade"]
@@ -354,6 +399,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "/par・token endpoint・RS への通信路は**サーバ認証の TLS**（モデルでは AS の公開鍵への暗号化と、client が作る応答の鍵）",
     "assurance": "TLS（Cloud Run のドメインのマッピング）。HSTS",
+    "en": {"premise": "The channels to /par, the token endpoint and the RS are **server-authenticated TLS** (in the model, encryption to the AS's public key and a response key the client makes)", "assurance": "TLS (Cloud Run domain mapping). HSTS"},
     "outside": "TLS は配備の基盤（Cloud Run）が担う"
   },
   {
@@ -361,6 +407,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "ID token の署名鍵は**本番の版だけ**が使える（staging と本番で鍵を分ける）。モデルは署名鍵の漏れの規則を置かない",
     "assurance": "Cloud KMS の鍵（`KMS_ES256_KEY`・`KMS_RS256_KEY`）と実行 SA。staging の鍵と SA を分けるのは配備の仕事",
+    "en": {"premise": "Only **the production version** can use the ID token signing key (staging and production use separate keys). The model has no rule for leaking the signing key", "assurance": "Cloud KMS keys (`KMS_ES256_KEY`, `KMS_RS256_KEY`) and the runtime SA. Keeping the staging keys and SA separate is the deployment's job"},
     "outside": "配備の構成（KMS の鍵の IAM と、サービスごとの実行 SA）で決まり、試験の形をしていない"
   },
   {
@@ -368,6 +415,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "Bearer の access token は client の側で**漏れない**（漏れれば使える: `limit_bearer_theft_usable`）",
     "assurance": "RP の実装（token を記録やブラウザへ出さない）。rust-idp の側は寿命を 900 秒にし、失効（`/revoke`）を受ける",
+    "en": {"premise": "The Bearer access token **does not leak** on the client side (if it leaks, it can be used: `limit_bearer_theft_usable`)", "assurance": "The RP implementation (does not put the token in records or the browser). On the rust-idp side, the lifetime is 900 seconds, and revocation (`/revoke`) is accepted"},
     "outside": "token の保管は RP の側の実装で、rust-idp の試験で示せない"
   },
   {
@@ -375,6 +423,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "client の秘密鍵は client の保管庫から**漏れない**（漏れればなりすませる: `limit_key_leak_impersonation`）",
     "assurance": "RP の鍵の保管。rust-idp は公開鍵（jwks / jwks_uri）だけを持つ",
+    "en": {"premise": "The client's private key **does not leak** from the client's vault (if it leaks, the client can be impersonated: `limit_key_leak_impersonation`)", "assurance": "Key storage at the RP. rust-idp holds only the public key (jwks / jwks_uri)"},
     "outside": "鍵は RP が持つ。rust-idp は公開鍵だけを持つ"
   },
   {
@@ -382,6 +431,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "client_assertion の jti は、/par と token endpoint をまたいで **1 回だけ**受ける（記録から漏れた assertion を使い回させない）",
     "assurance": "/par と token endpoint は同じ `authenticate_client` を通り、Provider に 1 つだけ登録した `PrivateKeyJwt` が `NonceStore::claim` で jti を exp まで覚える。aud は issuer の文字列だけ",
+    "en": {"premise": "The jti of a client_assertion is accepted **only once** across /par and the token endpoint (an assertion leaked from records cannot be reused)", "assurance": "/par and the token endpoint go through the same `authenticate_client`, and the single `PrivateKeyJwt` registered in the Provider remembers the jti until exp with `NonceStore::claim`. aud is the issuer string only"},
     "guard": ["src/client_auth.rs: PrivateKeyJwt::authenticate", "src/nonce.rs: NonceStore::claim", "src/web/mod.rs: authenticate_client"],
     "tests": ["web::oidc::tests::a_client_assertion_used_at_par_is_refused_at_the_token_endpoint", "client_auth::tests::pkjwt_rejects_jti_replay", "client_auth::tests::pkjwt_rejects_alg_aud_and_expiry", "client_auth::tests::pkjwt_rejects_iss_sub_mismatch", "client_auth::tests::private_key_jwt::contract::refuses_forged_material"],
     "kani": ["jti_ttl_is_bounded", "exp_in_window_spec"]
@@ -391,6 +441,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "private_key_jwt の client は **client_secret_basic では通らない**（モデルの client は秘密を持たない）",
     "assurance": "`ClientSecretBasic::authenticate` は、登録された `token_endpoint_auth_method` が `client_secret_basic`（空は RFC 7591 §2 の既定として同じ扱い）でなければ `invalid_client` で断る。private_key_jwt に移した client にハッシュが残っていても、Basic では通らない",
+    "en": {"premise": "A private_key_jwt client **cannot get through with client_secret_basic** (the client in the model has no secret)", "assurance": "`ClientSecretBasic::authenticate` refuses with `invalid_client` unless the registered `token_endpoint_auth_method` is `client_secret_basic` (an empty value is treated the same, as the RFC 7591 §2 default). Even if a hash remains on a client moved to private_key_jwt, it cannot get through with Basic"},
     "guard": ["src/client_auth.rs: ClientSecretBasic::authenticate"],
     "tests": ["web::oidc::tests::a_private_key_jwt_client_with_a_stored_secret_is_still_refused_with_client_secret_basic"]
   },
@@ -399,6 +450,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "この client の認可要求は **PAR を経たものだけ**を受ける（モデルには、フロントチャネルに中身を並べる道が無い）",
     "assurance": "client の旗 `require_par=true` のとき、authorize は request_uri を経ない要求を `invalid_request` で断る。旗を立てるのは client の登録（本番の client の記録）",
+    "en": {"premise": "This client's authorization requests are accepted **only through PAR** (the model has no path that lists the contents on the front channel)", "assurance": "When the client flag `require_par=true` is set, authorize refuses requests that do not go through request_uri with `invalid_request`. The flag is set in the client registration (the production client record)"},
     "guard": ["src/web/oidc.rs: authorize"],
     "tests": ["web::oidc::tests::a_client_that_requires_par_is_refused_without_a_pushed_request"]
   },
@@ -407,6 +459,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "request_uri で来た要求は、**預けた値だけ**で進む（フロントチャネルに並べた値で上書きしない）",
     "assurance": "authorize は request_uri が PAR の urn なら、`par::peek` で読んだ保存済みの値で要求を置き換える",
+    "en": {"premise": "A request that comes with a request_uri proceeds **only with the deposited values** (values listed on the front channel do not override them)", "assurance": "If the request_uri is a PAR urn, authorize replaces the request with the stored values read by `par::peek`"},
     "guard": ["src/web/oidc.rs: authorize", "src/par.rs: peek"],
     "tests": ["web::oidc::tests::a_par_request_proceeds_with_the_pushed_values_only"]
   },
@@ -415,6 +468,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "request_uri は**預けた client だけ**が使える（フロントチャネルの client_id が違っても、省かれても）",
     "assurance": "authorize が、PAR を作った client を、フロントチャネルの client_id と、預けた値から引いた code の宛先の client の両方と比べる。/par も、本体の client_id が認証した client と違えば断る",
+    "en": {"premise": "A request_uri can be used **only by the client that deposited it** (even if the front-channel client_id differs or is omitted)", "assurance": "authorize compares the client that made the PAR with both the front-channel client_id and the client the code is addressed to, taken from the deposited values. /par also refuses if the client_id in the body differs from the authenticated client"},
     "guard": ["src/web/oidc.rs: authorize", "src/web/oidc.rs: par"],
     "tests": ["web::oidc::tests::a_request_uri_cannot_be_used_by_another_client", "web::oidc::tests::a_request_uri_naming_another_client_is_refused_without_a_front_client_id"]
   },
@@ -423,6 +477,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "request_uri は code を出すときに**原子的に 1 回だけ**消費される（`PARReq` が linear）",
     "assurance": "`issue_code` が `par::consume`（`take_doc`）で消し、消せなければ code を出さない",
+    "en": {"premise": "A request_uri is consumed **atomically, only once**, when the code is issued (`PARReq` is linear)", "assurance": "`issue_code` removes it with `par::consume` (`take_doc`), and does not issue a code if it cannot be removed"},
     "guard": ["src/web/oidc.rs: issue_code", "src/par.rs: consume"],
     "tests": ["web::oidc::tests::a_par_request_uri_yields_a_code_only_once"]
   },
@@ -431,6 +486,7 @@
     "model": "composition_code_par_pkjwt.spthy",
     "premise": "request_uri は**推測できない**（モデルでは Fr）",
     "assurance": "`par::create` が OS の乱数源から 32 byte を取る。期限は 60 秒で、authorize に来た時点（`par::peek`）で見る",
+    "en": {"premise": "A request_uri is **unguessable** (Fr in the model)", "assurance": "`par::create` takes 32 bytes from the OS random source. The expiry is 60 seconds, checked when the request reaches authorize (`par::peek`)"},
     "guard": ["src/par.rs: create"],
     "outside": "乱数源（getrandom = OS の CSPRNG）の性質で、試験で示せる形をしていない"
   }

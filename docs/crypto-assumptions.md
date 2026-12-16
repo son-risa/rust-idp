@@ -1,133 +1,133 @@
-# 暗号前提（A4）のスコーピング: 何を仮定し、何が証明可能か
+# Scoping the crypto premise (A4): what is assumed and what can be proved
 
-[Zero Trust 自己評価](./zero-trust-assessment.md) の前提 **A4（暗号/エンコーディングライブラリの正当性）** を、
-「盲目的な仮定」から「**根拠と残余ギャップを明示した仮定**」へ引き上げる。これは backlog#4（L2 暗号, CryptoVerif/EasyCrypt）の **着手**。
+This raises premise **A4 (correctness of the crypto/encoding libraries)** of the [Zero Trust self-assessment](./zero-trust-assessment.md)
+from "a blind assumption" to "**an assumption with its grounds and remaining gaps made explicit**". This is the **start** of backlog#4 (L2 crypto, CryptoVerif/EasyCrypt).
 
-> **正直な前置き**: CryptoVerif / EasyCrypt は**プリミティブ/プロトコルの設計安全性**（ECDSA の EUF-CMA 等）を
-> 計算量的に証明する道具であって、**Rust クレートの実装が正しいことを証明する道具ではない**。後者は hax/Aeneas や
-> 監査・テストベクタの領域。本書は「A4 を3つの異なるギャップに分解し、各々に既存結果と正しい道具を割り当てる」もので、
-> 機械証明そのものではない。偽の証明は作らない。
+> **An honest preface**: CryptoVerif / EasyCrypt are tools that prove the **design security of primitives/protocols** (such as the EUF-CMA of ECDSA)
+> computationally. They are **not tools for proving that the implementation in a Rust crate is correct**. That belongs to hax/Aeneas,
+> audits and test vectors. This document "splits A4 into three different gaps and assigns existing results and the right tool to each";
+> it is not a machine proof itself. We do not make fake proofs.
 
-## なぜ A4 が load-bearing か
+## Why A4 is load-bearing
 
-L1（Tamarin）は署名を**完全に偽造不能**な記号関数として抽象化する（`verify(sign(m,k), m, pk(k)) = true`、かつ
-鍵を知らねば `sign` を作れない）。この抽象が現実で成り立つのは、**実際の署名方式が EUF-CMA を満たす**ときだけ。
-同様にハッシュの一意性（thumbprint/at_hash/PKCE）は SHA-256 の衝突困難性・ROM 的性質に依存する。
-つまり **A4 が崩れれば L1 の全 lemma の前提が崩れる**。
+L1 (Tamarin) abstracts signatures as symbolic functions that are **perfectly unforgeable** (`verify(sign(m,k), m, pk(k)) = true`, and
+`sign` cannot be produced without knowing the key). This abstraction holds in reality only when **the actual signature scheme satisfies EUF-CMA**.
+Likewise, the uniqueness of hashes (thumbprint/at_hash/PKCE) depends on the collision resistance and ROM-like properties of SHA-256.
+In other words, **if A4 breaks, the premises of every L1 lemma break**.
 
-## A4 の分解: プリミティブ × 必要な安全性 × 依存箇所
+## Breaking down A4: primitive × required security × where it is relied on
 
-| プリミティブ（クレート） | 必要な安全性概念 | rust-idp の依存箇所 |
+| Primitive (crate) | Required security notion | Where rust-idp relies on it |
 |---|---|---|
-| **ECDSA P-256**（`p256` 0.13） | EUF-CMA（選択文書攻撃下の存在的偽造不能） | id_token(ES256) 署名、private_key_jwt クライアント認証、DPoP proof、WebAuthn ES256 検証 |
-| **RSASSA-PKCS1-v1_5**（`rsa` 0.9） | EUF-CMA ＋ **定数時間**（秘密鍵演算がプロセス内の場合） | id_token(RS256) 署名（RS256 クライアント向け）。署名検証は公開鍵のみ。→ 適用範囲は (c-1) |
-| **EdDSA Ed25519**（`ed25519-dalek` 2） | EUF-CMA | WebAuthn Ed25519 認証器の検証 |
-| **SHA-256**（`sha2` 0.10） | 衝突困難性 ＋ ROM/PRF 的性質 | JWK thumbprint(RFC7638)、at_hash、PKCE S256、nonce/jti 導出 |
-| **base64url**（`base64` 0.22） | （安全性概念でなく）**全単射エンコード**の正しさ | JWS/JWT・JWK・thumbprint の wire 表現 |
-| **定数時間比較**（`subtle` 2 `ct_eq`） | **タイミング非依存**（サイドチャネル特性） | client_secret 比較等 |
+| **ECDSA P-256** (`p256` 0.13) | EUF-CMA (existential unforgeability under chosen-message attack) | id_token (ES256) signing, private_key_jwt client authentication, DPoP proof, WebAuthn ES256 verification |
+| **RSASSA-PKCS1-v1_5** (`rsa` 0.9) | EUF-CMA + **constant time** (when the private-key operation is in-process) | id_token (RS256) signing (for RS256 clients). Signature verification uses only the public key. → scope in (c-1) |
+| **EdDSA Ed25519** (`ed25519-dalek` 2) | EUF-CMA | Verification of WebAuthn Ed25519 authenticators |
+| **SHA-256** (`sha2` 0.10) | Collision resistance + ROM/PRF-like properties | JWK thumbprint (RFC7638), at_hash, PKCE S256, nonce/jti derivation |
+| **base64url** (`base64` 0.22) | (Not a security notion) correctness as a **bijective encoding** | Wire representation of JWS/JWT, JWK and thumbprint |
+| **Constant-time comparison** (`subtle` 2 `ct_eq`) | **Timing independence** (a side-channel property) | client_secret comparison and similar |
 
-## 3つの異なるギャップ（ここが本書の肝）
+## Three different gaps (the heart of this document)
 
-A4 の「正しさ」は実は**別物の3つ**で、それぞれ道具が違う。一括りにすると誤解する。
+The "correctness" of A4 is really **three separate things**, each with a different tool. Lumping them together leads to misunderstanding.
 
-### (a) プリミティブの設計安全性 — CryptoVerif/EasyCrypt/文献の領域。**ほぼ確立**。
-- **ECDSA EUF-CMA**: 標準的な理想化（generic group model / bijective ROM）の下で証明されている（広く引用される結果）。
-- **RSASSA-PKCS1-v1_5**: RSA 仮定の下で EUF-CMA が議論されている（PSS の方が証明はクリーン。v1_5 は条件付きで「安全と信じられる」）。
-- **EdDSA(Ed25519)**: EUF-CMA が証明されている（Brendel 他の解析）。
-- **SHA-256**: 衝突/原像攻撃は知られておらず、ROM/CR 仮定として標準的に引用可能。
-- EasyCrypt は多数の方式を、CryptoVerif は実プロトコル（TLS1.3・Signal 等）を計算量的に検証してきた実績がある。
-- → **このギャップは「文献の確立結果を引用する」ことで A4 を盲目から脱せる**（rust-idp で再証明する価値は低い）。
+### (a) Design security of the primitives — the domain of CryptoVerif/EasyCrypt/the literature. **Largely established**.
+- **ECDSA EUF-CMA**: proved under standard idealizations (generic group model / bijective ROM) (a widely cited result).
+- **RSASSA-PKCS1-v1_5**: EUF-CMA has been argued under the RSA assumption (the proof is cleaner for PSS; v1_5 is "believed secure" under conditions).
+- **EdDSA (Ed25519)**: EUF-CMA has been proved (the analysis by Brendel et al.).
+- **SHA-256**: no collision or preimage attacks are known, and it can be cited as a ROM/CR assumption in the standard way.
+- EasyCrypt has a track record of verifying many schemes, and CryptoVerif of verifying real protocols (TLS 1.3, Signal and others) computationally.
+- → **This gap lets A4 move beyond blind assumption by "citing established results from the literature"** (re-proving them in rust-idp has little value).
 
-### (b) Rust クレートの実装正しさ — **CryptoVerif の対象外**。hax/Aeneas/監査の領域。
-- 「p256 クレートが ECDSA を*正しく*実装しているか（曲線演算・nonce 生成・点検証のバグが無いか）」は (a) とは別問題。
-- 正しい道具: **hax**（Cryspen, Rust→F*/ProVerif）や **Aeneas**（Rust→Lean）でセキュリティ核を抽出して関数的正しさを証明、
-  あるいはクレート自身のテストベクタ（NIST CAVP 等）・fuzzing・監査に依拠する。
-- 現状の担保: RustCrypto/dalek は広く使われ、テストベクタ・継続 CI を持つ。cargo-deny（SHA ピン）で供給網を監査。
-- → **rust-idp はここを「クレートの監査/テストベクタに依拠」と明示し、深掘りは hax で別途**（大規模）。
+### (b) Implementation correctness of the Rust crates — **outside CryptoVerif's scope**. The domain of hax/Aeneas/audits.
+- "Does the p256 crate implement ECDSA *correctly* (no bugs in curve arithmetic, nonce generation, point validation)?" is a separate question from (a).
+- The right tools: extract the security core with **hax** (Cryspen, Rust→F*/ProVerif) or **Aeneas** (Rust→Lean) and prove functional correctness,
+  or rely on the crate's own test vectors (NIST CAVP and others), fuzzing and audits.
+- Current assurance: RustCrypto/dalek are widely used and have test vectors and continuous CI. cargo-deny (SHA pinning) audits the supply chain.
+- → **rust-idp states this as "relies on the crates' audits/test vectors", with deeper work done separately with hax** (large scale).
 
-### (c) サイドチャネル（定数時間） — また別。`subtle`/`ct` と専用解析の領域。
-- `ct_eq` のタイミング非依存は計算量的安全性とは別の性質。検証は dudect 的測定や専用の定数時間解析。
-- CryptoVerif/EasyCrypt の主対象ではない（EasyCrypt にはサイドチャネル拡張の研究はある）。
-- → **「定数時間は subtle に依拠」と明示**。KMS 署名はそもそもプロセス外（A2）なので署名鍵のサイドチャネルは Cloud KMS 側。
+### (c) Side channels (constant time) — separate again. The domain of `subtle`/`ct` and dedicated analysis.
+- The timing independence of `ct_eq` is a property separate from computational security. It is checked with dudect-style measurement or dedicated constant-time analysis.
+- It is not a main target of CryptoVerif/EasyCrypt (there is research on side-channel extensions to EasyCrypt).
+- → **State explicitly that "constant time relies on subtle"**. KMS signing is out of process in the first place (A2), so side channels on the signing key are on the Cloud KMS side.
 
-#### (c-1) 解消した勧告: RUSTSEC-2023-0071（Marvin Attack, `rsa` 0.9.x）
+#### (c-1) Resolved advisory: RUSTSEC-2023-0071 (Marvin Attack, `rsa` 0.9.x)
 
-`rsa` クレートの秘密鍵演算が定数時間でないため、タイミング情報から秘密鍵が復元されうるという勧告。
-2026-11 に `rsa` 0.10（crypto-bigint による定数時間化）へ上げて解消し、`deny.toml` の `ignore` も外した。
-以下は 0.9 を使っていた間の**適用範囲**と緩和の記録で、同じ種類の勧告が出たときの判断の型として残す
-（「既知だが未評価」と「既知で範囲を限定済み」は監査上まったく別物のため）。
+An advisory that the private-key operations of the `rsa` crate are not constant time, so the private key could be recovered from timing information.
+In 2026-11 we upgraded to `rsa` 0.10 (made constant time with crypto-bigint), which resolved it, and removed the `ignore` from `deny.toml`.
+What follows is the record of the **scope** and mitigations while we used 0.9. We keep it as a template for judging the same kind of advisory when one appears
+(because "known but not assessed" and "known with its scope already limited" are entirely different things for an audit).
 
-**スコープ内か否かは、秘密鍵がどこにあるかで決まる。**
+**Whether it is in scope depends on where the private key is.**
 
-| 経路 | RSA 秘密鍵演算の場所 | 勧告の適用 |
+| Path | Where the RSA private-key operation happens | Advisory applies |
 |---|---|---|
-| `KMS_RS256_KEY` 設定時（**推奨**） | Cloud KMS（プロセス外） | **対象外**。`rsa` クレートを通らない |
-| Secret Manager フォールバック | プロセス内（`jws::Rs256Signer`） | **対象内** |
-| ローカル開発の自動生成鍵 | プロセス内（起動毎の使い捨て 2048bit） | 対象内だが鍵は揮発・localhost |
-| RS256/RS384/RS1 の**署名検証**（`sig.rs`、FIDO・JWS 検証） | 公開鍵のみ | **対象外**（漏れる秘密が無い） |
-| ES256（既定の署名 alg） | `p256`（`rsa` 非経由） | 対象外 |
+| With `KMS_RS256_KEY` set (**recommended**) | Cloud KMS (out of process) | **Out of scope**. Does not go through the `rsa` crate |
+| Secret Manager fallback | In process (`jws::Rs256Signer`) | **In scope** |
+| Auto-generated key for local development | In process (a throwaway 2048-bit key per start) | In scope, but the key is volatile and localhost only |
+| **Signature verification** of RS256/RS384/RS1 (`sig.rs`, FIDO and JWS verification) | Public key only | **Out of scope** (no secret to leak) |
+| ES256 (the default signing alg) | `p256` (does not go through `rsa`) | Out of scope |
 
-**範囲を狭めている要因**:
-- **復号経路が存在しない**。rust-idp は JWE 非対応で、RSA は署名にしか使わない。
-  Marvin が典型的に狙う PKCS#1 v1.5 の**復号オラクル**（攻撃者が任意の暗号文を投げて
-  タイミングを測る形）は成立しない。残る面は署名時の秘密鍵演算のみ。
-- **RS256 は互換用の副経路**。既定の署名 alg は ES256 で、RS256 は OIDC Core §15.1 の
-  実装必須要件と RS256 クライアント向けに残しているもの（→ 入力面の alg 固定は
-  [Zero Trust 自己評価](./zero-trust-assessment.md) 参照）。
-- 署名対象は OP が組み立てる id_token であり、攻撃者が中身を自由に選べる形ではない。
+**Factors that narrow the scope**:
+- **There is no decryption path**. rust-idp does not support JWE and uses RSA only for signing.
+  The PKCS#1 v1.5 **decryption oracle** that Marvin typically targets (the attacker sends arbitrary ciphertexts and
+  measures timing) does not exist. The only remaining surface is the private-key operation during signing.
+- **RS256 is a secondary path for compatibility**. The default signing alg is ES256; RS256 is kept for the OIDC Core §15.1
+  mandatory-to-implement requirement and for RS256 clients (→ for fixing the alg on the input side, see the
+  [Zero Trust self-assessment](./zero-trust-assessment.md)).
+- What gets signed is the id_token assembled by the OP, not something whose content the attacker can freely choose.
 
-**運用上の緩和（これがスコープ限定の根拠）**:
-1. **本番では `KMS_RS256_KEY` を設定する**。これで RSA 秘密鍵演算はプロセスから消え、
-   勧告は構造的に対象外になる。Secret Manager フォールバックは KMS 初期化失敗時の
-   縮退経路であり、起動ログに `falling back to Secret Manager` が出る（＝検知可能）。
-2. `cargo deny check`（CI の audit ジョブ）で勧告の状態を継続監視する。
-3. 上流の定数時間化がリリースされたらバージョンを上げ、`deny.toml` の `ignore` を外す（2026-11、`rsa` 0.10 で実施済み）。
+**Operational mitigations (these are the grounds for limiting the scope)**:
+1. **Set `KMS_RS256_KEY` in production**. The RSA private-key operation then leaves the process,
+   and the advisory is structurally out of scope. The Secret Manager fallback is a degraded path used when
+   KMS initialization fails, and `falling back to Secret Manager` appears in the startup log (= detectable).
+2. Keep monitoring the advisory's status with `cargo deny check` (the audit job in CI).
+3. When the upstream constant-time fix is released, upgrade the version and remove the `ignore` from `deny.toml` (done in 2026-11 with `rsa` 0.10).
 
-**残余リスクの明示**: Secret Manager フォールバックで縮退運転している間は、RS256 を使う
-クライアントへの id_token 署名がタイミングサイドチャネルに晒される。これは (c) の一般論
-（定数時間性は型でもテストでも保証できず、実装とデプロイ構成に依拠する）の具体例であり、
-**恒久解消は「KMS への完全移行によりローカル `rsa` 秘密鍵操作を撤廃すること」**（deny.toml の
-追跡メモと同じ方針）。
+**Residual risk stated explicitly**: while running degraded on the Secret Manager fallback, id_token signing for clients
+that use RS256 is exposed to a timing side channel. This is a concrete case of the general point of (c)
+(constant-time behavior cannot be guaranteed by types or tests, and depends on the implementation and the deployment setup), and
+**the permanent fix is "removing local `rsa` private-key operations by moving fully to KMS"** (the same policy as the
+tracking note in deny.toml).
 
-#### (c-2) ピュア Rust 方針と定数時間のトレードオフ
+#### (c-2) The trade-off between the pure-Rust policy and constant time
 
-`#![forbid(unsafe_code)]` に象徴されるピュア Rust 方針は、メモリ安全とサプライチェーンの
-単純さを買っている。一方で**定数時間性は言語の意味論の外**にあり（Rust も C も「計算にかかる
-時間」を仕様として定義しない。コンパイラは結果が同じなら分岐入りコードへ最適化してよい）、
-純 Rust 実装がこの性質を保証する手段を言語から与えられていないことが、上流の定数時間化が
-長期化している構造的な理由でもある。
+The pure-Rust policy, symbolized by `#![forbid(unsafe_code)]`, buys memory safety and a simple
+supply chain. On the other hand, **constant time is outside the semantics of the language** (neither Rust nor C defines "the time
+a computation takes" as part of the specification; the compiler may optimize into branching code as long as the result is the same),
+so a pure-Rust implementation is given no means by the language to guarantee this property. This is also the structural reason
+the upstream constant-time work has taken so long.
 
-より強い保証が要求された場合（例: FIPS が要件に入る、PQC 移行が始まる）の選択肢:
-- **aws-lc-rs**: FIPS 140-3 検証モードあり。一部の多倍長演算は形式証明済み実装（s2n-bignum）
-- **graviola**: 形式証明済みアセンブリの上に薄い Rust。サイドチャネル対策が設計目的
-- **libcrux**: F* 証明からの抽出により生成された Rust（「ピュア Rust」と「証明」の両立）
+Options if stronger guarantees are required (for example, FIPS becomes a requirement, or a PQC migration starts):
+- **aws-lc-rs**: has a FIPS 140-3 validated mode. Some multi-precision arithmetic uses formally proved implementations (s2n-bignum)
+- **graviola**: a thin Rust layer on formally proved assembly. Side-channel resistance is a design goal
+- **libcrux**: Rust generated by extraction from F* proofs (achieving both "pure Rust" and "proof")
 
-いずれも `JwsSigner` / `sig.rs` の継ぎ目に閉じるため、差し替え時の影響範囲は限定的。
-現時点では要件が無いため**採用せず、上記の再訪トリガを設定するに留める**。
+Each of these stays within the `JwsSigner` / `sig.rs` seam, so the impact of a swap is limited.
+Since there is no such requirement at present, we **do not adopt them and only set the revisit triggers above**.
 
-## 着手の成果（本書）と現実的な次手
+## What this start achieved (this document) and realistic next steps
 
-**本書が達成すること**: A4 を「p256/sha2/base64/subtle が正しい、と一括で盲目的に仮定」から、
-**「(a) 設計安全性＝文献で確立・引用可 / (b) 実装正しさ＝クレート監査に依拠・深掘りは hax / (c) 定数時間＝subtle に依拠、
-既知勧告 RUSTSEC-2023-0071 は (c-1) で適用範囲と緩和を明示」**
-へ分解し、各ギャップに正しい道具と現状の担保を割り当てた。これが「前提の明示」の A4 版。
+**What this document achieves**: it breaks A4 down from "blindly assuming, all at once, that p256/sha2/base64/subtle are correct" into
+**"(a) design security = established in the literature and citable / (b) implementation correctness = relies on crate audits, deeper work with hax / (c) constant time = relies on subtle,
+with the known advisory RUSTSEC-2023-0071 given an explicit scope and mitigations in (c-1)"**,
+and assigns the right tool and the current assurance to each gap. This is the A4 version of "making premises explicit".
 
-監査に対する立場もここで定まる: 残余リスクがあること自体は欠陥ではなく、
-**「範囲を特定し、緩和を設計し、再訪条件を決め、記録してあるか」**が問われる。
-(c-1) はその形式で RUSTSEC-2023-0071 を受容し、修正版が出た時点で解消した。
+This also sets our position toward audits: having residual risk is not in itself a defect;
+what is asked is **"whether the scope has been identified, mitigations designed, revisit conditions decided, and all of it recorded"**.
+(c-1) accepted RUSTSEC-2023-0071 in that form, and resolved it once a fixed version came out.
 
-**深い保証が要るときの次手（順に重い）**:
-1. **CryptoVerif の計算量モデル**（中規模）: rust-idp の署名利用（id_token/DPoP/client-auth）を計算量モデルに起こし、
-   L1 の*記号的*偽造不能を*計算量的*偽造不能へ格上げする。Tamarin #5（ID token）の計算量版に相当。
-   ※ CryptoVerif は未インストール（現状 tamarin/maude/kani のみ）。導入＋モデル作成が必要。
-2. **hax 抽出**（大規模）: 署名/検証のセキュリティ核を Rust→F*/ProVerif へ抽出し実装正しさへ踏み込む。
-3. **定数時間解析**（局所）: `ct_eq` 利用箇所の定数時間を測定/解析。
-4. **RS256 の KMS 完全移行**（小規模・優先度高）: Secret Manager フォールバックを廃し、
-   ローカル `rsa` 秘密鍵操作を撤廃する。(c-1) の残余リスクを構造的に消す唯一の手。
+**Next steps when deeper assurance is needed (in increasing weight)**:
+1. **A CryptoVerif computational model** (medium scale): model rust-idp's use of signatures (id_token/DPoP/client-auth) computationally,
+   upgrading L1's *symbolic* unforgeability to *computational* unforgeability. This corresponds to a computational version of Tamarin #5 (ID token).
+   Note: CryptoVerif is not installed (currently only tamarin/maude/kani). Installation and model building are needed.
+2. **hax extraction** (large scale): extract the security core of signing/verification from Rust to F*/ProVerif and step into implementation correctness.
+3. **Constant-time analysis** (local): measure/analyze constant time at the places that use `ct_eq`.
+4. **Moving RS256 fully to KMS** (small scale, high priority): drop the Secret Manager fallback and
+   remove local `rsa` private-key operations. The only step that structurally removes the residual risk of (c-1).
 
-いずれも「形式手法は銀の弾丸でない」の実例: **(a) は引用で済み、(b)(c) が残余**。A4 はこの構造で運用する。
+Each is an example of "formal methods are not a silver bullet": **(a) is settled by citation, and (b)(c) remain**. A4 is run with this structure.
 
-## 前提の一覧との連動
+## Link to the premise list
 
-[Zero Trust 自己評価](./zero-trust-assessment.md) の **A4** は本書により「盲目的仮定」から
-**「設計＝引用で確立／実装＝クレート監査に依拠（深掘りは hax）／定数時間＝subtle」** へ更新。残余ギャップ (b)(c) は GAP 節に既出。
+With this document, **A4** in the [Zero Trust self-assessment](./zero-trust-assessment.md) is updated from "a blind assumption" to
+**"design = established by citation / implementation = relies on crate audits (deeper work with hax) / constant time = subtle"**. The residual gaps (b)(c) are already listed in the GAP section.

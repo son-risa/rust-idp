@@ -1,43 +1,43 @@
-# rust-idp の要件 7 覧
+# The seven requirement lists for rust-idp
 
-`index.html` は、rust-idp の要件を 7 つの一覧（物×処理×権限・画面・設定項目・外部システム・外部の物×処理・データモデル・手順）にした 1 枚の頁です。8f3fe0f のコードを読んで書きました。
+`index.html` is a single page that puts the requirements of rust-idp into seven lists (things × operations × permissions, screens, settings, external systems, external things × operations, data model, and procedures). It was written by reading the code at 8f3fe0f.
 
-## file
+## Files
 
-- `data/rows.json`: 物×処理×権限（ROWS）。子の行の `route` は `docs/routes.md` の経路と照らす
-- `data/screens.json`: 画面一覧（SCREENS）と表との突き合わせ（CHECK）
-- `data/settings.json`: 設定項目（ST・SCL・GN・GATE・OV・SP・UR）
-- `data/external.json`: 外部システム（XS）・外部の物×処理（XOR）・一覧に載らない出口（XO）
-- `data/dmodel.json`: データモデル（DMR）・操作から表への結び（OPDM）・表の使われ方（DMOP。横断の表だけは使う操作も書く）
-- `data/steps.json`: 手順（TJ）
-- `data/config.json`: 権限の列・凡例・頁の文
-- `data/lists.json`: `assemble.ts` が上の 5 つからまとめたもの（手で直さない）
-- `data/details.json`: 要件詳細（RD）。7 覧の行を細かく分けた、守るべき振る舞いの文を英語（`en`）と日本語（`ja`）で持つ。`from` は 7 覧の行の id と `formal/premises.json` の前提の id（同じ id が別のモデルにも在るものは `P-SIG(webauthn)` の形）。7 覧の行を 1 つも指さない件は `no_row` に理由を書く（上限 1 件。増やすときは `check.ts` の `NO_ROW_MAX` も直す）。番号は使い回さない
-- `data/no_detail.json`: 要件詳細を付けないと決めた行（ND）。7 覧の行（手順の段を含む）か非機能要件の id と、付けない理由を英日（`ja`・`en`）で持つ。行は 7 覧からも頁からも消さず、頁の「要件詳細」の末尾に理由とともに並べる。結びの穴には数えない。その行を `from` に持つ要件詳細が在れば `check.ts` が赤にする。付けることにしたら、要件詳細を足す PR でここから外す
-- `data/place_text.json`: 実装の在処の範囲の始まりと終わりの行の印。鍵は `道:行`、値は `line`（その行の前後の空白を除いた先頭 120 字）・`next`（次の行の同じもの）・`fn`（.rs だけ。直前の `impl` の行と `fn` の名）。.rs でない file では、数字の並び（`1.100.0` など）を伏せて比べる。`check.ts` がいまの file のその行と比べ、行がずれて別の行に当たれば赤にする。印が file の中で 2 行以上に当たる鍵も赤にするので、範囲の始まりを印の重ならない行に置く
-- `data/nonfunctional.json`: 非機能要件リスト（NF）。要件 7 覧の外にある別の一覧で、7 覧の行にならない要件を、種類（`level` 水準・`list` 一覧・`assurance` 保証）、IPA の非機能要求グレード 2018 の項番（`ipa`）、英日の文、確かめ方（`verify`。`how` は `ci`・`test`・`manual`、`ref` は repo の file か `workflow の file#job`）、結び（`links`。7 覧の行・要件詳細・ほかの NF の id）で持つ。番号は使い回さない
+- `data/rows.json`: Things × operations × permissions (ROWS). The `route` of each child row is matched against the routes in `docs/routes.md`
+- `data/screens.json`: The list of screens (SCREENS) and the cross-check against the tables (CHECK)
+- `data/settings.json`: Settings (ST, SCL, GN, GATE, OV, SP, UR)
+- `data/external.json`: External systems (XS), external things × operations (XOR), and exits that are not in any list (XO)
+- `data/dmodel.json`: The data model (DMR), the links from operations to tables (OPDM), and how each table is used (DMOP; for cross-cutting tables only, the operations that use them are also written here)
+- `data/steps.json`: Procedures (TJ)
+- `data/config.json`: The permission columns, the legend and the page text
+- `data/lists.json`: What `assemble.ts` builds from the five files above (do not edit by hand)
+- `data/details.json`: Requirement details (RD). Each one is a statement of behavior that must hold, made by splitting a row of the seven lists into finer parts, held in English (`en`) and Japanese (`ja`). `from` holds ids of rows in the seven lists and ids of premises in `formal/premises.json` (when the same id also exists in another model, it is written in the form `P-SIG(webauthn)`). A detail that points to no row in the seven lists gives its reason in `no_row` (at most 1 such detail; to allow more, also change `NO_ROW_MAX` in `check.ts`). Numbers are never reused
+- `data/no_detail.json`: Rows decided to have no requirement details (ND). Each entry holds the id of a row in the seven lists (including procedure steps) or of a non-functional requirement, and the reason for having no details, in Japanese and English (`ja`, `en`). The rows are not removed from the seven lists or from the page; they are listed with their reasons at the end of the page's 「要件詳細」 view. They are not counted as link gaps. If any requirement detail has such a row in its `from`, `check.ts` turns red. When a row is to get details after all, remove it from here in the PR that adds the details
+- `data/place_text.json`: Markers for the first and last lines of each implementation-location range. The key is `path:line`, and the value holds `line` (the first 120 characters of that line, with surrounding whitespace removed), `next` (the same for the next line) and `fn` (for .rs only: the preceding `impl` line and the `fn` name). In files other than .rs, runs of numbers (such as `1.100.0`) are masked before comparing. `check.ts` compares each marker with that line in the current file and turns red if the line has shifted onto a different line. It also turns red for a key whose marker matches 2 or more lines in the file, so put the start of a range on a line whose marker does not repeat
+- `data/nonfunctional.json`: The non-functional requirements list (NF). This is a separate list outside the seven lists, for requirements that do not become rows in the seven lists. Each entry holds its kind (`level`: a target level, `list`: a list of things provided, `assurance`: a check that shows the requirement is kept), its item number in IPA's Non-Functional Requirements Grade 2018 (`ipa`), the text in English and Japanese, how it is verified (`verify`; `how` is `ci`, `test` or `manual`, and `ref` is a file in the repo or `workflow file#job`), and its links (`links`; ids of rows in the seven lists, requirement details, or other NFs). Numbers are never reused
 
-## 結びは 1 か所に置く
+## Write each link in one place
 
-両向きに読む結びは、元の file には片方の向きだけを書き、もう片方は `assemble.ts` が `lists.json` に導きます。導く向きを元の file に書くと、`assemble.ts` が 1 で終わります。
+For a link that is read in both directions, the source file holds only one direction, and `assemble.ts` derives the other into `lists.json`. If the derived direction is written in a source file, `assemble.ts` exits with 1.
 
-| 元の file に書く向き | 導く向き |
+| Direction written in the source file | Derived direction |
 |---|---|
-| 子の行 → 効く設定（`GATE`） | 設定 → 絞る子の行（`GPID`） |
-| 外部の物×処理 → 操作（`XOR[].a_ops`） | 操作 → 外部システム（`OPEXT`）、外部システム → 操作（`XS[].parents`）、どの外部にも結ばない操作（`XO.unlinked_parents`） |
-| 操作 → 記録する表（`OPDM`） | 表 → 使う操作（`DMOP` の `o`・`m`。横断の表は `OPDM` が名指さないので、`DMOP` に書く） |
+| Child row → settings that apply to it (`GATE`) | Setting → child rows it restricts (`GPID`) |
+| External thing × operation → operations (`XOR[].a_ops`) | Operation → external systems (`OPEXT`), external system → operations (`XS[].parents`), operations linked to no external system (`XO.unlinked_parents`) |
+| Operation → tables it records to (`OPDM`) | Table → operations that use it (`o` and `m` of `DMOP`; cross-cutting tables are not named by `OPDM`, so they are written in `DMOP`) |
 
-どちらの向きを書くかは、次の順で決めます。
+Which direction to write is decided in this order.
 
-1. 片方がもう片方を粗くしたもの（例: 外部の物×処理の結びを外部システムへ寄せたもの）なら、細かい方を書く。粗い方は細かい方から作れるが、逆は作れない。
-2. 細かさが同じなら、結びに付く値（確か・見込みなど）を持てる側に書く。
-3. それでも決まらなければ、細かくて変わりやすい側から、粗くて安定した側を指す向きに書く（子の行・操作 → 設定・表）。code に経路や操作を足す PR が、足した行の 1 か所を書けば済む。要件詳細の `from` が行を指す向きとも同じ。
+1. If one side is a coarser form of the other (for example, links of external things × operations rolled up to external systems), write the finer side. The coarse side can be built from the fine side, but not the other way around.
+2. If both are equally fine, write it on the side that can hold values attached to the link (such as confirmed or expected).
+3. If that still does not decide it, write it pointing from the finer, more changeable side to the coarser, more stable side (child row or operation → setting or table). Then a PR that adds a route or operation to the code only needs to write it in one place, on the row it adds. This is also the same direction in which a requirement detail's `from` points to rows.
 
-`lists.json` も元の file から作るまとめなので、CI（doc-drift の job と Pages の build）が `assemble.ts` を流し、差が出たら赤にします。
+`lists.json` is also a summary built from the source files, so CI (the doc-drift job and the Pages build) runs `assemble.ts` and turns red if there is a difference.
 
-## 作り直し
+## Rebuilding
 
-データを直したら、repo の根で次を順に流します。頁の台本 `build.ts`（雛形は `page.html`）は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。頁も QA の資料も、CI が固定している req-tools の commit（いまは c7fbf38）1 つで作ります。版を分けると、QA の資料の `source.json` に書く道具の hash が CI と違い、CI が赤になります。
+After changing the data, run the following in order from the repo root. The page script `build.ts` (its template is `page.html`) is in the public son-risa/req-tools, and `<req-tools>` is where it is checked out. Build both the page and the QA files from the single req-tools commit that CI pins (currently c7fbf38). If you use different versions, the tool hash written in the QA files' `source.json` differs from CI's, and CI turns red.
 
 ```sh
 node site/requirements/assemble.ts
@@ -46,22 +46,22 @@ node <req-tools>/build.ts --config site/requirements/data/config.json --lists si
 node <req-tools>/qa/generate.ts --data site/requirements/data --ledger .vicara/ledger --out requirements/qa --repo son-risa/rust-idp
 ```
 
-最後の行は、問いに答えるスキル（QA の資料）を repo の根の `requirements/qa/` に作り直します。台本は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。版は CI（`.github/workflows/ci.yml`）が固定している commit に合わせます。7 覧と台帳（`.vicara/ledger/`）を変えた PR で流し、CI が `--check` で照らします。`requirements/qa/manual/` は人が書く場所で、台本は触りません（`manual/rules.md` は rust-idp だけの答え方の決めとして SKILL.md に入ります。資料の見出しと欄の名に合わせ、英語で書きます）。`data/config.json` の `page` は公開の頁の URL で、資料の各 ID に頁の行へのリンクが付きます。
+The last line rebuilds the question-answering skill (the QA files) in `requirements/qa/` at the repo root. The script is in the public son-risa/req-tools, and `<req-tools>` is where it is checked out. Match the version to the commit that CI (`.github/workflows/ci.yml`) pins. Run it in any PR that changes the seven lists or the ledger (`.vicara/ledger/`); CI checks it with `--check`. `requirements/qa/manual/` is a place for people to write, and the script does not touch it (`manual/rules.md` goes into SKILL.md as answering rules specific to rust-idp; write it in English, matching the headings and field names of the files). `page` in `data/config.json` is the URL of the public page, and each ID in the files gets a link to its row on the page.
 
-`check.ts` は、`docs/routes.md` の経路が子の行にちょうど 1 回ずつ在ること、7 覧の id の結びがすべて実在すること、要件詳細の id が重ならず英日の文が揃い `from` の行と前提が在ること、非機能要件の id・英日の文・IPA の項番の形・確かめ方の file と job・結びが在ること、要件詳細を付けない行の id が 7 覧の行か非機能要件に在り、英日の理由を持ち、その行を `from` に持つ要件詳細が無いこと、7 覧の元の file の `at`・`file`・`e`・`reader`・`tool` の欄に書いた実装の在処（根からの道、`:行` か `:行-行` を付け `, 行` で続けてよい。why・notes などの文の欄は見ない）の file が在り行がその file に収まることなどを確かめ、食い違えば 1 で終わります。経路を足したり消したりしたら、`data/rows.json` も同じ PR で直します。データモデルでは、実装の在処を在処の欄（結びの `at`・表の `at`・`notes_at` の note ごとの `at`）に根からの道で書き、`why`・`notes` などの文の欄には道を書きません。ほかの覧の文の欄にはまだ道が残っており、照らしていません。在処の照合は file と行の範囲に加えて、7 覧の元の file・`steps.json`・`config.json` の全部の欄（文の欄も）に書いた範囲の始まりと終わりの行の印を `data/place_text.json` と比べます（範囲の中に行を足すと、始まりは動かず終わりだけが別の行に当たるため。終わりの行は `}` のように重なりやすいので、印が file の中で 2 行以上に当たるかは始まりの行だけで見ます。終わりの印が 2 行以上に当たる範囲では、範囲の中に行を足しても、その範囲は赤にならないことがあります）。文の欄でも、file が無いときと行が file の外のときは赤です。行の中身が文と合うかは見ません（終わりの行だけが変えた塊に掛かる在処は、`--fix` が「動かさなかった」に出して 1 で終わります）。
+`check.ts` checks, among other things, that: each route in `docs/routes.md` appears in exactly one child row; every id link in the seven lists exists; requirement detail ids do not repeat, the English and Japanese texts are both present, and the rows and premises in `from` exist; for non-functional requirements, the ids, the English and Japanese texts, the form of the IPA item numbers, the files and jobs used for verification, and the links exist; ids of rows decided to have no requirement details exist as rows in the seven lists or as non-functional requirements, have reasons in English and Japanese, and are not in the `from` of any requirement detail; and, for implementation locations written in the `at`, `file`, `e`, `reader` and `tool` fields of the seven lists' source files (a path from the root with `:line` or `:line-line`, optionally followed by more `, line`; text fields such as why and notes are not checked), the file exists and the lines fit within it. If anything disagrees, it exits with 1. When you add or remove a route, fix `data/rows.json` in the same PR. In the data model, write implementation locations as paths from the root in the location fields (`at` of links, `at` of tables, and `at` of each note in `notes_at`), and do not write paths in text fields such as `why` and `notes`. Text fields in the other lists still contain paths, and these are not checked. Besides the file and line range, the location check compares markers for the first and last lines of every range written in any field (text fields included) of the seven lists' source files, `steps.json` and `config.json` against `data/place_text.json` (because adding lines inside a range leaves the start in place and makes only the end land on a different line. End lines such as `}` tend to repeat, so whether a marker matches 2 or more lines in the file is checked only for start lines. For a range whose end marker matches 2 or more lines, adding lines inside the range may not turn that range red). Even in text fields, a missing file or lines outside the file are red. Whether a line's content matches the text is not checked (a location whose end line alone touches a changed hunk is listed by `--fix` under 「動かさなかった」, and it exits with 1).
 
-src の行を足したり消したりした PR では、`node site/requirements/check.ts --fix` を走らせます（CI の赤の文面にも出ます）。`--fix` は、`origin/main` との merge-base（`--base <commit>` で変えられます）から今の作業木までの `git diff -U0` の行の写像で、base の src で印が合う在処の始まりと終わりを動かし、その鍵の印をいまの file から付け直します（始まりの行が動かなくても、終わりの行や次の行・`fn` の名が変わることがあるため）。書き換えるのは 7 覧の元の 5 つの file・`steps.json`・`config.json`・`index.html` の在処と `place_text.json` の鍵で、最後に `assemble.ts` を走らせ直します。範囲の始まりか終わりが変えた塊の中の行に掛かる在処（始まりの行が変わっても、同じ位置の印が覚えた印と合うときは除く。版の行の数字だけを上げた形）と、始まりと次の行の間に足した行のどれかが始まりの行と同じ字面の在処（足した塊の 1 行目を元の始まりと組んだ疑いがある）は動かさず、「動かさなかった」に出して 1 で終わるので、code を読んで在処を直し、`place_text.json` の印も手で直します。印を付け直した鍵は、前と今の印を「付け直した」に並べるので、在処の文と今の行が合うかを見比べます。diff の並べ方は、git の設定に左右されないよう `diff.indentHeuristic=true`・`diff.algorithm=myers` に固定しています。字面で探し直すことはしません（同じ字面の別の行に動かしてしまうため）。印だけを写し直すと、ずれた在処が緑になります。src の file を消したり縮めたりして在処が外れたら、7 覧の元の file も同じ PR で直します（CI の doc-drift の job でも照らします）。
+In a PR that adds or removes lines in src, run `node site/requirements/check.ts --fix` (the message on a red CI also says so). `--fix` uses the line mapping from `git diff -U0` between the merge-base with `origin/main` (change it with `--base <commit>`) and the current working tree. It moves the start and end of each location whose markers match in the base src, and re-stamps that key's markers from the current file (because even when the start line does not move, the end line, the next line or the `fn` name may change). It rewrites the locations in the five source files of the seven lists, `steps.json`, `config.json` and `index.html`, and the keys in `place_text.json`, and finally runs `assemble.ts` again. It does not move the following locations, lists them under 「動かさなかった」 and exits with 1: a location whose range start or end touches a line inside a changed hunk (except when the start line changed but the marker at the same position matches the stored marker, which is the case of only bumping a version number on the line), and a location where one of the lines added between the start and the next line reads the same as the start line (it may have paired the first line of the added hunk with the original start). For these, read the code, fix the location, and also fix the markers in `place_text.json` by hand. Keys whose markers were re-stamped are listed under 「付け直した」 with the old and new markers, so compare whether the location's text matches the current line. The diff ordering is fixed to `diff.indentHeuristic=true` and `diff.algorithm=myers` so that it does not depend on git settings. It does not search again by text (because that would move a location to a different line with the same text). Copying only the markers over would make shifted locations green. If deleting or shrinking a src file puts a location out of range, fix the seven lists' source files in the same PR as well (the doc-drift job in CI also checks this).
 
-## 結びの穴
+## Link gaps
 
-req-tools の `links.ts` は、req-tools の側に置いたこの repo の設定（7 覧の file の道と欄の名前）を読み、7 覧の行から要件詳細・非機能要件・経路への結びを、要件詳細の `from` と非機能要件の `links` から毎回導き、覆いの穴を数えます。結びはどの file にも保存しません（両向きに書くとずれるため）。
+`links.ts` in req-tools reads this repo's settings kept on the req-tools side (the paths of the seven lists' files and the field names). Each time, it derives the links from rows in the seven lists to requirement details, non-functional requirements and routes, from the requirement details' `from` and the non-functional requirements' `links`, and counts coverage gaps. The links are not stored in any file (because writing them in both directions lets them drift apart).
 
-- 7 覧の一覧ごとに、要件詳細が直接指す行・結ぶ操作（物×処理×権限の行）に要件詳細がある行・確かめ方の有る非機能要件（手だけのものを含む）が指す行・どれも無い行（穴）
-  - 結ぶ操作: 画面は `ops`、設定は `GPID` と `GATE`、外部システムは `parents` と `OPEXT`、外部の物×処理は `a_ops`、データモデルは `DMOP` の確かな操作（`o`。見込みの `m` は数えない）、手順の段は `ops`
-  - データモデルの行は表の名で数え、`D-xxx` で指したものも同じ行とみなす
-- 7 覧に行の無い経路と、行はあるがその行に要件詳細の無い経路
-- 確かめ方の無い非機能要件と、確かめ方が手だけの非機能要件
-- `data/no_detail.json` に載せた行は穴に数えず、「要件詳細を付けないと決めた行」として別に出す
+- For each of the seven lists: rows that a requirement detail points to directly, rows whose linked operations (rows of things × operations × permissions) have requirement details, rows pointed to by a non-functional requirement that has a verification method (including manual-only ones), and rows with none of these (gaps)
+  - Linked operations: `ops` for screens, `GPID` and `GATE` for settings, `parents` and `OPEXT` for external systems, `a_ops` for external things × operations, the confirmed operations of `DMOP` (`o`; the expected ones in `m` are not counted) for the data model, and `ops` for procedure steps
+  - Data model rows are counted by table name, and a table pointed to as `D-xxx` is treated as the same row
+- Routes with no row in the seven lists, and routes that have a row but whose row has no requirement details
+- Non-functional requirements with no verification method, and those verified only manually
+- Rows listed in `data/no_detail.json` are not counted as gaps, and are reported separately as "rows decided to have no requirement details"
 
 ```sh
 node <req-tools>/links.ts --config <req-tools>/systems/rust-idp/links.json --root .            # Markdown
@@ -69,8 +69,8 @@ node <req-tools>/links.ts --config <req-tools>/systems/rust-idp/links.json --roo
 node <req-tools>/links.ts --config <req-tools>/systems/rust-idp/links.json --root . --places   # 実装の在処の照合
 ```
 
-いまは数えるだけで、穴があっても 0 で終わります（7 覧の一覧が空のときや、要件詳細の from がどの一覧にも無いときは 1）。数えるのは req-tools の側の CI で、この repo の main を取り出して数えます（この repo の CI では数えません）。赤にするかは件数を見てから決めます。
+For now it only counts, and exits with 0 even when there are gaps (it exits with 1 when a list in the seven lists is empty, or when a requirement detail's from is in none of the lists). The counting is done by CI on the req-tools side, which checks out this repo's main (this repo's CI does not count). Whether to turn gaps red will be decided after looking at the numbers.
 
-紹介サイトへは、`site/build.sh` が Zensical の build の後に `index.html` を `site/public/requirements/index.html` へ写します。写すときに `details.ts` が要件詳細と要件詳細を付けない行を「要件詳細」の、`nonfunctional.ts` が非機能要件リストを「非機能要件」の切り替えとして足します（`index.html` そのものには入れません）。英語の nav の Requirements (Japanese) と日本語の nav の 要件一覧 がここを指します。
+For the introduction site, `site/build.sh` copies `index.html` to `site/public/requirements/index.html` after the Zensical build. While copying, `details.ts` adds the requirement details and the rows decided to have no requirement details as the 「要件詳細」 view, and `nonfunctional.ts` adds the non-functional requirements list as the 「非機能要件」 view (they are not put into `index.html` itself). Requirements (Japanese) in the English nav and 要件一覧 in the Japanese nav point here.
 
-頁には秘密・人の名前・メールアドレス・本番の client の id と名前を入れません。
+The page does not contain secrets, people's names, email addresses, or the ids and names of production clients.

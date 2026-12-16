@@ -1,122 +1,122 @@
-# 運用の覚え書き
+# Operations notes
 
-rust-idp を配備して動かすときの覚え書き。README を短い入口にしたときに、README から移した。
+Notes for deploying and running rust-idp. Moved here from the README when the README was made a short entry point.
 
-## 設定（環境変数）
+## Settings (environment variables)
 
-| 変数 | 用途 |
+| Variable | Purpose |
 |---|---|
-| `ORIGIN` | スキーム+ホスト（例 `https://<issuer-host>`） |
-| `BASE_PATH` | パス接頭辞（例 `/oidc`）。issuer = ORIGIN + BASE_PATH |
-| `GCLOUD_PROJECT` / `GOOGLE_CLOUD_PROJECT` | Firestore / KMS のプロジェクト。gcp 付きで Firestore を使うとき（`K_SERVICE` か `FIRESTORE_EMULATOR_HOST` があるとき）と管理者用サブコマンドでは必須で、どちらも無ければ起動も CLI も止まる |
-| `FIRESTORE_DATABASE_ID` | Firestore の database 名。無いか空なら `(default)`。staging は `staging`。PITR で戻すときはここを写しの名に向け替える |
-| `PORT` / `ADDR` | 待受ポート（Cloud Run は PORT、ローカルは ADDR） |
-| `KMS_ES256_KEY` / `KMS_RS256_KEY` | Cloud KMS 署名鍵（無ければ Secret Manager にフォールバック）。鍵の道（`.../cryptoKeys/<名>`）なら版 1、版までの道（`.../cryptoKeyVersions/<N>`）ならその版で署名する |
-| `KMS_ES256_VERIFY_ONLY` / `KMS_RS256_VERIFY_ONLY` | 署名に使わず、`/jwks` と `id_token_hint` の確かめにだけ載せる版（カンマ区切りの版までの道）。鍵の入れ替えの前後に使う。読めなかった版は記録（`kms_verify_only_key_skipped`）して飛ばす。無ければ載せない |
-| `FIDO_RP_ID` / `FIDO_ORIGIN` / `FIDO_RP_NAME` | FIDO/WebAuthn の RP 設定 |
-| `FIDO_CONFORMANCE_ENABLED` | `/fido` conformance 面の有効化 |
-| `CIBA_RP_SECRET` | CIBA クライアントの secret |
-| `RESEND_API_KEY` | メール送信（Secret Manager） |
-| `MAIL_FROM` | Resend で送るメールの差出人（例 `rust-idp <noreply@example.com>`）。無ければ Resend を使わず、メールはログに出る |
-| `APP_NAME` / `APP_SCHEME` / `APP_ANDROID_PACKAGE` / `APPLE_APP_ID` | メールのリンクから passkey の登録を渡すネイティブのアプリ（表示名・custom scheme・Android の package・`<Team ID>.<Bundle ID>`）。4 つが揃ったときだけ、登録の画面のアプリへの誘導と、AASA（`/.well-known/apple-app-site-association`）の applinks（`/r`）と webcredentials にこのアプリを出す |
-| `PASSKEY_APPLE_APP_IDS` | AASA の `webcredentials` だけに足すアプリ（`<Team ID>.<Bundle ID>` のカンマ区切り）。passkey の RP ID は IdP の host なので、この IdP で passkey を使う iOS のアプリは、どれも `APPLE_APP_ID` かここに載せる。登録の画面の誘導と applinks には使わない。上の 4 つが無くても、ここに 1 つあれば AASA を出す。形が違えば起動しない |
-| `FAPI1_X/Y/KID` / `FAPI2_X/Y/KID` | FAPI2 conformance 静的クライアント `fapi-1`/`fapi-2` の公開鍵（**設定時のみ登録 = ON/OFF 切替**。staging にだけ入れ、本番には入れない） |
-| `CONFORMANCE_FAPI_CALLBACK` | FAPI conformance の redirect 上書き |
-| `EDGE_PROXY_SECRET` | 前に置いた Cloudflare の Worker（`edge/`）と共有する秘密（Secret Manager）。要求の `x-edge-secret` がこれと一致したときだけ、`x-edge-client-ip` を送り手の IP に使う。無ければ `x-edge-*` を見ない。staging は Secret Manager の `EDGE_PROXY_SECRET_STAGING` |
-| `LOG_PSEUDONYM_KEY` | ログ内 sub の擬似化キー |
-| `INVITE_CLIENT_IDS` | `/invites`・`/accounts/disable` を呼べる client_id（カンマ区切り） |
-| `INTROSPECTION_CLIENT_IDS` | ほかの client に出た access token も `/introspect`・`/oauth/mandate/consume` で引ける RS の client_id（カンマ区切り）。ここに無い client は自分に出た token しか引けない |
+| `ORIGIN` | Scheme + host (e.g. `https://<issuer-host>`) |
+| `BASE_PATH` | Path prefix (e.g. `/oidc`). issuer = ORIGIN + BASE_PATH |
+| `GCLOUD_PROJECT` / `GOOGLE_CLOUD_PROJECT` | Project for Firestore / KMS. Required when using Firestore with gcp (when `K_SERVICE` or `FIRESTORE_EMULATOR_HOST` is set) and for the admin subcommands; if neither is set, both startup and the CLI stop |
+| `FIRESTORE_DATABASE_ID` | Firestore database name. `(default)` if unset or empty. staging is `staging`. When restoring with PITR, point this at the name of the copy |
+| `PORT` / `ADDR` | Listening port (PORT on Cloud Run, ADDR locally) |
+| `KMS_ES256_KEY` / `KMS_RS256_KEY` | Cloud KMS signing keys (falls back to Secret Manager if unset). A key path (`.../cryptoKeys/<name>`) signs with version 1; a path down to the version (`.../cryptoKeyVersions/<N>`) signs with that version |
+| `KMS_ES256_VERIFY_ONLY` / `KMS_RS256_VERIFY_ONLY` | Versions not used for signing, only published in `/jwks` and used to check `id_token_hint` (comma-separated paths down to the version). Used before and after a key rotation. A version that cannot be read is logged (`kms_verify_only_key_skipped`) and skipped. If unset, nothing is published |
+| `FIDO_RP_ID` / `FIDO_ORIGIN` / `FIDO_RP_NAME` | FIDO/WebAuthn RP settings |
+| `FIDO_CONFORMANCE_ENABLED` | Enables the `/fido` conformance surface |
+| `CIBA_RP_SECRET` | Secret of the CIBA client |
+| `RESEND_API_KEY` | Sending email (Secret Manager) |
+| `MAIL_FROM` | Sender of the email sent through Resend (e.g. `rust-idp <noreply@example.com>`). If unset, Resend is not used and email goes to the log |
+| `APP_NAME` / `APP_SCHEME` / `APP_ANDROID_PACKAGE` / `APPLE_APP_ID` | The native app that passkey registration is handed to from the email link (display name, custom scheme, Android package, `<Team ID>.<Bundle ID>`). Only when all 4 are set does this app appear in the registration screen's prompt to open the app, and in the applinks (`/r`) and webcredentials of the AASA (`/.well-known/apple-app-site-association`) |
+| `PASSKEY_APPLE_APP_IDS` | Apps added only to the AASA's `webcredentials` (comma-separated `<Team ID>.<Bundle ID>`). The passkey RP ID is the IdP's host, so every iOS app that uses passkeys with this IdP must be listed either in `APPLE_APP_ID` or here. Not used for the registration screen's prompt or for applinks. Even without the 4 above, one entry here is enough to serve the AASA. Startup fails if the format is wrong |
+| `FAPI1_X/Y/KID` / `FAPI2_X/Y/KID` | Public keys of the FAPI2 conformance static clients `fapi-1`/`fapi-2` (**registered only when set = ON/OFF switch**. Set only in staging, never in production) |
+| `CONFORMANCE_FAPI_CALLBACK` | Override of the FAPI conformance redirect |
+| `EDGE_PROXY_SECRET` | Secret shared with the Cloudflare Worker placed in front (`edge/`) (Secret Manager). Only when the request's `x-edge-secret` matches it is `x-edge-client-ip` used as the sender's IP. If unset, `x-edge-*` is ignored. For staging, `EDGE_PROXY_SECRET_STAGING` in Secret Manager |
+| `LOG_PSEUDONYM_KEY` | Key for pseudonymizing sub in logs |
+| `INVITE_CLIENT_IDS` | client_ids that may call `/invites` and `/accounts/disable` (comma-separated) |
+| `INTROSPECTION_CLIENT_IDS` | client_ids of RSs that may look up, through `/introspect` and `/oauth/mandate/consume`, access tokens issued to other clients too (comma-separated). A client not listed here can look up only tokens issued to itself |
 
-`K_SERVICE` は Cloud Run が自動設定（本番機能の有効化トリガ）。
+`K_SERVICE` is set automatically by Cloud Run (the trigger that enables production features).
 
-## パスキーを使えなくなった人の扱い
+## People who can no longer use their passkey
 
-- **本人（管理者以外）**: ログイン画面か `/account` の「パスキーを使えないとき」（`/recover`）から、メールのリンクでその端末にパスキーを 1 本足す。既存のパスキーは残り、全部のセッションとトークンが失効し、本人に知らせのメールが届く。リンクは 15 分・1 回きり。失くした端末のパスキーは、足した直後に `/account` で消してもらう。
-- **管理者・凍結中の人**: メールでは足せない。別の管理者が管理画面の「パスキーだけ削除」を押し、本人が `/signup` で登録し直す（sub は変わらない）。
-- **切り戻したとき**: 複数パスキーより前の版（#95 より前）へ戻すと、パスキーが 0 本のアカウントは登録し直す前に管理画面の「パスキーだけ削除」が要る。
+- **The user (not an admin)**: from "Can't use your passkey?" (`/recover`) on the login screen or `/account`, they add one passkey on that device through an email link. Existing passkeys remain, all sessions and tokens are revoked, and the user gets a notification email. The link is valid for 15 minutes and once only. Ask them to delete the lost device's passkey in `/account` right after adding the new one.
+- **Admins and suspended users**: cannot add one by email. Another admin presses "Delete passkeys only" on the admin screens, and the user registers again at `/signup` (the sub does not change).
+- **When rolling back**: if you go back to a version before multiple passkeys (before #95), accounts with 0 passkeys need "Delete passkeys only" on the admin screens before they register again.
 
-## 負荷の試し
+## Load testing
 
-staging に負荷を当てるときは、Actions の「Load test (staging)」を手で回す（`.github/workflows/load-test.yml`）。当てる先は staging に固定で、本番には当てない。合否のしきい値は `scripts/load/login-start.js` にだけ置く。
+To put load on staging, run the Actions workflow "Load test (staging)" by hand (`.github/workflows/load-test.yml`). The target is fixed to staging; it never hits production. The pass/fail thresholds live only in `scripts/load/login-start.js`.
 
-- 当てるのはログインの手前まで（discovery・jwks・PAR・authorize の 303・DPoP 付きの token の誤り応答）。パスキーのログインは機械で回せないので、ログインの後の token の発行・userinfo は当てない。
-- cold start の回は、`idle_minutes` の間なにも送らずに待ってから最初の 1 要求を測る。待つ間に staging へ別の要求があると台が止まらず、測れない。
-- 回数の上限のある口（登録・CIBA・DCR）には当てない。429 が返ったら、誤りとは分けて数える。
-- 1 回で数千要求になり、staging の Firestore の書き込みを使う（PAR・interaction・DPoP の jti）。続けて何度も回さない。
+- Load goes only up to just before login (discovery, jwks, PAR, the 303 of authorize, and the error response of token with DPoP). Passkey login cannot be driven by a machine, so token issuance and userinfo after login are not loaded.
+- In a cold start run, it sends nothing for `idle_minutes`, then measures the first single request. If staging gets other requests during the wait, the instance does not stop and it cannot be measured.
+- Endpoints with rate limits (registration, CIBA, DCR) are not loaded. A 429 is counted separately from errors.
+- One run is several thousand requests and uses staging's Firestore writes (PAR, interaction, DPoP jti). Do not run it many times in a row.
 
-## env を変えたあとの流量
+## Traffic after changing env
 
-配備の script（`scripts/lib_cloud_run.sh`）は流量を revision 名で決めて渡す。そのため `gcloud run services update --update-env-vars` などで env だけを変えると、新しい revision はできるが流量は 0% のままで、状態は `Retired` になる。`status.latestReadyRevisionName` も前の名のまま変わらない。新しい revision の名は `status.latestCreatedRevisionName` で読み、流量を移す。
+The deploy script (`scripts/lib_cloud_run.sh`) sets traffic by revision name. So if you change only env, for example with `gcloud run services update --update-env-vars`, a new revision is created but its traffic stays at 0% and its state becomes `Retired`. `status.latestReadyRevisionName` also keeps the old name. Read the new revision's name from `status.latestCreatedRevisionName` and move traffic to it.
 
 ```sh
-gcloud run services update <サービス> --region asia-northeast1 --update-env-vars ...
-R=$(gcloud run services describe <サービス> --region asia-northeast1 --format='value(status.latestCreatedRevisionName)')
-gcloud run services update-traffic <サービス> --region asia-northeast1 --to-revisions "$R=100"
+gcloud run services update <service> --region asia-northeast1 --update-env-vars ...
+R=$(gcloud run services describe <service> --region asia-northeast1 --format='value(status.latestCreatedRevisionName)')
+gcloud run services update-traffic <service> --region asia-northeast1 --to-revisions "$R=100"
 ```
 
-配備の script は env を渡さないので、こうして変えた env は次の配備でも残る。
+The deploy script does not pass env, so env changed this way stays across the next deploy.
 
-## 署名鍵の入れ替え
+## Rotating the signing keys
 
-Cloud KMS の署名鍵（ES256・RS256）を新しい版に替える。前の版で署名した ID Token を確かめられるよう、前の版は 15 日のあいだ `/jwks` に残す。ES256 と RS256 は同じ形で、同時に進めてよい。各段の env の変更は、前の節のとおり流量まで移して 1 段と数える。
+Switch the Cloud KMS signing keys (ES256, RS256) to a new version. So that ID Tokens signed with the previous version can still be checked, the previous version stays in `/jwks` for 15 days. ES256 and RS256 follow the same steps and may be done at the same time. Each step's env change counts as one step only once traffic has been moved, as in the previous section.
 
-### 始める前に
+### Before you start
 
-- **staging と本番の両方の image が #162 以降であること。** #162 より前の image は `KMS_*_KEY` の版の道を読めない（鍵の道の後ろに `/cryptoKeyVersions/1` を足して KMS を引き、失敗する）。KMS の初期化に失敗すると、ERROR の記録（`KMS ES256 init failed (...); falling back to Secret Manager`）を出して Secret Manager の鍵で署名し続け、kid が変わる（Secret Manager にも鍵が無ければ起動しない）。promote は本番と staging の image を入れ替えるので、本番に入れた直後の staging には本番の前の image が載っている。各 revision の image を `gcloud run revisions describe` で見て、その image を作った commit を確かめる。revision の `commit-sha` の label は `--image` の配備では前の revision から引き継がれるので、当てにしない。
-- 先に staging で通してから本番で行う。staging と本番は別の鍵輪（`oidc-staging`・`oidc`）を使う。鍵が同じだと、staging で版を作るだけで本番の鍵にも版が増える。
+- **The images in both staging and production must be #162 or later.** Images before #162 cannot read a version path in `KMS_*_KEY` (they append `/cryptoKeyVersions/1` after the key path, call KMS, and fail). When KMS initialization fails, it logs an ERROR (`KMS ES256 init failed (...); falling back to Secret Manager`) and keeps signing with the Secret Manager key, and the kid changes (if Secret Manager has no key either, it does not start). Promote swaps the production and staging images, so right after a release to production, staging runs production's previous image. Look at each revision's image with `gcloud run revisions describe` and check the commit that built that image. Do not rely on the revision's `commit-sha` label: with an `--image` deploy it is carried over from the previous revision.
+- Go through staging first, then do production. staging and production use separate key rings (`oidc-staging`, `oidc`). If the key were shared, just creating a version in staging would add a version to the production key too.
 
-### 手順
+### Steps
 
-以下 `<鍵>` は `projects/<project>/locations/<region>/keyRings/<鍵輪>/cryptoKeys/<es256|rs256>`、版 1 を今の版、版 2 を新しい版とする。
+Below, `<key>` is `projects/<project>/locations/<region>/keyRings/<keyring>/cryptoKeys/<es256|rs256>`; version 1 is the current version and version 2 is the new one.
 
-1. KMS で新しい版を作り、`ENABLED` になるのを待つ（作った直後は `PENDING_GENERATION`）。この段は配備しない。env が鍵の道を指している間は版 1 で署名し続ける。
+1. Create a new version in KMS and wait for it to become `ENABLED` (right after creation it is `PENDING_GENERATION`). This step does not deploy. While env points at the key path, signing stays on version 1.
    ```sh
-   gcloud kms keys versions create --key es256 --keyring <鍵輪> --location <region>
+   gcloud kms keys versions create --key es256 --keyring <keyring> --location <region>
    ```
-2. `KMS_ES256_VERIFY_ONLY=<鍵>/cryptoKeyVersions/2` を足して、流量を移す。署名は版 1 のまま、`/jwks` に版 2 が前もって載る。
-   - 確かめ: 起動の記録に `KMS_ES256_VERIFY_ONLY: publishing kid "<kid>" for verification only` が出て、その kid が `/jwks` の後ろに載る。この kid を控える。
-   - RP の jwks の取り置きが切れるまで待つ。`/jwks` は `Cache-Control` を返さないので、取り置きの長さは RP ごとに違う。つないでいる RP の取り置きの最長を確かめて、その時間を待つ。
-3. `KMS_ES256_KEY=<鍵>/cryptoKeyVersions/2`、`KMS_ES256_VERIFY_ONLY=<鍵>/cryptoKeyVersions/1` にして、流量を移す。版 2 で署名し、版 1 は確かめにだけ残す。
-   - 確かめ: `/jwks` の先頭（署名鍵が先に並ぶ）の kid が、2 で控えた kid と同じ。起動の記録に `KMS ES256 init failed` と `kms_verify_only_key_skipped` が出ていない。`ES256 signing via Cloud KMS` は版を出さないので、これだけでは版 2 で署名しているとは言えない。
-   - 流量を移した時刻を控える。4 の起点になる。
-4. 3 の時刻から 15 日たったら、`KMS_ES256_VERIFY_ONLY` を外して（`--remove-env-vars`）流量を移し、`/jwks` に版 2 の kid だけが残ることを確かめてから、KMS で版 1 を無効にする（`gcloud kms keys versions disable 1 ...`）。順を逆にすると、まだ載せている版 1 を読めずに `kms_verify_only_key_skipped` が出る。
-   - 15 日は refresh token の寿命の 14 日に 1 日の余裕を足したもの。RP は refresh token の 14 日のあいだ、前の鍵で署名した ID Token を持ちうる。ログアウトの `id_token_hint` は期限切れでも受けるので、RP が持っている間は前の鍵が要る。
+2. Add `KMS_ES256_VERIFY_ONLY=<key>/cryptoKeyVersions/2` and move traffic. Signing stays on version 1, and version 2 appears in `/jwks` ahead of time.
+   - Check: the startup log shows `KMS_ES256_VERIFY_ONLY: publishing kid "<kid>" for verification only`, and that kid appears at the end of `/jwks`. Note this kid.
+   - Wait until the RPs' cached jwks expire. `/jwks` does not return `Cache-Control`, so how long it is cached differs by RP. Find the longest cache time among the connected RPs and wait that long.
+3. Set `KMS_ES256_KEY=<key>/cryptoKeyVersions/2` and `KMS_ES256_VERIFY_ONLY=<key>/cryptoKeyVersions/1`, and move traffic. Version 2 signs, and version 1 remains only for checking.
+   - Check: the kid at the top of `/jwks` (signing keys come first) is the kid noted in step 2. The startup log does not show `KMS ES256 init failed` or `kms_verify_only_key_skipped`. `ES256 signing via Cloud KMS` does not show the version, so it alone does not prove signing with version 2.
+   - Note the time traffic was moved. It is the starting point for step 4.
+4. 15 days after the time in step 3, remove `KMS_ES256_VERIFY_ONLY` (`--remove-env-vars`) and move traffic, check that only version 2's kid remains in `/jwks`, and then disable version 1 in KMS (`gcloud kms keys versions disable 1 ...`). In the reverse order, version 1, still published, cannot be read and `kms_verify_only_key_skipped` appears.
+   - 15 days is the refresh token lifetime of 14 days plus 1 day of margin. During the 14 days of a refresh token, an RP may hold ID Tokens signed with the previous key. Logout's `id_token_hint` is accepted even when expired, so the previous key is needed while RPs hold them.
 
-### 入れ替えの途中で前の image に戻すとき
+### Going back to an earlier image in the middle of a rotation
 
-`KMS_*_KEY` が版の道を指している間に #162 より前の image へ戻す（`scripts/rollback.sh`、または promote で staging に前の image が載る）と、「始める前に」に書いたとおり Secret Manager の鍵に落ちる。前の image に戻す前に、`KMS_*_KEY` を鍵の道（版 1）に戻し、`KMS_*_VERIFY_ONLY` を外す。版 2 で署名した ID Token は、この時点から確かめられなくなる。
+If you go back to an image before #162 while `KMS_*_KEY` points at a version path (`scripts/rollback.sh`, or promote putting the previous image on staging), it falls back to the Secret Manager key as described in "Before you start". Before going back to the earlier image, set `KMS_*_KEY` back to the key path (version 1) and remove `KMS_*_VERIFY_ONLY`. ID Tokens signed with version 2 can no longer be checked from that point on.
 
-## Firestore を PITR で戻す
+## Restoring Firestore with PITR
 
-Firestore の `(default)`（本番）と `staging` は PITR（7 日）と削除保護を入れてある。PITR は今の database を上書きして戻すのではなく、指定した時刻の中身を**別の名前の database に写す**。戻すときは、写しを作ってから Cloud Run の `FIRESTORE_DATABASE_ID` をその名に向け替える（`src/firestore.rs` の `Firestore::new` がこの env を読む）。
+Firestore's `(default)` (production) and `staging` have PITR (7 days) and delete protection enabled. PITR does not restore by overwriting the current database; it **copies the contents at the given time into a database with a different name**. To restore, create the copy, then point Cloud Run's `FIRESTORE_DATABASE_ID` at that name (`Firestore::new` in `src/firestore.rs` reads this env).
 
-1. 戻したい時刻を決める（7 日より前には戻せない）。分の区切りで指定する。
-2. 別の名前の database に写す。
+1. Decide the time to restore to (you cannot go back more than 7 days). Give it on a minute boundary.
+2. Copy into a database with a different name.
    ```sh
    gcloud firestore databases clone \
-     --source-database=projects/<project>/databases/<元の名> \
-     --snapshot-time=<UTC の時刻、例 2026-11-26T10:20:00Z> \
-     --destination-database=<写しの名>
+     --source-database=projects/<project>/databases/<source-name> \
+     --snapshot-time=<UTC time, e.g. 2026-11-26T10:20:00Z> \
+     --destination-database=<copy-name>
    ```
-   staging で練習したときは、写しに 9 分半かかった。かかる時間は中身の量で変わる。
-3. Cloud Run の `FIRESTORE_DATABASE_ID` を写しの名に変え、流量を移す（「env を変えたあとの流量」のとおり）。
+   In a practice run on staging, the copy took 9 and a half minutes. The time depends on the amount of data.
+3. Change Cloud Run's `FIRESTORE_DATABASE_ID` to the copy's name and move traffic (as in "Traffic after changing env").
 
-**3 の向け替えはまだ練習していない。** 写しに対する実行用のサービスアカウントの権限、写しの索引と TTL の設定、写した時刻から向け替えまでに元の database に書かれたもの（失われる）の扱いは、練習で確かめてから書き足す。
+**The switch in step 3 has not been practiced yet.** The runtime service account's permissions on the copy, the copy's index and TTL settings, and what to do with writes to the original database between the copy time and the switch (they are lost) will be added after checking them in practice.
 
-## client に制限付きの scope を許す
+## Allowing a restricted scope to a client
 
-`ciba:approve`（CIBA の承認の口に入る token の scope）は、client の登録の `scope` に書かれた client しか求められない。DCR では付かない。既にある登録へは次で書く（他の項目は変えない。`--scope ""` で外す）。
+`ciba:approve` (the scope of tokens that enter the CIBA approval endpoints) can be requested only by clients whose registration `scope` lists it. DCR does not add it. For an existing registration, write it as follows (other fields are not changed; `--scope ""` removes it).
 
 ```sh
-rust-idp set-client-scope --client <承認アプリの client_id> --scope ciba:approve
+rust-idp set-client-scope --client <approval app client_id> --scope ciba:approve
 rust-idp set-client-scope --client demo-rp --scope ciba:approve
 ```
 
-- 承認の口を scope で絞る版を配る前に、staging と本番の Firestore で、承認のアプリの client と `demo-rp` に書いておく。書かずに配ると、承認のアプリの token は承認の口で 403 になる。デモの画面は登録を見て `ciba:approve` を求めないので、サインインと管理画面は止まらない。
-- scope を持たない前の版が、管理画面で client を保存し直すと、`scope` が消える（前の版は知らない項目を読み捨てて書き戻す）。配っている途中と前の版へ戻したときは、管理画面で client を保存しない。戻した後は書き直す。
-- 配った後、承認のアプリの利用者はログインし直す（前の refresh token では scope を広げられない）。
-- 配る前の版で開いたままのデモの画面は、前の scope を求める。配った後は開き直す。
+- Before shipping the version that limits the approval endpoints by scope, write it for the approval app's client and `demo-rp` in both the staging and production Firestore. If you ship without writing it, the approval app's tokens get 403 at the approval endpoints. The demo screen looks at the registration and does not request `ciba:approve`, so sign-in and the admin screens do not stop.
+- If an earlier version without scope saves a client again on the admin screens, `scope` is lost (the earlier version drops fields it does not know and writes the rest back). While shipping, and after going back to an earlier version, do not save clients on the admin screens. After going back, write it again.
+- After shipping, users of the approval app sign in again (the previous refresh token cannot widen the scope).
+- A demo screen left open from the version before shipping requests the previous scope. Reopen it after shipping.
 
-## 旧名
+## Former name
 
-旧名 rust-op。2026-09-26 に `david3080/rust-op` から `son-risa/rust-idp` へ移した。crate 名とバイナリ名は 2026-11-23 に `rust-idp` へ変えた。Cloud Run のサービス名は 2026-11 に `rust-idp`・`rust-idp-staging` へ変えた。デプロイ用のサービスアカウント（`rust-op-deployer`）と実行用のサービスアカウント（`rust-op-runtime`）は旧名のまま。
+Former name rust-op. Moved from `david3080/rust-op` to `son-risa/rust-idp` on 2026-09-26. The crate name and binary name were changed to `rust-idp` on 2026-11-23. The Cloud Run service names were changed to `rust-idp` and `rust-idp-staging` in 2026-11. The deploy service account (`rust-op-deployer`) and the runtime service account (`rust-op-runtime`) keep the former name.

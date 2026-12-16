@@ -1,28 +1,28 @@
-# 自前のセキュリティ診断
+# In-house security testing
 
-外部の業者による Web の診断は受けない。代わりに、次の 2 つを自前で staging に当てる。どちらも本番には当てない。
+We do not buy a web security assessment from an outside vendor. Instead we run the two kinds of test below ourselves, against staging. Neither is run against production.
 
-**いまの状態: まだ CI に組んでいない。** この文書は計画で、組んだら「組み方」の節を実際の workflow の名に直す。
+**Status: not yet in CI.** This document is a plan. Once it is built, the "How it is built" section will be changed to name the real workflows.
 
-## 当てるもの
+## What we run
 
-| 何を | いつ | 当てる先 |
+| What | When | Against |
 |---|---|---|
-| OWASP ZAP の baseline scan（受け身で見る。攻撃の要求は送らない） | 毎週 | staging |
-| OWASP ZAP の API scan（API の定義に沿って要求を送る） | 毎週 | staging |
-| OpenID Foundation の適合試験（conformance suite） | 版を出す前と、認可の流れを変える PR | staging |
+| OWASP ZAP baseline scan (passive: it watches and sends no attack requests) | weekly | staging |
+| OWASP ZAP API scan (sends requests following the API definition) | weekly | staging |
+| OpenID Foundation conformance suite | before a release, and on a PR that changes the authorization flow | staging |
 
-- 認可の流れを変える PR: PAR・authorize・token・client の認証・DPoP・ログインと同意の画面（`src/web/oidc.rs`・`src/web/login.rs`・`src/grants.rs` とその周り）を変える PR。
-- 適合試験は、`docs/development.md` の `fapi-1` / `fapi-2` の client のような、試験のために staging にだけ登録する client を使う。
+- A PR that changes the authorization flow: one that changes PAR, authorize, token, client authentication, DPoP, or the login and consent screens (`src/web/oidc.rs`, `src/web/login.rs`, `src/grants.rs` and the code around them).
+- The conformance suite uses clients registered on staging only for the tests, such as `fapi-1` / `fapi-2` in `docs/development.md`.
 
-## 組み方（計画）
+## How it is built (plan)
 
-- 当てる先は、`.github/workflows/load-test.yml` と同じく workflow の中で staging の URL に固定し、入力で変えられないようにする。
-- ZAP: 週 1 の schedule と手で回す口を持つ workflow にする。API scan には API の定義（OpenAPI）が要るが、repo にはまだ無い。まず discovery・PAR・token などの外から呼ぶ口の定義を用意する。見つかった警告は、直すか、理由を書いて除く。
-- 適合試験: suite を回すには、試験用の client の鍵と suite の設定が要る。版を出す前（tag を打つ前）に手で回し、認可の流れを変える PR では PR の確かめの欄に回した結果の URL を書く。CI で自動に回すかは、組んでから決める。
-- 結果の記録: どの版・どの commit に当てたかを残す。
+- As in `.github/workflows/load-test.yml`, the target is fixed to the staging URL inside the workflow and cannot be changed by an input.
+- ZAP: a workflow with a weekly schedule and a manual trigger. The API scan needs an API definition (OpenAPI), which the repo does not have yet. First write definitions for the endpoints called from outside: discovery, PAR, token and so on. Each warning found is either fixed or excluded with a written reason.
+- Conformance suite: running it needs the test clients' keys and the suite's configuration. Run it by hand before a release (before tagging), and on a PR that changes the authorization flow, put the URL of the run's result in the PR's checks section. Whether to run it automatically in CI is decided after it is built.
+- Records: keep which version and which commit each run was against.
 
-## 当てないもの
+## What we do not run
 
-- 本番には、どちらも当てない。
-- 負荷は別の workflow（`.github/workflows/load-test.yml`）で測る。
+- Neither is run against production.
+- Load is measured by a separate workflow (`.github/workflows/load-test.yml`).
