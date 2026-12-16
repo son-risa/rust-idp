@@ -1,4 +1,4 @@
-<!-- source: README.md@6c3ecf37151a -->
+<!-- source: README.md@4dc8356dca5c -->
 # rust-idp の要件 7 覧
 
 `index.html` は、rust-idp の要件を 7 つの一覧（物×処理×権限・画面・設定項目・外部システム・外部の物×処理・データモデル・手順）にした 1 枚の頁です。8f3fe0f のコードを読んで書きました。
