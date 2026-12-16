@@ -104,6 +104,6 @@ jobs:
       # イメージを取るので、共有の IP がログインなしの回数の上限（429）に当たって止まった（2026-12-17）。
       - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         with:
-          tool: cargo-deny
+          tool: cargo-deny@0.22.3 # 版を止める（上げるときはここを直す）
       # rust-toolchain.toml の版は rustup が入れる
       - run: cargo deny --locked check advisories bans licenses sources
