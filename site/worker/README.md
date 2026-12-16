@@ -1,12 +1,12 @@
-# docs.amate.ai の Worker
+# The docs.amate.ai Worker
 
-docs.amate.ai の道の頭ごとに、GitHub Pages の紹介サイトへ回す Cloudflare Worker。`/idp/` は `son-risa.github.io/rust-idp`、`/apple/` は `son-risa.github.io/amate-apple`（2026-12-07 に足した）、`/maynae/` は `son-risa.github.io/maynae`（2026-12-10 に足した）。ほかの道はすべて `son-risa.github.io/docs-amate-ai`（トップの頁、2026-12-11 に足した）へ回し、知らない道にはその 404.html が返る。
+A Cloudflare Worker that sends each path prefix of docs.amate.ai to a GitHub Pages site. `/idp/` goes to `son-risa.github.io/rust-idp`, `/apple/` to `son-risa.github.io/amate-apple` (added 2026-12-07), and `/maynae/` to `son-risa.github.io/maynae` (added 2026-12-10). Every other path goes to `son-risa.github.io/docs-amate-ai` (the top page, added 2026-12-11), and an unknown path gets its 404.html.
 
-- `worker.mjs`: Worker の本体。`/idp` は `/idp/` へ 301（`/apple` も同じ）。Pages が返す `/rust-idp/...` への転送は `/idp/...` に書き換える（`/amate-apple/...` は `/apple/...`、`/maynae/...` は `/maynae/...`）。足すときは `SITES` に 1 行足す。どれにも当たらない道は `ROOT` へ回し、`/` は 301 しない。GET と HEAD 以外は 405。
-- `worker.test.mjs`: `node site/worker/worker.test.mjs` で回す。上流へは出ない。
-- `deploy.sh`: 試験を回してから、Worker `docs-amate-ai` を上げる。`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が要る。
+- `worker.mjs`: the Worker itself. `/idp` redirects to `/idp/` with 301 (`/apple` the same). Redirects that Pages returns to `/rust-idp/...` are rewritten to `/idp/...` (`/amate-apple/...` to `/apple/...`, `/maynae/...` to `/maynae/...`). To add a site, add one line to `SITES`. A path that matches none goes to `ROOT`, and `/` is not redirected. Methods other than GET and HEAD get 405.
+- `worker.test.mjs`: run with `node site/worker/worker.test.mjs`. It makes no upstream requests.
+- `deploy.sh`: runs the tests, then deploys the Worker `docs-amate-ai`. Needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-上げ方（macOS の keychain に鍵を入れてある Mac で）。鍵の値は画面に出さず、keychain から直に渡す:
+How to deploy (on a Mac whose macOS keychain holds the keys). The key values are never shown on screen; they are passed straight from the keychain:
 
 ```
 CLOUDFLARE_API_TOKEN=$(security find-generic-password -s cloudflare-workers-token -w) \
@@ -14,13 +14,13 @@ CLOUDFLARE_ACCOUNT_ID=$(security find-generic-password -s cloudflare-account-id 
 bash site/worker/deploy.sh
 ```
 
-`cloudflare-workers-token` は Workers のスクリプトの編集だけを許すトークン。DNS 用のトークンとは分けてある。
+`cloudflare-workers-token` is a token that may only edit Workers scripts. It is separate from the DNS token.
 
-Cloudflare の側で一度だけ設定したもの（この repo からは変えない）:
+Set once on the Cloudflare side (not changed from this repo):
 
 - route `docs.amate.ai/*` → Worker `docs-amate-ai`
-- DNS: `docs.amate.ai` の AAAA `100::`（proxied）。Worker だけで答えるための名前で、`*.amate.ai` の wildcard より優先される。
+- DNS: AAAA `100::` for `docs.amate.ai` (proxied). A name answered only by the Worker; it takes precedence over the `*.amate.ai` wildcard.
 
-GitHub Pages の側は、それぞれの repo の変数 `SITE_URL`（`https://docs.amate.ai/idp/`・`https://docs.amate.ai/apple/`・`https://docs.amate.ai/maynae/`）で canonical を合わせている。トップの docs-amate-ai は canonical を `https://docs.amate.ai/` にし、`/idp`・`/apple`・`/maynae` の下には何も置かない（置いても Worker が製品の Pages へ回すので見えない）。
+On the GitHub Pages side, each repo's variable `SITE_URL` (`https://docs.amate.ai/idp/`, `https://docs.amate.ai/apple/`, `https://docs.amate.ai/maynae/`) sets the canonical URL. The top site, docs-amate-ai, uses `https://docs.amate.ai/` as its canonical and puts nothing under `/idp`, `/apple` or `/maynae` (anything put there would not be seen, because the Worker sends those paths to the product's Pages).
 
-道に符号化した `/`・`\`（`%2f`・`%5c`）を含む要求は、上流へ渡さず 404 にする。
+A request whose path contains an encoded `/` or `\` (`%2f`, `%5c`) is not passed upstream; it gets 404.

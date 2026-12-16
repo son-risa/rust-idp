@@ -828,7 +828,7 @@
  "SP": [],
  "UR": [],
  "notes": [
-  "試験の中だけで読む読み口を 2 か所除いた: src/formal_ledger_tests.rs:192 の UPDATE_PREMISE_TABLES（cfg(test) の mod）と src/firestore.rs:1463 の FIRESTORE_EMULATOR_HOST（mod tests の中）。除いた名は UPDATE_PREMISE_TABLES の 1 つ（FIRESTORE_EMULATOR_HOST は本体の読み口が在るので行に残した）。tests/ には読み口が無い。",
+  "試験の中だけで読む読み口を 2 か所除いた: src/formal_ledger_tests.rs:222 の UPDATE_PREMISE_TABLES（cfg(test) の mod）と src/firestore.rs:1463 の FIRESTORE_EMULATOR_HOST（mod tests の中）。除いた名は UPDATE_PREMISE_TABLES の 1 つ（FIRESTORE_EMULATOR_HOST は本体の読み口が在るので行に残した）。tests/ には読み口が無い。",
   "std::env::var を包む helper が 2 つ在る: require_env(name)（src/gcp.rs:692、呼び口は ORIGIN の src/gcp.rs:785 だけ）と secret_hash_from_manager_verified(name)（src/gcp.rs:712、呼び口は CIBA_RP_SECRET の src/gcp.rs:788 だけ）。名は呼び口で決まるので行に起こし、UR には入れていない。",
   "FAPI1_X・FAPI1_Y・FAPI1_KID・FAPI2_X・FAPI2_Y・FAPI2_KID は format!(\"{prefix}_X\") などで名を組む（src/main.rs:252-254）が、prefix は src/main.rs:68 の定数の配列で 2 つに決まるので、6 行に起こした。決まり 13 を字どおりに読んで UR に回すなら、この 6 行と入れ替えになる。",
   "RUST_LOG は repo のコードに名が出ない。tracing_subscriber の EnvFilter::try_from_default_env（src/main.rs:15）が読む名を、外の crate の既定から推したので見込みにした。",

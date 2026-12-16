@@ -45,14 +45,14 @@ fn skipped_in_package() -> bool {
 fn documented() -> Vec<Row> {
     let doc = std::fs::read_to_string(manifest_path("docs/routes.md")).expect("docs/routes.md");
     let after = doc
-        .split("## 一覧")
+        .split("## List")
         .nth(1)
-        .expect("docs/routes.md に「## 一覧」が無い");
-    let table = after.split("## 注記").next().unwrap().trim();
-    // 表の途中の空行や地の文で、後ろの行を黙って捨てないよう、「## 注記」まで表の行だけが続くことを求める。
+        .expect("docs/routes.md has no \"## List\"");
+    let table = after.split("## Notes").next().unwrap().trim();
+    // Require only table rows up to "## Notes", so that a blank line or prose inside the table does not silently drop the rows after it.
     let lines: Vec<&str> = table.lines().collect();
     if let Some(bad) = lines.iter().find(|l| !l.starts_with('|')) {
-        panic!("docs/routes.md の表が「## 注記」の前で途切れている: {bad:?}");
+        panic!("the table in docs/routes.md breaks off before \"## Notes\": {bad:?}");
     }
     let mut rows = Vec::new();
     for line in lines.into_iter().skip(2) {
@@ -67,10 +67,7 @@ fn documented() -> Vec<Row> {
             "method が分からない: {line}"
         );
         for c in [cells[5], cells[6]] {
-            assert!(
-                c == "はい" || c == "いいえ",
-                "「はい」か「いいえ」で書く: {line}"
-            );
+            assert!(c == "Yes" || c == "No", "write Yes or No: {line}");
         }
         assert!(
             cells[3..5].iter().all(|c| !c.is_empty()),
@@ -80,7 +77,7 @@ fn documented() -> Vec<Row> {
             place: cells[0].to_string(),
             method: cells[1].to_string(),
             path: cells[2].trim_matches('`').to_string(),
-            gate: cells[6] == "はい",
+            gate: cells[6] == "Yes",
         });
     }
     assert!(!rows.is_empty(), "docs/routes.md の表が読めない");

@@ -2,8 +2,9 @@
 //! 実在するものだけを指していることを検める門。
 //!
 //! - README の前提の表は前提の一覧から作る。`<!-- premises: {model} -->` と `<!-- /premises -->` の間が、前提の一覧の
-//!   その model の行から作った表とバイト一致する（README の文字を読み解かない）。作り直すときは
-//!   `UPDATE_PREMISE_TABLES=1 cargo test formal_ledger` で README の範囲を書き換える。
+//!   その model の行から作った表とバイト一致する（README の文字を読み解かない）。英語の formal/README.md は各行の
+//!   `en` から、日本語の formal/README_ja.md は `premise`・`assurance` から作る。作り直すときは
+//!   `UPDATE_PREMISE_TABLES=1 cargo test formal_ledger` で両方の README の範囲を書き換える。
 //! - 前提の一覧の ID は P-[A-Z][A-Z0-9]* の形で、(id, model) の組は重ならない
 //! - 行が指すモデル（formal/*.spthy）と担保のコード（`fn`）が在る
 //! - 行が指す Kani ハーネスが formal/kani-harnesses.txt に在る（一覧と実際に走ったハーネスの照合は formal/check-kani.sh）
@@ -23,6 +24,7 @@ struct Premise {
     model: String,
     premise: String,
     assurance: String,
+    en: PremiseText,
     #[serde(default)]
     guard: Vec<String>,
     #[serde(default)]
@@ -32,6 +34,34 @@ struct Premise {
     #[serde(default)]
     outside: Option<String>,
 }
+
+/// 前提の一覧の行の英語（formal/README.md の表に使う）。
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PremiseText {
+    premise: String,
+    assurance: String,
+}
+
+/// 前提の表を置く README と、その表の見出しと各行の文の取り方。
+struct Readme {
+    path: &'static str,
+    header: &'static str,
+    cells: fn(&Premise) -> (&str, &str),
+}
+
+const READMES: [Readme; 2] = [
+    Readme {
+        path: "formal/README.md",
+        header: "| ID | Premise (abstract) | What rust-idp does |\n|---|---|---|\n",
+        cells: |p| (p.en.premise.as_str(), p.en.assurance.as_str()),
+    },
+    Readme {
+        path: "formal/README_ja.md",
+        header: "| ID | 前提（抽象） | rust-idp の担保 |\n|---|---|---|\n",
+        cells: |p| (p.premise.as_str(), p.assurance.as_str()),
+    },
+];
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -70,7 +100,10 @@ fn is_premise_id(id: &str) -> bool {
 }
 
 /// 前提の一覧から model ごとの前提の表（README の範囲の中身）を作る。行の順は前提の一覧の順。
-fn premise_tables(rows: &[Premise]) -> Result<BTreeMap<String, String>, Vec<String>> {
+fn premise_tables(
+    rows: &[Premise],
+    readme: &Readme,
+) -> Result<BTreeMap<String, String>, Vec<String>> {
     let mut tables: BTreeMap<String, String> = BTreeMap::new();
     let mut seen = BTreeSet::new();
     let mut errors = Vec::new();
@@ -82,19 +115,19 @@ fn premise_tables(rows: &[Premise]) -> Result<BTreeMap<String, String>, Vec<Stri
         if !seen.insert((p.id.clone(), p.model.clone())) {
             errors.push(format!("{row}: 同じ (id, model) の行が 2 つある"));
         }
-        for (name, cell) in [("premise", &p.premise), ("assurance", &p.assurance)] {
+        let (premise, assurance) = (readme.cells)(p);
+        for (name, cell) in [("premise", premise), ("assurance", assurance)] {
             if cell.trim().is_empty() || cell.contains(['|', '\n', '\r']) {
                 errors.push(format!(
-                    "{row}: {name} が空か、表を壊す文字（| や改行）を含む"
+                    "{row}: {} の {name} が空か、表を壊す文字（| や改行）を含む",
+                    readme.path
                 ));
             }
         }
         tables
             .entry(p.model.clone())
-            .or_insert_with(|| {
-                "| ID | 前提（抽象） | rust-idp の担保 |\n|---|---|---|\n".to_string()
-            })
-            .push_str(&format!("| {} | {} | {} |\n", p.id, p.premise, p.assurance));
+            .or_insert_with(|| readme.header.to_string())
+            .push_str(&format!("| {} | {premise} | {assurance} |\n", p.id));
     }
     if errors.is_empty() {
         Ok(tables)
@@ -185,18 +218,24 @@ fn readme_premise_tables_are_generated_from_the_premises() {
     if skipped_in_package() {
         return;
     }
-    let tables = premise_tables(&premises()).unwrap_or_else(|e| panic!("{}", e.join("\n")));
-    let readme = read("formal/README.md");
-    let expected =
-        readme_with_tables(&readme, &tables).unwrap_or_else(|e| panic!("{}", e.join("\n")));
-    if std::env::var_os("UPDATE_PREMISE_TABLES").is_some() {
-        std::fs::write(root().join("formal/README.md"), &expected).unwrap();
-        return;
+    let rows = premises();
+    let update = std::env::var_os("UPDATE_PREMISE_TABLES").is_some();
+    let mut errors = Vec::new();
+    for r in &READMES {
+        let tables = premise_tables(&rows, r).unwrap_or_else(|e| panic!("{}", e.join("\n")));
+        let readme = read(r.path);
+        let expected = readme_with_tables(&readme, &tables)
+            .unwrap_or_else(|e| panic!("{}: {}", r.path, e.join("\n")));
+        if update {
+            std::fs::write(root().join(r.path), &expected).unwrap();
+        } else if readme != expected {
+            errors.push(format!(
+                "{} の前提の表が前提の一覧から作った表と一致しない（UPDATE_PREMISE_TABLES=1 cargo test formal_ledger で作り直す）",
+                r.path
+            ));
+        }
     }
-    assert!(
-        readme == expected,
-        "formal/README.md の前提の表が前提の一覧から作った表と一致しない（UPDATE_PREMISE_TABLES=1 cargo test formal_ledger で作り直す）"
-    );
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
 }
 
 #[test]
