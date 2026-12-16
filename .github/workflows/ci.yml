@@ -76,7 +76,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: node site/requirements/check.ts
       # QA の資料（requirements/qa/）は、7 覧と台帳から req-tools の qa/generate.ts で作る。7 覧や台帳を変える PR で作り直す。
-      # req-tools の版は固定する（道具の側を直すと、出力が同じでもsource.json の道具の hash が変わり赤になるため。版を上げる PR で作り直す）。
+      # req-tools の版は固定する（道具の側を直すと、出力が同じでも source.json の道具の hash が変わり赤になるため。版を上げる PR で作り直す）。
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         if: ${{ !cancelled() }}
         with:
