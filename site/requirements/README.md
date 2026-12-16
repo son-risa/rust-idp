@@ -37,7 +37,7 @@
 
 ## 作り直し
 
-データを直したら、repo の根で次を順に流します。頁の台本 `build.ts`（雛形は `page.html`）は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。頁は req-tools 51b8a19 以降の雛形で作ります（# つきの住所で開いたとき、描いてから飛んで光る）。
+データを直したら、repo の根で次を順に流します。頁の台本 `build.ts`（雛形は `page.html`）は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。頁も QA の資料も、CI が固定している req-tools の commit（いまは 51b8a19）1 つで作ります。版を分けると、QA の資料の `源.json` に書く道具の hash が CI と違い、CI が赤になります。
 
 ```sh
 node site/requirements/assemble.ts
