@@ -216,4 +216,4 @@ rust-idp は、次の 3 つを確かめます。
 - 口: [src/web/ciba.rs](https://github.com/son-risa/rust-idp/blob/main/src/web/ciba.rs)
 - token と DPoP の確かめ: [src/web/mod.rs](https://github.com/son-risa/rust-idp/blob/main/src/web/mod.rs) の `authenticate_token`
 - discovery: [src/web/oidc.rs](https://github.com/son-risa/rust-idp/blob/main/src/web/oidc.rs) の `custom_endpoints`
-- 経路の表: [docs/routes.md](https://github.com/son-risa/rust-idp/blob/main/docs/routes.md)
+- 経路の表: [docs/routes.md](https://github.com/son-risa/rust-idp/blob/main/docs/routes_ja.md)

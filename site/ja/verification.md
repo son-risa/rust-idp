@@ -19,7 +19,7 @@ rust-idp は、安全性の主張を「性質 Z は、攻撃者 X に対し、�
 
 ## client の profile ごと
 
-検証の結果が何を意味するかは、client の profile で変わる。lemma の名前と前提の ID まで載せた表は[検証の地図](https://github.com/son-risa/rust-idp/blob/main/docs/verification-map.md)にある。
+検証の結果が何を意味するかは、client の profile で変わる。lemma の名前と前提の ID まで載せた表は[検証の地図](https://github.com/son-risa/rust-idp/blob/main/docs/verification-map_ja.md)にある。
 
 | client の profile | 認証 / PAR / token | Tamarin のモデル | 適合試験 | 本番 |
 |---|---|---|---|---|
