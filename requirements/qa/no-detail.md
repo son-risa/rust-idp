@@ -1,0 +1,43 @@
+# Rows with no requirement detail, and why
+
+- A-067: A one-off migration tool. The operator runs it by hand from the command-line tool; no operation in the table calls it.
+- A-068: A one-off migration tool that the operator runs by hand from the command-line tool.
+- SC-012: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the recovery request screen (SC-004).
+- SC-025: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the admin console home (SC-016).
+- SC-026: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the user list (SC-017).
+- SC-027: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the client list (SC-019).
+- SC-028: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the IAT list (SC-021).
+- SC-029: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the audit log (SC-024).
+- SC-031: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the user detail screen (SC-018).
+- SC-032: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the client detail screen (SC-020).
+- SC-033: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the IAT mint screen (SC-022).
+- SC-042: A link that only moves to another screen and calls nothing in the service. What happens there is tied through the demo RP entry (SC-038).
+- ST-001: Only sets the port to listen on when run locally. Production does not read it.
+- ST-007: Read only by the one-off migration tool (A-067), never when the service starts.
+- ST-008: Affects only the static clients used for FAPI certification. Not set in production.
+- ST-009: A key of the static clients used for FAPI certification. Not set in production.
+- ST-010: A key of the static clients used for FAPI certification. Not set in production.
+- ST-011: A key of the static clients used for FAPI certification. Not set in production.
+- ST-012: A key of the static clients used for FAPI certification. Not set in production.
+- ST-013: A key of the static clients used for FAPI certification. Not set in production.
+- ST-014: A key of the static clients used for FAPI certification. Not set in production.
+- ST-016: Affects only the FIDO conformance surface, which exists only when FIDO_CONFORMANCE_ENABLED is set. RD-88 covers whether that surface exists.
+- ST-017: Affects only the FIDO conformance surface. RD-88 covers whether that surface exists.
+- ST-018: Only sets the display name on the FIDO conformance surface.
+- ST-021: Wiring to the cloud project. Without it the service does not start (exit 2), so a missing value shows up at deployment.
+- ST-022: Wiring to the cloud project. Without it the service does not start (exit 2), so a missing value shows up at deployment.
+- ST-030: Wiring to the mail service. Without it, mail is written to the log instead of being sent (a convenience for development). Production checks it when deploying (T-00-2).
+- ST-032: A base setting that only chooses the port to listen on.
+- ST-033: Wiring to the mail service. Without it, mail is written to the log instead of being sent. Production checks it when deploying (T-00-2).
+- ST-034: Only changes how much is logged.
+- XO-004: Used only by the one-off migration tool (A-067).
+- D-026: Only loaded from environment variables for FAPI certification; empty in production.
+- T-00-1: An operational step in which a person prepares the external services.
+- T-00-2: A deployment step done by a person. What it sets is tied through the settings (ST-006, ST-031 and others).
+- T-01-4: A deployment step done by a person. What it sets is tied through the settings (ST-023).
+- T-02-1: A deployment step done by a person. What it sets is tied through the settings (ST-024).
+- T-04-1: A start-up step the operator runs once. Tying it to the operation that grants admin rights (A-045) would only look tied: RD-70 on A-045 is about the Origin check of the admin console, which does not apply to the command-line tool.
+- NF-4: An operational target that can only be measured by a restore drill.
+- NF-18: A statement listing the environments, not a behaviour.
+- NF-27: A drill that people carry out.
+- NF-30: The statement itself says the workflow is run by hand. Automating the check belongs to NF-7.

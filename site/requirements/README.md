@@ -37,7 +37,7 @@
 
 ## 作り直し
 
-データを直したら、repo の根で次を順に流します。頁の台本 `build.ts`（雛形は `page.html`）は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。頁も QA の資料も、CI が固定している req-tools の commit（いまは 51b8a19）1 つで作ります。版を分けると、QA の資料の `源.json` に書く道具の hash が CI と違い、CI が赤になります。
+データを直したら、repo の根で次を順に流します。頁の台本 `build.ts`（雛形は `page.html`）は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。頁も QA の資料も、CI が固定している req-tools の commit（いまは c7fbf38）1 つで作ります。版を分けると、QA の資料の `source.json` に書く道具の hash が CI と違い、CI が赤になります。
 
 ```sh
 node site/requirements/assemble.ts
@@ -46,7 +46,7 @@ node <req-tools>/build.ts --config site/requirements/data/config.json --lists si
 node <req-tools>/qa/generate.ts --data site/requirements/data --ledger .vicara/ledger --out requirements/qa --repo son-risa/rust-idp
 ```
 
-最後の行は、問いに答えるスキル（QA の資料）を repo の根の `requirements/qa/` に作り直します。台本は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。版は CI（`.github/workflows/ci.yml`）が固定している commit に合わせます。7 覧と台帳（`.vicara/ledger/`）を変えた PR で流し、CI が `--check` で照らします。`requirements/qa/手書き/` は人が書く場所で、台本は触りません。
+最後の行は、問いに答えるスキル（QA の資料）を repo の根の `requirements/qa/` に作り直します。台本は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。版は CI（`.github/workflows/ci.yml`）が固定している commit に合わせます。7 覧と台帳（`.vicara/ledger/`）を変えた PR で流し、CI が `--check` で照らします。`requirements/qa/manual/` は人が書く場所で、台本は触りません（`manual/rules.md` は rust-idp だけの答え方の決めとして SKILL.md に入ります。資料の見出しと欄の名に合わせ、英語で書きます）。`data/config.json` の `page` は公開の頁の URL で、資料の各 ID に頁の行へのリンクが付きます。
 
 `check.ts` は、`docs/routes.md` の経路が子の行にちょうど 1 回ずつ在ること、7 覧の id の結びがすべて実在すること、要件詳細の id が重ならず英日の文が揃い `from` の行と前提が在ること、非機能要件の id・英日の文・IPA の項番の形・確かめ方の file と job・結びが在ること、要件詳細を付けない行の id が 7 覧の行か非機能要件に在り、英日の理由を持ち、その行を `from` に持つ要件詳細が無いこと、7 覧の元の file の `at`・`file`・`e`・`reader`・`tool` の欄に書いた実装の在処（根からの道、`:行` か `:行-行` を付け `, 行` で続けてよい。why・notes などの文の欄は見ない）の file が在り行がその file に収まることなどを確かめ、食い違えば 1 で終わります。経路を足したり消したりしたら、`data/rows.json` も同じ PR で直します。データモデルでは、実装の在処を在処の欄（結びの `at`・表の `at`・`notes_at` の note ごとの `at`）に根からの道で書き、`why`・`notes` などの文の欄には道を書きません。ほかの覧の文の欄にはまだ道が残っており、照らしていません。在処の照合は file と行の範囲に加えて、7 覧の元の file・`steps.json`・`config.json` の全部の欄（文の欄も）に書いた範囲の始まりと終わりの行の印を `data/place_text.json` と比べます（範囲の中に行を足すと、始まりは動かず終わりだけが別の行に当たるため。終わりの行は `}` のように重なりやすいので、印が file の中で 2 行以上に当たるかは始まりの行だけで見ます。終わりの印が 2 行以上に当たる範囲では、範囲の中に行を足しても、その範囲は赤にならないことがあります）。文の欄でも、file が無いときと行が file の外のときは赤です。行の中身が文と合うかは見ません（終わりの行だけが変えた塊に掛かる在処は、`--fix` が「動かさなかった」に出して 1 で終わります）。
 

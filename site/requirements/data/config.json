@@ -1,6 +1,7 @@
 {
  "system": "rust-idp",
  "title": "rust-idp 要件 7 覧",
+ "page": "https://docs.amate.ai/idp/requirements/",
  "actors": [
   {"key": "an", "label": "匿名", "legend": "サインインしていない人、または IAT・メールの token だけを持つ人の権限です。物との関係では分けず 1 列です。", "relations": false},
   {"key": "u", "label": "利用者", "legend": "passkey でサインインした利用者が、ブラウザやアプリから操作するときの権限です。", "relations": true},

@@ -1,23 +1,23 @@
 ---
 name: spec-qa-rust-idp
-description: rust-idp（repo son-risa/rust-idp）の機能・権限・画面・設定・外部システム・データ・手順・要件の仕様を聞かれたときに使う。「この立場の人はこの操作ができるか」「どの画面にあるか」「どの設定が効くか」「どの外部システムとつながるか」「どこに記録されるか」「この振る舞いは保証されているか」に、rust-idp の要件 7 覧と要件詳細と約束の台帳から答える。
+description: Use when asked about the functions, permissions, screens, settings, external systems, data, steps or requirements of rust-idp (repo son-risa/rust-idp). Answers "can someone in this role do this operation?", "which screen is it on?", "which setting applies?", "which outside systems does it connect to?", "where is it recorded?" and "is this behavior guaranteed?" from the rust-idp seven lists, requirement details and promise ledger.
 ---
 
-# rust-idp の仕様に答える
+# Answering questions about rust-idp
 
-この folder は、son-risa/rust-idp の要件 7 覧・要件詳細・約束の台帳から req-tools の台本（qa/generate.ts）が作った。手で直さない（直すと CI が赤になる）。人が書く文は `手書き/` に置く。
+The req-tools script (qa/generate.ts) built this folder from the seven lists, requirement details and promise ledger of son-risa/rust-idp. Do not edit it by hand (CI turns red). Text written by people goes in `manual/`.
 
-## 読む順
+## Reading order
 
-1. `答え方.md` を読む。答え方の決めは、どのシステムでも同じ。
-2. `索引.md` を読み、問いに合う file をたどる。
-3. 下の「rust-idp だけの決め」に従う。
+1. Read `answering.md`. The answering rules are the same for every system.
+2. Read `index.md` and follow it to the files that fit the question.
+3. Follow "Rules for rust-idp alone" below.
 
-## rust-idp だけの決め
+## Rules for rust-idp alone
 
-- 要件詳細の「元の行:」に出る `P-` で始まる番号（P-SINGLEUSE・P-CKEY など）は、7 覧の行ではなく、形式検証の前提の番号です。意味は、repo の根の `formal/README.md` の前提の表と `docs/verification-map.md` にあります（どちらもこの folder には無い）。答えに引くときは「形式検証の前提 P-○○」と書き、7 覧の行と取り違えないでください。この folder だけを読む場では、前提の中身を推し量らず、「形式検証の前提の番号で、意味は rust-idp の formal/README.md にある」と答えてください。
-- 本番の配備は Google Cloud（Cloud Run）です。本番の設定の値（鍵の置き場・監視のしきい値など）は、この folder にも公開の文書にも書いていません。本番の値で答えが変わる問いは、「答え方.md」の環境の項に従って聞くか、既定の値での答えと、どの設定で変わるかを書いてください。
+- Numbers starting with `P-` on a requirement detail's "From rows:" line (P-SINGLEUSE, P-CKEY and so on) are not rows of the seven lists. They are premises of the formal verification. Their meaning is in the premise table of `formal/README.md` at the repo root and in `docs/verification-map.md` (neither is in this folder). When you cite one, write "formal-verification premise P-..." so it is not mistaken for a row of the seven lists. Where only this folder can be read, do not guess what the premise says; answer that it is a formal-verification premise number and that its meaning is in rust-idp's formal/README.md.
+- Production runs on Google Cloud (Cloud Run). Production setting values (where keys are kept, monitoring thresholds and so on) are written neither in this folder nor in the public documents. For a question whose answer changes with production values, follow the environment item of "answering.md": ask, or write the answer under the default values and which settings change it.
 
-## 人が書いた文
+## Written by people
 
-（無い）
+(none)
