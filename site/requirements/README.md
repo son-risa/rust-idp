@@ -37,7 +37,7 @@ Which direction to write is decided in this order.
 
 ## Rebuilding
 
-After changing the data, run the following in order from the repo root. The page script `build.ts` (its template is `page.html`) is in the public son-risa/req-tools, and `<req-tools>` is where it is checked out. Build both the page and the QA files from the single req-tools commit that CI pins (currently c7fbf38). If you use different versions, the tool hash written in the QA files' `source.json` differs from CI's, and CI turns red.
+After changing the data, run the following in order from the repo root. The page script `build.ts` (its template is `page.html`) is in the public son-risa/req-tools, and `<req-tools>` is where it is checked out. Build both the page and the QA files from the single req-tools commit that CI pins (currently 985e1be). If you use different versions, the tool hash written in the QA files' `source.json` differs from CI's, and CI turns red.
 
 ```sh
 node site/requirements/assemble.ts

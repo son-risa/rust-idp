@@ -26,8 +26,8 @@ A word the indexes do not hold (another wording, a path name, a setting value an
 | 認可の要求（authorize） | `permissions/authorize.md` | A-003 追加, A-004 再開する, A-005 取得, A-006 取り消す | `GET /authorize`, `GET /authorize/resume`, `GET /login/{uid}`, `GET /login/{uid}/cancel` |
 | ログインの challenge（login/passkey/options） | `permissions/login_passkey_options.md` | A-007 追加 | `POST /login/{uid}/passkey/options` |
 | SSO のセッション（sid） | `permissions/sid.md` | A-008 ログインして code を出す, A-014 削除, A-032 追加 | `POST /login/{uid}/passkey/verify`, `GET /end-session`, `POST /end-session`, `POST /account/signin/verify` |
-| token（access・refresh・ID） | `permissions/token（access・refresh・ID）.md` | A-009 発行する | `POST /token` |
-| token（access・refresh） | `permissions/token（access・refresh）.md` | A-010 取得, A-013 失効させる | `POST /introspect`, `POST /revoke` |
+| token（access・refresh・ID） | `permissions/tokens-access-refresh-id.md` | A-009 発行する | `POST /token` |
+| token（access・refresh） | `permissions/tokens-access-refresh.md` | A-010 取得, A-013 失効させる | `POST /introspect`, `POST /revoke` |
 | 支払いの委任（mandate） | `permissions/mandate.md` | A-011 使い切る | `POST /oauth/mandate/consume` |
 | client | `permissions/client.md` | A-012 追加, A-052 一覧, A-053 取得, A-054 失効させる, A-055 更新, A-067 静的な client を移す | `POST /oauth/register`, `GET /admin/clients`, `GET /admin/clients/{client_id}`, `POST /admin/clients/{client_id}/revoke`, `revoke-client`, `POST /admin/clients/{client_id}/post-logout`, `POST /admin/clients/{client_id}/initiate-login`, `migrate-static-clients` |
 | 認可の要求の預け（par） | `permissions/par.md` | A-015 追加 | `POST /par` |
@@ -40,7 +40,7 @@ A word the indexes do not hold (another wording, a path name, a setting value an
 | CIBA の承認の challenge（ciba/passkey-options） | `permissions/ciba_passkey-options.md` | A-023 追加 | `POST /ciba/{auth_req_id}/passkey-options` |
 | 登録の申し込み（signup） | `permissions/signup.md` | A-026 確かめのメールを送る, A-027 取得 | `GET /signup`, `POST /signup`, `POST /signup/email-challenge`, `GET /signup/verify`, `POST /signup/verify-email` |
 | 登録の challenge（signup/passkey/options） | `permissions/signup_passkey_options.md` | A-028 追加 | `POST /signup/passkey/options` |
-| アカウント | `permissions/アカウント.md` | A-029 追加, A-041 止める, A-042 更新, A-043 削除, A-049 一覧, A-050 取得 | `POST /signup/passkey/verify`, `POST /accounts/disable`, `POST /admin/users/{account_id}/disable`, `disable-account`, `POST /admin/users/{account_id}/enable`, `enable-account`, `POST /admin/users/{account_id}/delete`, `GET /admin/users`, `GET /admin/users/{account_id}` |
+| アカウント | `permissions/accounts.md` | A-029 追加, A-041 止める, A-042 更新, A-043 削除, A-049 一覧, A-050 取得 | `POST /signup/passkey/verify`, `POST /accounts/disable`, `POST /admin/users/{account_id}/disable`, `disable-account`, `POST /admin/users/{account_id}/enable`, `enable-account`, `POST /admin/users/{account_id}/delete`, `GET /admin/users`, `GET /admin/users/{account_id}` |
 | アカウント（account） | `permissions/account.md` | A-030 取得 | `GET /account` |
 | サインインの challenge（account/signin/options） | `permissions/account_signin_options.md` | A-031 追加 | `POST /account/signin/options` |
 | passkey を足す challenge（account/passkeys/options） | `permissions/account_passkeys_options.md` | A-033 追加 | `POST /account/passkeys/options` |
@@ -54,28 +54,28 @@ A word the indexes do not hold (another wording, a path name, a setting value an
 | 監査の記録（audit） | `permissions/audit.md` | A-051 一覧, A-072 追加 | `GET /admin/audit` |
 | 登録の鍵（Initial Access Token） | `permissions/Initial_Access_Token.md` | A-056 一覧, A-057 追加, A-058 失効させる | `GET /admin/iats`, `GET /admin/iats/new`, `POST /admin/iats/new`, `mint`, `POST /admin/iats/{hash}/revoke` |
 | 登録の鍵の生の値（iats/flash） | `permissions/iats_flash.md` | A-059 一度だけ見せる | `GET /admin/iats/flash/{flash_id}` |
-| 試しの RP（デモ） | `permissions/試しの_RP（デモ）.md` | A-060 ログインを試す | `GET /`, `GET /callback` |
-| 道の送り返し | `permissions/道の送り返し.md` | A-061 BASE_PATH へ送る | `GET /（host の直下）`, `GET {BASE_PATH}/（host の直下）` |
+| 試しの RP（デモ） | `permissions/demo-rp.md` | A-060 ログインを試す | `GET /`, `GET /callback` |
+| 道の送り返し | `permissions/redirects.md` | A-061 BASE_PATH へ送る | `GET /（host の直下）`, `GET {BASE_PATH}/（host の直下）` |
 | メールのリンク（r） | `permissions/r.md` | A-062 アプリか画面へ渡す | `GET /r（host の直下）` |
 | アプリの関連づけ（apple-app-site-association） | `permissions/apple-app-site-association.md` | A-063 取得 | `GET /.well-known/apple-app-site-association（host の直下）` |
 | FIDO の適合試験の登録（fido/attestation） | `permissions/fido_attestation.md` | A-064 試しに登録する | `POST /fido/attestation/options（host の直下・試験の時だけ）`, `POST /fido/attestation/result（host の直下・試験の時だけ）` |
 | FIDO の適合試験の認証（fido/assertion） | `permissions/fido_assertion.md` | A-065 試しに認証する | `POST /fido/assertion/options（host の直下・試験の時だけ）`, `POST /fido/assertion/result（host の直下・試験の時だけ）` |
 | FIDO の MDS（fido/mds） | `permissions/fido_mds.md` | A-066 試しの MDS を確かめる・置く | `POST /fido/mds/_verify（host の直下・試験の時だけ）`, `POST /fido/mds/config（host の直下・試験の時だけ）` |
-| 期限の切れた記録 | `permissions/期限の切れた記録.md` | A-069 掃除する |  |
+| 期限の切れた記録 | `permissions/expired-records.md` | A-069 掃除する |  |
 | 端末への通知（FCM） | `permissions/FCM.md` | A-070 送る |  |
-| メール | `permissions/メール.md` | A-071 送る |  |
-| SSO のセッション（sid）と token | `permissions/SSO_のセッション（sid）と_token.md` | A-074 削除 | `POST /account/sign-out-everywhere`, `POST /admin/users/{account_id}/sign-out-everywhere` |
+| メール | `permissions/mail.md` | A-071 送る |  |
+| SSO のセッション（sid）と token | `permissions/sso-sessions-and-tokens.md` | A-074 削除 | `POST /account/sign-out-everywhere`, `POST /admin/users/{account_id}/sign-out-everywhere` |
 
 ## Screen index
 
 | surface | file |
 |---|---|
-| ログインと登録（利用者のブラウザ） | `screens/ログインと登録_利用者のブラウザ.md` |
-| アカウントの画面 | `screens/アカウントの画面.md` |
-| CIBA の承認 | `screens/CIBA_の承認.md` |
-| 管理画面 | `screens/管理画面.md` |
-| メール | `screens/メール.md` |
-| 試しの RP | `screens/試しの_RP.md` |
+| ログインと登録（利用者のブラウザ） | `screens/login-and-registration.md` |
+| アカウントの画面 | `screens/account-pages.md` |
+| CIBA の承認 | `screens/ciba-approval.md` |
+| 管理画面 | `screens/admin-console.md` |
+| メール | `screens/mail.md` |
+| 試しの RP | `screens/demo-rp.md` |
 
 ## Settings index
 

@@ -68,5 +68,20 @@
   "dm_table": "<p>Firestore のコレクションの名です。コードの名のまま載せています。</p>",
   "dm_kind": "<ul><li><b>コレクション</b>: Firestore のコレクション（サブコレクションは無い）</li><li><b>外の物</b>: Firestore に無いが、id が指す相手（環境変数から積む静的な client）</li></ul>",
   "dm_use": "<p>このコレクションを読む・書く、物×処理×権限の表の操作の id です。押すとその行へ移ります。</p><ul><li><b>実線の札</b>: 入口からコレクションに触る関数まで、コードで辿れた</li><li><b>点線の札</b>: 名前が合うだけ、または helper が 3 段以上</li><li><b>横断</b>: 監査・管理者の名簿・一度きりの印。多くの操作が通るので札にしない</li></ul>"
+ },
+ "fileNames": {
+  "SSO のセッション（sid）と token": "sso-sessions-and-tokens",
+  "token（access・refresh・ID）": "tokens-access-refresh-id",
+  "token（access・refresh）": "tokens-access-refresh",
+  "アカウント": "accounts",
+  "メール": "mail",
+  "期限の切れた記録": "expired-records",
+  "試しの RP（デモ）": "demo-rp",
+  "道の送り返し": "redirects",
+  "CIBA の承認": "ciba-approval",
+  "アカウントの画面": "account-pages",
+  "ログインと登録（利用者のブラウザ）": "login-and-registration",
+  "管理画面": "admin-console",
+  "試しの RP": "demo-rp"
  }
 }
