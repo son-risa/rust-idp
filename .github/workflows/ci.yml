@@ -100,7 +100,10 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
-      - uses: EmbarkStudios/cargo-deny-action@bb137d7af7e4fb67e5f82a49c4fce4fad40782fe # v2
+      # cargo-deny は GitHub の release の既製の版を入れる。cargo-deny-action は Docker Hub から rust の
+      # イメージを取るので、共有の IP がログインなしの回数の上限（429）に当たって止まった（2026-12-17）。
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         with:
-          command: check advisories bans licenses sources
-          rust-version: 1.100.0 # rust-toolchain.toml と同じ版（無いと toolchain file の版が入っていないと言って止まる）
+          tool: cargo-deny
+      # rust-toolchain.toml の版は rustup が入れる
+      - run: cargo deny --locked check advisories bans licenses sources
