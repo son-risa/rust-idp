@@ -116,6 +116,14 @@ r = await get("/amate/ja");
 assert.equal(r.status, 301);
 assert.equal(r.headers.get("location"), "https://docs.amate.ai/amate/ja/");
 
+r = await get("/req-tools");
+assert.equal(r.status, 301);
+assert.equal(r.headers.get("location"), "https://docs.amate.ai/req-tools/");
+
+r = await get("/req-tools/ja/?x=1");
+assert.equal(r.status, 200);
+assert.equal(calls.at(-1), "https://son-risa.github.io/req-tools/ja/?x=1");
+
 // 頭が似ているだけの道は、製品の Pages でなくトップの Pages へ。
 r = await get("/maynaex/");
 assert.equal(calls.at(-1), "https://son-risa.github.io/docs-amate-ai/maynaex/");
@@ -123,6 +131,8 @@ r = await get("/applex/");
 assert.equal(calls.at(-1), "https://son-risa.github.io/docs-amate-ai/applex/");
 r = await get("/amatex/");
 assert.equal(calls.at(-1), "https://son-risa.github.io/docs-amate-ai/amatex/");
+r = await get("/req-toolsx/");
+assert.equal(calls.at(-1), "https://son-risa.github.io/docs-amate-ai/req-toolsx/");
 r = await get("/amate-apple/");
 assert.equal(calls.at(-1), "https://son-risa.github.io/docs-amate-ai/amate-apple/");
 
