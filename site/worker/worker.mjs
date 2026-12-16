@@ -4,6 +4,7 @@ const SITES = [
   { prefix: "/idp", repo: "/rust-idp" },
   { prefix: "/apple", repo: "/amate-apple" },
   { prefix: "/maynae", repo: "/maynae" },
+  { prefix: "/amate", repo: "/amate" },
 ];
 // SITES のどれにも当たらない道。/ も 301 せずにそのまま回し、知らない道には Pages の 404.html が返る。
 const ROOT = { prefix: "", repo: "/docs-amate-ai" };

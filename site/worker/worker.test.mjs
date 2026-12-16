@@ -16,6 +16,9 @@ globalThis.fetch = async (url, init) => {
   if (url.endsWith("/rust-idp/ja")) {
     return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/rust-idp/ja/" } });
   }
+  if (url.endsWith("/amate/ja")) {
+    return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/amate/ja/" } });
+  }
   if (url.endsWith("/maynae/ja")) {
     return new Response(null, { status: 301, headers: { location: "https://son-risa.github.io/maynae/ja/" } });
   }
@@ -101,11 +104,25 @@ r = await get("/maynae/ja");
 assert.equal(r.status, 301);
 assert.equal(r.headers.get("location"), "https://docs.amate.ai/maynae/ja/");
 
+r = await get("/amate");
+assert.equal(r.status, 301);
+assert.equal(r.headers.get("location"), "https://docs.amate.ai/amate/");
+
+r = await get("/amate/ja/amate/?x=1");
+assert.equal(r.status, 200);
+assert.equal(calls.at(-1), "https://son-risa.github.io/amate/ja/amate/?x=1");
+
+r = await get("/amate/ja");
+assert.equal(r.status, 301);
+assert.equal(r.headers.get("location"), "https://docs.amate.ai/amate/ja/");
+
 // 頭が似ているだけの道は、製品の Pages でなくトップの Pages へ。
 r = await get("/maynaex/");
 assert.equal(calls.at(-1), "https://son-risa.github.io/docs-amate-ai/maynaex/");
 r = await get("/applex/");
 assert.equal(calls.at(-1), "https://son-risa.github.io/docs-amate-ai/applex/");
+r = await get("/amatex/");
+assert.equal(calls.at(-1), "https://son-risa.github.io/docs-amate-ai/amatex/");
 r = await get("/amate-apple/");
 assert.equal(calls.at(-1), "https://son-risa.github.io/docs-amate-ai/amate-apple/");
 
