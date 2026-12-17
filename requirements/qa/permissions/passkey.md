@@ -57,7 +57,7 @@
   - 条件: A-037 と同じ。新しい passkey を足し、ほかのセッションと token を失効させ（前の passkey は残す）、知らせのメールを送る
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/recover.rs:352-490, src/web/recover.rs:494-529`
-  - 疑い・残り: メールの受け箱を取られると passkey を替えられる（管理者を除く）。受け箱が本人の確かめの要になっている
+  - 疑い・残り: メールの受け箱を取られると passkey を足され、ほかのセッションを切られる（管理者を除く）。受け箱が本人の確かめの要になっている
 
 ## A-044 passkey × 削除
 - Page: https://docs.amate.ai/idp/requirements/#op-A-044

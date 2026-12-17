@@ -5,7 +5,7 @@
 - Checked: 無し（本番では通していない）
 - Source: 2026-11-25 に 8f3fe0f のコードを読んで組んだ
 - T-00-1 (外部の準備, 運用者, Google Cloud・Resend): GCP の project に Firestore・KMS の署名鍵（ES256・RS256）・Secret Manager を用意する。メールを送るなら Resend の API 鍵を取る (X-01, X-02, X-03, X-06)
-- T-00-2 (配備の設定, 運用者, Google Cloud): Cloud Run に配備し、issuer を決める ORIGIN・BASE_PATH と、つなぎ先の GCLOUD_PROJECT（必須）・KMS_ES256_KEY・KMS_RS256_KEY・RESEND_API_KEY・MAIL_FROM と、passkey の RP を決める FIDO_RP_ID・FIDO_ORIGIN・FIDO_RP_NAME（無ければ localhost の値になり、本番の domain の passkey が作れない）を env に置く。メールのリンクを端末のアプリで受けるなら APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID も置く（README の env の表） (ST-031, ST-006, ST-021, ST-025, ST-026, ST-033, ST-030, ST-002, ST-003, ST-004, ST-005, ST-035, ST-017, ST-016, ST-018, X-09)
+- T-00-2 (配備の設定, 運用者, Google Cloud): Cloud Run に配備し、issuer を決める ORIGIN・BASE_PATH と、つなぎ先の GCLOUD_PROJECT（必須）・KMS_ES256_KEY・KMS_RS256_KEY・RESEND_API_KEY・MAIL_FROM を env に置く。メールのリンクを端末のアプリで受けるなら APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID も置く（README の env の表） (ST-031, ST-006, ST-021, ST-025, ST-026, ST-033, ST-030, ST-002, ST-003, ST-004, ST-005, ST-035, X-09)
 
 ## T-01 RP（client）を登録する
 - Page: https://docs.amate.ai/idp/requirements/#tj-T-01

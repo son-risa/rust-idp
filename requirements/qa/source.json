@@ -6,10 +6,10 @@
  "inputs": {
   "site/requirements/data/config.json": "0394bab2acdec0c17ce4b8c04ddc1f3b2c077d41ded38c3da7b0a498239bf0a5",
   "site/requirements/data/details.json": "407e8a6a11774d9080232b4ba61cf5b7bbd55b22760e0b617d1d61e7cc198ed1",
-  "site/requirements/data/steps.json": "b56548a88144409e7af08c2bb1ee70418155a17750069e01b0cb508937033c1b",
+  "site/requirements/data/steps.json": "b7f4ac4dbbf5b2a3144fe2cddd15bee6ec0fc9d03f11eafe4c01fac94f3b7edf",
   "site/requirements/data/nonfunctional.json": "6f04300a36849f2d2ff92e1876928d9e8426fe19cdf7205f334733ac5ee68752",
   "site/requirements/data/no_detail.json": "70ce212f86d12ba5e0a165c7a676cebe7aa911c5330c3f57b4a8b6c7853d5607",
-  "site/requirements/data/lists.json": "26c80ad6ca650da5294fdd2b503531d9a6baf6f5b9324e0cd9c141a5dd0ba765",
+  "site/requirements/data/lists.json": "d4760bd6984573b9a0a6bdccb95d531183323a3aa6309b7199fe2cc49a6a577e",
   ".vicara/ledger/promises.json": "fa62eec59a7836b2dd7b2bf15b226132c0832419e8ff3758544aa8265cb8c5fb",
   "requirements/qa/manual/rules.md": "94957b836e24bd3d1ec3015ff58a33c9a3bea365ddbbdbd7654ea8b7430b667d"
  },
@@ -55,7 +55,7 @@
   "details.md": "2b9644d5173072b6799969f9a958f6f858100adf46ce99414f8590171c6102a9",
   "external/X-01.md": "4aefd9ef673125df5c13d42a8a7646ef3c78375cda65c4883124e9f445ffef16",
   "external/X-02.md": "096f440c5a13c35cf2d04a515e53f035485e01ddff065b0c83b50f3e0d45ab59",
-  "external/X-03.md": "42a22ce77669a471f716390b34583d7bea65d98b682515348be27ad57de24986",
+  "external/X-03.md": "0cb27bb5a02e0b99b6af5b29659b9dec91160d8c8bf736431adae54c5c507f44",
   "external/X-04.md": "4b23ad957a9a31a0d93aed19a203b2e02bd6bbc7007891e79d459484fdd5fe98",
   "external/X-05.md": "3aa6853c906c2f50a89208b1ac3ec7947a8f3c924711e6d204a777631a5eab4c",
   "external/X-06.md": "2c8da6c13589150560fadbfb050e388824923eadb2f6f3cbfbb24da43de19ce3",
@@ -98,13 +98,13 @@
   "permissions/mandate.md": "7d95559695ca4b45b05abaa8fbfb458012f595660bf0ee9533e795c07c1ab811",
   "permissions/me_profile.md": "5b80a64e0fed664f30afd378cceaabfcb420754789996654050190c127b2385d",
   "permissions/par.md": "28b553e9d4bc0cde1cf64080decb282e55c1cbcc894918c4eb3c04e9ebe98ad8",
-  "permissions/passkey.md": "2d2945e61f31f5b1fab74f95b0037eb933d90d9723799384dc071d0665189744",
+  "permissions/passkey.md": "c50f2394138ba1a3f1ef141e78d03ba3519d038e1f32913fa914b193e8fdbcf1",
   "permissions/r.md": "223afdd2933f962df9211c66bc47b5ce96e68b04b1bcae0714ef90bafb0e2ff0",
   "permissions/recover.md": "619e44fa35ab54cbaf2cb70fd86f5e8a3f3aabdd54334801525fa890acbc30c2",
   "permissions/recover_options.md": "c7dd7e67c608558231cda18f5071bc9861489dc45a3b882d4b4575c4c7949188",
   "permissions/redirects.md": "7b435bed6630dc364a26f02ae298b523d9fa43ca4ec6b549c6eff148da1beadc",
   "permissions/sid.md": "b5b24401d3dfe9371e33252de5597b01b971c291398241b6c339e159f41caa42",
-  "permissions/signup.md": "d32a8f0e8d65d15764b0f397c664d576f781ab2c637fbc21e747f67902fd25c4",
+  "permissions/signup.md": "e05c95daa21d3f90e3cbcc0562953367720cf1e022018bc09e4ceae1f553b8d6",
   "permissions/signup_passkey_options.md": "bdd6680c34c0ff0ccbf87e57fce5db78f090cce4c6f6d773d98f19892743b262",
   "permissions/sso-sessions-and-tokens.md": "3944a8ef9f5cedf722dc7b00432aa7d1c7e98096f00e4924a852ec20b6182b00",
   "permissions/tokens-access-refresh-id.md": "04fc7002bf81cf7e1a73bd5abeaf5ae9e3388c7031adc7ee7991c44da52c2697",
@@ -118,6 +118,6 @@
   "screens/mail.md": "bc35848ec519aecb82e08b12f5875d174f28347af3a1528081ec01610535ae6f",
   "settings/deploy.md": "769098b4e5b75bbfc86abbd8c94086fd2fd35cf7b757632ab955ab394eefe9d3",
   "settings/env.md": "541242bb1c47cff93e148ee524d9fca0e2a2393763ff5708c83b3a0f583b46e4",
-  "steps.md": "4171cf9ceeaf4ec605f6aedfa8951e6aadf434d201a17ce5df2a21e6229e4ccc"
+  "steps.md": "5fab60a51a835f7bb49fe9d322c8d59b89e35c00188da3622654826e790bdd94"
  }
 }
