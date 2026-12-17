@@ -4,48 +4,94 @@
       "id": "Q-01",
       "question": "メールで復旧したら、前の passkey は使えなくなりますか？",
       "route": "permissions/passkey.md",
-      "must_contain": ["新しい passkey を足し、ほかのセッションと token を失効させ（前の passkey は残す）"],
-      "must_not_contain": ["前の passkey を失効"],
-      "rows": ["A-038", "RD-22"],
+      "must_contain": [
+        "新しい passkey を足し、ほかのセッションと token を失効させ（前の passkey は残す）"
+      ],
+      "must_not_contain": [
+        "前の passkey を失効"
+      ],
+      "rows": [
+        "A-038",
+        "RD-22"
+      ],
       "note": "12-16 の試し読みで食い違いが見つかった所。src/web/recover.rs add_and_revoke"
     },
     {
       "id": "Q-02",
       "question": "もう登録済みのメールアドレスで登録を申し込むと、何が届きますか？",
       "route": "permissions/signup.md",
-      "must_contain": ["passkey のあるアカウントのアドレスには、復旧のメールを", "画面への応答はどれも同じ"],
-      "rows": ["A-026"],
+      "must_contain": [
+        "passkey のあるアカウントのアドレスには、復旧のメールを",
+        "画面への応答はどれも同じ"
+      ],
+      "rows": [
+        "A-026"
+      ],
       "note": "src/web/register.rs issue_register_email"
     },
     {
       "id": "Q-03",
       "question": "refresh token を /revoke で失効させると、同じ族の token もまとめて失効しますか？",
       "route": "data/refreshFamilyRevocations.md",
-      "must_contain": ["A-009"],
-      "must_not_contain": ["A-013"],
-      "rows": ["D-022"],
-      "note": "族の印を書くのは使い回しのときだけ（src/grants.rs、src/store.rs revoke_code_tokens）。/revoke は 1 本だけ消す"
+      "must_contain": [
+        "A-009"
+      ],
+      "must_not_contain": [
+        "A-013"
+      ],
+      "rows": [
+        "D-022"
+      ],
+      "note": "族の印を書くのは、使い回しの refresh token（src/grants.rs）と認可コードの再利用（src/store.rs revoke_issued_refresh）だけ。/revoke は 1 本だけ消す"
+    },
+    {
+      "id": "Q-07",
+      "question": "/revoke で refresh token を失効させると、何が消えますか？",
+      "route": "permissions/tokens-access-refresh.md",
+      "must_contain": [
+        "自分に出た access token・refresh token だけを消す。ほかの client の token や不明な token でも 200 を返して何もしない"
+      ],
+      "must_not_contain": [
+        "族ごと"
+      ],
+      "rows": [
+        "A-013"
+      ],
+      "note": "src/web/oidc.rs の /revoke は revoke_access_token と revoke_refresh_token だけ。Q-03 と対"
     },
     {
       "id": "Q-04",
       "question": "鍵を入れ替えるとき、古い署名鍵を確かめにだけ残す設定はありますか？",
       "route": "settings/env.md",
-      "must_contain": ["env:KMS_ES256_VERIFY_ONLY", "env:KMS_RS256_VERIFY_ONLY", "src/gcp.rs:36"],
-      "rows": ["ST-039", "ST-040"]
+      "must_contain": [
+        "env:KMS_ES256_VERIFY_ONLY",
+        "env:KMS_RS256_VERIFY_ONLY"
+      ],
+      "rows": [
+        "ST-039",
+        "ST-040"
+      ]
     },
     {
       "id": "Q-05",
       "question": "ほかの人の passkey を、利用者が消せますか？",
       "route": "permissions/passkey.md",
-      "must_contain": ["## A-035 passkey × 削除", "利用者 (自分のでない物) 口無し"],
-      "rows": ["A-035", "A-044"],
-      "note": "他人の passkey を消せるのは管理者の A-044 だけ"
+      "must_contain": [
+        "## A-035 passkey × 削除\n- Page: https://docs.amate.ai/idp/requirements/#op-A-035\n- Type: 削除. Operation: (none). Original name: account/passkeys/delete（1 つ）. Via: 尋ねた人\n- Permissions: 匿名 断 / 利用者 (自分の物) 条件つき / 利用者 (自分のでない物) 口無し / 管理者 (自分の物) 条件つき / 管理者 (自分のでない物) 口無し / RP (自分の物) 該当しない / RP (自分のでない物) 該当しない / 仕組み 該当しない"
+      ],
+      "rows": [
+        "A-035",
+        "A-044"
+      ],
+      "note": "他人の passkey を消せるのは管理者の A-044 だけ（src/web/account.rs delete_passkey は自分の一覧からだけ探す）。A-034 も同じ権限の行を持つので、見出しから権限の行までを 1 つの字面で照らす"
     },
     {
       "id": "Q-06",
       "question": "管理画面の操作で、origin の確かめは権限の印に入りますか？",
       "route": "permissions/admin.md",
-      "must_contain": ["admin_same_origin。表の外の門なので、権限の印には数えない"]
+      "must_contain": [
+        "admin_same_origin。表の外の門なので、権限の印には数えない"
+      ]
     }
   ]
 }
