@@ -12,7 +12,7 @@
 - Requirement detail RD-71: Only administrators can open the admin console (users who are not logged in go to sign-in; non-administrators get 403).
 - Entry 1: 管理画面の道 `GET /admin/iats`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1128-1177`
@@ -38,7 +38,7 @@
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1232-1264`
 - Entry 2: 管理画面の道 `POST /admin/iats/new`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。dcrTokens には hash だけを保存する。生の IAT は一度だけ見せる文書（adminIatFlash、5 分で切れる）に置き、その頁（flash）へ送る
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。dcrTokens には hash だけを保存する。生の IAT は一度だけ見せる文書（adminIatFlash、5 分で切れる）に置き、その頁（flash）へ送る
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1275-1407, src/web/admin.rs:1381-1391`
@@ -59,7 +59,7 @@
 - Requirement detail RD-98: DocumentStore::delete_doc_if_unchanged deletes only when the version read is the current version.
 - Entry 1: 管理画面の道 `POST /admin/iats/{hash}/revoke`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1208-1230`

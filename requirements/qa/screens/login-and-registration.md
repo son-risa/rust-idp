@@ -52,7 +52,7 @@
 - Page: https://docs.amate.ai/idp/requirements/#sc-SC-007
 - Kind: 画面. Parent: SC-001 (passkey でサインインする画面)
 - How to open: リンクで直接開く
-- Operations: A-037 (復旧の challenge（recover/options） / 追加), A-038 (passkey / 置換), A-031 (サインインの challenge（account/signin/options） / 追加), A-032 (SSO のセッション（sid） / 追加)
+- Operations: A-037 (復旧の challenge（recover/options） / 追加), A-038 (passkey / 追加), A-031 (サインインの challenge（account/signin/options） / 追加), A-032 (SSO のセッション（sid） / 追加)
 - Direct link: 復旧のメールのリンク（/recover?t=…）
 - Source: `src/web/recover.rs:125-235`
 - Promises: none

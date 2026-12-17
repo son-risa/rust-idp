@@ -6,7 +6,7 @@ This file and every path it points to are relative to this folder. The answering
 
 - `permissions/<object>.md` (74 operations): objects × operations × permissions. "Who can do this operation?" Look the object up in "Object index" below. Permission columns: 匿名, 利用者 (自分の物), 利用者 (自分のでない物), 管理者 (自分の物), 管理者 (自分のでない物), RP (自分の物), RP (自分のでない物), 仕組み.
 - `screens/<surface>.md` (42 rows): screens and menus. "Where do I do it from?"
-- `settings/<name head>.md` (38 rows): settings. "What is this setting?", "What is the default?", "Which entries does it affect?" Look the name up in "Settings index" below.
+- `settings/<name head>.md` (40 rows): settings. "What is this setting?", "What is the default?", "Which entries does it affect?" Look the name up in "Settings index" below.
 - `external/<id>.md` (9 external systems, 77 external objects × operations): "Which outside systems does it connect to?", "What does it do there?", "What happens when one fails?"
 - `data/<table>.md` (27 tables): "Where is it recorded?", "Which operations read or write this table?"
 - `steps.md`: "To make something possible, who does what, in order?" Answer only for the goals written there.
@@ -44,7 +44,7 @@ A word the indexes do not hold (another wording, a path name, a setting value an
 | アカウント（account） | `permissions/account.md` | A-030 取得 | `GET /account` |
 | サインインの challenge（account/signin/options） | `permissions/account_signin_options.md` | A-031 追加 | `POST /account/signin/options` |
 | passkey を足す challenge（account/passkeys/options） | `permissions/account_passkeys_options.md` | A-033 追加 | `POST /account/passkeys/options` |
-| passkey | `permissions/passkey.md` | A-034 追加, A-035 削除, A-038 置換, A-044 削除, A-068 置き場を移す | `POST /account/passkeys/verify`, `POST /account/passkeys/delete`, `POST /recover/verify`, `POST /admin/users/{account_id}/delete-passkeys`, `migrate-credentials` |
+| passkey | `permissions/passkey.md` | A-034 追加, A-035 削除, A-038 追加, A-044 削除, A-068 置き場を移す | `POST /account/passkeys/verify`, `POST /account/passkeys/delete`, `POST /recover/verify`, `POST /admin/users/{account_id}/delete-passkeys`, `migrate-credentials` |
 | 復旧の申し込み（recover） | `permissions/recover.md` | A-036 復旧のメールを送る | `GET /recover`, `POST /recover` |
 | 復旧の challenge（recover/options） | `permissions/recover_options.md` | A-037 追加 | `POST /recover/options` |
 | 招待（invites） | `permissions/invites.md` | A-039 追加 | `POST /invites` |
@@ -119,6 +119,8 @@ A word the indexes do not hold (another wording, a path name, a setting value an
 | ST-036 | env:EDGE_PROXY_SECRET | `settings/env.md` |
 | ST-037 | env:PASSKEY_APPLE_APP_IDS | `settings/env.md` |
 | ST-038 | env:SQLITE_PATH | `settings/env.md` |
+| ST-039 | env:KMS_ES256_VERIFY_ONLY | `settings/env.md` |
+| ST-040 | env:KMS_RS256_VERIFY_ONLY | `settings/env.md` |
 
 ## External system index
 

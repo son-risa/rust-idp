@@ -38,9 +38,9 @@
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/account.rs:539-624`
 
-## A-038 passkey × 置換
+## A-038 passkey × 追加
 - Page: https://docs.amate.ai/idp/requirements/#op-A-038
-- Type: 置換. Operation: (none). Original name: recover/verify（今の passkey を新しい 1 つに替える）. Via: 親
+- Type: 追加. Operation: (none). Original name: recover/verify（新しい passkey を足し、ほかのセッションと token を失効させる）. Via: 親
 - Permissions: 匿名 条件つき / 利用者 (自分の物) 条件つき / 利用者 (自分のでない物) 条件つき / 管理者 (自分の物) 条件つき / 管理者 (自分のでない物) 条件つき / RP (自分の物) 該当しない / RP (自分のでない物) 該当しない / 仕組み 該当しない
 - When refused: 断る
 - Screens: SC-007 (復旧の passkey を作る画面), SC-037 (passkey が足された知らせのメール)
@@ -54,10 +54,10 @@
 - Requirement detail RD-169: Registering from an invitation requires a name, and an attempt refused because of the name does not use up the invitation. A recovery link is not used up by an attempt that failed.
 - Entry 1: API の道 `POST /recover/verify`
   - 認証の種類: `メールの token、passkey`
-  - 条件: A-037 と同じ。新しい passkey を足し、前の passkey とセッション・token を失効させ、知らせのメールを送る
+  - 条件: A-037 と同じ。新しい passkey を足し、ほかのセッションと token を失効させ（前の passkey は残す）、知らせのメールを送る
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/recover.rs:352-490, src/web/recover.rs:494-529`
-  - 疑い・残り: メールの受け箱を取られると passkey を替えられる（管理者を除く）。受け箱が本人の確かめの要になっている
+  - 疑い・残り: メールの受け箱を取られると passkey を足され、ほかのセッションを切られる（管理者を除く）。受け箱が本人の確かめの要になっている
 
 ## A-044 passkey × 削除
 - Page: https://docs.amate.ai/idp/requirements/#op-A-044
@@ -74,7 +74,7 @@
 - Requirement detail RD-160: A removed passkey does not come back, neither from fields in the old format nor by recording a use of it.
 - Entry 1: 管理画面の道 `POST /admin/users/{account_id}/delete-passkeys`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。自分と管理者の passkey は消せない（409）。アカウントと sub は残る
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。自分と管理者の passkey は消せない（409）。アカウントと sub は残る
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler と試験（src/web/admin.rs:1984）を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:560-600`

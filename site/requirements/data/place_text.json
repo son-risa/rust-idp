@@ -4624,5 +4624,15 @@
   "line": "}",
   "next": "",
   "fn": "register_passkey_verify"
+ },
+ "src/gcp.rs:36": {
+  "line": "(\"KMS_ES256_VERIFY_ONLY\", false),",
+  "next": "(\"KMS_RS256_VERIFY_ONLY\", true),",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:37": {
+  "line": "(\"KMS_RS256_VERIFY_ONLY\", true),",
+  "next": "] {",
+  "fn": "configure_from_env"
  }
 }

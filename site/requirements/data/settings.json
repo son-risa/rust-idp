@@ -493,6 +493,32 @@
    "effect": "gcp の feature 無しで build した binary で、利用者・passkey・セッションとトークン・CIBA の保存先をこの SQLite の file にする（src/main.rs:100-112, 150-179）。開けなければ起動しない。sqlite の feature 無しの binary では、在ると起動しない（src/main.rs:181-185）。gcp の feature の binary では警告を出すだけで使わない（src/main.rs:93-95）。",
    "reader": "src/main.rs:103; src/main.rs:93",
    "parent": null
+  },
+  {
+   "id": "ST-039",
+   "name": "env:KMS_ES256_VERIFY_ONLY",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者",
+   "entry": "無し（env を直して立て直す）",
+   "kind": "connect",
+   "default": "読み口の行に無し（無ければ、確かめにだけ載せる版は無い）",
+   "effect": "署名には使わず、/jwks と id_token_hint の確かめにだけ載せる ES256 の鍵の版（カンマ区切りの cryptoKeyVersion の道）。鍵の入れ替えの前後に使う。本番（K_SERVICE が在る）だけで読み、読めなかった版は記録して飛ばし、起動は続ける（src/gcp.rs:31-62、docs/operations.md）。",
+   "reader": "src/gcp.rs:36",
+   "parent": null
+  },
+  {
+   "id": "ST-040",
+   "name": "env:KMS_RS256_VERIFY_ONLY",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者",
+   "entry": "無し（env を直して立て直す）",
+   "kind": "connect",
+   "default": "読み口の行に無し（無ければ、確かめにだけ載せる版は無い）",
+   "effect": "ST-039 の RS256 の鍵の版。働きは ST-039 と同じ（src/gcp.rs:31-62、docs/operations.md）。",
+   "reader": "src/gcp.rs:37",
+   "parent": null
   }
  ],
  "SCL": {
@@ -668,6 +694,14 @@
    "n": 1
   },
   "ST-038": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-039": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-040": {
    "c": "③つなぎ先",
    "s": "確か"
   }

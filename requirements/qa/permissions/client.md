@@ -40,7 +40,7 @@
 - Requirement detail RD-71: Only administrators can open the admin console (users who are not logged in go to sign-in; non-administrators get 403).
 - Entry 1: 管理画面の道 `GET /admin/clients`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:787-819`
@@ -57,7 +57,7 @@
 - Requirement detail RD-71: Only administrators can open the admin console (users who are not logged in go to sign-in; non-administrators get 403).
 - Entry 1: 管理画面の道 `GET /admin/clients/{client_id}`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:821-928`
@@ -75,7 +75,7 @@
 - Requirement detail RD-70: Requests that change state in the admin console are accepted only when they come from its own origin (Origin, or Referer when Origin is absent).
 - Entry 1: 管理画面の道 `POST /admin/clients/{client_id}/revoke`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1104-1124`
@@ -97,13 +97,13 @@
 - Requirement detail RD-97: DocumentStore::set_doc_if_unchanged writes only when the version read is the current version (with an old version it loses and returns false).
 - Entry 1: 管理画面の道 `POST /admin/clients/{client_id}/post-logout`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。post_logout_redirect_uris を置き換える
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。post_logout_redirect_uris を置き換える
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:946-1027`
 - Entry 2: 管理画面の道 `POST /admin/clients/{client_id}/initiate-login`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。initiate_login_uri を置き換える
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。initiate_login_uri を置き換える
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1037-1102`
