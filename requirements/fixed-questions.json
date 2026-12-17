@@ -1,0 +1,51 @@
+{
+  "questions": [
+    {
+      "id": "Q-01",
+      "question": "メールで復旧したら、前の passkey は使えなくなりますか？",
+      "route": "permissions/passkey.md",
+      "must_contain": ["新しい passkey を足し、ほかのセッションと token を失効させ（前の passkey は残す）"],
+      "must_not_contain": ["前の passkey を失効"],
+      "rows": ["A-038", "RD-22"],
+      "note": "12-16 の試し読みで食い違いが見つかった所。src/web/recover.rs add_and_revoke"
+    },
+    {
+      "id": "Q-02",
+      "question": "もう登録済みのメールアドレスで登録を申し込むと、何が届きますか？",
+      "route": "permissions/signup.md",
+      "must_contain": ["passkey のあるアカウントのアドレスには、復旧のメールを", "画面への応答はどれも同じ"],
+      "rows": ["A-026"],
+      "note": "src/web/register.rs issue_register_email"
+    },
+    {
+      "id": "Q-03",
+      "question": "refresh token を /revoke で失効させると、同じ族の token もまとめて失効しますか？",
+      "route": "data/refreshFamilyRevocations.md",
+      "must_contain": ["A-009"],
+      "must_not_contain": ["A-013"],
+      "rows": ["D-022"],
+      "note": "族の印を書くのは使い回しのときだけ（src/grants.rs、src/store.rs revoke_code_tokens）。/revoke は 1 本だけ消す"
+    },
+    {
+      "id": "Q-04",
+      "question": "鍵を入れ替えるとき、古い署名鍵を確かめにだけ残す設定はありますか？",
+      "route": "settings/env.md",
+      "must_contain": ["env:KMS_ES256_VERIFY_ONLY", "env:KMS_RS256_VERIFY_ONLY", "src/gcp.rs:36"],
+      "rows": ["ST-039", "ST-040"]
+    },
+    {
+      "id": "Q-05",
+      "question": "ほかの人の passkey を、利用者が消せますか？",
+      "route": "permissions/passkey.md",
+      "must_contain": ["## A-035 passkey × 削除", "利用者 (自分のでない物) 口無し"],
+      "rows": ["A-035", "A-044"],
+      "note": "他人の passkey を消せるのは管理者の A-044 だけ"
+    },
+    {
+      "id": "Q-06",
+      "question": "管理画面の操作で、origin の確かめは権限の印に入りますか？",
+      "route": "permissions/admin.md",
+      "must_contain": ["admin_same_origin。表の外の門なので、権限の印には数えない"]
+    }
+  ]
+}
