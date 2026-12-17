@@ -26,6 +26,6 @@
 ## SC-037 passkey が足された知らせのメール
 - Page: https://docs.amate.ai/idp/requirements/#sc-SC-037
 - Kind: 画面でない面. Parent: none (root)
-- Operations: A-038 (passkey / 置換), A-071 (メール / 送る)
+- Operations: A-038 (passkey / 追加), A-071 (メール / 送る)
 - Source: `src/mailer.rs:90-97`
 - Promises: none

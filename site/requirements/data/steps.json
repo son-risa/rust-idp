@@ -29,7 +29,7 @@
     "stage": "配備の設定",
     "who": "運用者",
     "proof": "guide",
-    "does": "Cloud Run に配備し、issuer を決める ORIGIN・BASE_PATH と、つなぎ先の GCLOUD_PROJECT（必須）・KMS_ES256_KEY・KMS_RS256_KEY・RESEND_API_KEY・MAIL_FROM を env に置く。メールのリンクを端末のアプリで受けるなら APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID も置く（README の env の表）",
+    "does": "Cloud Run に配備し、issuer を決める ORIGIN・BASE_PATH と、つなぎ先の GCLOUD_PROJECT（必須）・KMS_ES256_KEY・KMS_RS256_KEY・RESEND_API_KEY・MAIL_FROM と、passkey の RP を決める FIDO_RP_ID・FIDO_ORIGIN・FIDO_RP_NAME（無ければ localhost の値になり、本番の domain の passkey が作れない）を env に置く。メールのリンクを端末のアプリで受けるなら APP_NAME・APP_SCHEME・APP_ANDROID_PACKAGE・APPLE_APP_ID も置く（README の env の表）",
     "ops": [],
     "screens": [],
     "settings": [
@@ -44,7 +44,10 @@
      "ST-003",
      "ST-004",
      "ST-005",
-     "ST-035"
+     "ST-035",
+     "ST-017",
+     "ST-016",
+     "ST-018"
     ],
     "ext": [
      "X-09"
@@ -268,7 +271,7 @@
     "stage": "物×処理",
     "who": "利用者",
     "proof": "guide",
-    "does": "届いた復旧のメールのリンクを、使いたい端末で 15 分の内に開き、新しい passkey を作る。前の passkey とセッション・token は失効し、知らせのメールが届く",
+    "does": "届いた復旧のメールのリンクを、使いたい端末で 15 分の内に開き、新しい passkey を作る。ほかのセッションと token は失効し（前の passkey は残る）、知らせのメールが届く",
     "ops": [
      "A-037",
      "A-038"

@@ -774,7 +774,7 @@
     "A-013"
    ],
    "certainty": "確か",
-   "note": "族の失効の印は refreshFamilyRevocations に書く。"
+   "note": "族の失効の印は refreshFamilyRevocations に書く（A-009 で使い済みの refresh token が再び来たときだけ）。A-013 は出した 1 本を消すだけで、印は書かない。"
   },
   {
    "id": "XO-021",

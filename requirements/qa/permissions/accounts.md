@@ -54,7 +54,7 @@
   - Permissions: 匿名 断 / 利用者 (自分の物) 口無し / 利用者 (自分のでない物) 口無し / 管理者 (自分の物) 断 / 管理者 (自分のでない物) 可 / RP (自分の物) 口無し / RP (自分のでない物) 該当しない / 仕組み 該当しない
   - When refused: 断る
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。自分は止められない（403）
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。自分は止められない（403）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:470-505, src/web/admin.rs:480-486`
@@ -74,7 +74,7 @@
 - Requirement detail RD-70: Requests that change state in the admin console are accepted only when they come from its own origin (Origin, or Referer when Origin is absent).
 - Entry 1: 管理画面の道 `POST /admin/users/{account_id}/enable`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:532-557`
@@ -99,7 +99,7 @@
 - Requirement detail RD-166: Deleting an account removes all of its passkeys.
 - Entry 1: 管理画面の道 `POST /admin/users/{account_id}/delete`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）。相手が管理者でなく、止めてあるときだけ消せる
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。相手が管理者でなく、止めてあるときだけ消せる
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler と試験（src/web/admin.rs:1815）を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:602-649`
@@ -116,7 +116,7 @@
 - Requirement detail RD-71: Only administrators can open the admin console (users who are not logged in go to sign-in; non-administrators get 403).
 - Entry 1: 管理画面の道 `GET /admin/users`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:225-281`
@@ -133,7 +133,7 @@
 - Requirement detail RD-71: Only administrators can open the admin console (users who are not logged in go to sign-in; non-administrators get 403).
 - Entry 1: 管理画面の道 `GET /admin/users/{account_id}`
   - 認証の種類: `管理者`
-  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin）
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:283-468`

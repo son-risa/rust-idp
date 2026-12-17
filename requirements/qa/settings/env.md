@@ -357,3 +357,21 @@
 - Read at: `src/main.rs:103; src/main.rs:93`
 - Promises: PRM-146 (RD-146)
 - Requirement detail RD-146: In a binary built without the gcp feature, if SQLITE_PATH is set but the file cannot be opened, or the binary was built without the sqlite feature, the server stops at startup instead of running with its storage in memory.
+
+## ST-039 env:KMS_ES256_VERIFY_ONLY
+- Page: https://docs.amate.ai/idp/requirements/#st-ST-039
+- Stored in: 環境. Scope: 配備全体. Who can change it: 運用者. How to change it: 無し（env を直して立て直す）. Kind: connect
+- Default: 読み口の行に無し（無ければ、確かめにだけ載せる版は無い）
+- Effect: 署名には使わず、/jwks と id_token_hint の確かめにだけ載せる ES256 の鍵の版（カンマ区切りの cryptoKeyVersion の道）。鍵の入れ替えの前後に使う。本番（K_SERVICE が在る）だけで読み、読めなかった版は記録して飛ばし、起動は続ける（src/gcp.rs:31-62、docs/operations.md）。
+- Applies to: ③つなぎ先 (確か)
+- Read at: `src/gcp.rs:36`
+- Promises: none
+
+## ST-040 env:KMS_RS256_VERIFY_ONLY
+- Page: https://docs.amate.ai/idp/requirements/#st-ST-040
+- Stored in: 環境. Scope: 配備全体. Who can change it: 運用者. How to change it: 無し（env を直して立て直す）. Kind: connect
+- Default: 読み口の行に無し（無ければ、確かめにだけ載せる版は無い）
+- Effect: ST-039 の RS256 の鍵の版。働きは ST-039 と同じ（src/gcp.rs:31-62、docs/operations.md）。
+- Applies to: ③つなぎ先 (確か)
+- Read at: `src/gcp.rs:37`
+- Promises: none

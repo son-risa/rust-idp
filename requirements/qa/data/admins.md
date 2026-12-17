@@ -7,6 +7,6 @@
 - Unlinked column: entries.granted_by: 付けた管理者の accountId。書くだけで引かない
 - Shape: `admins: [{id:"_registry" @pk, entries:json(string)[{account_id:string, granted_by:string, granted_at:datetime(秒)}]}]`
 - Mismatch: entries は Firestore の配列でなく JSON の文字列 1 つ
-- Operations that read or write it (sure): A-038 (passkey / 置換), A-041 (アカウント / 止める), A-043 (アカウント / 削除), A-044 (passkey / 削除), A-045 (管理者（admins） / 追加), A-046 (管理者（admins） / 削除), A-049 (アカウント / 一覧), A-050 (アカウント / 取得)
+- Operations that read or write it (sure): A-038 (passkey / 追加), A-041 (アカウント / 止める), A-043 (アカウント / 削除), A-044 (passkey / 削除), A-045 (管理者（admins） / 追加), A-046 (管理者（admins） / 削除), A-049 (アカウント / 一覧), A-050 (アカウント / 取得)
 - Cross-cutting table (many operations pass through it)
 - Promises: none
