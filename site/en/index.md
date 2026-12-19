@@ -75,7 +75,7 @@ description: rust-idp is an open-source OpenID Provider in Rust. It runs as a si
     <article class="rh-card rh-feature">
       <h3>Serverless</h3>
       <p>Needs only managed services: Cloud Run, Firestore, Cloud KMS and Secret Manager, plus an email sender.</p>
-      <p class="rh-scope">Scope: the bundled binary keeps signing keys only in Cloud KMS or Secret Manager and sends mail only through Resend; storage can also be one SQLite file. No mTLS.</p>
+      <p class="rh-scope">Scope: built with <code>gcp</code>, the binary reads its signing keys only from Cloud KMS or Secret Manager and sends mail only through Resend. Built without it, storage can be one SQLite file, but the signing key is new on every start and mail only goes to the log. No mTLS.</p>
       <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/src/gcp.rs">src/gcp.rs</a> <a href="https://github.com/son-risa/rust-idp/blob/main/Dockerfile">Dockerfile</a></p>
     </article>
     <article class="rh-card rh-feature">

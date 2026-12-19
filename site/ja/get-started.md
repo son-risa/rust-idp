@@ -32,7 +32,7 @@ Firestore・Cloud KMS・Secret Manager・FCM・Resend へ出る実装は `gcp` �
 - パスキーの登録とログイン
 - PAR と動的な client 登録
 - 管理画面
-- 承認アプリ向けの `/ciba/fcm-tokens`・`passkey-options`・`approve`（[承認の API](approver-api.md)）
+- CIBA の `/backchannel-authentication` と、承認アプリ向けの `/ciba/fcm-tokens`・`passkey-options`・`approve`（[承認の API](approver-api.md)）
 
 ## Cloud Run に置く
 

@@ -32,7 +32,7 @@ A provider built with `Provider::new` alone has no `DocumentStore`. Pass one wit
 - passkey registration and sign-in
 - PAR and dynamic client registration
 - the admin pages
-- the approver endpoints `/ciba/fcm-tokens`, `passkey-options` and `approve` ([Approver API](approver-api.md))
+- CIBA: `/backchannel-authentication`, and the approver endpoints `/ciba/fcm-tokens`, `passkey-options` and `approve` ([Approver API](approver-api.md))
 
 ## Deploy it to Cloud Run
 
