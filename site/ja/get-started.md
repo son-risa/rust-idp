@@ -25,7 +25,7 @@ cargo run --example in_memory
 
 Firestore・Cloud KMS・Secret Manager・FCM・Resend へ出る実装は `gcp` の feature の中にある。この feature は既定では入らない。
 
-付けない binary は、利用者とパスキーを `MemoryDocumentStore` に置く。パスキーの登録とログインは動く。process を止めると消える。
+付けない binary は、利用者とパスキーを `MemoryDocumentStore` に置く。パスキーの登録とログインは動く。process を止めると消える。ただし `sqlite` の feature を付けて build し、`SQLITE_PATH` を渡すと、SQLite の file 1 つに置く（[拡張の実例 1](extending.md)）。
 
 ライブラリとして `Provider::new` だけで組むと、`DocumentStore` が無い。`with_document_store` で渡す。渡さないと、次は 503 で断る。
 

@@ -242,8 +242,10 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
       <thead><tr><th>client の profile</th><th>認証 / PAR / token</th><th>Tamarin のモデル</th><th>適合試験</th><th>本番</th></tr></thead>
       <tbody>
         <tr><td><code>Public</code></td><td>none / なし / DPoP</td><td>認可コード + PKCE、DPoP、ID token、合成 #8</td><td>無い</td><td>試し用の RP だけ</td></tr>
-        <tr class="rh-row-mark"><td><code>ConfidentialSecret</code></td><td>client_secret_basic / なし / Bearer</td><td>合成 #11。示せない性質（盗まれた Bearer の token は使える）も載せる</td><td>無い</td><td>主な RP</td></tr>
-        <tr><td><code>ConfidentialKey</code>（FAPI 2.0 の形）</td><td>private_key_jwt / 必須 / DPoP</td><td>#1、#2、#5、合成 #6。PAR はどのモデルにも無い</td><td>FAPI 2.0 の試験計画。記録は未公開</td><td>0 件</td></tr>
+        <tr><td><code>ConfidentialSecret</code></td><td>client_secret_basic / なし / Bearer</td><td>合成 #11。示せない性質（盗まれた Bearer の token は使える）も載せる</td><td>無い</td><td>開発用の RP だけ</td></tr>
+        <tr class="rh-row-mark"><td>旗を個別に決めた private_key_jwt</td><td>private_key_jwt / なし / Bearer</td><td>合成 #11</td><td>無い</td><td>主な RP</td></tr>
+        <tr><td>旗を個別に決めた private_key_jwt + PAR</td><td>private_key_jwt / 必須 / Bearer</td><td>合成 #12（PAR を外すと、要求の中身を差し替えられることも示す）</td><td>無い</td><td>0 件。主な RP が移る先</td></tr>
+        <tr><td><code>ConfidentialKey</code>（FAPI 2.0 の形）</td><td>private_key_jwt / 必須 / DPoP</td><td>#1、#2、#5、合成 #6。PAR は #12 が DPoP 抜きの形で見る</td><td>FAPI 2.0 の試験計画。記録は未公開</td><td>0 件</td></tr>
         <tr><td>CIBA</td><td>client_secret_basic / — / Bearer</td><td>#3（束縛、単回）</td><td>無い</td><td>RP 1 件</td></tr>
       </tbody>
     </table>
@@ -258,7 +260,7 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
       <h3>ライブラリとして組む</h3>
       <p><code>rust_idp::Provider</code> を組み、<code>rust_idp::router</code> で axum の <code>Router</code> にする。既定はメモリ上の保存先と、起動ごとに作る鍵。</p>
       <pre><code>cargo run --example in_memory</code></pre>
-      <p class="rh-scope">パスキーのログイン、PAR、動的な client 登録は <code>gcp</code> の feature が要る。利用者の保存先が Firestore にしか無いため。</p>
+      <p class="rh-scope">パスキーのログイン、PAR、動的な client 登録には <code>DocumentStore</code> が要る。メモリ、SQLite の file（<code>sqlite</code> の feature）、Firestore（<code>gcp</code> の feature）のどれか。</p>
     </article>
     <article class="rh-card">
       <h3>Cloud Run に置く</h3>
@@ -277,15 +279,16 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
     <table>
       <thead><tr><th>trait</th><th>決めること</th><th>同梱の実装</th></tr></thead>
       <tbody>
-        <tr><td><code>Store</code></td><td>セッション・コード・token の保存</td><td>メモリ、Firestore</td></tr>
+        <tr><td><code>DocumentStore</code></td><td>利用者・パスキー・client などの記録</td><td>メモリ、Firestore、SQLite</td></tr>
+        <tr><td><code>Store</code></td><td>セッション・コード・token の保存</td><td>メモリ、Firestore、SQLite</td></tr>
         <tr><td><code>JwsSigner</code></td><td>ID token と JWS の署名</td><td>ES256、RS256、Cloud KMS</td></tr>
-        <tr><td><code>Mailer</code></td><td>登録と復旧のメール</td><td>記録に出すだけ、Resend</td></tr>
+        <tr><td><code>Mailer</code></td><td>登録と復旧のメール、パスキーを足したときの知らせ</td><td>記録に出すだけ、Resend</td></tr>
         <tr><td><code>ClientAuthMethod</code></td><td>token endpoint での client 認証</td><td>none、client_secret_basic、private_key_jwt</td></tr>
         <tr><td><code>GrantHandler</code></td><td>grant_type ごとの token の発行</td><td>authorization_code、refresh_token、CIBA</td></tr>
         <tr><td><code>AuthorizationCheck</code></td><td><code>/authorize</code> の検査（順序つき）</td><td>response_type、scope、PKCE</td></tr>
         <tr><td><code>ResponseMode</code></td><td>認可の応答の返し方</td><td>query</td></tr>
         <tr><td><code>DpopVerifier</code></td><td>DPoP の proof の検査</td><td>ES256（jti はメモリか Firestore に持つ）</td></tr>
-        <tr><td><code>CibaStore</code></td><td>CIBA の要求の保存</td><td>メモリ、Firestore</td></tr>
+        <tr><td><code>CibaStore</code></td><td>CIBA の要求の保存</td><td>メモリ、Firestore、SQLite</td></tr>
       </tbody>
     </table>
   </div>
@@ -300,7 +303,7 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
     <li>CIBA の ping・push のモードと、<code>user_code</code>。</li>
     <li><code>code</code> 以外の response_type と、要求の <code>claims</code> パラメータ。</li>
     <li>PAR 以外からの <code>request_uri</code>。</li>
-    <li>GCP 以外の保存先・署名・メールの実装。上の trait で自分で書ける。</li>
+    <li>GCP 以外の署名・メールの実装。保存先は SQLite の file 1 つも使える。上の trait で自分で書ける。</li>
   </ul>
   <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/src/web/oidc.rs">src/web/oidc.rs</a>（discovery の文書）</p>
 </section>

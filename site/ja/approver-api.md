@@ -89,7 +89,7 @@ access token を受ける口に共通の誤り:
 
 ### GET /ciba/pending
 
-token の利用者に宛てた、待ちの要求を JSON の配列で返します。期限の切れた要求は、先に履歴へ移します。
+token の利用者に宛てた、待ちの要求を JSON の配列で返します。期限の切れた要求は、先に履歴へ移します。利用者が全部の端末からログアウトする前に作られた要求は、先に拒否として閉じます。一覧には出さず、履歴には `denied` と残し、client の次の poll には `access_denied` が届きます。
 
 ```json
 [
@@ -160,7 +160,7 @@ challenge は、この要求とこの利用者に結び付きます。
 
 | 状態 | 意味 |
 |---|---|
-| 401 `sign-in required` | access token も、ログインの cookie も無い |
+| 401 `sign-in required` | access token も、ログインの cookie も無い。または cookie の session が、利用者が全部の端末からログアウトする前のもの |
 | 403 `forbidden` | cookie でログインしているが、`Origin`（無ければ `Referer`）が OP 自身の origin ではない |
 | 404 | 要求が無い、期限が切れている、またはほかの利用者に宛てたもの |
 | 400 `no passkey` | 利用者がパスキーを持っていない |
@@ -194,6 +194,7 @@ rust-idp は、次の 3 つを確かめます。
 | 200 `{"ok": true}` | 承認した。client は次の poll で token を受け取る |
 | 400 | challenge が無い・知らない・期限切れ・ほかの要求のもの、または credential が利用者のものではない |
 | 401 | assertion を確かめられなかった |
+| 401 `sign-in required` | challenge が、利用者が全部の端末からログアウトする前に出したもの。ログインし直して、options を取り直す |
 | 403 `account disabled` | アカウントが止められている |
 | 404 | 要求が無い、期限が切れている、またはほかの利用者に宛てたもの |
 | 409 `already handled` | 要求はもう承認か拒否で片付いている |
@@ -205,7 +206,7 @@ rust-idp は、次の 3 つを確かめます。
 | 状態 | 意味 |
 |---|---|
 | 204 | 拒否した |
-| 401 `sign-in required` | access token も、ログインの cookie も無い |
+| 401 `sign-in required` | access token も、ログインの cookie も無い。または cookie の session が、利用者が全部の端末からログアウトする前のもの |
 | 403 `forbidden` | cookie でログインしているが、`Origin`（無ければ `Referer`）が OP 自身の origin ではない |
 | 404 | 要求が無い、またはほかの利用者に宛てたもの |
 | 409 `expired` | 要求の期限が切れている。拒否ではなく、期限切れとして記録する |

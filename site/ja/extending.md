@@ -43,7 +43,7 @@ Cloud Run では、最小 0 台（常駐しない）・最大 3 台で動かす�
 |---|---|---|---|
 | 動かす場所 | Cloud Run・VPS・k8s | 組み立ての場所。binary は `src/main.rs` と `src/gcp.rs` で組む。ライブラリとして使うなら、自分の `main` で `Provider` を組む | なし |
 | 保存先 | メモリ・Firestore・SQLite → PostgreSQL | `DocumentStore`（`with_document_store`）・`Store`（`with_store`）・`CibaStore`（`with_ciba`）・`FidoStore`（`FidoState::from_env` の中で選ぶ。`with_*` は無い） | あり。`document_store_contract.rs`・`store_contract.rs`・`ciba_store_contract.rs`・`fido_store_contract.rs` |
-| 鍵と署名 | Cloud KMS → 鍵 file・Vault・他の KMS・HSM | `JwsSigner`（`with_signer`・`add_signer`） | あり。`jws_signer_contract.rs` |
+| 鍵と署名 | Cloud KMS → 鍵 file・Vault・他の KMS・HSM | `JwsSigner`（`with_signer`・`add_signer`）。署名できないとき `sign` は誤りを返し、rust-idp は `server_error` で断って token を出さない | あり。`jws_signer_contract.rs` |
 | 利用者の確かめ方 | パスキー → 既存のパスワード DB・LDAP/AD・上流の IdP | 口はまだ無い。パスキーの確かめは `src/webauthn.rs` と登録の流れに直に書いてある | なし |
 | 利用者の出どころ | 自前の登録 → 既存の利用者 DB・SCIM | 口はまだ無い。名簿は `DocumentStore` の `accounts` の集まりにある。登録・無効化・token の発行が、そこを直に読む。id_token などの claim は `Store::find_account` が返す | なし。`find_account` は `Store` の契約の試験に入っていない |
 | 知らせの手段 | Resend → SMTP・SES | `Mailer`（`with_mailer`） | あり。`mailer_contract.rs` |

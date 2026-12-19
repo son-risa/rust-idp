@@ -242,8 +242,10 @@ description: rust-idp is an open-source OpenID Provider in Rust. It runs as a si
       <thead><tr><th>Client profile</th><th>Auth / PAR / token</th><th>Tamarin models</th><th>Conformance-tested</th><th>In production</th></tr></thead>
       <tbody>
         <tr><td><code>Public</code></td><td>none / no / DPoP</td><td>code + PKCE, DPoP, ID token, composition #8</td><td>No</td><td>Test RPs only</td></tr>
-        <tr class="rh-row-mark"><td><code>ConfidentialSecret</code></td><td>client_secret_basic / no / Bearer</td><td>composition #11. Also states what cannot hold: a stolen Bearer token is usable</td><td>No</td><td>Main RP</td></tr>
-        <tr><td><code>ConfidentialKey</code> (FAPI 2.0 shape)</td><td>private_key_jwt / yes / DPoP</td><td>#1, #2, #5, composition #6. PAR is in no model</td><td>FAPI 2.0 test plan; records not yet published</td><td>None</td></tr>
+        <tr><td><code>ConfidentialSecret</code></td><td>client_secret_basic / no / Bearer</td><td>composition #11. Also states what cannot hold: a stolen Bearer token is usable</td><td>No</td><td>Development RP only</td></tr>
+        <tr class="rh-row-mark"><td>private_key_jwt, flags set per client</td><td>private_key_jwt / no / Bearer</td><td>composition #11</td><td>No</td><td>Main RP</td></tr>
+        <tr><td>private_key_jwt + PAR, flags set per client</td><td>private_key_jwt / yes / Bearer</td><td>composition #12, which also shows that without PAR the request can be altered</td><td>No</td><td>None yet; the main RP moves here</td></tr>
+        <tr><td><code>ConfidentialKey</code> (FAPI 2.0 shape)</td><td>private_key_jwt / yes / DPoP</td><td>#1, #2, #5, composition #6. PAR is covered by #12, without DPoP</td><td>FAPI 2.0 test plan; records not yet published</td><td>None</td></tr>
         <tr><td>CIBA</td><td>client_secret_basic / — / Bearer</td><td>#3 (binding, single use)</td><td>No</td><td>One RP</td></tr>
       </tbody>
     </table>
@@ -258,7 +260,7 @@ description: rust-idp is an open-source OpenID Provider in Rust. It runs as a si
       <h3>Embed it as a library</h3>
       <p>Build a <code>rust_idp::Provider</code> and turn it into an axum <code>Router</code> with <code>rust_idp::router</code>. The default uses in-memory storage and a key generated at start-up.</p>
       <pre><code>cargo run --example in_memory</code></pre>
-      <p class="rh-scope">Passkey sign-in, PAR and dynamic registration need the <code>gcp</code> feature, because users live in Firestore.</p>
+      <p class="rh-scope">Passkey sign-in, PAR and dynamic registration need a <code>DocumentStore</code>: in memory, an SQLite file (the <code>sqlite</code> feature) or Firestore (the <code>gcp</code> feature).</p>
     </article>
     <article class="rh-card">
       <h3>Deploy it to Cloud Run</h3>
@@ -277,15 +279,16 @@ description: rust-idp is an open-source OpenID Provider in Rust. It runs as a si
     <table>
       <thead><tr><th>Trait</th><th>What it decides</th><th>Bundled</th></tr></thead>
       <tbody>
-        <tr><td><code>Store</code></td><td>Sessions, codes and tokens</td><td>memory, Firestore</td></tr>
+        <tr><td><code>DocumentStore</code></td><td>Users, passkeys, clients and other records</td><td>memory, Firestore, SQLite</td></tr>
+        <tr><td><code>Store</code></td><td>Sessions, codes and tokens</td><td>memory, Firestore, SQLite</td></tr>
         <tr><td><code>JwsSigner</code></td><td>ID token and JWS signing</td><td>ES256, RS256, Cloud KMS</td></tr>
-        <tr><td><code>Mailer</code></td><td>Sign-up and recovery mail</td><td>log only, Resend</td></tr>
+        <tr><td><code>Mailer</code></td><td>Sign-up and recovery mail, and the notice when a passkey is added</td><td>log only, Resend</td></tr>
         <tr><td><code>ClientAuthMethod</code></td><td>Client authentication at the token endpoint</td><td>none, client_secret_basic, private_key_jwt</td></tr>
         <tr><td><code>GrantHandler</code></td><td>Token issuance per grant type</td><td>authorization_code, refresh_token, CIBA</td></tr>
         <tr><td><code>AuthorizationCheck</code></td><td>Ordered checks on <code>/authorize</code></td><td>response_type, scope, PKCE</td></tr>
         <tr><td><code>ResponseMode</code></td><td>How the authorization response is returned</td><td>query</td></tr>
         <tr><td><code>DpopVerifier</code></td><td>DPoP proof checks</td><td>ES256 (jti kept in memory or Firestore)</td></tr>
-        <tr><td><code>CibaStore</code></td><td>Pending CIBA requests</td><td>memory, Firestore</td></tr>
+        <tr><td><code>CibaStore</code></td><td>Pending CIBA requests</td><td>memory, Firestore, SQLite</td></tr>
       </tbody>
     </table>
   </div>
@@ -300,7 +303,7 @@ description: rust-idp is an open-source OpenID Provider in Rust. It runs as a si
     <li>CIBA ping and push modes, and <code>user_code</code>.</li>
     <li>Response types other than <code>code</code>, and the <code>claims</code> request parameter.</li>
     <li><code>request_uri</code> from anywhere but PAR.</li>
-    <li>Storage, signing or mail backends outside GCP. You can write your own through the traits above.</li>
+    <li>Signing or mail backends outside GCP. Storage can also be one SQLite file. You can write your own through the traits above.</li>
   </ul>
   <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/src/web/oidc.rs">src/web/oidc.rs</a> (discovery document)</p>
 </section>

@@ -25,7 +25,7 @@ The example puts a signed-in session straight into the store. It does not pass a
 
 The implementations that talk to Firestore, Cloud KMS, Secret Manager, FCM and Resend are behind the `gcp` feature. The feature is off by default.
 
-Without it, the bundled binary keeps users and passkeys in a `MemoryDocumentStore`. Passkey registration and sign-in work. Everything is lost when the process stops.
+Without it, the bundled binary keeps users and passkeys in a `MemoryDocumentStore`. Passkey registration and sign-in work. Everything is lost when the process stops, unless you build with the `sqlite` feature and set `SQLITE_PATH`: then storage goes into one SQLite file ([Extending, Example 1](extending.md)).
 
 A provider built with `Provider::new` alone has no `DocumentStore`. Pass one with `with_document_store`. Without one, these answer 503:
 

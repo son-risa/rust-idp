@@ -43,7 +43,7 @@ On Cloud Run, rust-idp runs with at least 0 instances (none stays running) and a
 |---|---|---|---|
 | Where it runs | Cloud Run, VPS, k8s | Where the parts are assembled. The binary is assembled in `src/main.rs` and `src/gcp.rs`. As a library, you build the `Provider` in your own `main` | None |
 | Storage | In memory, Firestore, SQLite → PostgreSQL | `DocumentStore` (`with_document_store`), `Store` (`with_store`), `CibaStore` (`with_ciba`), `FidoStore` (chosen inside `FidoState::from_env`; there is no `with_*`) | Yes: `document_store_contract.rs`, `store_contract.rs`, `ciba_store_contract.rs`, `fido_store_contract.rs` |
-| Keys and signing | Cloud KMS → key file, Vault, other KMS, HSM | `JwsSigner` (`with_signer`, `add_signer`) | Yes: `jws_signer_contract.rs` |
+| Keys and signing | Cloud KMS → key file, Vault, other KMS, HSM | `JwsSigner` (`with_signer`, `add_signer`). `sign` returns an error when it cannot sign; rust-idp then refuses with `server_error` and issues no token | Yes: `jws_signer_contract.rs` |
 | How users are verified | Passkeys → an existing password DB, LDAP/AD, an upstream IdP | No extension point yet. Passkey verification is written directly in `src/webauthn.rs` and the registration flow | None |
 | Where users come from | Own sign-up → an existing user DB, SCIM | No extension point yet. The user list is the `accounts` collection in `DocumentStore`. Sign-up, deactivation and token issuance read it directly. Claims for the id_token and similar come from `Store::find_account` | None. `find_account` is not in the `Store` contract tests |
 | How messages are sent | Resend → SMTP, SES | `Mailer` (`with_mailer`) | Yes: `mailer_contract.rs` |
