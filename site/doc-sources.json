@@ -35,7 +35,7 @@
         "src/web/register.rs",
         "src/web/oidc.rs"
       ],
-      "reviewed": null
+      "reviewed": "9dd48a735c0ac57f4ede813a4f638c7e1132840a"
     },
     "get-started": {
       "sources": [
@@ -102,7 +102,7 @@
         ".github/workflows/formal.yml",
         "docs/verification-map.md"
       ],
-      "reviewed": null
+      "reviewed": "9dd48a735c0ac57f4ede813a4f638c7e1132840a"
     },
     "design-docs": {
       "sources": [

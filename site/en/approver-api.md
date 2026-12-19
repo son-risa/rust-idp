@@ -89,7 +89,7 @@ A deployment without the document store (Firestore) returns 503 `no firestore` f
 
 ### GET /ciba/pending
 
-Returns the pending requests addressed to the token's user, as a JSON array. Expired requests are moved to the history first.
+Returns the pending requests addressed to the token's user, as a JSON array. Expired requests are moved to the history first. Requests made before the user signed out of all devices are closed as rejected first: they are not listed, the history records them as `denied`, and the client's next poll receives `access_denied`.
 
 ```json
 [
@@ -160,7 +160,7 @@ The challenge is tied to this request and to the user.
 
 | Status | Meaning |
 |---|---|
-| 401 `sign-in required` | Neither an access token nor a sign-in cookie was sent |
+| 401 `sign-in required` | Neither an access token nor a sign-in cookie was sent, or the cookie's session started before the user signed out of all devices |
 | 403 `forbidden` | Signed in with the cookie, but the `Origin` (or `Referer`) is not the OP's own origin |
 | 404 | No such request, it has expired, or it is addressed to another user |
 | 400 `no passkey` | The user has no passkey |
@@ -188,6 +188,7 @@ rust-idp checks that the challenge was issued for this request, that the request
 | 200 `{"ok": true}` | Approved. The client's next poll receives the tokens |
 | 400 | The challenge is missing, unknown, expired or for another request, or the credential does not belong to the user |
 | 401 | The assertion did not verify |
+| 401 `sign-in required` | The challenge was issued before the user signed out of all devices. Sign in again and get new options |
 | 403 `account disabled` | The account is disabled |
 | 404 | No such request, it has expired, or it is addressed to another user |
 | 409 `already handled` | The request was already approved or rejected |
@@ -199,7 +200,7 @@ Rejects the request. No body and no passkey are needed: rejecting fails safe. Th
 | Status | Meaning |
 |---|---|
 | 204 | Rejected |
-| 401 `sign-in required` | Neither an access token nor a sign-in cookie was sent |
+| 401 `sign-in required` | Neither an access token nor a sign-in cookie was sent, or the cookie's session started before the user signed out of all devices |
 | 403 `forbidden` | Signed in with the cookie, but the `Origin` (or `Referer`) is not the OP's own origin |
 | 404 | No such request, or it is addressed to another user |
 | 409 `expired` | The request has expired. It is recorded as expired, not as rejected |
@@ -210,4 +211,4 @@ Rejects the request. No body and no passkey are needed: rejecting fails safe. Th
 - Endpoints: [src/web/ciba.rs](https://github.com/son-risa/rust-idp/blob/main/src/web/ciba.rs)
 - Token check and DPoP: `authenticate_token` in [src/web/mod.rs](https://github.com/son-risa/rust-idp/blob/main/src/web/mod.rs)
 - Discovery: `custom_endpoints` in [src/web/oidc.rs](https://github.com/son-risa/rust-idp/blob/main/src/web/oidc.rs)
-- Route table: [docs/routes.md](https://github.com/son-risa/rust-idp/blob/main/docs/routes.md) (Japanese)
+- Route table: [docs/routes.md](https://github.com/son-risa/rust-idp/blob/main/docs/routes.md)
