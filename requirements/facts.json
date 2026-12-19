@@ -1,0 +1,1266 @@
+{
+ "format": 1,
+ "repo": "son-risa/rust-idp",
+ "counts": {
+  "promises": {
+   "active": 171,
+   "retired": 3
+  },
+  "tests": 525,
+  "mutations": 200,
+  "requirementDetails": 171,
+  "nonfunctional": 31,
+  "routes": 85,
+  "lists": [
+   {
+    "key": "ROWS[]",
+    "name": "物×処理×権限",
+    "rows": 74
+   },
+   {
+    "key": "SCREENS[]",
+    "name": "画面",
+    "rows": 42
+   },
+   {
+    "key": "ST[]",
+    "name": "設定項目",
+    "rows": 40
+   },
+   {
+    "key": "XS[]",
+    "name": "外部システム",
+    "rows": 9
+   },
+   {
+    "key": "XOR[]",
+    "name": "外部の物×処理",
+    "rows": 77
+   },
+   {
+    "key": "DMR[]",
+    "name": "データモデル",
+    "rows": 27
+   },
+   {
+    "key": "TJ[].steps[]",
+    "name": "手順",
+    "rows": 13
+   }
+  ]
+ },
+ "promises": [
+  {
+   "id": "PRM-1",
+   "state": "active",
+   "detail": "RD-1",
+   "en": "An authorization code can be exchanged for tokens only once. A second exchange is refused, and the tokens issued from that code are revoked as well.",
+   "ja": "認可コードは 1 度だけ token に換えられる。2 度目は断り、そのコードで出した token も失効させる"
+  },
+  {
+   "id": "PRM-2",
+   "state": "retired",
+   "ja": "refresh token は 1 度だけ回せる（使用済みの印は CAS で 1 回だけ立つ。並走でも 1 本だけ通る）"
+  },
+  {
+   "id": "PRM-3",
+   "state": "active",
+   "detail": "RD-3",
+   "en": "Invitation tokens and email verification tokens can be used only once (even concurrent requests let only one through).",
+   "ja": "招待とメールの確かめの token は 1 度だけ使える（並走でも 1 本だけ通る）"
+  },
+  {
+   "id": "PRM-4",
+   "state": "active",
+   "detail": "RD-4",
+   "en": "A one-time Initial Access Token is consumed when it creates one client and does not allow a second registration (only a reusable IAT is the exception).",
+   "ja": "使い捨ての Initial Access Token は client を 1 つ作ったら消え、2 度目の登録を通さない（reusable の IAT だけが例外）"
+  },
+  {
+   "id": "PRM-5",
+   "state": "active",
+   "detail": "RD-5",
+   "en": "An access token's mandate can be consumed only once (compare-and-swap).",
+   "ja": "access token の mandate は 1 度だけ使い切れる（CAS）"
+  },
+  {
+   "id": "PRM-6",
+   "state": "active",
+   "detail": "RD-6",
+   "en": "An approved CIBA request (auth_req_id) is exchanged for tokens only once.",
+   "ja": "承認された CIBA の要求（auth_req_id）は 1 度だけ token に換わる"
+  },
+  {
+   "id": "PRM-7",
+   "state": "active",
+   "detail": "RD-7",
+   "en": "A WebAuthn challenge can be used only once (even concurrent requests let only one through).",
+   "ja": "WebAuthn の challenge は 1 度だけ使える（並走でも 1 本だけ通る）"
+  },
+  {
+   "id": "PRM-8",
+   "state": "active",
+   "detail": "RD-8",
+   "en": "The jti of a DPoP proof is accepted only once (replays are refused).",
+   "ja": "DPoP proof の jti は 1 度だけ受ける（リプレイを断る）"
+  },
+  {
+   "id": "PRM-9",
+   "state": "active",
+   "detail": "RD-9",
+   "en": "The jti of a client_assertion is accepted only once.",
+   "ja": "client_assertion の jti は 1 度だけ受ける"
+  },
+  {
+   "id": "PRM-10",
+   "state": "active",
+   "detail": "RD-10",
+   "en": "A login interaction can be used for /authorize/resume only once (only one even when concurrent).",
+   "ja": "ログインの interaction は 1 度だけ /authorize/resume に使える（並走でも 1 本）"
+  },
+  {
+   "id": "PRM-11",
+   "state": "active",
+   "detail": "RD-11",
+   "en": "A PAR request_uri is exchanged for a code only once (only one even when concurrent).",
+   "ja": "PAR の request_uri は 1 度だけ code に換わる（並走でも 1 本）"
+  },
+  {
+   "id": "PRM-12",
+   "state": "active",
+   "detail": "RD-12",
+   "en": "The raw value of an IAT is shown only once, to the administrator who issued it (not to other administrators, and to only one even when concurrent).",
+   "ja": "IAT の生の値は、発行した管理者に 1 度だけ見せる（ほかの管理者には見せず、並走でも 1 人だけ）"
+  },
+  {
+   "id": "PRM-13",
+   "state": "active",
+   "detail": "RD-13",
+   "en": "IATs and client_secrets are not stored as raw values, only as hashes (the raw value is returned once in the response).",
+   "ja": "IAT と client_secret は生の値を保存せず、ハッシュだけを持つ（生の値は応答で 1 度だけ返す）"
+  },
+  {
+   "id": "PRM-14",
+   "state": "active",
+   "detail": "RD-14",
+   "en": "An email token or invitation left over after registration can no longer create a passkey.",
+   "ja": "登録の後に残ったメールの token・招待では、もう passkey を作れない"
+  },
+  {
+   "id": "PRM-15",
+   "state": "active",
+   "detail": "RD-15",
+   "en": "A revoked access token is not accepted afterwards at any endpoint (RFC 7009).",
+   "ja": "失効させた access token は、以後どの口でも通らない（RFC 7009）"
+  },
+  {
+   "id": "PRM-16",
+   "state": "active",
+   "detail": "RD-16",
+   "en": "Revocation removes only tokens issued to the calling client itself. For another client's token or an unknown token it returns 200 and does nothing.",
+   "ja": "revoke は、呼んだ client 自身に出た token だけを消す。ほかの client の token・不明な token には 200 を返して何もしない"
+  },
+  {
+   "id": "PRM-17",
+   "state": "active",
+   "detail": "RD-17",
+   "en": "When a used refresh token is presented, the whole family is revoked, and no refresh token of that family is accepted afterwards (regardless of the family's length).",
+   "ja": "使用済みの refresh token が出されたら、その系列を丸ごと失効させ、以後その系列のどの RT も受けない（系列の長さによらない）"
+  },
+  {
+   "id": "PRM-18",
+   "state": "active",
+   "detail": "RD-18",
+   "en": "A leaked used code alone cannot revoke a legitimate user's refresh tokens (revocation happens only after every check matches).",
+   "ja": "漏れた使用済みのコードだけでは、正規の利用者の refresh token を消せない（照合が全部合ってから失効させる）"
+  },
+  {
+   "id": "PRM-19",
+   "state": "active",
+   "detail": "RD-19",
+   "en": "Disabling an account revokes its sessions, access tokens and refresh tokens (those of other accounts remain).",
+   "ja": "アカウントを止めると、そのセッション・access token・refresh token を失効させる（ほかのアカウントのものは残す）"
+  },
+  {
+   "id": "PRM-20",
+   "state": "active",
+   "detail": "RD-20",
+   "en": "A disabled or deleted account cannot obtain tokens from a code, a refresh token or CIBA, and can neither log in nor approve CIBA.",
+   "ja": "止めた・消したアカウントは、code・refresh token・CIBA のどれからも token を得られず、ログインも CIBA の承認もできない"
+  },
+  {
+   "id": "PRM-21",
+   "state": "active",
+   "detail": "RD-21",
+   "en": "Deleting a passkey revokes the sessions and tokens on other devices.",
+   "ja": "passkey を消すと、ほかの端末のセッションと token を失効させる"
+  },
+  {
+   "id": "PRM-22",
+   "state": "active",
+   "detail": "RD-22",
+   "en": "Adding a new passkey through recovery revokes the other sessions and tokens (the other passkeys remain).",
+   "ja": "復旧で新しい passkey を足すと、ほかのセッションと token を失効させる（ほかの passkey は残す）"
+  },
+  {
+   "id": "PRM-23",
+   "state": "active",
+   "detail": "RD-23",
+   "en": "A refresh token cannot be rotated after its absolute lifetime has passed.",
+   "ja": "refresh token は絶対の寿命を超えたら回せない"
+  },
+  {
+   "id": "PRM-24",
+   "state": "active",
+   "detail": "RD-24",
+   "en": "When an administrator revokes a client, the client's registration is removed.",
+   "ja": "管理者が client を失効させると、その client の登録が消える"
+  },
+  {
+   "id": "PRM-25",
+   "state": "active",
+   "detail": "RD-25",
+   "en": "When a token was revoked but could not be deleted, revocation returns 503 instead of 200 (so the RP does not wrongly believe it is dead).",
+   "ja": "失効させたのに消せなかったとき、revoke は 200 でなく 503 を返す（RP に死んだと思い込ませない）"
+  },
+  {
+   "id": "PRM-26",
+   "state": "active",
+   "detail": "RD-26",
+   "en": "An authorization code is exchanged for tokens only when the S256 of the PKCE verifier matches the challenge.",
+   "ja": "認可コードは、PKCE の verifier の S256 が challenge と合うときだけ token に換わる"
+  },
+  {
+   "id": "PRM-27",
+   "state": "active",
+   "detail": "RD-27",
+   "en": "Only S256 is accepted as the PKCE code_challenge_method (an omitted method is treated as plain and refused). Public clients must use PKCE.",
+   "ja": "PKCE の code_challenge_method は S256 だけを受ける（省略は plain とみなして断る）。public client には PKCE が要る"
+  },
+  {
+   "id": "PRM-28",
+   "state": "active",
+   "detail": "RD-28",
+   "en": "An access token bound to DPoP cannot be used without a proof from the bound key (cnf.jkt check on the resource server side).",
+   "ja": "DPoP に束縛した access token は、束縛した鍵の proof が無いと使えない（RS 側の cnf.jkt の照合）"
+  },
+  {
+   "id": "PRM-29",
+   "state": "active",
+   "detail": "RD-29",
+   "en": "A code for which authorize or PAR named a dpop_jkt is exchanged for tokens only with a DPoP proof from the same key.",
+   "ja": "authorize・PAR で dpop_jkt を指したコードは、同じ鍵の DPoP proof でしか token に換わらない"
+  },
+  {
+   "id": "PRM-30",
+   "state": "active",
+   "detail": "RD-30",
+   "en": "A refresh token bound to DPoP inherits the binding, and a stolen refresh token cannot be rebound to another key. A public client's refresh token must be bound.",
+   "ja": "DPoP に束縛した refresh token は束縛を受け継ぎ、盗んだ RT を別の鍵に結び直せない。public client の RT は束縛が要る"
+  },
+  {
+   "id": "PRM-31",
+   "state": "active",
+   "detail": "RD-31",
+   "en": "A DPoP proof is accepted only when its signature, embedded key, typ, alg, htm, htu, iat window and ath all match.",
+   "ja": "DPoP proof は、署名・埋め込んだ鍵・typ・alg・htm・htu・iat の窓・ath が合うときだけ受ける"
+  },
+  {
+   "id": "PRM-32",
+   "state": "active",
+   "detail": "RD-32",
+   "en": "A private_key_jwt client_assertion is accepted only when the signature by the registered key, iss = sub = client_id, aud, alg and the upper bound of exp all match.",
+   "ja": "private_key_jwt の client_assertion は、登録した鍵の署名・iss=sub=client_id・aud・alg・exp の上限が合うときだけ通す"
+  },
+  {
+   "id": "PRM-33",
+   "state": "active",
+   "detail": "RD-33",
+   "en": "client_secret_basic compares the hash of the presented secret with the registered hash. Unknown clients and wrong secrets are refused.",
+   "ja": "client_secret_basic は、提示された秘密のハッシュを登録したハッシュと比べる。未知の client・違う秘密を断る"
+  },
+  {
+   "id": "PRM-34",
+   "state": "active",
+   "detail": "RD-34",
+   "en": "The none authentication method does not let a confidential client through.",
+   "ja": "none 認証では confidential client を通さない"
+  },
+  {
+   "id": "PRM-35",
+   "state": "active",
+   "detail": "RD-35",
+   "en": "A code, refresh token or auth_req_id is exchanged for tokens only by the client it was issued to.",
+   "ja": "code・refresh token・auth_req_id は、それが出た client にだけ token に換わる"
+  },
+  {
+   "id": "PRM-36",
+   "state": "active",
+   "detail": "RD-36",
+   "en": "A CIBA approval is bound to a concrete mandate, and only the approved mandate is put in the token.",
+   "ja": "CIBA の承認は具体的な mandate に結び、承認された mandate だけを token に載せる"
+  },
+  {
+   "id": "PRM-37",
+   "state": "active",
+   "detail": "RD-37",
+   "en": "A challenge for approving a CIBA request is valid only if it was issued for that request.",
+   "ja": "CIBA の承認の challenge は、その要求のために出したものだけが効く"
+  },
+  {
+   "id": "PRM-38",
+   "state": "active",
+   "detail": "RD-38",
+   "en": "A login can be completed or cancelled only in the browser that started it (the interaction marker cookie).",
+   "ja": "ログインは、それを始めたブラウザでだけ完了し、取り消せる（interaction の印の cookie）"
+  },
+  {
+   "id": "PRM-39",
+   "state": "active",
+   "detail": "RD-39",
+   "en": "A PAR request_uri can be used at /authorize only by the client that pushed it.",
+   "ja": "PAR の request_uri は、それを預けた client だけが /authorize で使える"
+  },
+  {
+   "id": "PRM-40",
+   "state": "active",
+   "detail": "RD-40",
+   "en": "Tokens and challenges for registration, recovery and the account page cannot be used in place of one another.",
+   "ja": "登録・復旧・アカウントの token と challenge は、互いに取り違えて使えない"
+  },
+  {
+   "id": "PRM-41",
+   "state": "active",
+   "detail": "RD-41",
+   "en": "A passkey logs in only to its owner's account and does not accept the credential id of another account.",
+   "ja": "passkey は、その持ち主のアカウントにだけログインさせ、ほかのアカウントの credential id を受けない"
+  },
+  {
+   "id": "PRM-42",
+   "state": "active",
+   "detail": "RD-42",
+   "en": "A passkey assertion is verified with the signature of the registered public key.",
+   "ja": "passkey の assertion は、登録した公開鍵の署名で確かめる"
+  },
+  {
+   "id": "PRM-43",
+   "state": "active",
+   "detail": "RD-43",
+   "en": "WebAuthn checks clientData's origin, type and challenge, and the rpIdHash, against its own values.",
+   "ja": "WebAuthn は clientData の origin・type・challenge と rpIdHash を自分のものと照らす"
+  },
+  {
+   "id": "PRM-44",
+   "state": "active",
+   "detail": "RD-44",
+   "en": "An assertion whose sign count does not increase (suspected clone) is refused. Authenticators that keep the count at 0 are accepted.",
+   "ja": "sign count が増えない assertion（複製の疑い）を断る。0 のままの認証器は受ける"
+  },
+  {
+   "id": "PRM-45",
+   "state": "active",
+   "detail": "RD-45",
+   "en": "A request object is accepted only when the signature by the registered key, iss, aud, exp, nbf, iat and jti all match (alg none is refused).",
+   "ja": "request object は、登録した鍵の署名・iss・aud・exp・nbf・iat・jti が合うときだけ受ける（alg none を断る）"
+  },
+  {
+   "id": "PRM-46",
+   "state": "active",
+   "detail": "RD-46",
+   "en": "The redirect_uri at authorize is accepted only when it is byte-for-byte identical to a registered value (no normalisation or prefix matching). If it does not match, nothing is returned to the RP.",
+   "ja": "authorize の redirect_uri は、登録値とバイト単位で完全一致するときだけ受ける（正規化・前方一致をしない）。合わなければ RP へ返さない"
+  },
+  {
+   "id": "PRM-47",
+   "state": "active",
+   "detail": "RD-47",
+   "en": "The redirect_uri at the token endpoint is accepted only when it equals the redirect_uri used when the code was issued.",
+   "ja": "token の redirect_uri は、コードを出したときの redirect_uri と一致するときだけ受ける"
+  },
+  {
+   "id": "PRM-48",
+   "state": "active",
+   "detail": "RD-48",
+   "en": "The aud of an id_token is the client_id that requested it, and iss is its own issuer.",
+   "ja": "id_token の aud は要求した client_id、iss は自分の issuer"
+  },
+  {
+   "id": "PRM-49",
+   "state": "active",
+   "detail": "RD-49",
+   "en": "The nonce of an id_token carries the nonce of the authorization request unchanged.",
+   "ja": "id_token の nonce は認可の要求の nonce をそのまま載せる"
+  },
+  {
+   "id": "PRM-50",
+   "state": "active",
+   "detail": "RD-50",
+   "en": "An id_token is signed only with a key of the alg registered for the client (an unregistered alg does not fall back to a default).",
+   "ja": "id_token は client に登録した alg の鍵でだけ署名する（登録の無い alg を既定に落とさない）"
+  },
+  {
+   "id": "PRM-51",
+   "state": "active",
+   "detail": "RD-51",
+   "en": "The signature of an id_token can be verified with the OP's JWKS, and the kid is the JWK thumbprint.",
+   "ja": "id_token の署名は OP の JWKS で確かめられ、kid は JWK の thumbprint"
+  },
+  {
+   "id": "PRM-52",
+   "state": "active",
+   "detail": "RD-52",
+   "en": "end-session returns only to a post_logout_redirect_uri registered by that client. For an unregistered destination it shows a confirmation and does not return.",
+   "ja": "end-session は、その client が登録した post_logout_redirect_uri にだけ戻す。登録の無い戻り先なら確かめを出し戻さない"
+  },
+  {
+   "id": "PRM-53",
+   "state": "active",
+   "detail": "RD-53",
+   "en": "end-session removes the session without confirmation only when there is an id_token_hint whose signature, iss and aud match and that names the current user.",
+   "ja": "end-session は、署名・iss・aud が合い今の本人を指す id_token_hint があるときだけ確かめずにセッションを消す"
+  },
+  {
+   "id": "PRM-54",
+   "state": "active",
+   "detail": "RD-54",
+   "en": "DCR registers a redirect_uri only when it is https, its host is allowed by the IAT, and it has no fragment and no userinfo.",
+   "ja": "DCR の redirect_uri は https・IAT が許した host・fragment と userinfo 無しのときだけ登録する"
+  },
+  {
+   "id": "PRM-55",
+   "state": "active",
+   "detail": "RD-55",
+   "en": "DCR registers only grants allowed by the IAT, and does not create a private_key_jwt client without a key source (jwks or jwks_uri).",
+   "ja": "DCR は IAT が許した grant だけを登録し、鍵の元（jwks か jwks_uri）の無い private_key_jwt の client を作らない"
+  },
+  {
+   "id": "PRM-56",
+   "state": "active",
+   "detail": "RD-56",
+   "en": "post_logout_redirect_uri and initiate_login_uri are bound by the same host rule as redirect_uri.",
+   "ja": "post_logout_redirect_uri・initiate_login_uri は redirect_uri と同じ host の決まりで縛る"
+  },
+  {
+   "id": "PRM-57",
+   "state": "active",
+   "detail": "RD-57",
+   "en": "The return_to of an invitation must be under an origin registered by that client.",
+   "ja": "招待の return_to は、その client の登録した origin の下だけ"
+  },
+  {
+   "id": "PRM-58",
+   "state": "active",
+   "detail": "RD-58",
+   "en": "Fetching a jwks_uri uses https only, refuses internal addresses after name resolution, and does not follow redirects (SSRF).",
+   "ja": "jwks_uri の取得は https だけ・名前を解いた後の内部アドレスを断る・転送を追わない（SSRF）"
+  },
+  {
+   "id": "PRM-59",
+   "state": "active",
+   "detail": "RD-59",
+   "en": "The response_type at authorize is code only, and scope must contain openid.",
+   "ja": "authorize の response_type は code だけ、scope には openid が要る"
+  },
+  {
+   "id": "PRM-60",
+   "state": "active",
+   "detail": "RD-60",
+   "en": "A refresh cannot widen the scope (narrowing is allowed).",
+   "ja": "refresh で scope を広げられない（狭めるのはよい）"
+  },
+  {
+   "id": "PRM-61",
+   "state": "active",
+   "detail": "RD-61",
+   "en": "The passkey options for login do not reveal whether someone is registered (the body is not read, and allowCredentials is always empty).",
+   "ja": "ログインの passkey options は登録の有無を漏らさない（本文を読まず、allowCredentials はいつも空）"
+  },
+  {
+   "id": "PRM-62",
+   "state": "active",
+   "detail": "RD-62",
+   "en": "The page for requesting recovery does not tell who is registered.",
+   "ja": "復旧の申し込みの画面は、誰が登録済みかを言わない"
+  },
+  {
+   "id": "PRM-63",
+   "state": "active",
+   "detail": "RD-63",
+   "en": "Introspection can be used only by the client the token was issued to or by a resource server in INTROSPECTION_CLIENT_IDS. Everyone else gets only active=false.",
+   "ja": "introspection は、token が出た client 自身か INTROSPECTION_CLIENT_IDS の RS だけが引ける。ほかには active=false だけを返す"
+  },
+  {
+   "id": "PRM-64",
+   "state": "active",
+   "detail": "RD-64",
+   "en": "Introspection and mandate consumption are limited to confidential clients.",
+   "ja": "introspection と mandate の消費は confidential client に限る"
+  },
+  {
+   "id": "PRM-65",
+   "state": "active",
+   "detail": "RD-65",
+   "en": "Mandate consumption, too, is limited to the client the token was issued to or a resource server in INTROSPECTION_CLIENT_IDS.",
+   "ja": "mandate の消費も、token が出た client 自身か INTROSPECTION_CLIENT_IDS の RS だけ"
+  },
+  {
+   "id": "PRM-66",
+   "state": "active",
+   "detail": "RD-66",
+   "en": "userinfo returns only the claims allowed by the token's scope (sub is always returned).",
+   "ja": "userinfo は token の scope で許した claim だけを返す（sub はいつも返す）"
+  },
+  {
+   "id": "PRM-67",
+   "state": "active",
+   "detail": "RD-67",
+   "en": "sub is not written to logs in plain text (it is pseudonymised).",
+   "ja": "記録に sub を平文で残さない（擬似化する）"
+  },
+  {
+   "id": "PRM-68",
+   "state": "active",
+   "detail": "RD-68",
+   "en": "Firestore transport error messages do not keep URLs containing ids that point to a person.",
+   "ja": "Firestore の転送の誤りの文に、個人を指す id を含む URL を残さない"
+  },
+  {
+   "id": "PRM-69",
+   "state": "active",
+   "detail": "RD-69",
+   "en": "The Authorization header of a token request is not written to logs.",
+   "ja": "token 要求の Authorization の見出しを記録に残さない"
+  },
+  {
+   "id": "PRM-70",
+   "state": "active",
+   "detail": "RD-70",
+   "en": "Requests that change state in the admin console are accepted only when they come from its own origin (Origin, or Referer when Origin is absent).",
+   "ja": "管理画面の状態を変える要求は、自分の origin から来たものだけを通す（Origin、無ければ Referer）"
+  },
+  {
+   "id": "PRM-71",
+   "state": "active",
+   "detail": "RD-71",
+   "en": "Only administrators can open the admin console (users who are not logged in go to sign-in; non-administrators get 403).",
+   "ja": "管理画面は管理者だけが開ける（未ログインはサインインへ、管理者でなければ 403）"
+  },
+  {
+   "id": "PRM-72",
+   "state": "active",
+   "detail": "RD-72",
+   "en": "The last administrator cannot be removed (even with two concurrent revocations, only one succeeds).",
+   "ja": "最後の管理者は外せない（並走の 2 つの revoke でも 1 つだけ通る）"
+  },
+  {
+   "id": "PRM-73",
+   "state": "active",
+   "detail": "RD-73",
+   "en": "An administrator cannot delete their own passkeys or another administrator's passkeys from the admin console.",
+   "ja": "管理者は自分の passkey・ほかの管理者の passkey を管理画面から消せない"
+  },
+  {
+   "id": "PRM-74",
+   "state": "active",
+   "detail": "RD-74",
+   "en": "An administrator cannot disable their own account.",
+   "ja": "管理者は自分のアカウントを止められない"
+  },
+  {
+   "id": "PRM-75",
+   "state": "active",
+   "detail": "RD-75",
+   "en": "Only an account that is disabled and is not an administrator can be deleted.",
+   "ja": "アカウントを消せるのは、止めてある管理者でないアカウントだけ"
+  },
+  {
+   "id": "PRM-76",
+   "state": "active",
+   "detail": "RD-76",
+   "en": "Only confidential clients listed in INVITE_CLIENT_IDS can request invitations and account suspension.",
+   "ja": "招待とアカウントの凍結を頼めるのは、INVITE_CLIENT_IDS に載った confidential client だけ"
+  },
+  {
+   "id": "PRM-77",
+   "state": "active",
+   "detail": "RD-77",
+   "en": "An IdP administrator cannot be suspended through the RP endpoint.",
+   "ja": "RP の口から IdP の管理者を凍結できない"
+  },
+  {
+   "id": "PRM-78",
+   "state": "active",
+   "detail": "RD-78",
+   "en": "Recovery is not offered to administrators or disabled accounts.",
+   "ja": "管理者・止めたアカウントには復旧を出さない"
+  },
+  {
+   "id": "PRM-79",
+   "state": "active",
+   "detail": "RD-79",
+   "en": "The last passkey cannot be deleted (even if two are deleted at once, one remains).",
+   "ja": "最後の passkey は消せない（2 つを同時に消しても 1 つは残る）"
+  },
+  {
+   "id": "PRM-80",
+   "state": "active",
+   "detail": "RD-80",
+   "en": "Passkeys that existed before a recovery cannot be deleted for one day after the recovery.",
+   "ja": "復旧の前からの passkey は、復旧から 1 日は消せない"
+  },
+  {
+   "id": "PRM-81",
+   "state": "active",
+   "detail": "RD-81",
+   "en": "Adding, deleting and renaming passkeys is allowed only for a session recently verified with a passkey.",
+   "ja": "passkey の追加・削除・名前の変更は、最近 passkey で確かめたセッションだけ"
+  },
+  {
+   "id": "PRM-82",
+   "state": "active",
+   "detail": "RD-82",
+   "en": "POSTs to the account page are accepted only from its own origin.",
+   "ja": "アカウントの画面の POST は自分の origin からだけ"
+  },
+  {
+   "id": "PRM-83",
+   "state": "active",
+   "detail": "RD-83",
+   "en": "A person can have at most 10 passkeys.",
+   "ja": "passkey は 1 人 10 個まで"
+  },
+  {
+   "id": "PRM-84",
+   "state": "active",
+   "detail": "RD-84",
+   "en": "Only the user a CIBA request is addressed to can obtain its challenge or deny it.",
+   "ja": "CIBA の要求の challenge・拒否は、その要求の宛先の利用者だけができる"
+  },
+  {
+   "id": "PRM-85",
+   "state": "active",
+   "detail": "RD-85",
+   "en": "Approving a CIBA request requires the passkey of the addressed user (another person's passkey does not work).",
+   "ja": "CIBA の承認には、宛先の利用者の passkey が要る（ほかの人の passkey では通らない）"
+  },
+  {
+   "id": "PRM-86",
+   "state": "active",
+   "detail": "RD-86",
+   "en": "At the token endpoint, a client can use only the grants it is allowed (allows_grant).",
+   "ja": "token の口では、client が許された grant だけを使える（allows_grant）"
+  },
+  {
+   "id": "PRM-87",
+   "state": "active",
+   "detail": "RD-87",
+   "en": "A private_key_jwt client does not get through with client_secret_basic.",
+   "ja": "private_key_jwt の client は client_secret_basic では通らない"
+  },
+  {
+   "id": "PRM-88",
+   "state": "active",
+   "detail": "RD-88",
+   "en": "The FIDO conformance test routes exist only when FIDO_CONFORMANCE_ENABLED=1.",
+   "ja": "FIDO の適合試験の道は FIDO_CONFORMANCE_ENABLED=1 のときだけ在る"
+  },
+  {
+   "id": "PRM-89",
+   "state": "active",
+   "detail": "RD-89",
+   "en": "Registration with a one-time IAT is allowed only within the per-IP rate limit.",
+   "ja": "使い捨ての IAT による登録は、IP ごとの回数の上限の内だけ"
+  },
+  {
+   "id": "PRM-90",
+   "state": "active",
+   "detail": "RD-90",
+   "en": "Signup and recovery emails are sent only within the per-IP and per-address rate limits.",
+   "ja": "signup・復旧のメールは、IP とアドレスごとの回数の上限の内だけ送る"
+  },
+  {
+   "id": "PRM-91",
+   "state": "active",
+   "detail": "RD-91",
+   "en": "The sender cannot choose the IP used as the rate limit key.",
+   "ja": "回数の上限の鍵になる IP は、送り手が自分で選べない"
+  },
+  {
+   "id": "PRM-92",
+   "state": "active",
+   "detail": "RD-92",
+   "en": "Documented routes are served with the documented method and gate. Every route in the source is documented.",
+   "ja": "文書にある道は、文書どおりの method と門で出す。ソースの道はすべて文書にある"
+  },
+  {
+   "id": "PRM-93",
+   "state": "active",
+   "detail": "RD-93",
+   "en": "The session cookie is SameSite=Lax, HttpOnly and Secure.",
+   "ja": "セッションの cookie は SameSite=Lax・HttpOnly・Secure"
+  },
+  {
+   "id": "PRM-94",
+   "state": "active",
+   "detail": "RD-94",
+   "en": "HTML responses carry HSTS and forbid framing.",
+   "ja": "HTML の応答には HSTS と frame の禁止を付ける"
+  },
+  {
+   "id": "PRM-95",
+   "state": "active",
+   "detail": "RD-95",
+   "en": "Whether to use the session or ask again follows the rules for prompt=none, max_age and prompt=login.",
+   "ja": "prompt=none・max_age・prompt=login の決まりどおりにセッションを使うか聞き直す"
+  },
+  {
+   "id": "PRM-96",
+   "state": "active",
+   "detail": "RD-96",
+   "en": "DocumentStore::create_if_absent succeeds only once for the same id (only one even when concurrent).",
+   "ja": "DocumentStore::create_if_absent は同じ id に 1 度だけ成功する（並走でも 1 本）"
+  },
+  {
+   "id": "PRM-97",
+   "state": "active",
+   "detail": "RD-97",
+   "en": "DocumentStore::set_doc_if_unchanged writes only when the version read is the current version (with an old version it loses and returns false).",
+   "ja": "DocumentStore::set_doc_if_unchanged は、読んだ版が今の版と同じときだけ書く（古い版なら負けて false）"
+  },
+  {
+   "id": "PRM-98",
+   "state": "active",
+   "detail": "RD-98",
+   "en": "DocumentStore::delete_doc_if_unchanged deletes only when the version read is the current version.",
+   "ja": "DocumentStore::delete_doc_if_unchanged は、読んだ版が今の版と同じときだけ消す"
+  },
+  {
+   "id": "PRM-99",
+   "state": "active",
+   "detail": "RD-99",
+   "en": "DocumentStore::take_doc returns the content only once and deletes it (a second call and a concurrent loser get None).",
+   "ja": "DocumentStore::take_doc は中身を 1 度だけ返して消す（2 度目と並走の負けは None）"
+  },
+  {
+   "id": "PRM-100",
+   "state": "active",
+   "detail": "RD-100",
+   "en": "A partial write to the DocumentStore keeps the other fields, and update fails when the document does not exist (it does not create it).",
+   "ja": "DocumentStore の部分の書き込みは、ほかの欄を残し、update は文書が無ければ誤りにする（作らない）"
+  },
+  {
+   "id": "PRM-101",
+   "state": "active",
+   "detail": "RD-101",
+   "en": "DocumentStore::query_eq returns only documents whose value matches; list_recent_ordered returns newest first up to the limit, ordering equal times by name.",
+   "ja": "DocumentStore::query_eq は値の合う文書だけ、list_recent_ordered は新しい順に上限まで、同じ時刻は名前で決まった順に返す"
+  },
+  {
+   "id": "PRM-102",
+   "state": "active",
+   "detail": "RD-102",
+   "en": "Every DocumentStore implementation (memory, Firestore, and the Postgres one to be added) passes the same contract tests.",
+   "ja": "DocumentStore の全ての実装（メモリ・Firestore・これから足す Postgres）は、同じ契約の試験を通る"
+  },
+  {
+   "id": "PRM-103",
+   "state": "active",
+   "detail": "RD-103",
+   "en": "The Store (memory) does not let expired access tokens, interactions or codes be read.",
+   "ja": "Store（メモリ）は期限の切れた access token・interaction・code を読ませない"
+  },
+  {
+   "id": "PRM-104",
+   "state": "active",
+   "detail": "RD-104",
+   "en": "The Store (Firestore) does not let expired access tokens be read.",
+   "ja": "Store（Firestore）は期限の切れた access token を読ませない"
+  },
+  {
+   "id": "PRM-105",
+   "state": "active",
+   "detail": "RD-105",
+   "en": "A pushed PAR request and a nonce cannot be used after they expire (an expired nonce key can be accepted again).",
+   "ja": "PAR の預けと nonce は期限が切れたら使えない（nonce は切れた鍵をまた受けられる）"
+  },
+  {
+   "id": "PRM-106",
+   "state": "active",
+   "detail": "RD-106",
+   "en": "Each kind of record has its own retention period, and the sweep removes only expired records.",
+   "ja": "記録の種類ごとに保持の期限を持ち、sweep は期限の切れたものだけを消す"
+  },
+  {
+   "id": "PRM-107",
+   "state": "active",
+   "detail": "RD-107",
+   "en": "Uniqueness: a credential id belongs to exactly one account, and a client_id or IAT hash that collides is not registered.",
+   "ja": "一意性: credential id は 1 つのアカウントにだけ属し、client_id と IAT のハッシュは衝突したら登録しない"
+  },
+  {
+   "id": "PRM-108",
+   "state": "active",
+   "detail": "RD-108",
+   "en": "When the store cannot answer, it fails closed (rotation, interactions and nonce consumption do not go through; the response is a 5xx).",
+   "ja": "保存先が答えられないときは閉じる（回転・interaction・nonce の消費を通さず、5xx にする）"
+  },
+  {
+   "id": "PRM-109",
+   "state": "active",
+   "detail": "RD-109",
+   "en": "A request refused by the store is returned as an error, not as a lost race (false). A request that gets no answer times out.",
+   "ja": "保存先に拒まれた要求は、競争の負け（false）でなく誤りとして返す。答えない要求は時間で切る"
+  },
+  {
+   "id": "PRM-110",
+   "state": "active",
+   "detail": "RD-110",
+   "en": "Revoking a family leaves no refresh token of the family, even with a partial deletion failure, a cycle, or a rotation between reading and deleting.",
+   "ja": "系列の失効は、途中の消し損ね・循環・読みと消しの間の回転があっても、系列のどの RT も残さない"
+  },
+  {
+   "id": "PRM-111",
+   "state": "active",
+   "detail": "RD-111",
+   "en": "When a rotation loses the compare-and-swap, no new refresh token is left, and when it races with family revocation, revocation wins.",
+   "ja": "回転が CAS に負けたら新しい RT を残さず、系列の失効と競っても失効が勝つ"
+  },
+  {
+   "id": "PRM-112",
+   "state": "active",
+   "detail": "RD-112",
+   "en": "The tests and guard points named by the list of formal verification premises (formal/premises.json) exist in the code.",
+   "ja": "形式の検証の前提の一覧（formal/premises.json）が名指す試験・守り所は、コードに実在する"
+  },
+  {
+   "id": "PRM-113",
+   "state": "active",
+   "detail": "RD-113",
+   "en": "Values placed in a response reach the RP unchanged even when they contain delimiter characters or non-ASCII characters. No value under another name is created.",
+   "ja": "応答に載せた値は、区切りの文字や非 ASCII があっても、変えずに RP へ届く。ほかの名の値を作らない"
+  },
+  {
+   "id": "PRM-114",
+   "state": "active",
+   "detail": "RD-114",
+   "en": "The query that a redirect_uri already has is kept when delivering.",
+   "ja": "redirect_uri がもともと持つ query は、残して届ける"
+  },
+  {
+   "id": "PRM-115",
+   "state": "active",
+   "detail": "RD-115",
+   "en": "The destination is only the redirect_uri that was passed. The port, the path and a trailing `/` are not changed either.",
+   "ja": "届け先は、渡した redirect_uri だけ。port・path・末尾の `/` も変えない"
+  },
+  {
+   "id": "PRM-116",
+   "state": "active",
+   "detail": "RD-116",
+   "en": "The validation returns the same answer for the same request, however many times and in whatever order it is run.",
+   "ja": "確かめは、同じ要求には、何度・どの順で回しても同じ答えを返す"
+  },
+  {
+   "id": "PRM-117",
+   "state": "active",
+   "detail": "RD-117",
+   "en": "When the validation refuses, it uses only errors that can be returned to the RP in an authorization response (not invalid_client and the like).",
+   "ja": "確かめが断るときは、認可の応答で RP に返せる誤りだけを使う（invalid_client などは使わない）"
+  },
+  {
+   "id": "PRM-118",
+   "state": "active",
+   "detail": "RD-118",
+   "en": "The rate limits (signup and recovery emails: 30 per hour per IP and 5 per hour per address; DCR: 5 per hour per IP; CIBA requests: 3 per 60 seconds per client and login_hint) are a single limit across all instances that share the same store. Concurrent requests do not get past the limit.",
+   "ja": "回数の上限（登録・復旧のメールは IP ごとに 1 時間 30 通・アドレスごとに 1 時間 5 通、DCR は IP ごとに 1 時間 5 回、CIBA の要求は client と login_hint ごとに 60 秒に 3 回）は、同じ保存先を使う台が何台あっても全体で 1 つ。同時に来ても上限を超えて通さない"
+  },
+  {
+   "id": "PRM-119",
+   "state": "retired",
+   "ja": "認可コード・refresh token・承認された CIBA の要求・DPoP proof の jti は、同じ保存先を使う 2 台から同時に来ても 1 回だけ通る"
+  },
+  {
+   "id": "PRM-120",
+   "state": "active",
+   "detail": "RD-120",
+   "en": "A token removed by revocation, a session removed by logout, and the sessions and tokens of a disabled account stop being accepted immediately on other instances too.",
+   "ja": "revoke で消した token、ログアウトで消した session、止めたアカウントの session と token は、別の台でもすぐ通らない"
+  },
+  {
+   "id": "PRM-121",
+   "state": "retired",
+   "ja": "保存先が答えないとき、回数の上限のある口（登録・復旧のメール、DCR、CIBA の要求）と一度きりの引き換え（認可コード・refresh token・CIBA）は通さずに拒み、session・ログインの途中の状態・access token は無いものとして扱う。ログアウトで session を消す書き込みの失敗は範囲の外（今は誤りを捨てて成功を返す）"
+  },
+  {
+   "id": "PRM-122",
+   "state": "active",
+   "detail": "RD-122",
+   "en": "Even when instances are replaced (an instance stops in the middle of a login and a new one starts), the in-progress login state, sessions, authorization codes and access tokens remain in the store, and the new instance can continue.",
+   "ja": "台が入れ替わっても（ログインの途中で台が止まり、新しい台が立っても）、ログインの途中の状態・session・認可コード・access token は保存先に残り、新しい台で続きができる"
+  },
+  {
+   "id": "PRM-123",
+   "state": "active",
+   "detail": "RD-123",
+   "en": "One rust-idp claims only one issuer. It does not accept a request object or client_assertion whose aud is not its own issuer, nor an id_token_hint whose iss is not its own issuer.",
+   "ja": "1 つの rust-idp は 1 つの issuer だけを名乗る。aud が自分の issuer でない request object・client_assertion と、iss が自分の issuer でない id_token_hint は受けない"
+  },
+  {
+   "id": "PRM-124",
+   "state": "active",
+   "detail": "RD-124",
+   "en": "When the store does not answer while reading, writing or deleting a session, the error is not discarded and success is not reported. If the session cannot be read, the user is treated as not logged in and the request does not proceed but returns 500 (/authorize returns server_error and state to the RP); the logout confirmation and the check for being logged in with another account are not skipped. If it cannot be written, no sid cookie is issued. If logout cannot delete it, the user is not sent back to the RP; the cookie is kept, and a 500 with a form to try again is returned.",
+   "ja": "session を読む・書く・消すときに保存先が答えなければ、誤りを捨てず、成功と返さない。読めなければ「ログインしていない」とみなして進めずに 500 を返し（/authorize は RP へ server_error と state を返す）、ログアウトの確かめと、別のアカウントでログイン中かの確かめを飛ばさない。書けなければ sid cookie を渡さない。ログアウトで消せなければ、RP へ戻さず、cookie を残して、500 ともう一度押す form を返す"
+  },
+  {
+   "id": "PRM-125",
+   "state": "active",
+   "detail": "RD-125",
+   "en": "When revoking an account's credentials (suspension, deletion, deleting one or all passkeys, recovery), if any kind could not be searched or any session or token found could not be removed, completion is not reported; an error is returned and the count is recorded in the audit log. Deletion keeps the account rather than removing it. Deleting a passkey revokes, then deletes, then revokes again, and returns an error if either revocation falls short (if the first one falls short, deletion from the account page does not delete the passkey).",
+   "ja": "アカウントの失効（凍結・削除・passkey の削除と全削除・回復）で、探せなかった種類か、見つけたが消せなかった session・token が 1 件でもあれば、完了と返さずに誤りを返し、監査ログにその数を残す。削除はアカウントを消さずに残す。passkey の削除は、失効 → 消す → 失効の順にし、どちらの失効が足りなくても誤りを返す（1 回目が足りなければ、アカウントの画面の削除は passkey を消さない）"
+  },
+  {
+   "id": "PRM-126",
+   "state": "active",
+   "detail": "RD-126",
+   "en": "When the store does not answer, the rate-limited endpoints (signup and recovery emails, DCR, CIBA requests), one-time exchanges (authorization codes, refresh tokens, CIBA), use of in-progress login state (interactions) and the access token endpoints all refuse instead of letting the request through.",
+   "ja": "保存先が答えないとき、回数の上限のある口（登録・復旧のメール、DCR、CIBA の要求）、一度きりの引き換え（認可コード・refresh token・CIBA）、ログインの途中の状態（interaction）の使用、access token の口は、どれも通さずに拒む"
+  },
+  {
+   "id": "PRM-127",
+   "state": "active",
+   "detail": "RD-127",
+   "en": "The ciba:approve scope can be requested only by a client whose registered scope lists ciba:approve. Another client that asks for it at /authorize (including through PAR) or in a CIBA request is refused with invalid_scope, and a refresh cannot add ciba:approve when the original grant lacked it (the refused refresh does not use up the refresh token). Clients registered through DCR do not get it.",
+   "ja": "ciba:approve の scope は、登録の scope に ciba:approve が書かれた client だけが求められる。ほかの client が /authorize（PAR 経由も）や CIBA の要求で求めれば invalid_scope で断り、refresh でも元の scope に無い ciba:approve を足せない（断った refresh は refresh token を使わせない）。DCR で登録した client には付かない"
+  },
+  {
+   "id": "PRM-128",
+   "state": "active",
+   "detail": "RD-128",
+   "en": "The approval endpoints (/ciba/pending, /ciba/history, registering and deleting /ciba/fcm-tokens, and the access-token path of /ciba/{auth_req_id}/passkey-options and /reject) accept only an access token whose scope has ciba:approve and whose client's current registration still allows ciba:approve. Any other token is refused with 403 even for the same user, and neither the request nor the notification targets change. If an Authorization header is present, even a broken one, the request does not fall back to the cookie path.",
+   "ja": "承認の口（/ciba/pending・/ciba/history・/ciba/fcm-tokens の登録と削除、/ciba/{auth_req_id}/passkey-options と /reject の access token の道）は、scope に ciba:approve を持ち、その client の今の登録がまだ ciba:approve を許している access token だけを受ける。ほかの token は、利用者が同じでも 403 で断り、要求も通知先も変えない。Authorization の見出しがあれば、値が壊れていても cookie の道に落とさない"
+  },
+  {
+   "id": "PRM-129",
+   "state": "active",
+   "detail": "RD-129",
+   "en": "The list of pending requests (the /ciba page and /ciba/pending) and the history of answered requests (/ciba/history) return only requests addressed to the user who identified themselves.",
+   "ja": "承認待ちの一覧（/ciba の画面と /ciba/pending）と答えた要求の履歴（/ciba/history）は、名乗った利用者宛ての要求だけを返す"
+  },
+  {
+   "id": "PRM-130",
+   "state": "active",
+   "detail": "RD-130",
+   "en": "The data of the push that tells a device about a CIBA request carries only its type and the auth_req_id. It does not carry the scope, binding_message or authorization_details; the app fetches them again from /ciba/pending.",
+   "ja": "CIBA の要求を端末へ知らせる push の data には、種類と auth_req_id だけを載せ、scope・binding_message・authorization_details を載せない（アプリは /ciba/pending で取り直す）"
+  },
+  {
+   "id": "PRM-131",
+   "state": "active",
+   "detail": "RD-131",
+   "en": "A device's push token belongs to the user who registered it last, and approval notices reach a device only for that user. When another user registers the same token, notices for the previous user no longer go to that device, including through a registration left in the old form. A user keeps at most 10 devices, newest first. Deleting an account removes all of that user's device registrations and leaves other users' devices alone.",
+   "ja": "端末の push の token は、最後に登録した利用者のものとし、承認の知らせはその利用者宛てのものだけがその端末へ届く。別の利用者が同じ token を登録すれば、前の利用者宛ての知らせはその端末へ行かない（古い形で残った登録からも行かない）。1 人の端末は新しい順に 10 台まで。アカウントを消すと、その人の端末の登録をすべて消し、ほかの人の端末は残す"
+  },
+  {
+   "id": "PRM-132",
+   "state": "active",
+   "detail": "RD-132",
+   "en": "Deleting a notification target (DELETE /ciba/fcm-tokens) removes a token only when the calling user owns it. For another user's token or an unknown token it still answers 204 and removes nothing, so it does not reveal whether the token is registered. If the device store cannot be read or written, it answers 500 rather than saying the token is gone.",
+   "ja": "端末の通知先の削除（DELETE /ciba/fcm-tokens）は、呼んだ利用者が持ち主の token だけを消す。ほかの利用者の token・知らない token にも 204 を返して何も消さず、登録の有無を漏らさない。端末の置き場を読み書きできなければ 500 を返し、消えたと答えない"
+  },
+  {
+   "id": "PRM-133",
+   "state": "active",
+   "detail": "RD-133",
+   "en": "/par removes the client credentials (client_assertion, client_assertion_type, client_secret) from the pushed request before storing it, and keeps the other values unchanged.",
+   "ja": "/par は、預ける要求から client の資格情報（client_assertion・client_assertion_type・client_secret）を除いてから保存し、ほかの値は変えずに保つ"
+  },
+  {
+   "id": "PRM-134",
+   "state": "active",
+   "detail": "RD-134",
+   "en": "For a client registered to require pushed authorization requests, /authorize refuses a request that does not come through a request_uri with invalid_request and issues no code. A request that comes through a request_uri proceeds with the pushed values only; values placed on the front channel, such as scope or code_challenge, do not override them.",
+   "ja": "PAR を必須にした client では、/authorize は request_uri を経ない要求を invalid_request で断り、code を出さない。request_uri で来た要求は預けた値だけで進み、フロントチャネルに並べた scope・code_challenge などで上書きしない"
+  },
+  {
+   "id": "PRM-135",
+   "state": "active",
+   "detail": "RD-135",
+   "en": "In the app association file (apple-app-site-association), only the app that the registration page hands over to is listed in applinks, which open the email links (/r). Apps that only use passkeys are listed in webcredentials only. Each app appears once, and if no app is configured the file answers 404.",
+   "ja": "アプリの関連づけ（apple-app-site-association）で、メールのリンク（/r）を開く applinks に載るのは、登録の画面が渡すアプリだけ。passkey を使うだけのアプリは webcredentials にだけ載る。同じアプリは 1 度だけ載り、アプリが 1 つも設定されていなければ 404 を返す"
+  },
+  {
+   "id": "PRM-136",
+   "state": "active",
+   "detail": "RD-136",
+   "en": "A refresh token can be rotated only once (the used mark is set exactly once by compare-and-swap). Even concurrent requests let at most one through; when they arrive together, both may be refused.",
+   "ja": "refresh token は 1 度だけ回せる（使用済みの印は CAS で 1 回だけ立つ）。並走でも通るのは多くても 1 本で、同時に届けば両方とも断ることがある"
+  },
+  {
+   "id": "PRM-137",
+   "state": "active",
+   "detail": "RD-137",
+   "en": "Authorization codes, approved CIBA requests and DPoP proof jtis go through only once, even when they arrive concurrently at two instances that share the same store. A refresh token that arrives concurrently at two such instances goes through at most once (when both arrive together, both may be refused).",
+   "ja": "認可コード・承認された CIBA の要求・DPoP proof の jti は、同じ保存先を使う 2 台から同時に来ても 1 回だけ通る。refresh token は、同じ保存先を使う 2 台から同時に来ても多くても 1 回だけ通る（同時に届けば両方とも断ることがある）"
+  },
+  {
+   "id": "PRM-138",
+   "state": "active",
+   "detail": "RD-138",
+   "en": "A request to an old host listed in LEGACY_HOSTS is redirected with 308 to the same path and query on ORIGIN, so a POST keeps its body. The app association file (apple-app-site-association) is the only exception.",
+   "ja": "LEGACY_HOSTS に載せた古いホストへの要求は、アプリの関連づけ（apple-app-site-association）を除き、ORIGIN の同じ path と query へ 308 で送る（POST の本文も保つ）"
+  },
+  {
+   "id": "PRM-139",
+   "state": "active",
+   "detail": "RD-139",
+   "en": "In a deployment with BASE_PATH set, opening / at the root of the host or {BASE_PATH}/ redirects to the {BASE_PATH} entry page.",
+   "ja": "BASE_PATH を置いた配備では、host の直下 / と {BASE_PATH}/ を開くと {BASE_PATH} の入口へ送る"
+  },
+  {
+   "id": "PRM-140",
+   "state": "active",
+   "detail": "RD-140",
+   "en": "In production, if either the ES256 or the RS256 signing key can be read from neither KMS nor Secret Manager (including when the value cannot be loaded as a key), the server stops at startup instead of running with a key generated on the spot.",
+   "ja": "本番では、ES256・RS256 の署名の鍵のどちらかを KMS からも Secret Manager からも読めなければ（値が鍵として読み込めないときも含む）、その場で作った鍵で動かずに起動を止める"
+  },
+  {
+   "id": "PRM-141",
+   "state": "active",
+   "detail": "RD-141",
+   "en": "When someone who is not signed in opens the admin console, they are sent to the sign-in page at the entry. Once they sign in there, they are returned to the admin console; if the sign-in ends in an error, they are not returned.",
+   "ja": "管理画面を開いた人がログインしていなければ、入口のログイン画面へ送る。そこでログインが済むと管理画面へ戻し、ログインが誤りで終わったら戻さない"
+  },
+  {
+   "id": "PRM-142",
+   "state": "active",
+   "detail": "RD-142",
+   "en": "Every operation in the admin console or the CLI that changes state (disabling, re-enabling or deleting an account, removing passkeys, granting or revoking administrator rights, revoking a client or an IAT, and so on), and every passkey a user adds or removes, leaves one record in the audit log of who did what to which item. If the record cannot be written, the operation is refused.",
+   "ja": "管理画面と CLI で状態を変える操作（凍結・戻す・削除・passkey の削除・管理者の付け外し・client と登録の鍵の失効など）と、利用者の passkey の追加・削除は、だれが・何を・どれにしたかを監査の記録に 1 件ずつ残す。記録を書けなければ、その操作を断る"
+  },
+  {
+   "id": "PRM-143",
+   "state": "active",
+   "detail": "RD-143",
+   "en": "When someone asks for a sign-up or recovery email, an address whose account has a passkey gets a recovery link (or, if the account is disabled or belongs to an administrator and so cannot be recovered, a notice without a link), and any other address gets a sign-up link. The response on the page or to the app is the same in every case, so it does not reveal whether the address is registered. When a passkey is added (by recovery, from the account page, or by signing up again to an existing account), the owner is told by email; signing up a new account sends no such notice.",
+   "ja": "登録・復旧のメールを頼まれたとき、そのアドレスのアカウントに passkey があれば復旧のリンクを（凍結したか管理者のアカウントで復旧を断るときは、リンクの無い案内を）、無ければ登録のリンクを送る。画面とアプリへの応答はどれでも同じで、登録の有無を明かさない。passkey を足したら（復旧・アカウントの画面・既にあるアカウントへの登録し直しのどれでも）、持ち主にメールで知らせる。新しいアカウントの登録では知らせない"
+  },
+  {
+   "id": "PRM-144",
+   "state": "active",
+   "detail": "RD-144",
+   "en": "When someone asks for a sign-up or recovery email from the sign-in page, then opens the link and finishes creating a passkey in the same browser that started that sign-in, the original sign-in is completed and continues. If the browser that asked for the email or the browser that opened the link is not the one that started the sign-in, it does not continue, and they are sent to the account page instead.",
+   "ja": "ログイン画面から登録・復旧のメールを頼み、そのログインを始めたのと同じブラウザでリンクを開いて passkey を作り終えれば、元のサインインを済ませて続ける。メールを頼んだブラウザかリンクを開いたブラウザが、ログインを始めたブラウザでなければ続けず、アカウントの画面へ送る"
+  },
+  {
+   "id": "PRM-145",
+   "state": "active",
+   "detail": "RD-145",
+   "en": "The \"Back to the app\" button on the account page appears only as a link to the entry (initiate_login_uri) registered by the named client, with iss added. It does not appear for an unknown client or for a client without an entry.",
+   "ja": "アカウントの画面の「アプリに戻る」は、名指した client が登録した入口（initiate_login_uri）に iss を添えたリンクとしてだけ出す。知らない client と、入口の無い client には出さない"
+  },
+  {
+   "id": "PRM-146",
+   "state": "active",
+   "detail": "RD-146",
+   "en": "In a binary built without the gcp feature, if SQLITE_PATH is set but the file cannot be opened, or the binary was built without the sqlite feature, the server stops at startup instead of running with its storage in memory.",
+   "ja": "gcp の feature 無しの binary で SQLITE_PATH を置いたとき、その file を開けないか、sqlite の feature 無しで build した binary なら、メモリの保存先で動かずに起動を止める"
+  },
+  {
+   "id": "PRM-147",
+   "state": "active",
+   "detail": "RD-147",
+   "en": "Signing out of all devices removes every session (including the one on the device used), access token and refresh token of that person, and does not disable the account. Other people's sessions and tokens are left as they are. The person can do it from the account page and an admin from the user page; both leave an audit record. If any of them cannot be looked up or removed, success is not reported. On the account page the session on the device used is removed last and its cookie is kept on failure, so pressing again retries. The time of the sign-out is recorded on the account before anything is removed, and no token is issued from a code or refresh token that comes from a sign-in at or before that time, or from a CIBA request created at or before that time, including a refresh token rotated while the removal was running. A session from a sign-in at or before that time is treated as signed out by /authorize, the account page, the admin console and the CIBA approval page (only pressing sign-out-everywhere again still works with it). A pending CIBA request created at or before that time is closed as denied when the person's pending requests are listed or when the same client asks again for the same person: it is not listed, the client's poll gets access_denied, and asking again makes a new request.",
+   "ja": "全部の端末からのログアウトは、その人の session（押した端末のものも）・access token・refresh token を全部消し、アカウントは凍結しない。ほかの人の session・token には触れない。本人はアカウントの画面から、管理者は利用者の画面から行え、どちらも監査の記録を残す。探せない・消せないものがあれば成功と返さない。本人の画面では押した端末の session を最後に消し、失敗したら cookie を残すので、もう一度押せば消し直せる。消す前にログアウトの時刻をアカウントに残し、その時刻以前のサインインから出たコード・refresh token と、その時刻以前に作られた CIBA の要求からは、消している間に回された refresh token も含めて、token を出さない。その時刻以前にサインインした session は、/authorize・アカウントの画面・管理画面・CIBA の承認の画面ではログインしていない扱いにする（全部の端末からのログアウトの押し直しだけは通す）。その時刻以前に作られた Pending の CIBA の要求は、その人の要求の一覧を出すときと、同じ client が同じ人へ要求し直したときに、拒否として閉じる。一覧には出さず、client の poll には access_denied を返し、要求し直せば新しい要求になる"
+  },
+  {
+   "id": "PRM-148",
+   "state": "active",
+   "detail": "RD-148",
+   "en": "A suspended account stays suspended when its passkey is created again, including after all of its passkeys were removed.",
+   "ja": "凍結したアカウントは、passkey を作り直しても凍結が解けない（passkey が 1 つも無くなった後に作り直しても同じ）"
+  },
+  {
+   "id": "PRM-149",
+   "state": "active",
+   "detail": "RD-149",
+   "en": "A CIBA auth_req_id is made from 256 random bits, so it cannot be guessed.",
+   "ja": "CIBA の auth_req_id は 256 bit の乱数から作り、推し量れない"
+  },
+  {
+   "id": "PRM-150",
+   "state": "active",
+   "detail": "RD-150",
+   "en": "Approving or rejecting a CIBA request takes effect only while the request is pending. Even when they race, only the first one takes effect, and the answer cannot be changed afterwards.",
+   "ja": "CIBA の要求の承認と拒否は、待っている要求にだけ効く。並走しても先の 1 つだけが効き、答えた後から変えられない"
+  },
+  {
+   "id": "PRM-151",
+   "state": "active",
+   "detail": "RD-151",
+   "en": "A client_id that is not registered is refused even with the none client authentication method (with invalid_client at both authorize and the token endpoint).",
+   "ja": "登録の無い client_id は、none の client 認証でも通さない（authorize でも token の口でも invalid_client で断る）"
+  },
+  {
+   "id": "PRM-152",
+   "state": "active",
+   "detail": "RD-152",
+   "en": "With a private_key_jwt assertion, only a client registered for private_key_jwt gets through.",
+   "ja": "private_key_jwt の assertion では、private_key_jwt で登録した client だけが通る"
+  },
+  {
+   "id": "PRM-153",
+   "state": "active",
+   "detail": "RD-153",
+   "en": "A client registered through DCR as a private_key_jwt client (ConfidentialKey) is required to use PKCE, PAR and DPoP, and no client_secret is issued to it.",
+   "ja": "DCR で private_key_jwt の client（ConfidentialKey）として登録した client は、PKCE・PAR・DPoP を必須にし、client_secret を出さない"
+  },
+  {
+   "id": "PRM-154",
+   "state": "active",
+   "detail": "RD-154",
+   "en": "Verifying a passkey requires the user presence (UP) flag, and also the user verification (UV) flag when user verification was required.",
+   "ja": "passkey の確かめは、利用者の在席（UP）の印を要り、利用者の確かめ（UV）を求めたときは UV の印も要る"
+  },
+  {
+   "id": "PRM-155",
+   "state": "active",
+   "detail": "RD-155",
+   "en": "If signing a token fails, no token is issued (the access token is not stored either), and the error does not reveal where the key is (the KMS name).",
+   "ja": "token の署名に失敗したら token を出さず（access token も保存しない）、誤りの文に鍵の在りか（KMS の名）を出さない"
+  },
+  {
+   "id": "PRM-156",
+   "state": "active",
+   "detail": "RD-156",
+   "en": "A refresh token that has no family (and so would escape revoking the family) is not rotated; the user has to sign in again.",
+   "ja": "系列を持たない refresh token（系列の失効から漏れるもの）は回さず、ログインし直させる"
+  },
+  {
+   "id": "PRM-157",
+   "state": "active",
+   "detail": "RD-157",
+   "en": "A rejected CIBA request and a CIBA request still waiting for approval are not exchanged for tokens (access_denied and authorization_pending are returned).",
+   "ja": "拒否された CIBA の要求と、承認を待っている CIBA の要求は token に換わらない（access_denied・authorization_pending を返す）"
+  },
+  {
+   "id": "PRM-158",
+   "state": "active",
+   "detail": "RD-158",
+   "en": "Tokens issued from a refresh token do not carry over the acr of the earlier sign-in.",
+   "ja": "refresh token で出す token に、前のサインインの acr を持ち越さない"
+  },
+  {
+   "id": "PRM-159",
+   "state": "active",
+   "detail": "RD-159",
+   "en": "Rate limit records do not hold email addresses or IP addresses as they are.",
+   "ja": "回数の上限の記録に、メールのアドレスと IP をそのまま残さない"
+  },
+  {
+   "id": "PRM-160",
+   "state": "active",
+   "detail": "RD-160",
+   "en": "A removed passkey does not come back, neither from fields in the old format nor by recording a use of it.",
+   "ja": "消した passkey は、古い形の欄からも、使った記録の書き込みからも戻らない"
+  },
+  {
+   "id": "PRM-161",
+   "state": "active",
+   "detail": "RD-161",
+   "en": "A name with control characters, characters that change the writing direction, or too many characters is refused, and when it is refused no field is written (the same for registration, invitations, the account page and the profile API).",
+   "ja": "氏名は、制御文字・書く向きを変える文字・長すぎる値を断り、断ったときはどの欄も書かない（登録・招待・アカウントの画面・profile の API で同じ）"
+  },
+  {
+   "id": "PRM-162",
+   "state": "active",
+   "detail": "RD-162",
+   "en": "When a sign-in has expired, the page sends the user back, with iss added, only to the login entry (initiate_login_uri) registered by the client named in the request. It does not send the user back for a client without an entry or for an unknown client.",
+   "ja": "期限の切れたログインの画面は、名指した client が登録した入口（initiate_login_uri）にだけ iss を添えて戻し、入口の無い client と知らない client には戻さない"
+  },
+  {
+   "id": "PRM-163",
+   "state": "active",
+   "detail": "RD-163",
+   "en": "Values written by users (such as names) are shown on pages in a form that cannot act as HTML or script.",
+   "ja": "利用者が書いた値（氏名など）は、画面に出すとき HTML や台本（script）として効かない形にする"
+  },
+  {
+   "id": "PRM-164",
+   "state": "active",
+   "detail": "RD-164",
+   "en": "Every response carries nosniff, and HTML responses carry a Permissions-Policy that limits passkeys to our own origin.",
+   "ja": "どの応答にも nosniff を付け、HTML の応答には passkey を自分の origin に限る Permissions-Policy を付ける"
+  },
+  {
+   "id": "PRM-165",
+   "state": "active",
+   "detail": "RD-165",
+   "en": "When an email link (registration, recovery or invitation) for another account is opened in a browser that is signed in, the user is asked before switching accounts.",
+   "ja": "サインインしているブラウザで、ほかのアカウントのメールのリンク（登録・復旧・招待）を開くと、切り替える前に聞く"
+  },
+  {
+   "id": "PRM-166",
+   "state": "active",
+   "detail": "RD-166",
+   "en": "Deleting an account removes all of its passkeys.",
+   "ja": "アカウントを消すと、その passkey もすべて消す"
+  },
+  {
+   "id": "PRM-167",
+   "state": "active",
+   "detail": "RD-167",
+   "en": "The sub in the ID token and userinfo is the account id, not the email address, and it does not change when the passkey is created again.",
+   "ja": "id_token と userinfo の sub はアカウントの id で、メールのアドレスを使わない。passkey を作り直しても変わらない"
+  },
+  {
+   "id": "PRM-168",
+   "state": "active",
+   "detail": "RD-168",
+   "en": "The confirmation POST for logout is accepted only when it comes from our own origin.",
+   "ja": "ログアウトの確かめの POST は、自分の origin から来たものだけを受ける"
+  },
+  {
+   "id": "PRM-169",
+   "state": "active",
+   "detail": "RD-169",
+   "en": "Registering from an invitation requires a name, and an attempt refused because of the name does not use up the invitation. A recovery link is not used up by an attempt that failed.",
+   "ja": "招待からの登録は氏名を要り、氏名で断った試しでは招待を使い切らない。復旧のリンクは、失敗した試しでは使い切らない"
+  },
+  {
+   "id": "PRM-170",
+   "state": "active",
+   "detail": "RD-170",
+   "en": "If the address to invite is already registered, no invitation link is issued.",
+   "ja": "招待を頼まれたアドレスが登録済みなら、招待のリンクを出さない"
+  },
+  {
+   "id": "PRM-171",
+   "state": "active",
+   "detail": "RD-171",
+   "en": "A token obtained at the token endpoint with a DPoP proof is bound to that proof's key (cnf.jkt holds the key's thumbprint).",
+   "ja": "token の口で DPoP proof を添えて引き換えた token は、その proof の鍵に束縛する（cnf.jkt に鍵の thumbprint を入れる）"
+  },
+  {
+   "id": "PRM-172",
+   "state": "active",
+   "detail": "RD-172",
+   "en": "Finishing creating a passkey after verifying an email address leaves the user signed in as that person.",
+   "ja": "メールの確かめから passkey を作り終えると、その人としてサインインした状態になる"
+  },
+  {
+   "id": "PRM-173",
+   "state": "active",
+   "detail": "RD-173",
+   "en": "A CIBA approval challenge records when it was issued. A challenge issued at or before the time of signing out of all devices cannot approve the request, even with a valid passkey signature; a challenge with no issue time is treated the same way. A challenge issued after that time can approve.",
+   "ja": "CIBA の承認の challenge は出した時刻を持つ。全部の端末からのログアウトの時刻以前に出した challenge では、passkey の署名が正しくても承認できない。出した時刻の無い challenge も同じく扱う。その時刻より後に出した challenge では承認できる"
+  },
+  {
+   "id": "PRM-174",
+   "state": "active",
+   "detail": "RD-174",
+   "en": "When the CIBA approval page has no session, when asking for the approval challenge returns 401, or when the approval returns 401 with the body sign-in required, it shows a message asking to sign in again with a link that carries the mark ?next=ciba. After signing in, the user is returned to the approval page. Only the marks admin and ciba are accepted, and no URL is carried.",
+   "ja": "CIBA の承認の画面は、session が無いとき、承認の challenge を求める口が 401 を返したとき、承認の口が本文 sign-in required の 401 を返したときに、サインインし直す案内を ?next=ciba の印つきの link で出す。サインインの後は承認の画面へ戻す。印は admin と ciba だけを受け、URL は持ち回らない"
+  }
+ ]
+}

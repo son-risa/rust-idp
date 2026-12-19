@@ -18,7 +18,7 @@
   "retired": 3
  },
  "tool": {
-  "qa/generate.ts": "8652c75138fbb8883e67174ae6f233b8a142237b2b0b3f5eee6a923fefd4c4f6",
+  "qa/generate.ts": "b9b01591044beedf516d77fdb3bf7449d83dc03020c0aa432245145a86ea2791",
   "qa/SKILL.template.md": "cda729e8057705a03e97bf2396f51c10b12ae40f9f8375ff38bcacfa464c3f3a",
   "qa/answering.md": "9c67539e3b61f64d45258381733f26684a06c2f63f1dacd1d56f1887abd5b068"
  },

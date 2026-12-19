@@ -37,16 +37,19 @@ Which direction to write is decided in this order.
 
 ## Rebuilding
 
-After changing the data, run the following in order from the repo root. The page script `build.ts` (its template is `page.html`) is in the public son-risa/req-tools, and `<req-tools>` is where it is checked out. Build both the page and the QA files from the single req-tools commit that CI pins (currently 8d4685f). If you use different versions, the tool hash written in the QA files' `source.json` differs from CI's, and CI turns red.
+After changing the data, run the following in order from the repo root. The page script `build.ts` (its template is `page.html`) is in the public son-risa/req-tools, and `<req-tools>` is where it is checked out. Build both the page and the QA files from the single req-tools commit that CI pins (currently a57ed4c). If you use different versions, the tool hash written in the QA files' `source.json` differs from CI's, and CI turns red.
 
 ```sh
 node site/requirements/assemble.ts
 node site/requirements/check.ts
 node <req-tools>/build.ts --config site/requirements/data/config.json --lists site/requirements/data/lists.json --steps site/requirements/data/steps.json --out site/requirements
 node <req-tools>/qa/generate.ts --data site/requirements/data --ledger .vicara/ledger --out requirements/qa --repo son-risa/rust-idp
+node <req-tools>/facts.ts --config <req-tools>/systems/rust-idp/links.json --root . --ledger .vicara/ledger --repo son-risa/rust-idp --out requirements/facts.json
 ```
 
 The last line rebuilds the question-answering skill (the QA files) in `requirements/qa/` at the repo root. The script is in the public son-risa/req-tools, and `<req-tools>` is where it is checked out. Match the version to the commit that CI (`.github/workflows/ci.yml`) pins. Run it in any PR that changes the seven lists or the ledger (`.vicara/ledger/`); CI checks it with `--check`. `requirements/qa/manual/` is a place for people to write, and the script does not touch it (`manual/rules.md` goes into SKILL.md as answering rules specific to rust-idp; write it in English, matching the headings and field names of the files). `page` in `data/config.json` is the URL of the public page, and each ID in the files gets a link to its row on the page.
+
+The facts line rebuilds `requirements/facts.json`: the numbers of promises, tests, mutation targets and rows of each list, and each promise's text. The home page (docs.amate.ai) reads this file instead of the seven lists. It holds no commit or date, so it changes only when the seven lists, the requirement details or the ledger change; run it in the same PRs as the QA files. CI checks it with `--check`.
 
 `requirements/fixed-questions.json` holds fixed questions with the facts a right answer rests on, written by hand. CI runs `node <req-tools>/qa/questions-check.ts --qa requirements/qa --questions requirements/fixed-questions.json`, which checks that the file the index routes each question to holds those facts (no model is asked). The file sits outside `requirements/qa/` so that it is not part of the skill's own files. A loader that also bundles the rest of the repo (AMATE does, unless the pack excludes a path) can still hand it to the model, so exclude it there before using these questions to test a model's answers. When a change to the seven lists turns it red, check that the answer was meant to change and fix the question in the same PR. Add a question when a mismatch is found, so it stays fixed.
 
