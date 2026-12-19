@@ -1,4 +1,4 @@
-<!-- source: README.md@ed89fe30967f -->
+<!-- source: README.md@65c7c6750ff4 -->
 # rust-idp の要件 7 覧
 
 `index.html` は、rust-idp の要件を 7 つの一覧（物×処理×権限・画面・設定項目・外部システム・外部の物×処理・データモデル・手順）にした 1 枚の頁です。8f3fe0f のコードを読んで書きました。
@@ -38,16 +38,19 @@
 
 ## 作り直し
 
-データを直したら、repo の根で次を順に流します。頁の台本 `build.ts`（雛形は `page.html`）は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。頁も QA の資料も、CI が固定している req-tools の commit（いまは 8d4685f）1 つで作ります。版を分けると、QA の資料の `source.json` に書く道具の hash が CI と違い、CI が赤になります。
+データを直したら、repo の根で次を順に流します。頁の台本 `build.ts`（雛形は `page.html`）は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。頁も QA の資料も、CI が固定している req-tools の commit（いまは a57ed4c）1 つで作ります。版を分けると、QA の資料の `source.json` に書く道具の hash が CI と違い、CI が赤になります。
 
 ```sh
 node site/requirements/assemble.ts
 node site/requirements/check.ts
 node <req-tools>/build.ts --config site/requirements/data/config.json --lists site/requirements/data/lists.json --steps site/requirements/data/steps.json --out site/requirements
 node <req-tools>/qa/generate.ts --data site/requirements/data --ledger .vicara/ledger --out requirements/qa --repo son-risa/rust-idp
+node <req-tools>/facts.ts --config <req-tools>/systems/rust-idp/links.json --root . --ledger .vicara/ledger --repo son-risa/rust-idp --out requirements/facts.json
 ```
 
 最後の行は、問いに答えるスキル（QA の資料）を repo の根の `requirements/qa/` に作り直します。台本は公開の son-risa/req-tools に在り、`<req-tools>` はその置き場です。版は CI（`.github/workflows/ci.yml`）が固定している commit に合わせます。7 覧と台帳（`.vicara/ledger/`）を変えた PR で流し、CI が `--check` で照らします。`requirements/qa/manual/` は人が書く場所で、台本は触りません（`manual/rules.md` は rust-idp だけの答え方の決めとして SKILL.md に入ります。資料の見出しと欄の名に合わせ、英語で書きます）。`data/config.json` の `page` は公開の頁の URL で、資料の各 ID に頁の行へのリンクが付きます。
+
+facts の行は `requirements/facts.json` を作り直します。約束・試験・変異の的・覧ごとの行の数と、約束ごとの文です。ホーム（docs.amate.ai）は 7 覧の代わりにこの file を読みます。commit も日付も入れないので、変わるのは 7 覧・要件詳細・台帳を変えたときだけです。QA の資料と同じ PR で流し、CI が `--check` で照らします。
 
 `requirements/fixed-questions.json` には、決まった質問と、正しい答えが拠る事実を手で書きます。CI は `node <req-tools>/qa/questions-check.ts --qa requirements/qa --questions requirements/fixed-questions.json` を流し、索引が各質問を案内する file にその事実が在るかを確かめます（AI には聞きません）。`requirements/qa/` の外に置くのは、スキル自身の file に入れないためです。repo のほかの file もまとめて渡す読み手（AMATE は、パックで道を除かない限りそうします）では、AI に渡りうるので、この質問で AI の答えを試す前に、そこで除きます。7 覧を変えて赤になったら、答えが変わるのが正しいかを確かめ、同じ PR で質問を直します。食い違いを見つけたら質問を足し、直したままに保ちます。
 

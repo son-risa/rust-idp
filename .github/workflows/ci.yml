@@ -81,7 +81,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           repository: son-risa/req-tools
-          ref: 8d4685ffb1a076163d9c35f8144fb53839ea9f71
+          ref: a57ed4cda271ce788fd3693814f24f1ea5e5a42a
           path: .req-tools
           persist-credentials: false
       - name: QA の資料（requirements/qa/）が 7 覧と台帳から作り直してあるか
@@ -97,6 +97,16 @@ jobs:
         # 質問ごとに、索引が案内する file に、正しい答えが拠る事実（手で書いた文字列）が在るかを見る。AI には聞かない。
         # 7 覧の値を変えて赤になったら、答えが変わったのが正しいかを確かめ、質問の file も同じ PR で直す。
         run: node .req-tools/qa/questions-check.ts --qa requirements/qa --questions requirements/fixed-questions.json
+      # 事実の file（requirements/facts.json）は、ホーム（docs.amate.ai）が約束の数と文を読むためのもの。7 覧・要件詳細・台帳から
+      # req-tools の facts.ts で作る。commit も日付も入れないので、7 覧や台帳を変える PR で作り直せば合う。
+      - name: 事実の file（requirements/facts.json）が 7 覧と台帳から作り直してあるか
+        if: ${{ !cancelled() }}
+        run: |
+          node .req-tools/facts.ts --config .req-tools/systems/rust-idp/links.json --root . --ledger .vicara/ledger \
+            --repo son-risa/rust-idp --out requirements/facts.json --check || {
+            echo "::error::requirements/facts.json が 7 覧・台帳と合わない。req-tools を $(git -C .req-tools rev-parse --short HEAD) で取り出し、repo の根で node <req-tools>/facts.ts --config <req-tools>/systems/rust-idp/links.json --root . --ledger .vicara/ledger --repo son-risa/rust-idp --out requirements/facts.json を流して commit する"
+            exit 1
+          }
 
   # サプライチェーン監査: 既知 CVE / ライセンス / 重複 / 出所（deny.toml）。シークレット不使用。
   audit:
