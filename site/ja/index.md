@@ -75,7 +75,7 @@ description: rust-idp は Rust 製の OSS の OpenID Provider。Cloud Run の 1 
     <article class="rh-card rh-feature">
       <h3>サーバレス</h3>
       <p>要るのはマネージドのサービスだけ。Cloud Run・Firestore・Cloud KMS・Secret Manager と、メールの送り手。</p>
-      <p class="rh-scope">範囲：GCP の実装だけ。mTLS は使わない。</p>
+      <p class="rh-scope">範囲：署名とメールは GCP と Resend の実装だけ。保存先は SQLite の file 1 つも使える。mTLS は使わない。</p>
       <p class="rh-src"><a href="https://github.com/son-risa/rust-idp/blob/main/src/gcp.rs">src/gcp.rs</a> <a href="https://github.com/son-risa/rust-idp/blob/main/Dockerfile">Dockerfile</a></p>
     </article>
     <article class="rh-card rh-feature">
