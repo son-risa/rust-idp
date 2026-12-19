@@ -1,6 +1,6 @@
 # Design documents
 
-The detailed design documents live in the repository, in English. Each has a Japanese translation next to it (`X_ja.md`). They are the source for the claims on this site.
+The detailed design documents live in the repository, in English. Each Markdown document has a Japanese translation next to it (`X_ja.md`); the premise list holds both languages in one JSON file. They are the source for the claims on this site.
 
 | Document | What it covers |
 |---|---|

@@ -83,9 +83,10 @@ access token を受ける口に共通の誤り:
 | 401 | `invalid token` | rust-idp が知らない token か、期限が切れている |
 | 401 | `DPoP scheme required`・`DPoP proof required`・`DPoP jkt mismatch`・`DPoP: …` | token が DPoP に束縛されているのに、鍵を持つことを示していない |
 | 403 | `forbidden` | token に `ciba:approve` が無いか、client の登録がもう許していない |
+| 500 | `error` | 要るものを読み書きできなかった（たとえば、利用者が全部の端末からログアウトした時刻）。時間をおいてやり直す |
 | 503 | `temporarily unavailable` | token の保存先を読めなかった。token は捨てずに、やり直す |
 
-文書の保存先（Firestore）が無い配備では、`fcm-tokens`・`passkey-options`・`approve` が 503 `no firestore` を返します。
+文書の保存先（`DocumentStore`。メモリ・SQLite・Firestore のどれか。[使い始める](get-started.md)を参照）を持たない provider では、`fcm-tokens`・`passkey-options`・`approve` が 503 `no firestore` を返します。
 
 ### GET /ciba/pending
 

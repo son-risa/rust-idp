@@ -83,9 +83,10 @@ Errors common to the endpoints that take an access token:
 | 401 | `invalid token` | The token is unknown or expired |
 | 401 | `DPoP scheme required`, `DPoP proof required`, `DPoP jkt mismatch`, `DPoP: …` | The token is DPoP-bound and the call did not prove the key |
 | 403 | `forbidden` | The token lacks `ciba:approve`, or the client's registration no longer allows it |
+| 500 | `error` | rust-idp could not read or write what it needed, for example the time the user signed out of all devices. Retry later |
 | 503 | `temporarily unavailable` | The token store could not be read. Keep the token and retry |
 
-A deployment without the document store (Firestore) returns 503 `no firestore` from `fcm-tokens`, `passkey-options` and `approve`.
+A provider without a `DocumentStore` (in memory, SQLite or Firestore; see [Get started](get-started.md)) returns 503 `no firestore` from `fcm-tokens`, `passkey-options` and `approve`.
 
 ### GET /ciba/pending
 
