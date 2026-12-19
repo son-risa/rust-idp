@@ -152,5 +152,5 @@
 
 ## NF-31 (assurance)
 - Page: https://docs.amate.ai/idp/requirements/#nf-NF-31
-- Text: In place of a web assessment by an outside vendor, the service is tested in house: an OWASP ZAP baseline scan and API scan are run against staging every week, and the OpenID Foundation conformance suite is run against staging before each release and on pull requests that change the authorization flow. Neither is run against production. This is not yet wired into CI; the plan is in docs/security-testing.md.
+- Text: In place of a web assessment by an outside vendor, the service is tested in house: an OWASP ZAP baseline scan is run against staging every week, and the OpenID Foundation conformance suite is run against staging every week and also by hand before each release and on pull requests that change the authorization flow. Neither is run against production. Both run in the public son-risa/req-tools, which also publishes their known failures and open warnings; a ZAP API scan is not built yet (docs/security-testing.md).
 - Promises: none

@@ -33,6 +33,19 @@ Type B takes the shape of Ory Hydra. The endpoints stay in rust-idp. rust-idp ha
 
 The planned extension points are built in this order: delegating the sign-in, then looking up users, then PostgreSQL.
 
+The rules each planned extension point is to keep are drafted below. They become promises in the ledger, with contract tests, when the extension point is built.
+
+| Extension point | Draft rule |
+|---|---|
+| Delegating the sign-in | D1. A sign-in ticket can be used once, and it expires |
+| | D2. A ticket is bound to the request it was issued for (client, redirect_uri, PKCE) and cannot be used for another request |
+| | D3. The API that returns the result accepts only an authenticated caller |
+| | D4. No authorization code is issued for a sign-in whose result was not received |
+| | D5. A `sub` that is received is accepted only if it is not empty and fits a fixed length and character range |
+| Looking up users | U1. The same person always gets the same `sub`, which is not empty and fits a fixed length and character range |
+| | U2. No token is issued to a person who is deactivated or deleted (extends today's rule for accounts to the extension point) |
+| | U3. Only the claims that the token's scope allows are returned (extends today's rule for claims to the extension point) |
+
 ### Scale
 
 On Cloud Run, rust-idp runs with at least 0 instances (none stays running) and at most 3. One instance is meant to handle 30 people signing in at the same time. With Firestore, the rate limit counts and the single-use records (such as authorization codes and jti) are kept in the shared storage. So each limit and each single-use record is one for all instances, and they still hold when instances are added.
