@@ -2,25 +2,25 @@
 
 We do not buy a web security assessment from an outside vendor. Instead we run the two kinds of test below ourselves, against staging. Neither is run against production.
 
-**Status: not yet in CI.** This document is a plan. Once it is built, the "How it is built" section will be changed to name the real workflows.
+**Status:** the ZAP baseline scan and the conformance suite run in the public [son-risa/req-tools](https://github.com/son-risa/req-tools) (`systems/rust-idp/`), outside rust-idp's own CI, because they need secrets and reach staging. Their known failures and open warnings are published there. The ZAP API scan is not built yet.
 
 ## What we run
 
-| What | When | Against |
-|---|---|---|
-| OWASP ZAP baseline scan (passive: it watches and sends no attack requests) | weekly | staging |
-| OWASP ZAP API scan (sends requests following the API definition) | weekly | staging |
-| OpenID Foundation conformance suite | before a release, and on a PR that changes the authorization flow | staging |
+| What | When | Against | Where |
+|---|---|---|---|
+| OWASP ZAP baseline scan (passive: it watches and sends no attack requests) | weekly (Tuesday 03:00 JST), and by hand | staging | req-tools `.github/workflows/rust-idp-zap.yml`, rules in `systems/rust-idp/zap/rules.tsv` |
+| OWASP ZAP API scan (sends requests following the API definition) | not built yet | staging | |
+| OpenID Foundation conformance suite (FAPI 2.0) | weekly (Tuesday 04:00 JST); by hand before a release and on a PR that changes the authorization flow | staging | req-tools `.github/workflows/rust-idp-conformance.yml`, known failures in `systems/rust-idp/conformance/expected.json` |
 
-- A PR that changes the authorization flow: one that changes PAR, authorize, token, client authentication, DPoP, or the login and consent screens (`src/web/oidc.rs`, `src/web/login.rs`, `src/grants.rs` and the code around them).
-- The conformance suite uses clients registered on staging only for the tests, such as `fapi-1` / `fapi-2` in `docs/development.md`.
+- A PR that changes the authorization flow: one that changes PAR, authorize, token, client authentication, DPoP, or the login and consent screens (`src/web/oidc.rs`, `src/web/login.rs`, `src/grants.rs` and the code around them). Run the conformance workflow by hand (`workflow_dispatch`) after the change is on staging, and put the URL of the run in the PR's checks section.
+- The conformance suite uses clients registered on staging only for the tests, such as `fapi-1` / `fapi-2` in `docs/development.md`. Its token and the test passkey are Actions secrets of req-tools; pull requests from forks do not run it.
 
-## How it is built (plan)
+## How it is built
 
-- As in `.github/workflows/load-test.yml`, the target is fixed to the staging URL inside the workflow and cannot be changed by an input.
-- ZAP: a workflow with a weekly schedule and a manual trigger. The API scan needs an API definition (OpenAPI), which the repo does not have yet. First write definitions for the endpoints called from outside: discovery, PAR, token and so on. Each warning found is either fixed or excluded with a written reason.
-- Conformance suite: running it needs the test clients' keys and the suite's configuration. Run it by hand before a release (before tagging), and on a PR that changes the authorization flow, put the URL of the run's result in the PR's checks section. Whether to run it automatically in CI is decided after it is built.
-- Records: keep which version and which commit each run was against.
+- As in `.github/workflows/load-test.yml`, the target is fixed to the staging URL inside each workflow and cannot be changed by an input.
+- ZAP: each warning is either fixed or kept as WARN with a written reason in `rules.tsv`. The open warnings are the Content-Security-Policy and Cross-Origin-Opener-Policy items; see `systems/rust-idp/README.md` in req-tools.
+- The ZAP API scan needs an API definition (OpenAPI), which the repo does not have yet. First write definitions for the endpoints called from outside: discovery, PAR, token and so on.
+- Conformance suite: a result that is not in `expected.json` turns the run red. Each run's results are kept as an artifact for 30 days.
 
 ## What we do not run
 
