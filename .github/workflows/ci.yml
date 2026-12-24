@@ -81,7 +81,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           repository: son-risa/req-tools
-          ref: a57ed4cda271ce788fd3693814f24f1ea5e5a42a
+          ref: 2c87e9328c98b71d647c91ae980e280aaf408543
           path: .req-tools
           persist-credentials: false
       - name: QA の資料（requirements/qa/）が 7 覧と台帳から作り直してあるか
@@ -107,6 +107,14 @@ jobs:
             echo "::error::requirements/facts.json が 7 覧・台帳と合わない。req-tools を $(git -C .req-tools rev-parse --short HEAD) で取り出し、repo の根で node <req-tools>/facts.ts --config <req-tools>/systems/rust-idp/links.json --root . --ledger .vicara/ledger --repo son-risa/rust-idp --out requirements/facts.json を流して commit する"
             exit 1
           }
+      # コードを変えた PR が、的で結んだ約束も変えたかを並べる（設定は .vicara/follow.json）。いまは並べるだけで、赤にしない。
+      # 動きが変わらない直しは、commit 文に `No-Change: <file の道>: <10 字以上の理由>` と書くと外れる。
+      - name: コードと一緒に変わっていない約束の一覧
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node .req-tools/drift.ts --pr "origin/${GITHUB_BASE_REF}" --root . | tee -a "$GITHUB_STEP_SUMMARY"
 
   # サプライチェーン監査: 既知 CVE / ライセンス / 重複 / 出所（deny.toml）。シークレット不使用。
   audit:

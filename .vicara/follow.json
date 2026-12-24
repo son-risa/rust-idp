@@ -1,0 +1,14 @@
+{
+ "mode": "list",
+ "units": [
+  {
+   "code": "^src/(?!.*_tests\\.rs$).+\\.rs$",
+   "name": "$0",
+   "needs": {
+    "promise": {
+     "by": "targets"
+    }
+   }
+  }
+ ]
+}
