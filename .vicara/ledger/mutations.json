@@ -2245,5 +2245,346 @@
   "by": "ledger-2026-12-07",
   "promise": "PRM-146",
   "wide": "with_sqlite の Err をメモリに替える形は、provider を with_sqlite に渡した後なので書けない。呼ぶ側の 1 か所で file を無視する。sqlite 無しの binary の側（with_sqlite が Err を返す方）は、走らせ役 cargo-bin が sqlite 付きで build するので当てられない"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "    if signed_out_before > 0\n        && signed_in_at.is_none_or(",
+  "replace": "    if false\n        && signed_in_at.is_none_or(",
+  "expect_red": [
+   "TST-365",
+   "TST-366",
+   "TST-367",
+   "TST-364",
+   "TST-369",
+   "TST-370"
+  ],
+  "why": "発行の確かめで、ログアウトの時刻より前のサインインの資格も断らず token を出す（Firestore 版）",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-147"
+ },
+ {
+  "file": "src/registration.rs",
+  "find": "            create_credential(fs, email, account_id, &cred).await?;\n            if had_none {",
+  "replace": "            create_credential(fs, email, account_id, &cred).await?;\n            fs.update_field(\"accounts\", email, \"disabled\", firestore::b(false)).await?;\n            if had_none {",
+  "expect_red": [
+   "TST-477",
+   "TST-478"
+  ],
+  "why": "在るアカウントに passkey を足すとき disabled を false に書き戻す",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-148"
+ },
+ {
+  "file": "src/ciba.rs",
+  "find": "            let mut buf = [0u8; 32];\n            getrandom::fill(&mut buf).expect(\"OS の乱数源\");\n            let id = crate::es256::b64url_encode(buf);",
+  "replace": "            let mut buf = [0u8; 4];\n            getrandom::fill(&mut buf).expect(\"OS の乱数源\");\n            let id = crate::es256::b64url_encode(buf);",
+  "expect_red": [
+   "TST-479"
+  ],
+  "why": "auth_req_id の乱数を 32 バイトから 4 バイトに縮める",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-149"
+ },
+ {
+  "file": "src/ciba.rs",
+  "find": "            Some(req) if req.status == CibaStatus::Pending => {\n                req.status = status;",
+  "replace": "            Some(req) => {\n                req.status = status;",
+  "expect_red": [
+   "TST-482",
+   "TST-483"
+  ],
+  "why": "待っているかを見ずに状態を書き換える（メモリ）",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-150"
+ },
+ {
+  "file": "src/ciba.rs",
+  "find": "        if req.status != CibaStatus::Pending {\n            return Ok(false);\n        }\n        req.status = status;",
+  "replace": "        if false && req.status != CibaStatus::Pending {\n            return Ok(false);\n        }\n        req.status = status;",
+  "expect_red": [
+   "TST-481"
+  ],
+  "why": "待っているかを見ずに状態を書き換える（Firestore）。並んだ遷移は更新時刻の比較で 1 つに絞られうるので 480 は外した",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-150"
+ },
+ {
+  "file": "src/client_auth.rs",
+  "find": "            .ok_or_else(|| OAuthError::InvalidClient(format!(\"unknown client {id}\")))?;\n        if !client.is_public() {",
+  "replace": "            .unwrap_or_else(|| Client {\n                client_id: id.to_string(),\n                redirect_uris: vec![],\n                token_endpoint_auth_method: \"none\".into(),\n                client_secret: None,\n                grant_types: vec![],\n                post_logout_redirect_uris: vec![],\n                initiate_login_uri: None,\n                dpop_bound: false,\n                jwks: vec![],\n                jwks_uri: None,\n                require_par: false,\n                require_pkce: false,\n                id_token_signed_response_alg: None,\n                scope: None,\n            });\n        if !client.is_public() {",
+  "expect_red": [
+   "TST-484"
+  ],
+  "why": "none の認証で、登録の無い client_id に仮の public client を作って通す",
+  "wide": "Client は Default を持たないので、登録の無い client_id を通すには仮の Client を全部の欄で書くしかない。変えるのは ok_or_else の 1 か所だけで、残りの行はその仮の値",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-151"
+ },
+ {
+  "file": "src/client_auth.rs",
+  "find": "        if client.token_endpoint_auth_method != \"private_key_jwt\" {",
+  "replace": "        if false && client.token_endpoint_auth_method != \"private_key_jwt\" {",
+  "expect_red": [
+   "TST-486",
+   "TST-487",
+   "TST-489"
+  ],
+  "why": "private_key_jwt で、別の方式で登録した client の方式の食い違いを見ない",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-152"
+ },
+ {
+  "file": "src/dcr.rs",
+  "find": "                    require_par: true,\n                    require_pkce: true,\n                    ..base\n                },\n                raw_client_secret: None,",
+  "replace": "                    require_par: false,\n                    require_pkce: false,\n                    ..base\n                },\n                raw_client_secret: None,",
+  "expect_red": [
+   "TST-490"
+  ],
+  "why": "DCR の private_key_jwt の client で PAR・PKCE の必須を外す（DPoP は残る）",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-153"
+ },
+ {
+  "file": "src/fido/verify.rs",
+  "find": "    if flags & FLAG_UP == 0 {\n        return Err(\"UP flag not set\".into());\n    }\n    if require_uv && flags & FLAG_UV == 0 {",
+  "replace": "    if false && flags & FLAG_UP == 0 {\n        return Err(\"UP flag not set\".into());\n    }\n    if false && require_uv && flags & FLAG_UV == 0 {",
+  "expect_red": [
+   "TST-491",
+   "TST-492"
+  ],
+  "why": "UP・UV の印を見ない",
+  "wide": "UP と UV の 2 つの検査は隣り合う 2 つの if。約束は両方の印を見ることなので、両方の条件の頭に false && を足す。変えるのは 2 行で、間の 2 行は 2 つを 1 つの find に収めるため",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-154"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "        .map_err(|_| OAuthError::ServerError(\"temporarily unavailable\".into()))?;",
+  "replace": "        .map_err(OAuthError::ServerError)?;",
+  "expect_red": [
+   "TST-493"
+  ],
+  "why": "署名の誤りの文（KMS の道を含む）をそのまま RP への誤りに載せる。access token は署名の後に保存するので保存の側は狙わない",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-155"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "        if pre.family_id.is_empty() {",
+  "replace": "        if false && pre.family_id.is_empty() {",
+  "expect_red": [
+   "TST-494",
+   "TST-495"
+  ],
+  "why": "系列を持たない refresh token を断らずに回す",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-156"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "            CibaStatus::Denied => {\n                p.ciba.delete(auth_req_id).await.ok();\n                Err(OAuthError::AccessDenied(\n                    \"end-user denied the request\".into(),\n                ))\n            }\n            CibaStatus::Approved => {",
+  "replace": "            CibaStatus::Approved | CibaStatus::Denied => {",
+  "expect_red": [
+   "TST-496"
+  ],
+  "why": "拒否の枝を無くし、拒否も承認と同じ枝（token に換える側）へ入れる",
+  "wide": "match の 1 つの腕（Denied の 6 行）を丸ごと除き、承認の腕に合わせるしかない。腕の一部だけ消すと型が合わず build が落ちる",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-157"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "            pre.auth_time,\n            None,\n            dpop_jkt,",
+  "replace": "            pre.auth_time,\n            pre.acr.as_deref(),\n            dpop_jkt,",
+  "expect_red": [
+   "TST-498"
+  ],
+  "why": "refresh の ID token・AT に元の RT の acr を渡す",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-158"
+ },
+ {
+  "file": "src/rate_limit.rs",
+  "find": "        format!(\"{}-{}\", self.name, crate::es256::b64url_encode(digest))",
+  "replace": "        format!(\"{}-{}-{}\", self.name, key, crate::es256::b64url_encode(digest))",
+  "expect_red": [
+   "TST-499"
+  ],
+  "why": "回数の文書の id に key（メールのアドレス・IP）をそのまま入れる",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-159"
+ },
+ {
+  "file": "src/registration.rs",
+  "find": "    fs.update_fields(\n        \"credentials\",\n        &c.credential_id,\n        json!({\n            \"signCount\"",
+  "replace": "    fs.set_doc(\n        \"credentials\",\n        &c.credential_id,\n        json!({\n            \"signCount\"",
+  "expect_red": [
+   "TST-500"
+  ],
+  "why": "使った記録を set_doc で書き、消えた passkey の文書を作り直す",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-160"
+ },
+ {
+  "file": "src/registration.rs",
+  "find": "        return Err(());\n    }\n    Ok(Some(v.to_string()))",
+  "replace": "        return Ok(Some(v.to_string()));\n    }\n    Ok(Some(v.to_string()))",
+  "expect_red": [
+   "TST-502",
+   "TST-503",
+   "TST-504",
+   "TST-505"
+  ],
+  "why": "氏名の検査（長さ・制御文字）を素通しにして、そのまま保存する",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-161"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "[(\"client_id\", &req.client.client_id)]).unwrap_or_default();",
+  "replace": "[(\"x\", &req.client.client_id)]).unwrap_or_default();",
+  "expect_red": [
+   "TST-507"
+  ],
+  "why": "authorize が login の URL に client_id を載せず、期限切れの後に入口へ戻せなくなる",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-162"
+ },
+ {
+  "file": "src/web/account.rs",
+  "find": "name = esc_name(&name),",
+  "replace": "name = name,",
+  "expect_red": [
+   "TST-508"
+  ],
+  "why": "アカウント画面の氏名を escape せずに埋める",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-163"
+ },
+ {
+  "file": "src/web/mod.rs",
+  "find": "    if !h.contains_key(header::X_CONTENT_TYPE_OPTIONS) {",
+  "replace": "    if false && !h.contains_key(header::X_CONTENT_TYPE_OPTIONS) {",
+  "expect_red": [
+   "TST-510"
+  ],
+  "why": "応答に nosniff を付けない",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-164"
+ },
+ {
+  "file": "src/web/recover.rs",
+  "find": ".replace(\"__SWITCH__\", if current.is_some() { super::SWITCH_NOTICE } else { \"\" })\n        .replace(\"__MAIN_HIDDEN__\", if current.is_some() { \"hidden\" } else { \"\" });",
+  "replace": ".replace(\"__SWITCH__\", \"\")\n        .replace(\"__MAIN_HIDDEN__\", \"\");",
+  "expect_red": [
+   "TST-511"
+  ],
+  "why": "別アカウントのメールのリンクでも、切り替えの確認を出さず main を隠さない",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-165"
+ },
+ {
+  "file": "src/account_admin.rs",
+  "find": "        registration::delete_all_credentials(fs, &cred).await?;\n        crate::fcm",
+  "replace": "        let _keep = &cred;\n        crate::fcm",
+  "expect_red": [
+   "TST-512"
+  ],
+  "why": "アカウントを消すとき credentials（passkey）を消さずに残す",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-166"
+ },
+ {
+  "file": "src/web/login.rs",
+  "find": "    match finalize_login(&p, jar, &uid, account.sub).await {",
+  "replace": "    match finalize_login(&p, jar, &uid, account.claims.get(\"email\").and_then(|v| v.as_str()).unwrap_or(\"\").to_string()).await {",
+  "expect_red": [
+   "TST-513"
+  ],
+  "why": "ログイン完了の sub に、account_id でなくメールのアドレスを入れる",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-167"
+ },
+ {
+  "file": "src/web/oidc.rs",
+  "find": "    if confirmed && !from_own_origin(&headers, &p.origin()) {",
+  "replace": "    if false && confirmed && !from_own_origin(&headers, &p.origin()) {",
+  "expect_red": [
+   "TST-515"
+  ],
+  "why": "ログアウトの確かめの POST の Origin を見ない",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-168"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "            Ok(Some(_)) => return plain_error(\"name required\"),",
+  "replace": "            Ok(Some(_)) => {\n                let _ = crate::registration::consume_email_challenge(fs, &req.token).await;\n                return plain_error(\"name required\");\n            }",
+  "expect_red": [
+   "TST-516"
+  ],
+  "why": "氏名が無くて断る試しで、招待の token を使い切る",
+  "wide": "1 行の腕に、token を使い切る呼び出しを 1 つ差し込むには、腕をブロックの形（4 行）に書き直すしかない。断る応答の行は元のまま",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-169"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "            Ok(c) if c.is_empty() => {}\n            Ok(_) => {",
+  "replace": "            Ok(_c) if true => {}\n            Ok(_) => {",
+  "expect_red": [
+   "TST-518"
+  ],
+  "why": "passkey を持つ登録済みのアドレスにも招待のリンクを出す",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-170"
+ },
+ {
+  "file": "src/grants.rs",
+  "find": "            jkt: dpop_jkt,\n            aud: resource",
+  "replace": "            jkt: None,\n            aud: resource",
+  "expect_red": [
+   "TST-519",
+   "TST-520",
+   "TST-521"
+  ],
+  "why": "発行する access token に DPoP 鍵の jkt（cnf.jkt）を束縛しない",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-171"
+ },
+ {
+  "file": "src/web/register.rs",
+  "find": "Ok(Some(a)) if !a.disabled);\n    let (jar, redirect) = if active {",
+  "replace": "Ok(Some(a)) if !a.disabled && false);\n    let (jar, redirect) = if active {",
+  "expect_red": [
+   "TST-522"
+  ],
+  "why": "登録を終えても session を張らない",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-172"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "        Ok(before) if crate::registration::signed_out_since(issued_at, before) => {",
+  "replace": "        Ok(before) if false && crate::registration::signed_out_since(issued_at, before) => {",
+  "expect_red": [
+   "TST-525",
+   "TST-527",
+   "TST-529"
+  ],
+  "why": "CIBA の承認で、challenge の発行時刻と全部の端末からのログアウトの時刻を比べない",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-173"
+ },
+ {
+  "file": "src/web/ciba.rs",
+  "find": "<a href=\\\"{}?next=ciba\\\">[[Sign in]]",
+  "replace": "<a href=\\\"{}\\\">[[Sign in]]",
+  "expect_red": [
+   "TST-528"
+  ],
+  "why": "サインインし直す link から ?next=ciba を外す",
+  "by": "ledger-2026-12-24",
+  "promise": "PRM-174"
  }
 ]
