@@ -3004,7 +3004,6 @@
   ],
   "check": "grants::tests::a_rotation_racing_sign_out_everywhere_leaves_no_new_tokens",
   "break": "全部の端末からのログアウトの後に、消している間に回された refresh token や、消す前に出たコード・承認された CIBA の要求から token を出す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "e4aad0e",
@@ -3026,7 +3025,6 @@
   ],
   "check": "account_admin::tests::reregistration_preserves_disabled_flag",
   "break": "passkey を登録し直すとアカウントの disabled を下ろす",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3046,7 +3044,6 @@
   ],
   "check": "ciba::tests::auth_req_id_carries_256_random_bits",
   "break": "auth_req_id の乱数を短くする",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3067,7 +3064,6 @@
   ],
   "check": "ciba::tests::memory::contract::transition_if_pending_is_first_wins",
   "break": "CIBA の要求の状態を、待っているかを確かめずに書き換える",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3088,7 +3084,6 @@
   ],
   "check": "client_auth::tests::none::contract::refuses_an_unknown_client",
   "break": "none の client 認証で、登録の無い client_id を通す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3108,7 +3103,6 @@
   ],
   "check": "client_auth::tests::private_key_jwt::contract::refuses_a_client_registered_for_another_method",
   "break": "private_key_jwt の方式で、別の方式で登録した client の assertion を通す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3128,7 +3122,6 @@
   ],
   "check": "dcr::tests::valid_registration_builds_private_key_jwt_client",
   "break": "DCR で登録した client の PKCE・PAR・DPoP の必須を外す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3149,7 +3142,6 @@
   ],
   "check": "fido::verify::tests::check_flags_enforces_up_and_uv",
   "break": "passkey の確かめで UP・UV の印を見ない",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3169,7 +3161,6 @@
   ],
   "check": "grants::tests::a_signing_failure_refuses_without_tokens_or_the_kms_message",
   "break": "署名に失敗しても access token を保存し、誤りの文に KMS の誤りをそのまま載せる",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3189,7 +3180,6 @@
   ],
   "check": "grants::tests::an_rt_without_a_family_is_not_rotated",
   "break": "系列を持たない refresh token を、系列無しのまま回す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3209,7 +3199,6 @@
   ],
   "check": "grants::tests::ciba_denied_returns_access_denied",
   "break": "拒否された CIBA の要求を、承認されたものと同じく token に換える",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3229,7 +3218,6 @@
   ],
   "check": "grants::tests::refresh_does_not_carry_over_an_old_acr",
   "break": "refresh で出す ID token に、前のサインインの acr を写す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3252,7 +3240,6 @@
   ],
   "check": "rate_limit::tests::the_document_holds_neither_the_address_nor_the_ip",
   "break": "回数の上限の文書の id にメールのアドレスや IP をそのまま入れる",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3274,7 +3261,6 @@
   ],
   "check": "registration::tests::recording_a_use_does_not_recreate_a_removed_passkey",
   "break": "使った記録の書き込みで、消した passkey の文書を作り直す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3295,7 +3281,6 @@
   ],
   "check": "registration::tests::save_profile_refuses_what_the_registration_page_refuses_and_writes_nothing",
   "break": "氏名の確かめを外し、制御文字や長すぎる値を保存する",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3316,7 +3301,6 @@
   ],
   "check": "web::i18n_tests::expired_sign_in_is_sent_back_to_the_client_login_entry",
   "break": "期限の切れたログインの画面から、名指した client の入口を確かめずに戻す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3337,7 +3321,6 @@
   ],
   "check": "web::account::tests::the_name_on_the_page_is_escaped",
   "break": "画面に出す氏名を、escape せずに埋める",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3357,7 +3340,6 @@
   ],
   "check": "web::browser_guard_tests::every_response_gets_nosniff_and_html_gets_a_permissions_policy",
   "break": "応答の nosniff と Permissions-Policy のヘッダを外す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3379,7 +3361,6 @@
   ],
   "check": "web::flow_tests::an_email_link_asks_before_switching_a_signed_in_browser_to_another_account",
   "break": "サインイン中のブラウザで別のアカウントのメールのリンクを開いたとき、聞かずに進める",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3399,7 +3380,6 @@
   ],
   "check": "web::flow_tests::deleting_an_account_removes_its_passkeys",
   "break": "アカウントを消すときに passkey を残す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3420,7 +3400,6 @@
   ],
   "check": "web::flow_tests::register_then_login_uses_account_id_not_email",
   "break": "sub にメールのアドレスを入れる",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3440,7 +3419,6 @@
   ],
   "check": "web::oidc::tests::rp_initiated_logout::the_confirmation_post_must_come_from_our_own_origin",
   "break": "ログアウトの確かめの POST の Origin を見ない",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3462,7 +3440,6 @@
   ],
   "check": "web::register::invite_tests::an_invite_needs_a_name_and_a_refused_try_keeps_the_invite_usable",
   "break": "氏名で断った試しでも招待のリンクを使い切る",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3482,7 +3459,6 @@
   ],
   "check": "web::register::invite_tests::registered_address_gets_no_link",
   "break": "登録済みのアドレスにも招待のリンクを出す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3502,7 +3478,6 @@
   ],
   "check": "grants::tests::authorization_code::contract::binds_the_token_to_the_dpop_key_it_is_given",
   "break": "DPoP proof を添えた引き換えでも、token に cnf.jkt を入れない",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3522,7 +3497,6 @@
   ],
   "check": "web::flow_tests::registration_signs_the_user_in",
   "break": "登録で passkey を作り終えても session を張らない",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "f7a4b74",
@@ -3544,7 +3518,6 @@
   ],
   "check": "web::ciba::tests::a_challenge_issued_before_signing_out_everywhere_cannot_approve",
   "break": "CIBA の承認で、challenge を出した時刻と全部の端末からのログアウトの時刻を比べない",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "2eb8c68",
@@ -3567,7 +3540,6 @@
   ],
   "check": "web::ciba::tests::the_approval_page_without_a_session_links_to_sign_in_and_back_to_itself",
   "break": "承認の画面のサインインし直す link から ?next=ciba を外す",
-  "no_target": "壊し方の的はまだ作っていない。的は run.sh --baseline で赤を確かめてから足す（変異を回す機械が整うまで待つ。2026-12-11）",
   "origin": {
    "repo": "son-risa/rust-idp",
    "commit": "2eb8c68",
