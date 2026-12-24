@@ -1,9 +1,10 @@
 {
- "mode": "list",
+ "mode": "fail",
  "units": [
   {
    "code": "^src/(?!.*_tests(?:\\.rs$|/)).+\\.rs$",
    "name": "$0",
+   "testFrom": "^#\\[cfg\\((?:all\\()?test[,)]",
    "needs": {
     "promise": {
      "by": "targets"
