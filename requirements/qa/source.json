@@ -10,7 +10,7 @@
   "site/requirements/data/nonfunctional.json": "411c8aad10d4901b2ea0aa23157bcb45c6f15d22ca42d964a55d2eaf2d8ba81e",
   "site/requirements/data/no_detail.json": "70ce212f86d12ba5e0a165c7a676cebe7aa911c5330c3f57b4a8b6c7853d5607",
   "site/requirements/data/lists.json": "d4760bd6984573b9a0a6bdccb95d531183323a3aa6309b7199fe2cc49a6a577e",
-  ".vicara/ledger/promises.json": "fa62eec59a7836b2dd7b2bf15b226132c0832419e8ff3758544aa8265cb8c5fb",
+  ".vicara/ledger/promises.json": "cba12d1a71816e59a90c4e74ab999aded2a3721fafc5cdfa563db85e6ff49570",
   "requirements/qa/manual/rules.md": "94957b836e24bd3d1ec3015ff58a33c9a3bea365ddbbdbd7654ea8b7430b667d"
  },
  "promises": {
