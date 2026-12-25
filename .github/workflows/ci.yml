@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0 # 台帳の照らし（下の drift.ts）が synced の後の commit を並べるため
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
         with:
           toolchain: 1.100.0 # rust-toolchain.toml と同じ版
@@ -45,6 +46,23 @@ jobs:
         run: formal/check-ledger-tests.sh
       - name: 配る台数が最小 0・最大 3 か（NF-6・NF-12）
         run: scripts/check-scale.sh
+      # 名の無い試験（台帳の tests.json にも unbound.json にも無い試験）が増えたら赤にする。上限は req-tools の
+      # systems/rust-idp/drift.json の unboundMax。--pr はコードと約束の組だけを見るので、試験を足しただけの PR はここで止める。
+      # 試験の一覧は上の cargo test と同じ features で取るので、作り直しは起きない。
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: son-risa/req-tools
+          ref: bb630514ef69c8dbd09f797bfefd1c669a65c252
+          path: .req-tools-drift
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: 名の無い試験が上限を超えていないか（台帳の照らし）
+        run: |
+          set -o pipefail
+          node .req-tools-drift/drift.ts --config .req-tools-drift/systems/rust-idp/drift.json --ledger .vicara/ledger --root . \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
   # サイトの頁の後に変わったコードの一覧を Summary に出す（docs/development.md）。
   # ずれは止めない。site/doc-sources.json の誤り（頁の漏れ・実在しない道）だけ止める。
