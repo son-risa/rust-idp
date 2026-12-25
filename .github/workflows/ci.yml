@@ -52,7 +52,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: son-risa/req-tools
-          ref: bb630514ef69c8dbd09f797bfefd1c669a65c252
+          ref: 2be7101f599b7090c5370d62bcbde431c1609938
           path: .req-tools-drift
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -99,7 +99,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           repository: son-risa/req-tools
-          ref: 2bcb0d59a9286fa125a32f465e4b524b8b70ac96
+          ref: 2be7101f599b7090c5370d62bcbde431c1609938
           path: .req-tools
           persist-credentials: false
       - name: QA の資料（requirements/qa/）が 7 覧と台帳から作り直してあるか
