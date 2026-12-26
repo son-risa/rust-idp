@@ -38,7 +38,7 @@
 
 ## RD-8
 - Page: https://docs.amate.ai/idp/requirements/#rd-RD-8
-- Text: The jti of a DPoP proof is accepted only once (replays are refused).
+- Text: The jti of a DPoP proof is accepted only once (replays are refused); a jti longer than 200 characters is not tracked.
 - From rows: A-009, A-016, P-JTI
 - Promises: PRM-8
 

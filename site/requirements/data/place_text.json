@@ -1135,6 +1135,16 @@
   "next": "// （カンマ区切りの cryptoKeyVersion の道）。読めなかった版は記録して飛ばし、起動は続ける:",
   "fn": "configure_from_env"
  },
+ "src/gcp.rs:36": {
+  "line": "(\"KMS_ES256_VERIFY_ONLY\", false),",
+  "next": "(\"KMS_RS256_VERIFY_ONLY\", true),",
+  "fn": "configure_from_env"
+ },
+ "src/gcp.rs:37": {
+  "line": "(\"KMS_RS256_VERIFY_ONLY\", true),",
+  "next": "] {",
+  "fn": "configure_from_env"
+ },
  "src/gcp.rs:62": {
   "line": "}",
   "next": "} // K_SERVICE 限定(KMS/Secret Manager 署名鍵)ここまで。",
@@ -1977,7 +1987,7 @@
  },
  "src/nonce.rs:46": {
   "line": "NonceStore::Memory(m) => {",
-  "next": "let mut g = m.lock().unwrap();",
+  "next": "if key.len() > 200 {",
   "fn": "impl NonceStore { claim"
  },
  "src/par.rs:29": {
@@ -4624,15 +4634,5 @@
   "line": "}",
   "next": "",
   "fn": "register_passkey_verify"
- },
- "src/gcp.rs:36": {
-  "line": "(\"KMS_ES256_VERIFY_ONLY\", false),",
-  "next": "(\"KMS_RS256_VERIFY_ONLY\", true),",
-  "fn": "configure_from_env"
- },
- "src/gcp.rs:37": {
-  "line": "(\"KMS_RS256_VERIFY_ONLY\", true),",
-  "next": "] {",
-  "fn": "configure_from_env"
  }
 }

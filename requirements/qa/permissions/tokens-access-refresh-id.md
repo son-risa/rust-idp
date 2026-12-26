@@ -11,7 +11,7 @@
 - Promises: PRM-1 (RD-1), PRM-6 (RD-6), PRM-8 (RD-8), PRM-9 (RD-9), PRM-17 (RD-17), PRM-18 (RD-18), PRM-20 (RD-20), PRM-23 (RD-23), PRM-26 (RD-26), PRM-29 (RD-29), PRM-30 (RD-30), PRM-31 (RD-31), PRM-32 (RD-32), PRM-33 (RD-33), PRM-34 (RD-34), PRM-35 (RD-35), PRM-47 (RD-47), PRM-48 (RD-48), PRM-49 (RD-49), PRM-50 (RD-50), PRM-58 (RD-58), PRM-60 (RD-60), PRM-67 (RD-67), PRM-69 (RD-69), PRM-86 (RD-86), PRM-87 (RD-87), PRM-108 (RD-108), PRM-110 (RD-110), PRM-111 (RD-111), PRM-122 (RD-122), PRM-123 (RD-123), PRM-126 (RD-126), PRM-127 (RD-127), PRM-136 (RD-136), PRM-137 (RD-137), PRM-151 (RD-151), PRM-152 (RD-152), PRM-155 (RD-155), PRM-156 (RD-156), PRM-157 (RD-157), PRM-158 (RD-158), PRM-167 (RD-167), PRM-171 (RD-171)
 - Requirement detail RD-1: An authorization code can be exchanged for tokens only once. A second exchange is refused, and the tokens issued from that code are revoked as well.
 - Requirement detail RD-6: An approved CIBA request (auth_req_id) is exchanged for tokens only once.
-- Requirement detail RD-8: The jti of a DPoP proof is accepted only once (replays are refused).
+- Requirement detail RD-8: The jti of a DPoP proof is accepted only once (replays are refused); a jti longer than 200 characters is not tracked.
 - Requirement detail RD-9: The jti of a client_assertion is accepted only once.
 - Requirement detail RD-17: When a used refresh token is presented, the whole family is revoked, and no refresh token of that family is accepted afterwards (regardless of the family's length).
 - Requirement detail RD-18: A leaked used code alone cannot revoke a legitimate user's refresh tokens (revocation happens only after every check matches).

@@ -9,7 +9,7 @@
 - External systems: X-03 (Firestore), X-04 (GCP のメタデータサーバ)
 - Tables written: D-004 accountsByUuid (sure), D-021 profiles (sure)
 - Promises: PRM-8 (RD-8), PRM-28 (RD-28), PRM-31 (RD-31), PRM-66 (RD-66), PRM-103 (RD-103), PRM-104 (RD-104), PRM-122 (RD-122), PRM-167 (RD-167)
-- Requirement detail RD-8: The jti of a DPoP proof is accepted only once (replays are refused).
+- Requirement detail RD-8: The jti of a DPoP proof is accepted only once (replays are refused); a jti longer than 200 characters is not tracked.
 - Requirement detail RD-28: An access token bound to DPoP cannot be used without a proof from the bound key (cnf.jkt check on the resource server side).
 - Requirement detail RD-31: A DPoP proof is accepted only when its signature, embedded key, typ, alg, htm, htu, iat window and ath all match.
 - Requirement detail RD-66: userinfo returns only the claims allowed by the token's scope (sub is always returned).

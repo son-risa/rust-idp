@@ -6,7 +6,7 @@
   {"id": "RD-5", "from": ["A-011", "P-MSINGLE"], "en": "An access token's mandate can be consumed only once (compare-and-swap).", "ja": "access token の mandate は 1 度だけ使い切れる（CAS）"},
   {"id": "RD-6", "from": ["A-009", "P-MSINGLE"], "en": "An approved CIBA request (auth_req_id) is exchanged for tokens only once.", "ja": "承認された CIBA の要求（auth_req_id）は 1 度だけ token に換わる"},
   {"id": "RD-7", "from": ["A-008", "A-029", "P-CHAL"], "en": "A WebAuthn challenge can be used only once (even concurrent requests let only one through).", "ja": "WebAuthn の challenge は 1 度だけ使える（並走でも 1 本だけ通る）"},
-  {"id": "RD-8", "from": ["A-009", "A-016", "P-JTI"], "en": "The jti of a DPoP proof is accepted only once (replays are refused).", "ja": "DPoP proof の jti は 1 度だけ受ける（リプレイを断る）"},
+  {"id": "RD-8", "from": ["A-009", "A-016", "P-JTI"], "en": "The jti of a DPoP proof is accepted only once (replays are refused); a jti longer than 200 characters is not tracked.", "ja": "DPoP proof の jti は 1 度だけ受ける（リプレイを断る）。200 字を超える jti は覚えない"},
   {"id": "RD-9", "from": ["A-009", "A-015", "P-AJTI"], "en": "The jti of a client_assertion is accepted only once.", "ja": "client_assertion の jti は 1 度だけ受ける"},
   {"id": "RD-10", "from": ["A-004"], "en": "A login interaction can be used for /authorize/resume only once (only one even when concurrent).", "ja": "ログインの interaction は 1 度だけ /authorize/resume に使える（並走でも 1 本）"},
   {"id": "RD-11", "from": ["A-015"], "en": "A PAR request_uri is exchanged for a code only once (only one even when concurrent).", "ja": "PAR の request_uri は 1 度だけ code に換わる（並走でも 1 本）"},

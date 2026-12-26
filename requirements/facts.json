@@ -101,8 +101,8 @@
    "id": "PRM-8",
    "state": "active",
    "detail": "RD-8",
-   "en": "The jti of a DPoP proof is accepted only once (replays are refused).",
-   "ja": "DPoP proof の jti は 1 度だけ受ける（リプレイを断る）"
+   "en": "The jti of a DPoP proof is accepted only once (replays are refused); a jti longer than 200 characters is not tracked.",
+   "ja": "DPoP proof の jti は 1 度だけ受ける（リプレイを断る）。200 字を超える jti は覚えない"
   },
   {
    "id": "PRM-9",
