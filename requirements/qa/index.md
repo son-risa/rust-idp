@@ -173,5 +173,5 @@ A word the indexes do not hold (another wording, a path name, a setting value an
 - repo: son-risa/rust-idp (the version is the commit that holds this folder)
 - seven-lists folder: site/requirements/data
 - page: https://docs.amate.ai/idp/requirements/ (each ID's "Page:" line links to its row there)
-- promises: 172 active (3 retired, 175 in all)
+- promises: 171 active (3 retired, 174 in all)
 - Details are in `source.json`.

@@ -3,12 +3,12 @@
  "repo": "son-risa/rust-idp",
  "counts": {
   "promises": {
-   "active": 172,
+   "active": 171,
    "retired": 3
   },
-  "tests": 526,
-  "mutations": 230,
-  "requirementDetails": 172,
+  "tests": 525,
+  "mutations": 229,
+  "requirementDetails": 171,
   "nonfunctional": 32,
   "routes": 85,
   "lists": [
@@ -1261,13 +1261,6 @@
    "detail": "RD-174",
    "en": "When the CIBA approval page has no session, when asking for the approval challenge returns 401, or when the approval returns 401 with the body sign-in required, it shows a message asking to sign in again with a link that carries the mark ?next=ciba. After signing in, the user is returned to the approval page. Only the marks admin and ciba are accepted, and no URL is carried.",
    "ja": "CIBA の承認の画面は、session が無いとき、承認の challenge を求める口が 401 を返したとき、承認の口が本文 sign-in required の 401 を返したときに、サインインし直す案内を ?next=ciba の印つきの link で出す。サインインの後は承認の画面へ戻す。印は admin と ciba だけを受け、URL は持ち回らない"
-  },
-  {
-   "id": "PRM-175",
-   "state": "active",
-   "detail": "RD-175",
-   "en": "The one-time key store refuses an empty key, every time it is asked.",
-   "ja": "一度きりの鍵の置き場は、空の鍵を毎回断る"
   }
  ]
 }
