@@ -154,3 +154,8 @@
 - Page: https://docs.amate.ai/idp/requirements/#nf-NF-31
 - Text: In place of a web assessment by an outside vendor, the service is tested in house: an OWASP ZAP baseline scan is run against staging every week, and the OpenID Foundation conformance suite is run against staging every week and also by hand before each release and on pull requests that change the authorization flow. Neither is run against production. Both run in the public son-risa/req-tools, which also publishes their known failures and open warnings; a ZAP API scan is not built yet (docs/security-testing.md).
 - Promises: none
+
+## NF-32 (assurance)
+- Page: https://docs.amate.ai/idp/requirements/#nf-NF-32
+- Text: Whether the tests notice broken code is measured by running the mutation workflow by hand. It breaks the code at every target listed in the ledger, one at a time, and checks that the tests named for that target fail. It runs on GitHub's machines and touches neither staging nor production.
+- Promises: none

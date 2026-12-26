@@ -40,3 +40,4 @@ rust-idp has no certification from the OpenID Foundation or the FIDO Alliance. T
 - [formal/kani-harnesses.txt](https://github.com/son-risa/rust-idp/blob/main/formal/kani-harnesses.txt): the 9 Kani harnesses
 - [formal/premises.json](https://github.com/son-risa/rust-idp/blob/main/formal/premises.json): the premise list
 - [.github/workflows/formal.yml](https://github.com/son-risa/rust-idp/blob/main/.github/workflows/formal.yml): the CI job
+- [.github/workflows/mutation.yml](https://github.com/son-risa/rust-idp/blob/main/.github/workflows/mutation.yml): the mutation tests, run by hand: the code is broken at each target in the ledger, and the tests named for it must fail

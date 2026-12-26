@@ -40,3 +40,4 @@ OpenID Foundation と FIDO Alliance の認定は取っていない。適合試�
 - [formal/kani-harnesses.txt](https://github.com/son-risa/rust-idp/blob/main/formal/kani-harnesses.txt)：Kani のハーネス 9 本
 - [formal/premises.json](https://github.com/son-risa/rust-idp/blob/main/formal/premises.json)：前提の一覧
 - [.github/workflows/formal.yml](https://github.com/son-risa/rust-idp/blob/main/.github/workflows/formal.yml)：CI の job
+- [.github/workflows/mutation.yml](https://github.com/son-risa/rust-idp/blob/main/.github/workflows/mutation.yml)：変異試験。手で回す。台帳の的を 1 つずつ壊し、その的に決めた試験が落ちることを確かめる

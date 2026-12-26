@@ -40,6 +40,7 @@
   {"id": "NF-4", "ja": "戻す練習でしか測れない運用の目標", "en": "An operational target that can only be measured by a restore drill."},
   {"id": "NF-18", "ja": "環境の並びを書いた文で、振る舞いではない", "en": "A statement listing the environments, not a behaviour."},
   {"id": "NF-27", "ja": "人が行う練習の手順", "en": "A drill that people carry out."},
-  {"id": "NF-30", "ja": "文が「手で回す」ことを決めている。試験にするのは NF-7 の側", "en": "The statement itself says the workflow is run by hand. Automating the check belongs to NF-7."}
+  {"id": "NF-30", "ja": "文が「手で回す」ことを決めている。試験にするのは NF-7 の側", "en": "The statement itself says the workflow is run by hand. Automating the check belongs to NF-7."},
+  {"id": "NF-32", "ja": "文が「手で回す」ことを決めている。試験そのものを測る走行で、サービスの振る舞いではない", "en": "The statement itself says the workflow is run by hand. It measures the tests, not a behaviour of the service."}
  ]
 }
