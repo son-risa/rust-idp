@@ -15,7 +15,7 @@ env:
 jobs:
   shard:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 120 # 1 回目の実測は 15.8〜29.1 分（2026-12-26、229 本を 8 分割）
     strategy:
       fail-fast: false
       max-parallel: 4
