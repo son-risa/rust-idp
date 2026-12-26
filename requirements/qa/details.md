@@ -1025,3 +1025,9 @@
 - Text: When the CIBA approval page has no session, when asking for the approval challenge returns 401, or when the approval returns 401 with the body sign-in required, it shows a message asking to sign in again with a link that carries the mark ?next=ciba. After signing in, the user is returned to the approval page. Only the marks admin and ciba are accepted, and no URL is carried.
 - From rows: A-020, A-023, A-024, A-060
 - Promises: PRM-174
+
+## RD-175
+- Page: https://docs.amate.ai/idp/requirements/#rd-RD-175
+- Text: The one-time key store refuses an empty key, every time it is asked.
+- From rows: A-009
+- Promises: PRM-175

@@ -8,7 +8,7 @@
 - Screens: SC-039 (試しの RP の profile の画面)
 - External systems: X-01 (Cloud KMS（署名鍵）), X-03 (Firestore), X-04 (GCP のメタデータサーバ), X-07 (client の jwks_uri（RP の公開鍵の置き場）)
 - Tables written: D-001 accessTokens (sure), D-003 accounts (sure), D-008 authCodes (sure), D-010 cibaRequests (sure), D-022 refreshFamilyRevocations (sure), D-023 refreshTokens (sure)
-- Promises: PRM-1 (RD-1), PRM-6 (RD-6), PRM-8 (RD-8), PRM-9 (RD-9), PRM-17 (RD-17), PRM-18 (RD-18), PRM-20 (RD-20), PRM-23 (RD-23), PRM-26 (RD-26), PRM-29 (RD-29), PRM-30 (RD-30), PRM-31 (RD-31), PRM-32 (RD-32), PRM-33 (RD-33), PRM-34 (RD-34), PRM-35 (RD-35), PRM-47 (RD-47), PRM-48 (RD-48), PRM-49 (RD-49), PRM-50 (RD-50), PRM-58 (RD-58), PRM-60 (RD-60), PRM-67 (RD-67), PRM-69 (RD-69), PRM-86 (RD-86), PRM-87 (RD-87), PRM-108 (RD-108), PRM-110 (RD-110), PRM-111 (RD-111), PRM-122 (RD-122), PRM-123 (RD-123), PRM-126 (RD-126), PRM-127 (RD-127), PRM-136 (RD-136), PRM-137 (RD-137), PRM-151 (RD-151), PRM-152 (RD-152), PRM-155 (RD-155), PRM-156 (RD-156), PRM-157 (RD-157), PRM-158 (RD-158), PRM-167 (RD-167), PRM-171 (RD-171)
+- Promises: PRM-1 (RD-1), PRM-6 (RD-6), PRM-8 (RD-8), PRM-9 (RD-9), PRM-17 (RD-17), PRM-18 (RD-18), PRM-20 (RD-20), PRM-23 (RD-23), PRM-26 (RD-26), PRM-29 (RD-29), PRM-30 (RD-30), PRM-31 (RD-31), PRM-32 (RD-32), PRM-33 (RD-33), PRM-34 (RD-34), PRM-35 (RD-35), PRM-47 (RD-47), PRM-48 (RD-48), PRM-49 (RD-49), PRM-50 (RD-50), PRM-58 (RD-58), PRM-60 (RD-60), PRM-67 (RD-67), PRM-69 (RD-69), PRM-86 (RD-86), PRM-87 (RD-87), PRM-108 (RD-108), PRM-110 (RD-110), PRM-111 (RD-111), PRM-122 (RD-122), PRM-123 (RD-123), PRM-126 (RD-126), PRM-127 (RD-127), PRM-136 (RD-136), PRM-137 (RD-137), PRM-151 (RD-151), PRM-152 (RD-152), PRM-155 (RD-155), PRM-156 (RD-156), PRM-157 (RD-157), PRM-158 (RD-158), PRM-167 (RD-167), PRM-171 (RD-171), PRM-175 (RD-175)
 - Requirement detail RD-1: An authorization code can be exchanged for tokens only once. A second exchange is refused, and the tokens issued from that code are revoked as well.
 - Requirement detail RD-6: An approved CIBA request (auth_req_id) is exchanged for tokens only once.
 - Requirement detail RD-8: The jti of a DPoP proof is accepted only once (replays are refused).
@@ -52,6 +52,7 @@
 - Requirement detail RD-158: Tokens issued from a refresh token do not carry over the acr of the earlier sign-in.
 - Requirement detail RD-167: The sub in the ID token and userinfo is the account id, not the email address, and it does not change when the passkey is created again.
 - Requirement detail RD-171: A token obtained at the token endpoint with a DPoP proof is bound to that proof's key (cnf.jkt holds the key's thumbprint).
+- Requirement detail RD-175: The one-time key store refuses an empty key, every time it is asked.
 - Entry 1: API の道 `POST /token`
   - 認証の種類: `client 認証（client_secret_basic・private_key_jwt・none）、DPoP（client が dpop_bound なら必須）`
   - 条件: client が grant を許されていること（allows_grant）。code・refresh token・auth_req_id はその client に出たものだけ。code は redirect_uri と PKCE が合うとき。アカウントが止まっていれば断る

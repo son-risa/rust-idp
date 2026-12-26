@@ -2272,7 +2272,7 @@
     "src/document_store.rs:102",
     "src/store.rs:212",
     "src/ciba.rs:435",
-    "src/nonce.rs:46",
+    "src/nonce.rs:49",
     "src/fido/mod.rs:82"
    ]
   },

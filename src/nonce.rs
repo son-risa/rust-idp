@@ -42,6 +42,9 @@ impl NonceStore {
     /// リプレイの可能性を排除できないため拒否する（#3 署名鍵 fail-closed と同じ方針）。
     /// 不変量: claim が true を返したなら、ストアが健全な限りその key は初出である。
     pub async fn claim(&self, key: &str, ttl: Duration) -> bool {
+        if key.is_empty() {
+            return false; // an empty key cannot be told apart from another empty key
+        }
         match self {
             NonceStore::Memory(m) => {
                 let mut g = m.lock().unwrap();
@@ -89,6 +92,13 @@ mod tests {
         assert!(s.claim("jti-1", Duration::from_secs(300)).await); // 初出
         assert!(!s.claim("jti-1", Duration::from_secs(300)).await); // 再claim=replay
         assert!(s.claim("jti-2", Duration::from_secs(300)).await); // 別keyは独立
+    }
+
+    #[tokio::test]
+    async fn memory_claim_rejects_an_empty_key() {
+        let s = NonceStore::memory();
+        assert!(!s.claim("", Duration::from_secs(300)).await);
+        assert!(!s.claim("", Duration::from_secs(300)).await);
     }
 
     #[tokio::test]

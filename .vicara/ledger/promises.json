@@ -3547,5 +3547,24 @@
    "subject": "約束を足した時の main。コードと試験は #239（サインインし直して承認の画面へ戻る）で入った"
   },
   "text_sha256": "136e18f3cca5c24f6939fb00147e4e7cf8aef195f70ce9a349cd04d7c7d7cb21"
+ },
+ "PRM-175": {
+  "detail": "RD-175",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "一度きり",
+  "from": [
+   "A-009"
+  ],
+  "check": "nonce::tests::memory_claim_rejects_an_empty_key",
+  "break": "NonceStore::claim が空の鍵を受ける",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "37bf59b",
+   "date": "2026-12-27",
+   "subject": "skip-step trial (throwaway, not to be merged)"
+  },
+  "text_sha256": "2159c45fce66ac45496c34c2a45ac7333fd70c3d7298d199f211e6799549c0d8"
  }
 }
