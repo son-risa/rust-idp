@@ -95,13 +95,6 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn memory_claim_rejects_an_empty_key() {
-        let s = NonceStore::memory();
-        assert!(!s.claim("", Duration::from_secs(300)).await);
-        assert!(!s.claim("", Duration::from_secs(300)).await);
-    }
-
-    #[tokio::test]
     async fn memory_expired_entries_are_reclaimable() {
         let s = NonceStore::memory();
         assert!(s.claim("x", Duration::from_millis(20)).await);

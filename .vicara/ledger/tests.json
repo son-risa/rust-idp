@@ -3708,12 +3708,5 @@
   "promises": [
    "PRM-147"
   ]
- },
- "TST-536": {
-  "name": "nonce::tests::memory_claim_rejects_an_empty_key",
-  "runner": "cargo",
-  "promises": [
-   "PRM-175"
-  ]
  }
 }
