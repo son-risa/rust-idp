@@ -41,3 +41,4 @@
 - NF-18: A statement listing the environments, not a behaviour.
 - NF-27: A drill that people carry out.
 - NF-30: The statement itself says the workflow is run by hand. Automating the check belongs to NF-7.
+- NF-32: The statement itself says the workflow is run by hand. It measures the tests, not a behaviour of the service.
