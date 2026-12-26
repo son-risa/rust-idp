@@ -1264,10 +1264,7 @@
   },
   {
    "id": "PRM-175",
-   "state": "active",
-   "detail": "RD-175",
-   "en": "The one-time key store refuses an empty key, every time it is asked.",
-   "ja": "一度きりの鍵の置き場は、空の鍵を毎回断る"
+   "state": "active"
   }
  ]
 }

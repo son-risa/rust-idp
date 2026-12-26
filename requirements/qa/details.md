@@ -1030,4 +1030,4 @@
 - Page: https://docs.amate.ai/idp/requirements/#rd-RD-175
 - Text: The one-time key store refuses an empty key, every time it is asked.
 - From rows: A-009
-- Promises: PRM-175
+- Promises: (none)
