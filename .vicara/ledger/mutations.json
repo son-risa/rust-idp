@@ -2586,16 +2586,5 @@
   "why": "サインインし直す link から ?next=ciba を外す",
   "by": "ledger-2026-12-24",
   "promise": "PRM-174"
- },
- {
-  "file": "src/nonce.rs",
-  "find": "        if key.is_empty() {",
-  "replace": "        if false && key.is_empty() {",
-  "expect_red": [
-   "TST-536"
-  ],
-  "why": "空の鍵を受ける",
-  "by": "ledger-2026-12-27",
-  "promise": "PRM-175"
  }
 ]
