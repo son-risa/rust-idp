@@ -3351,18 +3351,11 @@ async fn a_sign_in_sent_from_the_admin_console_does_not_return_to_it_when_it_fai
         .find("if(q.get('error')){sessionStorage.removeItem('next');}")
         .expect("error のときに印を消す行がある");
     assert!(error_ends < callback.find(BACK_TO_ADMIN).unwrap());
-    // Nothing between the start of the callback script and the code branch may send the
-    // browser away; otherwise an error could still return to the admin console first.
-    let script_start = callback
-        .find("const q=new URLSearchParams(location.search);")
-        .expect("the callback script reads the query");
-    let code_start = callback
-        .find("const code=q.get('code');")
-        .expect("the callback script has a code branch");
-    let error_part = &callback[script_start..code_start];
+    // The only way back to the admin console is the `next` mark, which the error branch has
+    // already removed. A path to the console written into the page would skip that mark.
     assert!(
-        !error_part.contains("location.replace") && !error_part.contains("location.href"),
-        "{error_part}"
+        !callback.contains("/admin"),
+        "the callback page must not name the admin console's path"
     );
 
     // sid が無ければ、管理画面は入口へ送る。
