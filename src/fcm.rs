@@ -447,9 +447,23 @@ mod tests {
         )
         .await
         .unwrap();
-        save_token(&fs, "acct-b", "tok-shared", "ios")
-            .await
-            .unwrap();
+        // Put acct-b's device document in place directly. save_token would also delete
+        // acct-a's legacy document, and then send would never reach the check under test.
+        DocumentStore::set_doc(
+            &fs,
+            DEVICES,
+            &device_id("tok-shared"),
+            device_doc("acct-b", "tok-shared", "ios", &firestore::rfc3339(now())),
+        )
+        .await
+        .unwrap();
+        assert!(
+            DocumentStore::get_doc(&fs, LEGACY, "acct-a")
+                .await
+                .unwrap()
+                .is_some(),
+            "the legacy document must still be there for the check to matter"
+        );
         send(&fs, "acct-a").await.unwrap();
         assert!(state.fcm_sent_messages().is_empty());
     }
