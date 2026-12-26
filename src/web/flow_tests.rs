@@ -3351,6 +3351,12 @@ async fn a_sign_in_sent_from_the_admin_console_does_not_return_to_it_when_it_fai
         .find("if(q.get('error')){sessionStorage.removeItem('next');}")
         .expect("error のときに印を消す行がある");
     assert!(error_ends < callback.find(BACK_TO_ADMIN).unwrap());
+    // The only way back to the admin console is the `next` mark, which the error branch has
+    // already removed. A path to the console written into the page would skip that mark.
+    assert!(
+        !callback.contains("/admin"),
+        "the callback page must not name the admin console's path"
+    );
 
     // sid が無ければ、管理画面は入口へ送る。
     let console = admin_console(&p, bound_jar(&uid)).await;
