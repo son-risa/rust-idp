@@ -10,7 +10,7 @@
   "site/requirements/data/nonfunctional.json": "d32970f8df427227e1013302ccc862dd87e132fc0a0cb3fc7d94cf1f70795c63",
   "site/requirements/data/no_detail.json": "9ee6d1047162a39754fb8be2eddbc3ba158363edd16317cc06b733c46361915a",
   "site/requirements/data/lists.json": "d4760bd6984573b9a0a6bdccb95d531183323a3aa6309b7199fe2cc49a6a577e",
-  ".vicara/ledger/promises.json": "4d788a922313e7c2ab325263894222e7992ac46bb590aedff90098bc23ef6132",
+  ".vicara/ledger/promises.json": "7007638350e98da07f3355415a8c260c09199d2fb0b1d74dd8b0cb9b4e49e816",
   "requirements/qa/manual/rules.md": "94957b836e24bd3d1ec3015ff58a33c9a3bea365ddbbdbd7654ea8b7430b667d"
  },
  "promises": {
@@ -52,7 +52,7 @@
   "data/sessions.md": "b3e7ad249947423cf76b7bce9a8db18def3fc632be0073a17e1e4d5498150f8b",
   "data/static_clients.md": "608257a074d626f6aef0551dc5d32f84487acc530516f28396a89695bd039199",
   "data/webauthnChallenges.md": "52d823cc7087cb7c1956e78c117522e3e89a95ae4be0073f623cf9a1726944a5",
-  "details.md": "2208675a468650aa54fe394844e0a7f76bf4768a151f1e0bea5775fe6322a449",
+  "details.md": "b1287fecddd2e46b3e738443ed205441131c789585121e39059b0ef8e22b0efd",
   "external/X-01.md": "4aefd9ef673125df5c13d42a8a7646ef3c78375cda65c4883124e9f445ffef16",
   "external/X-02.md": "096f440c5a13c35cf2d04a515e53f035485e01ddff065b0c83b50f3e0d45ab59",
   "external/X-03.md": "0cb27bb5a02e0b99b6af5b29659b9dec91160d8c8bf736431adae54c5c507f44",
@@ -107,7 +107,7 @@
   "permissions/signup.md": "e05c95daa21d3f90e3cbcc0562953367720cf1e022018bc09e4ceae1f553b8d6",
   "permissions/signup_passkey_options.md": "bdd6680c34c0ff0ccbf87e57fce5db78f090cce4c6f6d773d98f19892743b262",
   "permissions/sso-sessions-and-tokens.md": "3944a8ef9f5cedf722dc7b00432aa7d1c7e98096f00e4924a852ec20b6182b00",
-  "permissions/tokens-access-refresh-id.md": "ce6c5218b1f718748a023bc02586b69f84dbbf43ec20aee23f827c5042d31450",
+  "permissions/tokens-access-refresh-id.md": "8efae3a4895461d86466668261d9321e8073b4e1ae2717efcaa485c8ba77b5d0",
   "permissions/tokens-access-refresh.md": "aa0e336380ae2aef6925f2fa9f35be32c24b846e4407295479a7b215dc537ce1",
   "permissions/userinfo.md": "76822f85aae6c2063ca8c1941f17e30062e0da5bcfff5be661256cac4a4b9ed3",
   "screens/account-pages.md": "d967012bb75cd43eb4b8ab1a2eb8aeb8bcd21370280f6b9fec3c2158650a2adf",
