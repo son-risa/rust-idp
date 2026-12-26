@@ -2589,8 +2589,8 @@
  },
  {
   "file": "src/nonce.rs",
-  "find": "        if key.is_empty() {",
-  "replace": "        if false && key.is_empty() {",
+  "find": "        if key.len() == 0 {",
+  "replace": "        if false && key.len() == 0 {",
   "expect_red": [
    "TST-536"
   ],
