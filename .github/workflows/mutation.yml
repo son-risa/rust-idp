@@ -18,7 +18,8 @@ jobs:
     timeout-minutes: 120 # 1 回目の実測は 15.8〜29.1 分（2026-12-26、229 本を 8 分割）
     strategy:
       fail-fast: false
-      max-parallel: 4
+      # All 8 at once: a public repo runs ubuntu jobs free, up to 20 at a time for the account.
+      max-parallel: 8
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
