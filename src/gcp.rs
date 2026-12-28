@@ -1258,7 +1258,10 @@ mod verify_only_tests {
     async fn splits_on_commas_trims_and_skips_empty_items() {
         let (kids, calls) = run(&[("KMS_ES256_VERIFY_ONLY", " k1 ,, k2 ,")]).await;
         assert_eq!(kids, ["vo-k1", "vo-k2"]);
-        assert_eq!(calls, [(false, "k1".to_string()), (false, "k2".to_string())]);
+        assert_eq!(
+            calls,
+            [(false, "k1".to_string()), (false, "k2".to_string())]
+        );
     }
 
     #[tokio::test]
