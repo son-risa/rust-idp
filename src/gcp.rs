@@ -339,7 +339,7 @@ fn static_app_clients(issuer: &str, ciba_rp_secret_hash: String) -> Vec<Client> 
             redirect_uris: vec![format!("{issuer}/callback")],
             post_logout_redirect_uris: vec![format!("{issuer}/")],
             initiate_login_uri: None,
-            token_endpoint_auth_method: "none".to_string(),
+            token_endpoint_auth_method: "none".into(),
             client_secret: None,
             grant_types: vec!["authorization_code".into(), "refresh_token".into()],
             dpop_bound: true,
@@ -526,7 +526,7 @@ async fn set_client_scope_on(
         Ok(dcr_store::SetScopeResult::Updated) => (Outcome::Done, String::new()),
         Ok(dcr_store::SetScopeResult::Unchanged) => (Outcome::Unchanged, String::new()),
         Ok(dcr_store::SetScopeResult::NotFound) => (Outcome::Unchanged, "not_found".into()),
-        Ok(dcr_store::SetScopeResult::Conflict) => (Outcome::Refused, "conflict".to_string()),
+        Ok(dcr_store::SetScopeResult::Conflict) => (Outcome::Refused, "conflict".into()),
         Err(e) => (Outcome::Failed, e.clone()),
     };
     audit_log::finish(fs, rec, result, &outcome).await;
@@ -565,7 +565,7 @@ async fn grant_admin_on(fs: &dyn DocumentStore, email: &str) -> Result<String, S
         Ok(admin_store::GrantAdminResult::AlreadyAdmin) => {
             (Outcome::Unchanged, "already_admin".into())
         }
-        Ok(admin_store::GrantAdminResult::Conflict) => (Outcome::Refused, "conflict".to_string()),
+        Ok(admin_store::GrantAdminResult::Conflict) => (Outcome::Refused, "conflict".into()),
         Err(e) => (Outcome::Failed, e.clone()),
     };
     audit_log::finish(fs, rec, result, &outcome).await;
@@ -625,7 +625,7 @@ async fn revoke_admin_on(fs: &dyn DocumentStore, email: &str) -> Result<String, 
         Ok(admin_store::RevokeAdminResult::LastAdminGuard) => {
             (Outcome::Refused, "last_admin".into())
         }
-        Ok(admin_store::RevokeAdminResult::Conflict) => (Outcome::Refused, "conflict".to_string()),
+        Ok(admin_store::RevokeAdminResult::Conflict) => (Outcome::Refused, "conflict".into()),
         Err(e) => (Outcome::Failed, e.clone()),
     };
     audit_log::finish(fs, rec, result, &outcome).await;
@@ -1061,7 +1061,7 @@ mod audit_tests {
     ];
 
     fn client(id: &str) -> Client {
-        static_app_clients("https://id.example.com", "h".to_string())
+        static_app_clients("https://id.example.com", "h".into())
             .into_iter()
             .map(|mut c| {
                 c.client_id = id.into();
@@ -1114,7 +1114,7 @@ mod audit_tests {
             .await
             .map(|_| ()),
             Cmd::RevokeClient => revoke_client_on(fs, "rp-1").await.map(|_| ()),
-            Cmd::SetClientScope => set_client_scope_on(fs, "rp-1", Some("openid".to_string()))
+            Cmd::SetClientScope => set_client_scope_on(fs, "rp-1", Some("openid".into()))
                 .await
                 .map(|_| ()),
             Cmd::GrantAdmin => grant_admin_on(fs, EMAIL).await.map(|_| ()),
