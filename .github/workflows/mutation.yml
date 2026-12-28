@@ -1,15 +1,20 @@
 name: Mutation tests
 # Breaks the code at targets in .vicara/ledger/mutations.json, one at a time, and checks that the tests the target names turn red.
-# Every day the decide job picks what to run with mutation-due.ts: every target (a full run) when 10% or more of them changed since the
+# After every push to main the decide job picks what to run with mutation-due.ts: every target (a full run) when 10% or more of them changed since the
 # last full run, when 7 days passed and one changed, or when there is no full run to compare with; else only the changed ones (a
 # partial run); else nothing. Started by hand, it is always a full run.
 # After a full run the merge job puts the shards together into mutation_results.json (an artifact). The propose job then opens a
 # pull request that copies it into .vicara/ledger/; only that job can write, and never to main. A partial run writes nothing.
 # The run is red when a target survives or cannot be judged.
+# Pushes queue: a newer push replaces one that waits, and a running one finishes.
+# mutation-watch.yml turns red when a results pull request waits 2 days or more.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 18 * * *" # 03:00 JST
+  push:
+    branches: [main]
+    # Merging a results pull request changes only this file; deciding again then would find nothing new.
+    paths-ignore:
+      - .vicara/ledger/mutation_results.json
 permissions:
   contents: read
 concurrency:
@@ -59,21 +64,6 @@ jobs:
         with:
           name: keys
           path: out/keys.txt
-  # Turns red when the kept full run is more than 9 days old: a full run is due after 7 days, so its results pull request has
-  # waited 2 days or more, or the daily runs have stopped. It does not stop the other jobs.
-  stale:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        with:
-          persist-credentials: false
-      - name: Check the age of the kept full run
-        run: |
-          kept=$(jq -r '.last_full_run.date' .vicara/ledger/mutation_results.json)
-          age=$(( ( $(date -u +%s) - $(date -u -d "$kept" +%s) ) / 86400 ))
-          echo "kept full run: $kept ($age days)" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$age" -gt 9 ]; then echo "the kept full run is $age days old: merge or read the open results pull request"; exit 1; fi
   shard:
     needs: decide
     if: ${{ needs.decide.outputs.mode == 'full' || needs.decide.outputs.mode == 'partial' }}

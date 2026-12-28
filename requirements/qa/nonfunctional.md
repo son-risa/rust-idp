@@ -157,5 +157,5 @@
 
 ## NF-32 (assurance)
 - Page: https://docs.amate.ai/idp/requirements/#nf-NF-32
-- Text: Whether the tests notice broken code is measured by running the mutation workflow by hand. It breaks the code at every target listed in the ledger, one at a time, and checks that the tests named for that target fail. It runs on GitHub's machines and touches neither staging nor production.
+- Text: Whether the tests notice broken code is measured by the mutation workflow, which runs after every push to main. It breaks the code at every target listed in the ledger, one at a time, and checks that the tests named for that target fail. It runs on GitHub's machines and touches neither staging nor production.
 - Promises: none
