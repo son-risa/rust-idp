@@ -1,15 +1,19 @@
 name: Mutation tests
 # Breaks the code at targets in .vicara/ledger/mutations.json, one at a time, and checks that the tests the target names turn red.
-# Every day the decide job picks what to run with mutation-due.ts: every target (a full run) when 10% or more of them changed since the
+# After every push to main the decide job picks what to run with mutation-due.ts: every target (a full run) when 10% or more of them changed since the
 # last full run, when 7 days passed and one changed, or when there is no full run to compare with; else only the changed ones (a
 # partial run); else nothing. Started by hand, it is always a full run.
 # After a full run the merge job puts the shards together into mutation_results.json (an artifact). The propose job then opens a
 # pull request that copies it into .vicara/ledger/; only that job can write, and never to main. A partial run writes nothing.
 # The run is red when a target survives or cannot be judged.
+# Pushes queue: a newer push replaces one that waits, and a running one finishes.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 18 * * *" # 03:00 JST
+  push:
+    branches: [main]
+    # Merging a results pull request changes only this file; deciding again then would find nothing new.
+    paths-ignore:
+      - .vicara/ledger/mutation_results.json
 permissions:
   contents: read
 concurrency:
@@ -59,9 +63,12 @@ jobs:
         with:
           name: keys
           path: out/keys.txt
-  # Turns red when the kept full run is more than 9 days old: a full run is due after 7 days, so its results pull request has
-  # waited 2 days or more, or the daily runs have stopped. It does not stop the other jobs.
+  # Turns red when a full run is due again and the kept one is more than 9 days old: a full run is due after 7 days, so its
+  # results pull request has waited 2 days or more. A quiet repository, where no full run is due, stays green. It does not stop
+  # the other jobs.
   stale:
+    needs: decide
+    if: ${{ github.event_name == 'push' && needs.decide.outputs.mode == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
