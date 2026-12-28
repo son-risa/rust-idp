@@ -1,7 +1,8 @@
 name: Mutation results watch
 # Turns red when a results pull request from mutation.yml has waited 2 days or more. The propose job closes an older results pull
 # request when it opens a newer one, so the wait is counted from the first results pull request opened since the last one merged,
-# open or closed unmerged. Green when none is open. It only reads; it never starts the mutation tests.
+# open or closed unmerged. Green when none is open, or when every open one predates the last merge. It only reads; it never
+# starts the mutation tests.
 on:
   schedule:
     - cron: "0 0 * * *"
@@ -24,8 +25,11 @@ jobs:
             --jq '[.[] | select(.headRefName | startswith("mutation-results/run-"))]')
           open=$(jq -r '[.[] | select(.state == "OPEN") | .number] | join(" ")' <<<"$prs")
           if [ -z "$open" ]; then echo "no results pull request is open" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          merged=$(jq -r '[.[] | select(.mergedAt != null) | .mergedAt] | max // "1970-01-01T00:00:00Z"' <<<"$prs")
-          since=$(jq -r --arg m "$merged" '[.[] | select(.mergedAt == null and .createdAt > $m) | .createdAt] | min' <<<"$prs")
+          merged=$(jq -r '[.[] | select(.state == "MERGED") | .mergedAt] | max // "1970-01-01T00:00:00Z"' <<<"$prs")
+          since=$(jq -r --arg m "$merged" '[.[] | select(.state != "MERGED" and .createdAt > $m) | .createdAt] | min // "none"' <<<"$prs")
+          if [ "$since" = none ]; then
+            echo "open results pull request: #$open, but none was opened since the last merge, so nothing is waiting" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           days=$(( ( $(date -u +%s) - $(date -u -d "$since" +%s) ) / 86400 ))
           echo "open results pull request: #$open; waiting since $since ($days days)" >> "$GITHUB_STEP_SUMMARY"
           if [ "$days" -ge 2 ]; then echo "results pull request #$open has waited $days days: merge or read it"; exit 1; fi
