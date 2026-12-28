@@ -12,6 +12,8 @@ on:
   # PR は paths で絞らない。tamarin と kani は main への merge に必須の検査なので、
   # docs だけの PR でも結果（skipped）を出す必要がある。走らせるかは changes の job で決める。
   pull_request:
+  # mutation.yml starts this on the branch of the results pull request it opens (see ci.yml).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -41,8 +43,13 @@ jobs:
         run: |
           # この job が落ちると後ろの job は skipped（必須の検査として通る）になるので、
           # 一覧を取れないときは落とさずに走らせる側へ倒す。
-          if [ "$EVENT" != "pull_request" ]; then echo "formal=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if ! files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename'); then
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            # Started by mutation.yml on a results branch: compare that branch with main.
+            if ! files=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq '.files[].filename'); then
+              echo "formal=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          elif [ "$EVENT" != "pull_request" ]; then echo "formal=true" >> "$GITHUB_OUTPUT"; exit 0
+          elif ! files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename'); then
             echo "formal=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ -z "$files" ] || grep -Eq '^(src/|formal/|Cargo\.toml$|Cargo\.lock$|\.github/workflows/formal\.yml$)' <<<"$files"; then

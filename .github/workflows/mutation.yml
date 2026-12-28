@@ -1,7 +1,8 @@
 name: Mutation tests (full run)
 # Breaks the code at every target in .vicara/ledger/mutations.json, one at a time, and checks that the tests the target names turn red.
-# Started by hand. The last job puts the shards together into mutation_results.json (an artifact); a pull request then brings it into
-# .vicara/ledger/. The workflow cannot write to the repository. The run is red when a target survives or cannot be judged.
+# Started by hand. The merge job puts the shards together into mutation_results.json (an artifact). The propose job then opens a
+# pull request that copies it into .vicara/ledger/; only that job can write, and never to main. The run is red when a target
+# survives or cannot be judged.
 on:
   workflow_dispatch:
 permissions:
@@ -104,3 +105,44 @@ jobs:
           name: mutation-results
           path: mutation_results.json
           if-no-files-found: ignore
+  # Opens the results pull request. The only job here that can write: it copies one file to a new branch and never touches main.
+  # A pull request opened with the workflow's token starts no checks, so this job starts the checks main requires on the branch.
+  # It keeps one results pull request open: older ones it opened are closed, and their branches deleted.
+  propose:
+    needs: merge
+    # Also when a target survived (the merge job is red then): the pull request records it; a person decides before merging.
+    if: ${{ !cancelled() && needs.merge.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: mutation-results
+          path: results
+      - name: Open the results pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MERGED: ${{ needs.merge.result }}
+        run: |
+          cp results/mutation_results.json .vicara/ledger/mutation_results.json
+          if git diff --quiet -- .vicara/ledger/mutation_results.json; then echo "no change to the results" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          branch="mutation-results/run-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add .vicara/ledger/mutation_results.json
+          git commit -q -m "Record the mutation run $GITHUB_RUN_ID"
+          git push -q origin "$branch"
+          if [ "$MERGED" = success ]; then verdict="Every target turned red."; else verdict="A target survived or could not be judged: read the run before merging."; fi
+          for n in $(gh pr list --state open --author "app/github-actions" --json number,headRefName --jq '.[] | select(.headRefName | startswith("mutation-results/run-")) | .number'); do
+            gh pr close "$n" --delete-branch --comment "Replaced by the results of run $GITHUB_RUN_ID."
+          done
+          gh pr create --base main --head "$branch" --title "Record the mutation run $GITHUB_RUN_ID" \
+            --body "Copies mutation_results.json from $RUN_URL into .vicara/ledger/. $verdict"
+          for wf in ci.yml formal.yml ledger.yml; do gh workflow run "$wf" --ref "$branch"; done

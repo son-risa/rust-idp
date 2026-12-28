@@ -10,6 +10,8 @@ on:
     paths:
       - ".vicara/**"
       - ".github/workflows/ledger.yml"
+  # mutation.yml starts this on the branch of the results pull request it opens (see ci.yml).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,6 +28,8 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          # Started by hand or by mutation.yml there is no pull request: compare with where the branch left main.
+          if [ -z "$BASE" ]; then BASE=$(git merge-base origin/main HEAD); export BASE; fi
           git diff --name-status "$BASE" HEAD -- .vicara | while read -r status path; do
             echo "::warning file=$path::the ledger changes in this pull request ($status); read it before merging"
           done
