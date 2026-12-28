@@ -1,0 +1,86 @@
+name: Mutation replay (measure only)
+# A measurement for a per-pull-request mutation check, run once from a draft pull request that is closed, not merged.
+# For each past pull request that changed mutation targets, it checks out the pull request's own head, picks only the targets that
+# changed since it left main (mutation-due.ts --changed-only), and breaks them one at a time. A target that does not turn red is what
+# a per-pull-request check would have caught before the merge. It also keeps the minutes each pull request took.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/mutation-replay.yml
+permissions:
+  contents: read
+env:
+  # Public vicara main: the first commits with --changed-only (vicara #84) and per-target seconds.
+  VICARA: 21d1b1908fb64de8fede4cf9b41d0ea7defe342b
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        # pr, merge commit on main. #225 is left out: it brought the ledger in, and the first full run already judged it.
+        include:
+          - { pr: 226, merge: e30e5a6 }
+          - { pr: 227, merge: be4ee44 }
+          - { pr: 231, merge: "9611677" }
+          - { pr: 229, merge: "1145628" }
+          - { pr: 235, merge: e9a2eaf }
+          - { pr: 239, merge: 2eb8c68 }
+          - { pr: 240, merge: 5e09e97 }
+          - { pr: 243, merge: bc25ae3 }
+          - { pr: 245, merge: 7b90ebc }
+          - { pr: 250, merge: 24610f4 }
+          - { pr: 266, merge: d362e5d }
+          - { pr: 274, merge: 3fd1d67 }
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: 1.100.0
+      - name: Replay the pull request
+        env:
+          PR: ${{ matrix.pr }}
+          MERGE: ${{ matrix.merge }}
+        run: |
+          set -o pipefail
+          mkdir out
+          export CARGO_TARGET_DIR="$PWD/target"
+          base=$(git -C repo rev-parse "$MERGE^1")
+          head=$(git -C repo rev-parse "$MERGE^2")
+          git -C repo checkout -q --detach "$head"
+          node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/out/keys.txt" --changed-only --since "$base" | tee out/due.txt
+          n=$(wc -l < out/keys.txt)
+          start=$(date +%s)
+          rc=0
+          if [ "$n" -gt 0 ]; then
+            node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline -j 1 \
+              --result-json "$PWD/out/result.json" 2>&1 | tee out/run.txt || rc=$?
+          fi
+          mins=$(( ($(date +%s) - start + 59) / 60 ))
+          {
+            echo "### #$PR (head ${head:0:7}, base ${base:0:7})"
+            echo "targets: $n, minutes: $mins, exit code: $rc"
+            tail -3 out/run.txt 2>/dev/null || true
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          printf '%s\t%s\t%s\t%s\n' "$PR" "$n" "$mins" "$rc" > out/line.tsv
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: replay-${{ matrix.pr }}
+          path: out/
+          if-no-files-found: ignore
