@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # mutation.yml starts this on the branch of the results pull request it opens: a pull request opened with the
+  # workflow's own token starts no pull_request run, and test and audit are required to merge.
+  workflow_dispatch:
 
 # 公開リポジトリ向けの最小権限: workflow が悪用されても書き込み不可（read-only token）。
 permissions:
