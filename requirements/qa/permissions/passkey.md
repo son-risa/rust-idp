@@ -89,4 +89,4 @@
 - Promises: none
 - Entry 1: 運用の道具（CLI） `migrate-credentials`
   - 確かめ方: 運用者が打つ。passkey の記録を新しい置き場へ移す
-  - 根拠: `src/gcp.rs:863`
+  - 根拠: `src/gcp.rs:887`

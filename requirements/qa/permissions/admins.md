@@ -17,7 +17,7 @@
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:651-687`
 - Entry 2: 運用の道具（CLI） `grant-admin`
   - 確かめ方: 運用者が打つ。最初の管理者はこの道で作る
-  - 根拠: `src/gcp.rs:528`
+  - 根拠: `src/gcp.rs:552`
 
 ## A-046 管理者（admins） × 削除
 - Page: https://docs.amate.ai/idp/requirements/#op-A-046
@@ -37,7 +37,7 @@
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:689-748, src/web/admin.rs:736-740`
 - Entry 2: 運用の道具（CLI） `revoke-admin`
   - 確かめ方: 運用者が打つ
-  - 根拠: `src/gcp.rs:587`
+  - 根拠: `src/gcp.rs:611`
 
 ## A-047 管理者（admins） × 取得
 - Page: https://docs.amate.ai/idp/requirements/#op-A-047

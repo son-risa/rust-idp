@@ -81,7 +81,7 @@
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1104-1124`
 - Entry 2: 運用の道具（CLI） `revoke-client`
   - 確かめ方: 運用者が打つ
-  - 根拠: `src/gcp.rs:415`
+  - 根拠: `src/gcp.rs:439`
 
 ## A-055 client × 更新
 - Page: https://docs.amate.ai/idp/requirements/#op-A-055
@@ -118,4 +118,4 @@
 - Promises: none
 - Entry 1: 運用の道具（CLI） `migrate-static-clients`
   - 確かめ方: 運用者が打つ。コードに在る静的な client を Firestore の clients へ写す
-  - 根拠: `src/gcp.rs:768`
+  - 根拠: `src/gcp.rs:792`

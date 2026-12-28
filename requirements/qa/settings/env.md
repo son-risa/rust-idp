@@ -60,7 +60,7 @@
 - Effect: issuer の path の接頭辞になり、全部の道をこの接頭辞の下に置く（issuer = ORIGIN + BASE_PATH）。
 - Applies to: ④土台 (確か)
 - Entries it narrows: A-061#1, A-061#2
-- Read at: `src/main.rs:45; src/gcp.rs:786`
+- Read at: `src/main.rs:45; src/gcp.rs:810`
 - Promises: none
 
 ## ST-007 env:CIBA_RP_SECRET
@@ -69,7 +69,7 @@
 - Default: 読み口の行に無し
 - Effect: 管理コマンド migrate-static-clients --apply のとき、在れば Secret Manager の同じ名の値と一致を確かめ、食い違えば止まる（本体の起動では読まない）。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:727`
+- Read at: `src/gcp.rs:751`
 - Promises: none
 
 ## ST-008 env:CONFORMANCE_FAPI_CALLBACK
@@ -188,7 +188,7 @@
 - Default: 読み口の行に無し
 - Effect: Firestore の宛先を emulator に向け、K_SERVICE が無くても Firestore を使う配線を入れる（KMS・Secret Manager は入れない。Resend は MAIL_FROM も在るときだけ）。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:24; src/firestore.rs:280; src/main.rs:97`
+- Read at: `src/gcp.rs:61; src/firestore.rs:280; src/main.rs:97`
 - Promises: none
 
 ## ST-021 env:GCLOUD_PROJECT
@@ -197,7 +197,7 @@
 - Default: 無し（GOOGLE_CLOUD_PROJECT も無ければ、Firestore を使う配線と管理コマンドは止まる。exit 2）
 - Effect: Firestore・Secret Manager・KMS・FCM へ出るときの GCP の project を決める（GOOGLE_CLOUD_PROJECT より先に見る）。K_SERVICE か FIRESTORE_EMULATOR_HOST が在るとき（gcp の feature の binary）と管理コマンドでは、どちらかが要る。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:398`
+- Read at: `src/gcp.rs:422`
 - Promises: none
 
 ## ST-022 env:GOOGLE_CLOUD_PROJECT
@@ -206,7 +206,7 @@
 - Default: 無し（GCLOUD_PROJECT も無ければ止まる）
 - Effect: GCLOUD_PROJECT が無いときに、GCP の project を決める。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:398`
+- Read at: `src/gcp.rs:422`
 - Promises: none
 
 ## ST-023 env:INTROSPECTION_CLIENT_IDS
@@ -237,7 +237,7 @@
 - Default: 読み口の行に無し
 - Effect: ES256 の署名を Cloud KMS の鍵で行う（無いか初期化に失敗すれば Secret Manager の鍵へ落ちる）。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:106`
+- Read at: `src/gcp.rs:130`
 - Promises: PRM-140 (RD-140)
 - Requirement detail RD-140: In production, if either the ES256 or the RS256 signing key can be read from neither KMS nor Secret Manager (including when the value cannot be loaded as a key), the server stops at startup instead of running with a key generated on the spot.
 
@@ -247,7 +247,7 @@
 - Default: 読み口の行に無し
 - Effect: RS256 の署名を Cloud KMS の鍵で行う（無いか初期化に失敗すれば Secret Manager の鍵へ落ちる）。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:111`
+- Read at: `src/gcp.rs:135`
 - Promises: PRM-140 (RD-140)
 - Requirement detail RD-140: In production, if either the ES256 or the RS256 signing key can be read from neither KMS nor Secret Manager (including when the value cannot be loaded as a key), the server stops at startup instead of running with a key generated on the spot.
 
@@ -257,7 +257,7 @@
 - Default: 読み口の行に無し
 - Effect: Cloud Run で動いていることを示し、構造化 JSON のログ・0.0.0.0:PORT の待ち受け・Firestore と KMS／Secret Manager の鍵と Resend の配線・正規の鍵が無ければ起動しない守りを入れる。
 - Applies to: ④土台 (確か)
-- Read at: `src/main.rs:16; src/main.rs:80; src/main.rs:115; src/gcp.rs:24; src/gcp.rs:27; src/fido/mod.rs:76`
+- Read at: `src/main.rs:16; src/main.rs:80; src/main.rs:115; src/gcp.rs:61; src/gcp.rs:64; src/fido/mod.rs:76`
 - Promises: PRM-140 (RD-140)
 - Requirement detail RD-140: In production, if either the ES256 or the RS256 signing key can be read from neither KMS nor Secret Manager (including when the value cannot be loaded as a key), the server stops at startup instead of running with a key generated on the spot.
 
@@ -287,16 +287,16 @@
 - Default: 読み口の行に無し（無ければ Resend を使わず、メールをログに出す）
 - Effect: Resend で送るメールの差出人を決める。RESEND_API_KEY が在って MAIL_FROM が無いときは、Resend を使わずメールをログに出す（リンクはそこから拾える）。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:83`
+- Read at: `src/gcp.rs:107`
 - Promises: none
 
 ## ST-031 env:ORIGIN
 - Page: https://docs.amate.ai/idp/requirements/#st-ST-031
 - Stored in: 環境. Scope: 配備全体. Who can change it: 運用者. How to change it: 無し（env を直して立て直す）. Kind: core
-- Default: "http://localhost:8080"（管理コマンドでは既定無しで止まる。src/gcp.rs:785）
+- Default: "http://localhost:8080"（管理コマンドでは既定無しで止まる。src/gcp.rs:809）
 - Effect: issuer の scheme とホストを決め、LEGACY_HOSTS の転送先にもなる。
 - Applies to: ④土台 (確か)
-- Read at: `src/main.rs:44; src/gcp.rs:785`
+- Read at: `src/main.rs:44; src/gcp.rs:809`
 - Promises: PRM-138 (RD-138)
 - Requirement detail RD-138: A request to an old host listed in LEGACY_HOSTS is redirected with 308 to the same path and query on ORIGIN, so a POST keeps its body. The app association file (apple-app-site-association) is the only exception.
 
@@ -315,7 +315,7 @@
 - Default: 読み口の行に無し
 - Effect: 在れば（MAIL_FROM と合わせて）メールを Resend で送り、無ければ送らずログに出す（Firestore の配線が入るときだけ読む）。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:81`
+- Read at: `src/gcp.rs:105`
 - Promises: none
 
 ## ST-034 env:RUST_LOG
@@ -362,16 +362,18 @@
 - Page: https://docs.amate.ai/idp/requirements/#st-ST-039
 - Stored in: 環境. Scope: 配備全体. Who can change it: 運用者. How to change it: 無し（env を直して立て直す）. Kind: connect
 - Default: 読み口の行に無し（無ければ、確かめにだけ載せる版は無い）
-- Effect: 署名には使わず、/jwks と id_token_hint の確かめにだけ載せる ES256 の鍵の版（カンマ区切りの cryptoKeyVersion の道）。鍵の入れ替えの前後に使う。本番（K_SERVICE が在る）だけで読み、読めなかった版は記録して飛ばし、起動は続ける（src/gcp.rs:31-62、docs/operations.md）。
+- Effect: 署名には使わず、/jwks と id_token_hint の確かめにだけ載せる ES256 の鍵の版（カンマ区切りの cryptoKeyVersion の道）。鍵の入れ替えの前後に使う。本番（K_SERVICE が在る）だけで読み、読めなかった版は記録して飛ばし、起動は続ける（src/gcp.rs:13-48、docs/operations.md）。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:36`
-- Promises: none
+- Read at: `src/gcp.rs:28`
+- Promises: PRM-175 (RD-175)
+- Requirement detail RD-175: At startup in production, each key version listed in KMS_ES256_VERIFY_ONLY or KMS_RS256_VERIFY_ONLY (comma-separated cryptoKeyVersion paths; surrounding spaces and empty items are ignored) is published in /jwks and used to verify ID Tokens, but never to sign. Versions in the RS256 variable are read as RS256 keys and versions in the ES256 variable as ES256 keys. A version that cannot be read is logged as kms_verify_only_key_skipped and skipped; the other versions are still published and startup continues.
 
 ## ST-040 env:KMS_RS256_VERIFY_ONLY
 - Page: https://docs.amate.ai/idp/requirements/#st-ST-040
 - Stored in: 環境. Scope: 配備全体. Who can change it: 運用者. How to change it: 無し（env を直して立て直す）. Kind: connect
 - Default: 読み口の行に無し（無ければ、確かめにだけ載せる版は無い）
-- Effect: ST-039 の RS256 の鍵の版。働きは ST-039 と同じ（src/gcp.rs:31-62、docs/operations.md）。
+- Effect: ST-039 の RS256 の鍵の版。働きは ST-039 と同じ（src/gcp.rs:13-48、docs/operations.md）。
 - Applies to: ③つなぎ先 (確か)
-- Read at: `src/gcp.rs:37`
-- Promises: none
+- Read at: `src/gcp.rs:29`
+- Promises: PRM-175 (RD-175)
+- Requirement detail RD-175: At startup in production, each key version listed in KMS_ES256_VERIFY_ONLY or KMS_RS256_VERIFY_ONLY (comma-separated cryptoKeyVersion paths; surrounding spaces and empty items are ignored) is published in /jwks and used to verify ID Tokens, but never to sign. Versions in the RS256 variable are read as RS256 keys and versions in the ES256 variable as ES256 keys. A version that cannot be read is logged as kms_verify_only_key_skipped and skipped; the other versions are still published and startup continues.

@@ -60,7 +60,7 @@
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:470-505, src/web/admin.rs:480-486`
 - Entry 3: 運用の道具（CLI） `disable-account`
   - 確かめ方: 運用者が Firestore の資格情報で打つ。表の誰の列にも当たらない
-  - 根拠: `src/gcp.rs:628`
+  - 根拠: `src/gcp.rs:652`
 
 ## A-042 アカウント × 更新
 - Page: https://docs.amate.ai/idp/requirements/#op-A-042
@@ -81,7 +81,7 @@
   - 疑い・残り: 管理者の自: 止まった管理者はセッションを失うので道が無い（口無し）と見た
 - Entry 2: 運用の道具（CLI） `enable-account`
   - 確かめ方: 運用者が打つ
-  - 根拠: `src/gcp.rs:669`
+  - 根拠: `src/gcp.rs:693`
 
 ## A-043 アカウント × 削除
 - Page: https://docs.amate.ai/idp/requirements/#op-A-043

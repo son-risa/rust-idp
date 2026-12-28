@@ -10,6 +10,43 @@ use crate::{
     firestore_store, jws, kms, mailer, registration,
 };
 
+/// KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの cryptoKeyVersion の道。
+/// 前後の空白と空の項は飛ばす）の版を 1 つずつ fetch（第 1 引数は RS256 か）で読み、
+/// 署名には使わず jwks と ID Token の確かめにだけ載せる。読めなかった版は
+/// kms_verify_only_key_skipped を記録して飛ばし、残りの版は載せる。
+/// env と fetch を引数で受けるのは、本番の KMS を呼ばずに試すため。
+pub(crate) async fn add_verify_only_keys<F, Fut>(
+    mut provider: Provider,
+    env: impl Fn(&str) -> Option<String>,
+    fetch: F,
+) -> Provider
+where
+    F: Fn(bool, String) -> Fut,
+    Fut: std::future::Future<Output = Result<serde_json::Value, String>>,
+{
+    for (name, rs256) in [
+        ("KMS_ES256_VERIFY_ONLY", false),
+        ("KMS_RS256_VERIFY_ONLY", true),
+    ] {
+        let paths = env(name).unwrap_or_default();
+        for path in paths.split(',').map(str::trim).filter(|p| !p.is_empty()) {
+            match fetch(rs256, path.to_string()).await {
+                Ok(jwk) => {
+                    tracing::info!(
+                        "{name}: publishing kid {} for verification only",
+                        jwk["kid"]
+                    );
+                    provider = provider.add_verify_only_jwk(jwk);
+                }
+                Err(e) => {
+                    tracing::error!(event = "kms_verify_only_key_skipped", "{name} {path}: {e}");
+                }
+            }
+        }
+    }
+    provider
+}
+
 /// 環境変数を見て、Provider に GCP の保存先・署名鍵・メール送信を差し込む。
 ///
 /// Cloud Run 上 (K_SERVICE あり) では Firestore + KMS/Secret Manager + Resend を有効化。
@@ -32,34 +69,21 @@ pub async fn configure_from_env(mut provider: Provider) -> Result<Provider, Stri
             // （カンマ区切りの cryptoKeyVersion の道）。読めなかった版は記録して飛ばし、起動は続ける:
             // 最小 0 台で起動のたびに KMS を読むので、止めると KMS の不調で全台が立たなくなる。
             // 飛ばした版の ID Token は、ログアウトの hint が確かめの画面に回るだけで、安全側に倒れる。
-            for (env, rs256) in [
-                ("KMS_ES256_VERIFY_ONLY", false),
-                ("KMS_RS256_VERIFY_ONLY", true),
-            ] {
-                let paths = std::env::var(env).unwrap_or_default();
-                for path in paths.split(',').map(str::trim).filter(|p| !p.is_empty()) {
-                    let jwk = if rs256 {
-                        kms::verify_only_rs256(&fs, path).await
-                    } else {
-                        kms::verify_only_es256(&fs, path).await
-                    };
-                    match jwk {
-                        Ok(jwk) => {
-                            tracing::info!(
-                                "{env}: publishing kid {} for verification only",
-                                jwk["kid"]
-                            );
-                            provider = provider.add_verify_only_jwk(jwk);
-                        }
-                        Err(e) => {
-                            tracing::error!(
-                                event = "kms_verify_only_key_skipped",
-                                "{env} {path}: {e}"
-                            );
+            provider = add_verify_only_keys(
+                provider,
+                |env| std::env::var(env).ok(),
+                |rs256, path| {
+                    let fs = fs.clone();
+                    async move {
+                        if rs256 {
+                            kms::verify_only_rs256(&fs, &path).await
+                        } else {
+                            kms::verify_only_es256(&fs, &path).await
                         }
                     }
-                }
-            }
+                },
+            )
+            .await;
         } // K_SERVICE 限定(KMS/Secret Manager 署名鍵)ここまで。
 
         // jti リプレイ防止を Firestore に分散化（インスタンス跨ぎで単回を保証）。
@@ -1188,5 +1212,80 @@ mod audit_tests {
             );
             assert_eq!(snapshot(&fs).await, before, "{cmd:?}: 状態が変わった");
         }
+    }
+}
+
+#[cfg(test)]
+mod verify_only_tests {
+    use super::*;
+    use serde_json::json;
+    use std::sync::Mutex;
+
+    /// env の表と、fetch に渡った (rs256, path) の記録を持つ。
+    /// 道が "bad" で終わる版は Err を返す。
+    async fn run(vars: &[(&str, &str)]) -> (Vec<String>, Vec<(bool, String)>) {
+        let calls = Mutex::new(Vec::new());
+        let provider = add_verify_only_keys(
+            Provider::new("https://op"),
+            |name| {
+                vars.iter()
+                    .find(|(k, _)| *k == name)
+                    .map(|(_, v)| v.to_string())
+            },
+            |rs256, path: String| {
+                calls.lock().unwrap().push((rs256, path.clone()));
+                async move {
+                    if path.ends_with("bad") {
+                        Err("unreadable".to_string())
+                    } else {
+                        Ok(json!({ "kid": format!("vo-{path}"), "kty": "EC" }))
+                    }
+                }
+            },
+        )
+        .await;
+        let kids = provider
+            .published_jwks()
+            .iter()
+            .filter_map(|k| k["kid"].as_str())
+            .filter(|k| k.starts_with("vo-"))
+            .map(str::to_string)
+            .collect();
+        (kids, calls.into_inner().unwrap())
+    }
+
+    #[tokio::test]
+    async fn splits_on_commas_trims_and_skips_empty_items() {
+        let (kids, calls) = run(&[("KMS_ES256_VERIFY_ONLY", " k1 ,, k2 ,")]).await;
+        assert_eq!(kids, ["vo-k1", "vo-k2"]);
+        assert_eq!(
+            calls,
+            [(false, "k1".to_string()), (false, "k2".to_string())]
+        );
+    }
+
+    #[tokio::test]
+    async fn rs256_variable_fetches_as_rs256() {
+        let (kids, calls) = run(&[
+            ("KMS_ES256_VERIFY_ONLY", "e1"),
+            ("KMS_RS256_VERIFY_ONLY", "r1"),
+        ])
+        .await;
+        assert_eq!(kids, ["vo-e1", "vo-r1"]);
+        assert_eq!(calls, [(false, "e1".to_string()), (true, "r1".to_string())]);
+    }
+
+    #[tokio::test]
+    async fn an_unreadable_version_is_skipped_and_the_rest_still_publish() {
+        let (kids, calls) = run(&[("KMS_RS256_VERIFY_ONLY", "r1,r2bad,r3")]).await;
+        assert_eq!(kids, ["vo-r1", "vo-r3"]);
+        assert_eq!(calls.len(), 3);
+    }
+
+    #[tokio::test]
+    async fn unset_variables_add_nothing() {
+        let (kids, calls) = run(&[]).await;
+        assert!(kids.is_empty());
+        assert!(calls.is_empty());
     }
 }

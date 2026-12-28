@@ -1115,287 +1115,277 @@
   "next": "let mut errors = Vec::new();",
   "fn": "readme_premise_tables_are_generated_from_the_premises"
  },
- "src/gcp.rs:24": {
+ "src/gcp.rs:61": {
   "line": "std::env::var(\"K_SERVICE\").is_ok() || std::env::var(\"FIRESTORE_EMULATOR_HOST\").is_ok();",
   "next": "if use_firestore {",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:27": {
+ "src/gcp.rs:64": {
   "line": "if std::env::var(\"K_SERVICE\").is_ok() {",
   "next": "// 本番では正規の署名鍵を読めなければ起動を止める（起動ごとの一時鍵での縮退運用を禁止）。",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:29": {
+ "src/gcp.rs:66": {
   "line": "let (es256, rs256) = production_signers(&fs).await?;",
   "next": "provider = provider.with_signer(es256).add_signer(rs256);",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:31": {
-  "line": "// 鍵の入れ替えの前後に、署名には使わず jwks と ID Token の確かめにだけ載せる版",
-  "next": "// （カンマ区切りの cryptoKeyVersion の道）。読めなかった版は記録して飛ばし、起動は続ける:",
-  "fn": "configure_from_env"
- },
- "src/gcp.rs:62": {
-  "line": "}",
-  "next": "} // K_SERVICE 限定(KMS/Secret Manager 署名鍵)ここまで。",
-  "fn": "configure_from_env"
- },
- "src/gcp.rs:63": {
+ "src/gcp.rs:87": {
   "line": "} // K_SERVICE 限定(KMS/Secret Manager 署名鍵)ここまで。",
   "next": "",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:73": {
+ "src/gcp.rs:97": {
   "line": "provider = provider",
   "next": ".with_store(std::sync::Arc::new(firestore_store::FirestoreStore::new(",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:80": {
+ "src/gcp.rs:104": {
   "line": ".with_firestore(fs);",
   "next": "if let Ok(key) = std::env::var(\"RESEND_API_KEY\") {",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:81": {
+ "src/gcp.rs:105": {
   "line": "if let Ok(key) = std::env::var(\"RESEND_API_KEY\") {",
   "next": "// 差出人が無ければ Resend は使わず、メールはログに出す（リンクはそこから拾える）。",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:83": {
+ "src/gcp.rs:107": {
   "line": "match std::env::var(\"MAIL_FROM\") {",
   "next": "Ok(from) => {",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:88": {
+ "src/gcp.rs:112": {
   "line": "Err(_) => tracing::warn!(",
   "next": "\"RESEND_API_KEY is set but MAIL_FROM is not; mail goes to the log instead of Resend\"",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:90": {
+ "src/gcp.rs:114": {
   "line": "),",
   "next": "}",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:91": {
+ "src/gcp.rs:115": {
   "line": "}",
   "next": "}",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:92": {
+ "src/gcp.rs:116": {
   "line": "}",
   "next": "}",
   "fn": "configure_from_env"
  },
- "src/gcp.rs:106": {
+ "src/gcp.rs:130": {
   "line": "kms_signer(fs, \"KMS_ES256_KEY\", false),",
   "next": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-es256\", false),",
   "fn": "production_signers"
  },
- "src/gcp.rs:107": {
+ "src/gcp.rs:131": {
   "line": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-es256\", false),",
   "next": "),",
   "fn": "production_signers"
  },
- "src/gcp.rs:111": {
+ "src/gcp.rs:135": {
   "line": "kms_signer(fs, \"KMS_RS256_KEY\", true),",
   "next": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-rs256\", true),",
   "fn": "production_signers"
  },
- "src/gcp.rs:112": {
+ "src/gcp.rs:136": {
   "line": "secret_manager_signer(fs.as_ref(), \"oidc-signing-key-rs256\", true),",
   "next": "),",
   "fn": "production_signers"
  },
- "src/gcp.rs:138": {
+ "src/gcp.rs:162": {
   "line": "secret_manager.await.ok_or_else(|| {",
   "next": "format!(",
   "fn": "production_signing_key"
  },
- "src/gcp.rs:142": {
+ "src/gcp.rs:166": {
   "line": "})",
   "next": "}",
   "fn": "production_signing_key"
  },
- "src/gcp.rs:152": {
+ "src/gcp.rs:176": {
   "line": "(\"RS256\", kms::KmsSigner::rs256(fs.clone(), &key).await)",
   "next": "} else {",
   "fn": "kms_signer"
  },
- "src/gcp.rs:154": {
+ "src/gcp.rs:178": {
   "line": "(\"ES256\", kms::KmsSigner::es256(fs.clone(), &key).await)",
   "next": "};",
   "fn": "kms_signer"
  },
- "src/gcp.rs:162": {
+ "src/gcp.rs:186": {
   "line": "tracing::error!(\"KMS {alg} init failed ({e}); falling back to Secret Manager\");",
   "next": "None",
   "fn": "kms_signer"
  },
- "src/gcp.rs:164": {
+ "src/gcp.rs:188": {
   "line": "}",
   "next": "}",
   "fn": "kms_signer"
  },
- "src/gcp.rs:174": {
+ "src/gcp.rs:198": {
   "line": "let value = match secrets.access_secret(name).await {",
   "next": "Ok(Some(v)) => v,",
   "fn": "secret_manager_signer"
  },
- "src/gcp.rs:203": {
+ "src/gcp.rs:227": {
   "line": "pub async fn run_admin_command(argv: &[String]) -> bool {",
   "next": "use crate::AdminCommand as C;",
   "fn": "run_admin_command"
  },
- "src/gcp.rs:221": {
+ "src/gcp.rs:245": {
   "line": "}",
   "next": "",
   "fn": "run_admin_command"
  },
- "src/gcp.rs:235": {
+ "src/gcp.rs:259": {
   "line": "async fn mint_iat(args: &[String]) {",
   "next": "let mut hosts: Vec<String> = vec![];",
   "fn": "mint_iat"
  },
- "src/gcp.rs:381": {
+ "src/gcp.rs:405": {
   "line": "let rec = cli_begin(fs, \"mint_iat\", &hash, detail).await?;",
   "next": "if let Err(e) = dcr_store::put_iat(fs, &hash, constraints, expires_at, reusable).await {",
   "fn": "mint_iat_on"
  },
- "src/gcp.rs:397": {
+ "src/gcp.rs:421": {
   "line": "pub(crate) fn resolve_project() -> String {",
   "next": "match std::env::var(\"GCLOUD_PROJECT\").or_else(|_| std::env::var(\"GOOGLE_CLOUD_PROJECT\")) {",
   "fn": "resolve_project"
  },
- "src/gcp.rs:398": {
+ "src/gcp.rs:422": {
   "line": "match std::env::var(\"GCLOUD_PROJECT\").or_else(|_| std::env::var(\"GOOGLE_CLOUD_PROJECT\")) {",
   "next": "Ok(project) => project,",
   "fn": "resolve_project"
  },
- "src/gcp.rs:401": {
+ "src/gcp.rs:425": {
   "line": "tracing::error!(",
   "next": "\"FATAL: set GCLOUD_PROJECT or GOOGLE_CLOUD_PROJECT to the GCP project id\"",
   "fn": "resolve_project"
  },
- "src/gcp.rs:403": {
+ "src/gcp.rs:427": {
   "line": ");",
   "next": "std::process::exit(2);",
   "fn": "resolve_project"
  },
- "src/gcp.rs:415": {
+ "src/gcp.rs:439": {
   "line": "async fn revoke_client(args: &[String]) {",
   "next": "let client_id = match args.first() {",
   "fn": "revoke_client"
  },
- "src/gcp.rs:429": {
+ "src/gcp.rs:453": {
   "line": "let rec = cli_begin(fs, \"revoke_client\", client_id, \"\").await?;",
   "next": "let r = dcr_store::revoke_client(fs, client_id).await;",
   "fn": "revoke_client_on"
  },
- "src/gcp.rs:499": {
+ "src/gcp.rs:523": {
   "line": "let rec = cli_begin(fs, \"set_client_scope\", client_id, &detail).await?;",
   "next": "let r = dcr_store::set_client_scope(fs, client_id, scope).await;",
   "fn": "set_client_scope_on"
  },
- "src/gcp.rs:528": {
+ "src/gcp.rs:552": {
   "line": "async fn grant_admin_cmd(args: &[String]) {",
   "next": "let email = parse_email_arg(\"grant-admin\", args);",
   "fn": "grant_admin_cmd"
  },
- "src/gcp.rs:535": {
+ "src/gcp.rs:559": {
   "line": "async fn grant_admin_on(fs: &dyn DocumentStore, email: &str) -> Result<String, String> {",
   "next": "let account_id = resolve_account_id(fs, email).await?;",
   "fn": "grant_admin_on"
  },
- "src/gcp.rs:537": {
+ "src/gcp.rs:561": {
   "line": "let rec = cli_begin(fs, \"grant_admin\", &account_id, &format!(\"email={email}\")).await?;",
   "next": "let r = admin_store::grant_admin(fs, &account_id, \"cli\").await;",
   "fn": "grant_admin_on"
  },
- "src/gcp.rs:587": {
+ "src/gcp.rs:611": {
   "line": "async fn revoke_admin_cmd(args: &[String]) {",
   "next": "let email = parse_email_arg(\"revoke-admin\", args);",
   "fn": "revoke_admin_cmd"
  },
- "src/gcp.rs:596": {
+ "src/gcp.rs:620": {
   "line": "let rec = cli_begin(fs, \"revoke_admin\", &account_id, &format!(\"email={email}\")).await?;",
   "next": "let r = admin_store::revoke_admin(fs, &account_id).await;",
   "fn": "revoke_admin_on"
  },
- "src/gcp.rs:628": {
+ "src/gcp.rs:652": {
   "line": "async fn disable_account_cmd(args: &[String]) {",
   "next": "let email = parse_email_arg(\"disable-account\", args);",
   "fn": "disable_account_cmd"
  },
- "src/gcp.rs:669": {
+ "src/gcp.rs:693": {
   "line": "async fn enable_account_cmd(args: &[String]) {",
   "next": "let email = parse_email_arg(\"enable-account\", args);",
   "fn": "enable_account_cmd"
  },
- "src/gcp.rs:692": {
+ "src/gcp.rs:716": {
   "line": "fn require_env(name: &str) -> String {",
   "next": "match std::env::var(name) {",
   "fn": "require_env"
  },
- "src/gcp.rs:712": {
+ "src/gcp.rs:736": {
   "line": "async fn secret_hash_from_manager_verified(",
   "next": "fs: &firestore::Firestore,",
   "fn": "secret_hash_from_manager_verified"
  },
- "src/gcp.rs:716": {
+ "src/gcp.rs:740": {
   "line": "let raw = match fs.access_secret(name).await {",
   "next": "Ok(Some(v)) => v,",
   "fn": "secret_hash_from_manager_verified"
  },
- "src/gcp.rs:727": {
+ "src/gcp.rs:751": {
   "line": "if let Ok(env_val) = std::env::var(name)",
   "next": "&& env_val != raw",
   "fn": "secret_hash_from_manager_verified"
  },
- "src/gcp.rs:734": {
+ "src/gcp.rs:758": {
   "line": "}",
   "next": "dcr::hash_token(&raw)",
   "fn": "secret_hash_from_manager_verified"
  },
- "src/gcp.rs:768": {
+ "src/gcp.rs:792": {
   "line": "async fn migrate_static_clients_cmd(args: &[String]) {",
   "next": "let apply = args.iter().any(|a| a == \"--apply\");",
   "fn": "migrate_static_clients_cmd"
  },
- "src/gcp.rs:785": {
+ "src/gcp.rs:809": {
   "line": "let origin = require_env(\"ORIGIN\");",
   "next": "let base_path = std::env::var(\"BASE_PATH\").unwrap_or_default();",
   "fn": "migrate_static_clients_cmd"
  },
- "src/gcp.rs:786": {
+ "src/gcp.rs:810": {
   "line": "let base_path = std::env::var(\"BASE_PATH\").unwrap_or_default();",
   "next": "let issuer = format!(\"{origin}{base_path}\");",
   "fn": "migrate_static_clients_cmd"
  },
- "src/gcp.rs:788": {
+ "src/gcp.rs:812": {
   "line": "let ciba_rp_secret_hash = secret_hash_from_manager_verified(&fs, \"CIBA_RP_SECRET\").await;",
   "next": "",
   "fn": "migrate_static_clients_cmd"
  },
- "src/gcp.rs:791": {
+ "src/gcp.rs:815": {
   "line": "for c in static_app_clients(&issuer, ciba_rp_secret_hash) {",
   "next": "match migrate_static_client_on(&fs, &c).await {",
   "fn": "migrate_static_clients_cmd"
  },
- "src/gcp.rs:810": {
+ "src/gcp.rs:834": {
   "line": "let rec = cli_begin(fs, \"migrate_static_client\", &c.client_id, \"\").await?;",
   "next": "let expected_json = serde_json::to_string(c).unwrap();",
   "fn": "migrate_static_client_on"
  },
- "src/gcp.rs:826": {
+ "src/gcp.rs:850": {
   "line": "",
   "next": "/// 1 つのアカウントの passkey を credentials/ へ写す。一覧を読んだ後に消えたアカウントは、記録せずに飛ばす。",
   "fn": "migrate_static_client_on"
  },
- "src/gcp.rs:834": {
+ "src/gcp.rs:858": {
   "line": "let rec = cli_begin(",
   "next": "fs,",
   "fn": "migrate_credentials_on"
  },
- "src/gcp.rs:863": {
+ "src/gcp.rs:887": {
   "line": "async fn migrate_credentials_cmd(args: &[String]) {",
   "next": "let apply = args.iter().any(|a| a == \"--apply\");",
   "fn": "migrate_credentials_cmd"
@@ -4625,14 +4615,24 @@
   "next": "",
   "fn": "register_passkey_verify"
  },
- "src/gcp.rs:36": {
+ "src/gcp.rs:13": {
+  "line": "/// KMS_ES256_VERIFY_ONLY・KMS_RS256_VERIFY_ONLY（カンマ区切りの cryptoKeyVersion の道。",
+  "next": "/// 前後の空白と空の項は飛ばす）の版を 1 つずつ fetch（第 1 引数は RS256 か）で読み、",
+  "fn": ""
+ },
+ "src/gcp.rs:28": {
   "line": "(\"KMS_ES256_VERIFY_ONLY\", false),",
   "next": "(\"KMS_RS256_VERIFY_ONLY\", true),",
-  "fn": "configure_from_env"
+  "fn": "add_verify_only_keys"
  },
- "src/gcp.rs:37": {
+ "src/gcp.rs:29": {
   "line": "(\"KMS_RS256_VERIFY_ONLY\", true),",
   "next": "] {",
-  "fn": "configure_from_env"
+  "fn": "add_verify_only_keys"
+ },
+ "src/gcp.rs:48": {
+  "line": "}",
+  "next": "",
+  "fn": "add_verify_only_keys"
  }
 }
