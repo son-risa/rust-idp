@@ -1,20 +1,80 @@
-name: Mutation tests (full run)
-# Breaks the code at every target in .vicara/ledger/mutations.json, one at a time, and checks that the tests the target names turn red.
-# Started by hand. The merge job puts the shards together into mutation_results.json (an artifact). The propose job then opens a
-# pull request that copies it into .vicara/ledger/; only that job can write, and never to main. The run is red when a target
-# survives or cannot be judged.
+name: Mutation tests
+# Breaks the code at targets in .vicara/ledger/mutations.json, one at a time, and checks that the tests the target names turn red.
+# Every day the decide job picks what to run with mutation-due.ts: every target (a full run) when 10% or more of them changed since the
+# last full run, when 7 days passed and one changed, or when there is no full run to compare with; else only the changed ones (a
+# partial run); else nothing. Started by hand, it is always a full run.
+# After a full run the merge job puts the shards together into mutation_results.json (an artifact). The propose job then opens a
+# pull request that copies it into .vicara/ledger/; only that job can write, and never to main. A partial run writes nothing.
+# The run is red when a target survives or cannot be judged.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *" # 03:00 JST
 permissions:
   contents: read
 concurrency:
   group: rust-idp-mutation
   cancel-in-progress: false
 env:
-  # The commit of the public vicara repository that holds the mutation runner and mutation-results.ts.
-  VICARA: 017da160cfb0060e3146801ccd1cc6cdcf2685c8
+  # The commit of the public vicara repository that holds the mutation runner, mutation-results.ts and mutation-due.ts.
+  VICARA: c731e57d99a3079c8fd14e29c50802f25d6e6812
 jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.due.outputs.mode }}
+      count: ${{ steps.due.outputs.count }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      # Exit code 2 means mutation-due.ts could not decide and wrote nothing: the run stops red.
+      - name: Decide what to run
+        id: due
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          mkdir out
+          if [ "$EVENT" = workflow_dispatch ]; then
+            node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/out/keys.txt"
+            printf 'mode=full\ncount=%s\n' "$(wc -l < out/keys.txt)" >> "$GITHUB_OUTPUT"
+          else
+            node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/out/keys.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: keys
+          path: out/keys.txt
+  # Turns red when the kept full run is more than 9 days old: a full run is due after 7 days, so its results pull request has
+  # waited 2 days or more, or the daily runs have stopped. It does not stop the other jobs.
+  stale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Check the age of the kept full run
+        run: |
+          kept=$(jq -r '.last_full_run.date' .vicara/ledger/mutation_results.json)
+          age=$(( ( $(date -u +%s) - $(date -u -d "$kept" +%s) ) / 86400 ))
+          echo "kept full run: $kept ($age days)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$age" -gt 9 ]; then echo "the kept full run is $age days old: merge or read the open results pull request"; exit 1; fi
   shard:
+    needs: decide
+    if: ${{ needs.decide.outputs.mode == 'full' || needs.decide.outputs.mode == 'partial' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120 # 1 回目の実測は 15.8〜29.1 分（2026-12-26、229 本を 8 分割）
     strategy:
@@ -46,20 +106,28 @@ jobs:
           toolchain: 1.100.0
       # One target at a time: keep -j 1. The runner's copies of the repository share one build directory, so that the crates are built
       # once. With -j 3 on that directory, 2 of 5 targets were wrongly reported as not red (measured on 2026-12-26).
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: keys
+          path: picked
+      # Shard n takes every 8th key of the decide job's list, starting at line n. A shard with no key does nothing.
       - name: Break the code and expect red
         env:
           SHARD: ${{ matrix.shard }}
+          MODE: ${{ needs.decide.outputs.mode }}
         run: |
           set -o pipefail
           mkdir out
           export CARGO_TARGET_DIR="$PWD/target"
-          node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard "$SHARD/8" --out "$PWD/out/keys.txt"
+          awk -v s="$SHARD" '(NR - s) % 8 == 0' picked/keys.txt > out/keys.txt
+          if [ ! -s out/keys.txt ]; then echo "shard $SHARD: no target" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           rc=0
           node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline -j 1 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
           tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
-          # 1 means a target did not turn red. The last job reports it, so this shard fails only when it has no results.
           if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi
+          # 1 means a target did not turn red. After a full run the merge job reports it; a partial run has no merge job.
+          if [ "$rc" -eq 1 ] && [ "$MODE" = partial ]; then echo "a target did not turn red"; exit 1; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !cancelled() }}
         with:
@@ -69,8 +137,8 @@ jobs:
             out/run-*.txt
           if-no-files-found: ignore
   merge:
-    needs: shard
-    if: ${{ !cancelled() }}
+    needs: [decide, shard]
+    if: ${{ !cancelled() && needs.decide.outputs.mode == 'full' && needs.shard.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
