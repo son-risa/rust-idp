@@ -46,6 +46,8 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
         run: |
+          # Without pipefail, tee would hide exit code 2 and the run would end green with nothing run.
+          set -o pipefail
           mkdir out
           if [ "$EVENT" = workflow_dispatch ]; then
             node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/out/keys.txt"
