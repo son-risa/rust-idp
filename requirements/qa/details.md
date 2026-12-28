@@ -1025,3 +1025,9 @@
 - Text: When the CIBA approval page has no session, when asking for the approval challenge returns 401, or when the approval returns 401 with the body sign-in required, it shows a message asking to sign in again with a link that carries the mark ?next=ciba. After signing in, the user is returned to the approval page. Only the marks admin and ciba are accepted, and no URL is carried.
 - From rows: A-020, A-023, A-024, A-060
 - Promises: PRM-174
+
+## RD-175
+- Page: https://docs.amate.ai/idp/requirements/#rd-RD-175
+- Text: At startup in production, each key version listed in KMS_ES256_VERIFY_ONLY or KMS_RS256_VERIFY_ONLY (comma-separated cryptoKeyVersion paths; surrounding spaces and empty items are ignored) is published in /jwks and used to verify ID Tokens, but never to sign. Versions in the RS256 variable are read as RS256 keys and versions in the ES256 variable as ES256 keys. A version that cannot be read is logged as kms_verify_only_key_skipped and skipped; the other versions are still published and startup continues.
+- From rows: ST-039, ST-040, X-01
+- Promises: PRM-175

@@ -44,7 +44,7 @@
   - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1275-1407, src/web/admin.rs:1381-1391`
 - Entry 3: 運用の道具（CLI） `mint`
   - 確かめ方: 運用者が打つ。profile・TTL・使い回しを引数で決める
-  - 根拠: `src/gcp.rs:235`
+  - 根拠: `src/gcp.rs:259`
 
 ## A-058 登録の鍵（Initial Access Token） × 失効させる
 - Page: https://docs.amate.ai/idp/requirements/#op-A-058

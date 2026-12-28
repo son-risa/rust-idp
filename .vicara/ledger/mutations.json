@@ -2586,5 +2586,49 @@
   "why": "サインインし直す link から ?next=ciba を外す",
   "by": "ledger-2026-12-24",
   "promise": "PRM-174"
+ },
+ {
+  "file": "src/gcp.rs",
+  "find": "paths.split(',').map(str::trim).filter(|p| !p.is_empty())",
+  "replace": "paths.split(',').map(str::trim).filter(|_| true)",
+  "expect_red": [
+   "TST-536"
+  ],
+  "why": "確かめにだけ載せる版の空の項を飛ばさない",
+  "by": "ledger-2026-12-28",
+  "promise": "PRM-175"
+ },
+ {
+  "file": "src/gcp.rs",
+  "find": "paths.split(',').map(str::trim).filter(",
+  "replace": "paths.split(',').map(|p| p).filter(",
+  "expect_red": [
+   "TST-536"
+  ],
+  "why": "確かめにだけ載せる版の前後の空白を除かない",
+  "by": "ledger-2026-12-28",
+  "promise": "PRM-175"
+ },
+ {
+  "file": "src/gcp.rs",
+  "find": "                    tracing::error!(event = \"kms_verify_only_key_skipped\", \"{name} {path}: {e}\");",
+  "replace": "                    return provider;",
+  "expect_red": [
+   "TST-538"
+  ],
+  "why": "確かめにだけ載せる版のうち 1 つが読めないとき、残りの版を載せずにやめる",
+  "by": "ledger-2026-12-28",
+  "promise": "PRM-175"
+ },
+ {
+  "file": "src/gcp.rs",
+  "find": "        (\"KMS_RS256_VERIFY_ONLY\", true),",
+  "replace": "        (\"KMS_RS256_VERIFY_ONLY\", false),",
+  "expect_red": [
+   "TST-537"
+  ],
+  "why": "KMS_RS256_VERIFY_ONLY の版を ES256 の鍵として読む",
+  "by": "ledger-2026-12-28",
+  "promise": "PRM-175"
  }
 ]

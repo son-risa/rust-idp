@@ -3547,5 +3547,26 @@
    "subject": "約束を足した時の main。コードと試験は #239（サインインし直して承認の画面へ戻る）で入った"
   },
   "text_sha256": "136e18f3cca5c24f6939fb00147e4e7cf8aef195f70ce9a349cd04d7c7d7cb21"
+ },
+ "PRM-175": {
+  "detail": "RD-175",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "結び",
+  "from": [
+   "ST-039",
+   "ST-040",
+   "X-01"
+  ],
+  "check": "gcp::verify_only_tests::an_unreadable_version_is_skipped_and_the_rest_still_publish",
+  "break": "確かめにだけ載せる版のうち 1 つが読めないとき、残りの版を載せずにやめる",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "4227481",
+   "date": "2026-12-28",
+   "subject": "約束を足した時の main。読み込みの loop を add_verify_only_keys に出し、試験は同じ PR の gcp::verify_only_tests で足した（ST-039・ST-040 の穴を埋める）"
+  },
+  "text_sha256": "27b79a2e1be1e234c4c9bab517005609fb0b4dd73bb4115494cd7c7fb0603df7"
  }
 }
