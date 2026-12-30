@@ -21,8 +21,8 @@ concurrency:
   group: rust-idp-mutation
   cancel-in-progress: false
 env:
-  # The commit of the public vicara repository that holds the mutation runner, mutation-results.ts and mutation-due.ts.
-  VICARA: c731e57d99a3079c8fd14e29c50802f25d6e6812
+  # The commit of the public req-tools repository that holds the mutation runner, mutation-results.ts and mutation-due.ts.
+  REQ_TOOLS: 846c693d327383e24d5707c1c853c881a6473cb0
 jobs:
   decide:
     runs-on: ubuntu-latest
@@ -38,9 +38,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          repository: son-risa/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: son-risa/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -55,10 +55,10 @@ jobs:
           set -o pipefail
           mkdir out
           if [ "$EVENT" = workflow_dispatch ]; then
-            node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/out/keys.txt"
+            node req-tools/mutation/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/out/keys.txt"
             printf 'mode=full\ncount=%s\n' "$(wc -l < out/keys.txt)" >> "$GITHUB_OUTPUT"
           else
-            node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/out/keys.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+            node req-tools/mutation/bin/mutation-due.ts --repo repo --out "$PWD/out/keys.txt" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -85,9 +85,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          repository: son-risa/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: son-risa/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -114,7 +114,7 @@ jobs:
           awk -v s="$SHARD" '(NR - s) % 8 == 0' picked/keys.txt > out/keys.txt
           if [ ! -s out/keys.txt ]; then echo "shard $SHARD: no target" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           rc=0
-          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline -j 1 \
+          node req-tools/mutation/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline -j 1 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
           tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi
@@ -140,9 +140,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          repository: son-risa/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: son-risa/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -155,7 +155,7 @@ jobs:
       - name: Put the shards together
         run: |
           rc=0
-          node vicara/packages/core/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$VICARA" --os linux \
+          node req-tools/mutation/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$REQ_TOOLS" --os linux \
             --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" shards/result-*.json > merged.txt 2>&1 || rc=$?
           tee -a "$GITHUB_STEP_SUMMARY" < merged.txt
           exit "$rc"
