@@ -141,7 +141,7 @@
 - Default: 読み口の行に無し（未設定は無効。"1" か "true" のときだけ有効）
 - Effect: FIDO2 Conformance 用の /fido/* の道を載せるかを決める。
 - Applies to: ①入口 (確か). "1" か "true" のとき /fido/* の 6 本の道が載り、未設定なら道が無く 404 になる
-- Effect on entries: "1" か "true" のとき /fido/* の 6 本の道が載り、未設定なら道が無く 404 になる. Before -> after: 道が無い（404）→ 道が在る. Source: `src/web/mod.rs:302; src/web/mod.rs:324; src/web/mod.rs:514; src/web/mod.rs:536; src/fido/mod.rs:149-161`
+- Effect on entries: "1" か "true" のとき /fido/* の 6 本の道が載り、未設定なら道が無く 404 になる. Before -> after: 道が無い（404）→ 道が在る. Source: `src/web/mod.rs:302; src/web/mod.rs:324; src/web/mod.rs:518; src/web/mod.rs:540; src/fido/mod.rs:149-161`
 - Entries it narrows: A-064#1, A-064#2, A-065#1, A-065#2, A-066#1, A-066#2
 - Read at: `src/web/mod.rs:302`
 - Promises: none
@@ -277,7 +277,7 @@
 - Default: 空（unwrap_or_default）
 - Effect: ログに出す sub の擬似化トークンに混ぜる salt を変える。
 - Applies to: ②結果 (確か). ログの sub の擬似化トークン（h: の値）が変わる。応答は変わらない
-- Read at: `src/web/mod.rs:843`
+- Read at: `src/web/mod.rs:847`
 - Promises: PRM-67 (RD-67)
 - Requirement detail RD-67: sub is not written to logs in plain text (it is pseudonymised).
 
@@ -330,8 +330,8 @@
 ## ST-036 env:EDGE_PROXY_SECRET
 - Page: https://docs.amate.ai/idp/requirements/#st-ST-036
 - Stored in: 環境. Scope: 配備全体. Who can change it: 運用者. How to change it: 無し（env を直して立て直す）. Kind: core
-- Default: 読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:308-311, 663-674）
-- Effect: 前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:313, 663-674, 954-968）。
+- Default: 読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:308-311, 667-678）
+- Effect: 前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:313, 667-678, 958-972）。
 - Applies to: ②結果 (確か). 秘密が一致した要求だけ、速さの制限の鍵にする送り手の IP が Worker の渡した IP に変わる。道を開く・閉じるは変えない（速さの制限で数える相手が変わる）
 - Read at: `src/web/mod.rs:308`
 - Promises: PRM-91 (RD-91)

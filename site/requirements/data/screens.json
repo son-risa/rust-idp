@@ -306,7 +306,7 @@
    "surface": "管理画面",
    "name": "client の詳しい画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:821-946",
+   "file": "src/web/admin.rs:821-960",
    "ops": [
     "A-053",
     "A-054",
@@ -319,7 +319,7 @@
    "surface": "管理画面",
    "name": "IAT の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1281-1330",
+   "file": "src/web/admin.rs:1363-1412",
    "ops": [
     "A-056",
     "A-058"
@@ -331,7 +331,7 @@
    "surface": "管理画面",
    "name": "IAT を発行する画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1385-1417",
+   "file": "src/web/admin.rs:1467-1499",
    "ops": [
     "A-057"
    ]
@@ -343,7 +343,7 @@
    "name": "発行した IAT を一度だけ見せる画面",
    "parent": "SC-016",
    "reach": "リンクで直接開く",
-   "file": "src/web/admin.rs:1563-1643",
+   "file": "src/web/admin.rs:1645-1725",
    "direct": "発行（A-057）の後に送られる。1 度見せたら消える",
    "ops": [
     "A-059"
@@ -509,9 +509,9 @@
    "dest": {
     "t": "移る",
     "what": "IAT を発行する画面",
-    "at": "src/web/admin.rs:1327"
+    "at": "src/web/admin.rs:1409"
    },
-   "file": "src/web/admin.rs:1327"
+   "file": "src/web/admin.rs:1409"
   },
   {
    "id": "SC-034",

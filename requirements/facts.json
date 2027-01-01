@@ -3,14 +3,14 @@
  "repo": "son-risa/rust-idp",
  "counts": {
   "promises": {
-   "active": 174,
+   "active": 175,
    "retired": 3
   },
-  "tests": 531,
-  "mutations": 241,
-  "requirementDetails": 174,
+  "tests": 532,
+  "mutations": 244,
+  "requirementDetails": 175,
   "nonfunctional": 32,
-  "routes": 87,
+  "routes": 88,
   "lists": [
    {
     "key": "ROWS[]",
@@ -1282,6 +1282,13 @@
    "detail": "RD-177",
    "en": "The client detail page of the admin console has a button that switches the client's require_par. Only true or false is accepted (any other value is refused with 400); a change is stored and leaves one audit record (set_require_par).",
    "ja": "管理画面の client の詳細に、require_par を切り替えるボタンを置く。値は true か false だけを受け（ほかは 400 で断る）、変えたら保存し、監査の記録（set_require_par）を 1 件残す"
+  },
+  {
+   "id": "PRM-178",
+   "state": "active",
+   "detail": "RD-178",
+   "en": "The client detail page of the admin console has a button that switches the client's dpop_bound. Only true or false is accepted (any other value is refused with 400); a change is stored and leaves one audit record (set_dpop_bound). Only the button that turns it on first asks for confirmation, saying that a client that does not send DPoP proofs can no longer sign in.",
+   "ja": "管理画面の client の詳細に、dpop_bound を切り替えるボタンを置く。値は true か false だけを受け（ほかは 400 で断る）、変えたら保存し、監査の記録（set_dpop_bound）を 1 件残す。必須にするボタンだけは、押す前に、DPoP の証明を送らない client はサインインできなくなると確かめる"
   }
  ]
 }

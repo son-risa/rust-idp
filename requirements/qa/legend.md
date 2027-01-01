@@ -51,7 +51,7 @@
 
 ## table_note
 
-出所: rust-idp の 8f3fe0f のコードを読んで書いた（docs/routes.md の 82 経路を子の行にちょうど 1 回ずつ載せた）。表の外の門: 管理画面の状態を変える POST は自分の origin から来たものだけを通す（admin_same_origin、src/web/mod.rs:558-571）。LEGACY_HOSTS の Host の要求は AASA を除いて ORIGIN へ送り返す。すべての応答に security headers を付ける。運用者は権限の列に入れず、運用の道具（CLI）の子の行は why に「運用者が打つ」と書いた。
+出所: rust-idp の 8f3fe0f のコードを読んで書いた（docs/routes.md の 82 経路を子の行にちょうど 1 回ずつ載せた）。表の外の門: 管理画面の状態を変える POST は自分の origin から来たものだけを通す（admin_same_origin、src/web/mod.rs:562-575）。LEGACY_HOSTS の Host の要求は AASA を除いて ORIGIN へ送り返す。すべての応答に security headers を付ける。運用者は権限の列に入れず、運用の道具（CLI）の子の行は why に「運用者が打つ」と書いた。
 
 ## st_name
 

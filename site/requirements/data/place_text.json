@@ -2790,252 +2790,262 @@
   "next": "Some(c) => c,",
   "fn": "client_detail"
  },
- "src/web/admin.rs:946": {
+ "src/web/admin.rs:960": {
   "line": "}",
   "next": "",
   "fn": "client_detail"
  },
- "src/web/admin.rs:964": {
+ "src/web/admin.rs:978": {
   "line": "pub(super) async fn client_set_post_logout(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "client_set_post_logout"
  },
- "src/web/admin.rs:1017": {
+ "src/web/admin.rs:1031": {
   "line": "let rec = match crate::audit_log::begin(",
   "next": "fs,",
   "fn": "client_set_post_logout"
  },
- "src/web/admin.rs:1031": {
+ "src/web/admin.rs:1045": {
   "line": "let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;",
   "next": "crate::audit_log::finish_cas(fs, rec, &r).await;",
   "fn": "client_set_post_logout"
  },
- "src/web/admin.rs:1045": {
+ "src/web/admin.rs:1059": {
   "line": "}",
   "next": "",
   "fn": "client_set_post_logout"
  },
- "src/web/admin.rs:1055": {
+ "src/web/admin.rs:1069": {
   "line": "pub(super) async fn client_set_initiate_login(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "client_set_initiate_login"
  },
- "src/web/admin.rs:1094": {
+ "src/web/admin.rs:1108": {
   "line": "let rec = match crate::audit_log::begin(",
   "next": "fs,",
   "fn": "client_set_initiate_login"
  },
- "src/web/admin.rs:1106": {
+ "src/web/admin.rs:1120": {
   "line": "let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;",
   "next": "crate::audit_log::finish_cas(fs, rec, &r).await;",
   "fn": "client_set_initiate_login"
  },
- "src/web/admin.rs:1120": {
+ "src/web/admin.rs:1134": {
   "line": "}",
   "next": "",
   "fn": "client_set_initiate_login"
  },
- "src/web/admin.rs:1133": {
+ "src/web/admin.rs:1147": {
   "line": "pub(super) async fn client_clear_secret(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "client_clear_secret"
  },
- "src/web/admin.rs:1187": {
+ "src/web/admin.rs:1201": {
   "line": "}",
   "next": "",
   "fn": "client_clear_secret"
  },
- "src/web/admin.rs:1196": {
+ "src/web/admin.rs:1210": {
   "line": "pub(super) async fn client_set_require_par(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "client_set_require_par"
  },
- "src/web/admin.rs:1255": {
+ "src/web/admin.rs:1269": {
   "line": "}",
   "next": "",
   "fn": "client_set_require_par"
  },
- "src/web/admin.rs:1257": {
+ "src/web/admin.rs:1278": {
+  "line": "pub(super) async fn client_set_dpop_bound(",
+  "next": "State(p): State<Arc<Provider>>,",
+  "fn": "client_set_dpop_bound"
+ },
+ "src/web/admin.rs:1337": {
+  "line": "}",
+  "next": "",
+  "fn": "client_set_dpop_bound"
+ },
+ "src/web/admin.rs:1339": {
   "line": "pub(super) async fn client_revoke(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "client_revoke"
  },
- "src/web/admin.rs:1267": {
+ "src/web/admin.rs:1349": {
   "line": "let rec = match crate::audit_log::begin(fs, &viewer, \"revoke_client\", &client_id, \"\").await {",
   "next": "Ok(r) => r,",
   "fn": "client_revoke"
  },
- "src/web/admin.rs:1271": {
+ "src/web/admin.rs:1353": {
   "line": "let r = crate::dcr_store::revoke_client(fs, &client_id).await;",
   "next": "crate::audit_log::finish_removal(fs, rec, &r).await;",
   "fn": "client_revoke"
  },
- "src/web/admin.rs:1277": {
+ "src/web/admin.rs:1359": {
   "line": "}",
   "next": "",
   "fn": "client_revoke"
  },
- "src/web/admin.rs:1281": {
+ "src/web/admin.rs:1363": {
   "line": "pub(super) async fn iats_pending_list(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "iats_pending_list"
  },
- "src/web/admin.rs:1290": {
+ "src/web/admin.rs:1372": {
   "line": "let mut iats = match crate::dcr_store::list_pending_iats(fs).await {",
   "next": "Ok(i) => i,",
   "fn": "iats_pending_list"
  },
- "src/web/admin.rs:1327": {
+ "src/web/admin.rs:1409": {
   "line": "mint_link = esc(&p.path(\"/admin/iats/new\")),",
   "next": ");",
   "fn": "iats_pending_list"
  },
- "src/web/admin.rs:1330": {
+ "src/web/admin.rs:1412": {
   "line": "}",
   "next": "",
   "fn": "iats_pending_list"
  },
- "src/web/admin.rs:1361": {
+ "src/web/admin.rs:1443": {
   "line": "pub(super) async fn iat_revoke(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "iat_revoke"
  },
- "src/web/admin.rs:1372": {
+ "src/web/admin.rs:1454": {
   "line": "let rec = match crate::audit_log::begin(fs, &viewer, \"revoke_iat\", &hash, \"\").await {",
   "next": "Ok(r) => r,",
   "fn": "iat_revoke"
  },
- "src/web/admin.rs:1377": {
+ "src/web/admin.rs:1459": {
   "line": "let r = crate::dcr_store::consume_iat(fs, &hash, &form.update_time).await;",
   "next": "crate::audit_log::finish_removal(fs, rec, &r).await;",
   "fn": "iat_revoke"
  },
- "src/web/admin.rs:1383": {
+ "src/web/admin.rs:1465": {
   "line": "}",
   "next": "",
   "fn": "iat_revoke"
  },
- "src/web/admin.rs:1385": {
+ "src/web/admin.rs:1467": {
   "line": "pub(super) async fn iat_mint_form(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "iat_mint_form"
  },
- "src/web/admin.rs:1417": {
+ "src/web/admin.rs:1499": {
   "line": "}",
   "next": "",
   "fn": "iat_mint_form"
  },
- "src/web/admin.rs:1428": {
+ "src/web/admin.rs:1510": {
   "line": "pub(super) async fn iat_mint_submit(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1507": {
+ "src/web/admin.rs:1589": {
   "line": "let rec = match crate::audit_log::begin(",
   "next": "fs,",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1525": {
+ "src/web/admin.rs:1607": {
   "line": "if let Err(e) = crate::dcr_store::put_iat(fs, &hash, &constraints, expires_at, false).await {",
   "next": "crate::audit_log::finish(fs, rec, Outcome::Failed, &e).await;",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1534": {
+ "src/web/admin.rs:1616": {
   "line": "let (flash_id, _unused_hash) = crate::dcr::gen_random_token();",
   "next": "let flash_expires_at = now() + 300;",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1536": {
+ "src/web/admin.rs:1618": {
   "line": "if let Err(e) = fs",
   "next": ".set_doc(",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1543": {
+ "src/web/admin.rs:1625": {
   "line": "\"minted_by\": crate::firestore::s(&viewer),",
   "next": "}),",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1544": {
+ "src/web/admin.rs:1626": {
   "line": "}),",
   "next": ")",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1558": {
+ "src/web/admin.rs:1640": {
   "line": "}",
   "next": "redirect(&p, &format!(\"/admin/iats/flash/{flash_id}\"))",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1560": {
+ "src/web/admin.rs:1642": {
   "line": "}",
   "next": "",
   "fn": "iat_mint_submit"
  },
- "src/web/admin.rs:1563": {
+ "src/web/admin.rs:1645": {
   "line": "pub(super) async fn iat_show_once(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "iat_show_once"
  },
- "src/web/admin.rs:1588": {
+ "src/web/admin.rs:1670": {
   "line": "// 発行した管理者にだけ、一度だけ表示する。ほかの管理者には表示済みと同じ画面を返し、消費もさせない。",
   "next": "// updateTime の CAS 削除に勝った 1 つの要求だけが生トークンを受け取る（多重タブでも 1 回）。",
   "fn": "show_iat_once"
  },
- "src/web/admin.rs:1590": {
+ "src/web/admin.rs:1672": {
   "line": "let taken = match fs",
   "next": ".get_doc_with_update_time(\"adminIatFlash\", &flash_id)",
   "fn": "show_iat_once"
  },
- "src/web/admin.rs:1591": {
+ "src/web/admin.rs:1673": {
   "line": ".get_doc_with_update_time(\"adminIatFlash\", &flash_id)",
   "next": ".await",
   "fn": "show_iat_once"
  },
- "src/web/admin.rs:1595": {
+ "src/web/admin.rs:1677": {
   "line": "if crate::firestore::field_str(&fields, \"minted_by\") == Some(viewer.as_str()) =>",
   "next": "{",
   "fn": "show_iat_once"
  },
- "src/web/admin.rs:1600": {
+ "src/web/admin.rs:1682": {
   "line": "}",
   "next": "Ok(_) => Ok(None),",
   "fn": "show_iat_once"
  },
- "src/web/admin.rs:1602": {
+ "src/web/admin.rs:1684": {
   "line": "Err(e) => Err(e),",
   "next": "};",
   "fn": "show_iat_once"
  },
- "src/web/admin.rs:1643": {
+ "src/web/admin.rs:1725": {
   "line": "}",
   "next": "",
   "fn": "show_iat_once"
  },
- "src/web/admin.rs:1895": {
+ "src/web/admin.rs:1977": {
   "line": "async fn user_revoke_admin_self_returns_completion_page_instead_of_redirect_that_would_403() {",
   "next": "let (p, fs) = provider_with_firestore().await;",
   "fn": "user_revoke_admin_self_returns_completion_page_instead_of_redirect_that_would_403"
  },
- "src/web/admin.rs:1948": {
+ "src/web/admin.rs:2030": {
   "line": "}",
   "next": "",
   "fn": "user_revoke_admin_other_still_redirects_to_detail_page"
  },
- "src/web/admin.rs:1968": {
+ "src/web/admin.rs:2050": {
   "line": "async fn user_delete_needs_a_frozen_non_admin_account_and_returns_to_the_list() {",
   "next": "let (p, fs) = provider_with_firestore().await;",
   "fn": "user_delete_needs_a_frozen_non_admin_account_and_returns_to_the_list"
  },
- "src/web/admin.rs:2054": {
+ "src/web/admin.rs:2136": {
   "line": "async fn the_raw_iat_is_shown_to_only_one_of_two_concurrent_views() {",
   "next": "let (p, fs) = provider_with_firestore().await;",
   "fn": "the_raw_iat_is_shown_to_only_one_of_two_concurrent_views"
  },
- "src/web/admin.rs:2137": {
+ "src/web/admin.rs:2219": {
   "line": "async fn delete_passkeys_refuses_self_and_admins() {",
   "next": "let (p, fs) = provider_with_firestore().await;",
   "fn": "delete_passkeys_refuses_self_and_admins"
  },
- "src/web/admin.rs:2176": {
+ "src/web/admin.rs:2258": {
   "line": "async fn an_admin_signs_a_user_out_of_all_devices_without_disabling() {",
   "next": "use crate::model::{AccessToken, RefreshToken};",
   "fn": "an_admin_signs_a_user_out_of_all_devices_without_disabling"
@@ -3605,127 +3615,127 @@
   "next": ".route(\"/admin/whoami\", get(admin::whoami))",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:485": {
+ "src/web/mod.rs:489": {
   "line": "));",
   "next": "",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:487": {
+ "src/web/mod.rs:491": {
   "line": "// 本人の画面の form の POST も、同じ門で自分の origin から来たものだけを通す。",
   "next": "let account_forms = Router::new()",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:488": {
+ "src/web/mod.rs:492": {
   "line": "let account_forms = Router::new()",
   "next": ".route(\"/account/profile\", post(account::save_name))",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:497": {
+ "src/web/mod.rs:501": {
   "line": "));",
   "next": "",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:514": {
+ "src/web/mod.rs:518": {
   "line": "inner.merge(fido).merge(magic).fallback(log_unmatched)",
   "next": "} else {",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:521": {
+ "src/web/mod.rs:525": {
   "line": ".route(",
   "next": "\"/\",",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:527": {
+ "src/web/mod.rs:531": {
   "line": ")",
   "next": ".route(",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:528": {
+ "src/web/mod.rs:532": {
   "line": ".route(",
   "next": "&format!(\"{base_path}/\"),",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:534": {
+ "src/web/mod.rs:538": {
   "line": ")",
   "next": ".nest(&base_path, inner)",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:536": {
+ "src/web/mod.rs:540": {
   "line": ".merge(fido)",
   "next": ".merge(magic)",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:543": {
+ "src/web/mod.rs:547": {
   "line": "Some(l) => app.layer(axum::middleware::from_fn_with_state(",
   "next": "Arc::new(l),",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:546": {
+ "src/web/mod.rs:550": {
   "line": ")),",
   "next": "None => app,",
   "fn": "router_with_legacy_hosts"
  },
- "src/web/mod.rs:558": {
+ "src/web/mod.rs:562": {
   "line": "async fn admin_same_origin(",
   "next": "State(p): State<Arc<Provider>>,",
   "fn": "admin_same_origin"
  },
- "src/web/mod.rs:571": {
+ "src/web/mod.rs:575": {
   "line": "}",
   "next": "",
   "fn": "admin_same_origin"
  },
- "src/web/mod.rs:573": {
+ "src/web/mod.rs:577": {
   "line": "fn from_own_origin(h: &HeaderMap, origin: &str) -> bool {",
   "next": "if let Some(o) = h.get(header::ORIGIN) {",
   "fn": "from_own_origin"
  },
- "src/web/mod.rs:584": {
+ "src/web/mod.rs:588": {
   "line": "}",
   "next": "",
   "fn": "from_own_origin"
  },
- "src/web/mod.rs:622": {
+ "src/web/mod.rs:626": {
   "line": "async fn redirect_legacy_host(",
   "next": "State(l): State<Arc<LegacyHosts>>,",
   "fn": "impl LegacyHosts { redirect_legacy_host"
  },
- "src/web/mod.rs:663": {
+ "src/web/mod.rs:667": {
   "line": "fn apply_edge_headers(headers: &mut HeaderMap, secret: Option<&str>) {",
   "next": "use subtle::ConstantTimeEq;",
   "fn": "impl LegacyHosts { apply_edge_headers"
  },
- "src/web/mod.rs:674": {
+ "src/web/mod.rs:678": {
   "line": "}",
   "next": "",
   "fn": "impl LegacyHosts { apply_edge_headers"
  },
- "src/web/mod.rs:843": {
+ "src/web/mod.rs:847": {
   "line": "let salt = std::env::var(\"LOG_PSEUDONYM_KEY\").unwrap_or_default();",
   "next": "let digest = Sha256::digest(format!(\"{salt}\\0{sub}\").as_bytes());",
   "fn": "impl LegacyHosts { pseudonymize_sub"
  },
- "src/web/mod.rs:954": {
+ "src/web/mod.rs:958": {
   "line": "pub(super) fn client_ip(headers: &HeaderMap) -> String {",
   "next": "let xff = headers",
   "fn": "impl LegacyHosts { client_ip"
  },
- "src/web/mod.rs:968": {
+ "src/web/mod.rs:972": {
   "line": ".to_string()",
   "next": "}",
   "fn": "impl LegacyHosts { client_ip"
  },
- "src/web/mod.rs:983": {
+ "src/web/mod.rs:987": {
   "line": "async fn authenticate_client(",
   "next": "p: &Provider,",
   "fn": "impl LegacyHosts { authenticate_client"
  },
- "src/web/mod.rs:1032": {
+ "src/web/mod.rs:1036": {
   "line": "async fn authenticate_token(",
   "next": "p: &Provider,",
   "fn": "impl LegacyHosts { authenticate_token"
  },
- "src/web/mod.rs:1097": {
+ "src/web/mod.rs:1101": {
   "line": "}",
   "next": "",
   "fn": "impl LegacyHosts { authenticate_token"

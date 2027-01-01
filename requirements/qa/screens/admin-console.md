@@ -34,21 +34,21 @@
 - Page: https://docs.amate.ai/idp/requirements/#sc-SC-020
 - Kind: 画面. Parent: SC-016 (管理画面の表紙)
 - Operations: A-053 (client / 取得), A-054 (client / 失効させる), A-055 (client / 更新)
-- Source: `src/web/admin.rs:821-946`
+- Source: `src/web/admin.rs:821-960`
 - Promises: none
 
 ## SC-021 IAT の一覧
 - Page: https://docs.amate.ai/idp/requirements/#sc-SC-021
 - Kind: 画面. Parent: SC-016 (管理画面の表紙)
 - Operations: A-056 (登録の鍵（Initial Access Token） / 一覧), A-058 (登録の鍵（Initial Access Token） / 失効させる)
-- Source: `src/web/admin.rs:1281-1330`
+- Source: `src/web/admin.rs:1363-1412`
 - Promises: none
 
 ## SC-022 IAT を発行する画面
 - Page: https://docs.amate.ai/idp/requirements/#sc-SC-022
 - Kind: 画面. Parent: SC-016 (管理画面の表紙)
 - Operations: A-057 (登録の鍵（Initial Access Token） / 追加)
-- Source: `src/web/admin.rs:1385-1417`
+- Source: `src/web/admin.rs:1467-1499`
 - Promises: none
 
 ## SC-023 発行した IAT を一度だけ見せる画面
@@ -57,7 +57,7 @@
 - How to open: リンクで直接開く
 - Operations: A-059 (登録の鍵の生の値（iats/flash） / 一度だけ見せる)
 - Direct link: 発行（A-057）の後に送られる。1 度見せたら消える
-- Source: `src/web/admin.rs:1563-1643`
+- Source: `src/web/admin.rs:1645-1725`
 - Promises: none
 
 ## SC-024 監査の記録
@@ -135,6 +135,6 @@
 - Page: https://docs.amate.ai/idp/requirements/#sc-SC-033
 - Kind: メニュー. Parent: SC-021 (IAT の一覧)
 - Opens: SC-022 (IAT を発行する画面)
-- Destination: 移る IAT を発行する画面 (src/web/admin.rs:1327)
-- Source: `src/web/admin.rs:1327`
+- Destination: 移る IAT を発行する画面 (src/web/admin.rs:1409)
+- Source: `src/web/admin.rs:1409`
 - Promises: none

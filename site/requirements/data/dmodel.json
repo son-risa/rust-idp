@@ -154,7 +154,7 @@
      "via": "(minted_by) to (accountId)",
      "cf": "code",
      "why": "発行した管理者の accountId を書き、見る管理者と突き合わせて、発行した人にだけ見せる",
-     "at": "src/web/admin.rs:1543, 1595"
+     "at": "src/web/admin.rs:1625, 1677"
     }
    ],
    "skip": [
@@ -166,7 +166,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/web/admin.rs:1591"
+    "src/web/admin.rs:1673"
    ]
   },
   {
@@ -2285,7 +2285,7 @@
   {
    "note": 7,
    "at": [
-    "src/web/mod.rs:983, 1032, 289",
+    "src/web/mod.rs:987, 1036, 289",
     "src/web/admin.rs:22",
     "src/web/account.rs:41"
    ]

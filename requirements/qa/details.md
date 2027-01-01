@@ -1043,3 +1043,9 @@
 - Text: The client detail page of the admin console has a button that switches the client's require_par. Only true or false is accepted (any other value is refused with 400); a change is stored and leaves one audit record (set_require_par).
 - From rows: A-055
 - Promises: PRM-177
+
+## RD-178
+- Page: https://docs.amate.ai/idp/requirements/#rd-RD-178
+- Text: The client detail page of the admin console has a button that switches the client's dpop_bound. Only true or false is accepted (any other value is refused with 400); a change is stored and leaves one audit record (set_dpop_bound). Only the button that turns it on first asks for confirmation, saying that a client that does not send DPoP proofs can no longer sign in.
+- From rows: A-055
+- Promises: PRM-178

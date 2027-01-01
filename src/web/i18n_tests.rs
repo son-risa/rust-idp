@@ -76,7 +76,7 @@ where
 const JA_ALLOWED_WORDS: &[&str] = &[
     "passkey", "Passkey", "IAT", "ID", "client", "CIBA", "Web", "iCloud", "Keychain", "scope",
     "openid", "none", "true", "false", "jwks", "kids", "redirect", "host", "delete", "enable",
-    "disable", "iPhone", "Google", "PIN", "QR", "PAR",
+    "disable", "iPhone", "Google", "PIN", "QR", "PAR", "DPoP",
 ];
 
 /// 句としてだけ許すもの（client のプロファイル名）。語に分ける前に取り除く。
@@ -811,6 +811,71 @@ async fn admin_switches_require_par_for_a_client() {
             .await
             .unwrap()
             .require_par
+    );
+}
+
+/// dpop_bound の切り替え: true か false だけを受け、保存し、ボタンの文言が今の値に合う。
+/// 必須にするときだけ、DPoP を送らない client が入れなくなることを確かめる。
+#[cfg(feature = "gcp")]
+#[tokio::test]
+async fn admin_switches_dpop_bound_for_a_client() {
+    let (p, fs) = admin_world().await;
+    let jar = login_as(&p, "acc-me").await;
+    let (p, jar) = (&p, &jar);
+    let detail = |id: &'static str| {
+        let p = p.clone();
+        let jar = jar.clone();
+        async move {
+            body_of(admin::client_detail(State(p), accept(Some("en")), jar, Path(id.into())).await)
+                .await
+        }
+    };
+    let mut jwt = client("rp-jwt");
+    jwt.token_endpoint_auth_method = "private_key_jwt".into();
+    jwt.dpop_bound = false;
+    crate::dcr_store::save_client(&*fs, &jwt).await.unwrap();
+    let set_dpop = |value: &'static str| {
+        let p = p.clone();
+        let jar = jar.clone();
+        move |h| async move {
+            let form = Form(serde_urlencoded::from_str(&format!("dpop_bound={value}")).unwrap());
+            admin::client_set_dpop_bound(State(p), h, jar, Path("rp-jwt".into()), form).await
+        }
+    };
+    check_text(
+        "dpop_bound that is not a boolean",
+        "dpop_bound は true か false",
+        |h| {
+            let f = set_dpop("yes");
+            async move {
+                let resp = f(h).await;
+                assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+                body_of(resp).await
+            }
+        },
+    )
+    .await;
+    let off = detail("rp-jwt").await;
+    assert!(off.contains("Require DPoP"));
+    assert!(off.contains("can no longer sign in"));
+    let resp = set_dpop("true")(accept(Some("ja"))).await;
+    assert_eq!(resp.status(), StatusCode::SEE_OTHER);
+    assert!(
+        crate::dcr_store::load_client(&*fs, "rp-jwt")
+            .await
+            .unwrap()
+            .dpop_bound
+    );
+    let on = detail("rp-jwt").await;
+    assert!(on.contains("Stop requiring DPoP"));
+    assert!(!on.contains("can no longer sign in"));
+    let resp = set_dpop("false")(accept(Some("ja"))).await;
+    assert_eq!(resp.status(), StatusCode::SEE_OTHER);
+    assert!(
+        !crate::dcr_store::load_client(&*fs, "rp-jwt")
+            .await
+            .unwrap()
+            .dpop_bound
     );
 }
 
