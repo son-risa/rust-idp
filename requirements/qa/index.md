@@ -29,7 +29,7 @@ A word the indexes do not hold (another wording, a path name, a setting value an
 | token（access・refresh・ID） | `permissions/tokens-access-refresh-id.md` | A-009 発行する | `POST /token` |
 | token（access・refresh） | `permissions/tokens-access-refresh.md` | A-010 取得, A-013 失効させる | `POST /introspect`, `POST /revoke` |
 | 支払いの委任（mandate） | `permissions/mandate.md` | A-011 使い切る | `POST /oauth/mandate/consume` |
-| client | `permissions/client.md` | A-012 追加, A-052 一覧, A-053 取得, A-054 失効させる, A-055 更新, A-067 静的な client を移す | `POST /oauth/register`, `GET /admin/clients`, `GET /admin/clients/{client_id}`, `POST /admin/clients/{client_id}/revoke`, `revoke-client`, `POST /admin/clients/{client_id}/post-logout`, `POST /admin/clients/{client_id}/initiate-login`, `migrate-static-clients` |
+| client | `permissions/client.md` | A-012 追加, A-052 一覧, A-053 取得, A-054 失効させる, A-055 更新, A-067 静的な client を移す | `POST /oauth/register`, `GET /admin/clients`, `GET /admin/clients/{client_id}`, `POST /admin/clients/{client_id}/revoke`, `revoke-client`, `POST /admin/clients/{client_id}/post-logout`, `POST /admin/clients/{client_id}/initiate-login`, `POST /admin/clients/{client_id}/clear-secret`, `POST /admin/clients/{client_id}/require-par`, `migrate-static-clients` |
 | 認可の要求の預け（par） | `permissions/par.md` | A-015 追加 | `POST /par` |
 | 利用者の claims（userinfo） | `permissions/userinfo.md` | A-016 取得 | `GET /userinfo`, `POST /userinfo` |
 | 利用者の profile（me/profile） | `permissions/me_profile.md` | A-017 取得, A-018 更新 | `GET /me/profile`, `PUT /me/profile`, `POST /account/profile` |
@@ -173,5 +173,5 @@ A word the indexes do not hold (another wording, a path name, a setting value an
 - repo: son-risa/rust-idp (the version is the commit that holds this folder)
 - seven-lists folder: site/requirements/data
 - page: https://docs.amate.ai/idp/requirements/ (each ID's "Page:" line links to its row there)
-- promises: 172 active (3 retired, 175 in all)
+- promises: 174 active (3 retired, 177 in all)
 - Details are in `source.json`.

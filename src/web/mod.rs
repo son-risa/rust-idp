@@ -464,6 +464,14 @@ fn router_with_legacy_hosts(provider: Provider, legacy_hosts: &str) -> Router {
             "/admin/clients/{client_id}/initiate-login",
             post(admin::client_set_initiate_login),
         )
+        .route(
+            "/admin/clients/{client_id}/clear-secret",
+            post(admin::client_clear_secret),
+        )
+        .route(
+            "/admin/clients/{client_id}/require-par",
+            post(admin::client_set_require_par),
+        )
         .route("/admin/iats", get(admin::iats_pending_list))
         .route(
             "/admin/iats/new",

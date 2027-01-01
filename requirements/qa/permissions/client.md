@@ -43,7 +43,7 @@
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:787-819`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:787-819`
 
 ## A-053 client × 取得
 - Page: https://docs.amate.ai/idp/requirements/#op-A-053
@@ -60,7 +60,7 @@
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:821-928`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:821-946`
 
 ## A-054 client × 失効させる
 - Page: https://docs.amate.ai/idp/requirements/#op-A-054
@@ -78,35 +78,49 @@
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1104-1124`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1257-1277`
 - Entry 2: 運用の道具（CLI） `revoke-client`
   - 確かめ方: 運用者が打つ
   - 根拠: `src/gcp.rs:439`
 
 ## A-055 client × 更新
 - Page: https://docs.amate.ai/idp/requirements/#op-A-055
-- Type: 更新. Operation: (none). Original name: post-logout・initiate-login. Via: 直接
+- Type: 更新. Operation: (none). Original name: post-logout・initiate-login・clear-secret・require-par. Via: 直接
 - Permissions: 匿名 断 / 利用者 (自分の物) 該当しない / 利用者 (自分のでない物) 断 / 管理者 (自分の物) 該当しない / 管理者 (自分のでない物) 可 / RP (自分の物) 該当しない / RP (自分のでない物) 該当しない / 仕組み 該当しない
 - When refused: 断る
 - Screens: SC-020 (client の詳しい画面)
 - External systems: X-03 (Firestore), X-04 (GCP のメタデータサーバ)
 - Tables written: D-011 clients (sure)
-- Promises: PRM-56 (RD-56), PRM-70 (RD-70), PRM-97 (RD-97)
+- Promises: PRM-56 (RD-56), PRM-70 (RD-70), PRM-97 (RD-97), PRM-176 (RD-176), PRM-177 (RD-177)
 - Requirement detail RD-56: post_logout_redirect_uri and initiate_login_uri are bound by the same host rule as redirect_uri.
 - Requirement detail RD-70: Requests that change state in the admin console are accepted only when they come from its own origin (Origin, or Referer when Origin is absent).
 - Requirement detail RD-97: DocumentStore::set_doc_if_unchanged writes only when the version read is the current version (with an old version it loses and returns false).
+- Requirement detail RD-176: The client detail page of the admin console shows a button that removes the client's secret only when the client has a secret and its token_endpoint_auth_method is neither client_secret_basic nor empty (the RFC 7591 default). Pressing it stores the client without a client_secret and leaves one audit record (clear_client_secret). A removal request for a client that signs in with client_secret_basic or the empty default is refused with 400, and the secret is kept.
+- Requirement detail RD-177: The client detail page of the admin console has a button that switches the client's require_par. Only true or false is accepted (any other value is refused with 400); a change is stored and leaves one audit record (set_require_par).
 - Entry 1: 管理画面の道 `POST /admin/clients/{client_id}/post-logout`
   - 認証の種類: `管理者`
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。post_logout_redirect_uris を置き換える
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:946-1027`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:964-1045`
 - Entry 2: 管理画面の道 `POST /admin/clients/{client_id}/initiate-login`
   - 認証の種類: `管理者`
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。initiate_login_uri を置き換える
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1037-1102`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1055-1120`
+- Entry 3: 管理画面の道 `POST /admin/clients/{client_id}/clear-secret`
+  - 認証の種類: `管理者`
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。client_secret を消す。client_secret_basic か空の既定で入る client では断る
+  - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1133-1187`
+- Entry 4: 管理画面の道 `POST /admin/clients/{client_id}/require-par`
+  - 認証の種類: `管理者`
+  - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。require_par を true か false に置き換える
+  - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
+  - 確かめ方: handler を読んだ
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1196-1255`
 
 ## A-067 client × 静的な client を移す
 - Page: https://docs.amate.ai/idp/requirements/#op-A-067

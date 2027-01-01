@@ -753,7 +753,7 @@
      "cond": "GET と同じ。confirm を付けた form の POST は、自分の origin から来たものだけ（違えば 403）",
      "at": [
       "src/web/oidc.rs:826-838",
-      "src/web/mod.rs:565-576"
+      "src/web/mod.rs:573-584"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -860,7 +860,7 @@
      "at": [
       "src/web/oidc.rs:1106-1123",
       "src/web/oidc.rs:1181-1183",
-      "src/web/mod.rs:1024-1089"
+      "src/web/mod.rs:1032-1097"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -1040,7 +1040,7 @@
      "at": [
       "src/web/account.rs:688-707",
       "src/web/account.rs:97-111",
-      "src/web/mod.rs:479-489"
+      "src/web/mod.rs:487-497"
      ],
      "why": "handler と試験（src/web/account.rs:898-930）を読んだ",
      "show": [
@@ -2440,7 +2440,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:470-505",
       "src/web/admin.rs:480-486"
      ],
@@ -2499,7 +2499,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:532-557"
      ],
      "why": "handler を読んだ",
@@ -2563,10 +2563,10 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:602-649"
      ],
-     "why": "handler と試験（src/web/admin.rs:1815）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1968）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2618,10 +2618,10 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:560-600"
      ],
-     "why": "handler と試験（src/web/admin.rs:1984）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:2137）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -2673,7 +2673,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:651-687"
      ],
      "why": "handler を読んだ",
@@ -2737,11 +2737,11 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:689-748",
       "src/web/admin.rs:736-740"
      ],
-     "why": "handler と試験（src/web/admin.rs:1742-1795）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:1895-1948）を読んだ",
      "cells": [
       "断",
       "断",
@@ -2856,7 +2856,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:206-221"
      ],
      "why": "handler を読んだ",
@@ -2911,7 +2911,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:225-281"
      ],
      "why": "handler を読んだ",
@@ -2966,7 +2966,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:283-468"
      ],
      "why": "handler を読んだ",
@@ -3021,7 +3021,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:750-783"
      ],
      "why": "handler を読んだ",
@@ -3076,7 +3076,7 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:787-819"
      ],
      "why": "handler を読んだ",
@@ -3131,8 +3131,8 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:821-928"
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:821-946"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3186,8 +3186,8 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:1104-1124"
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:1257-1277"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3232,7 +3232,7 @@
    "obj": "client",
    "type": "更新",
    "verb": "",
-   "orig": "post-logout・initiate-login",
+   "orig": "post-logout・initiate-login・clear-secret・require-par",
    "via": "直接",
    "mid": "",
    "status": "",
@@ -3250,8 +3250,8 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:946-1027"
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:964-1045"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3282,8 +3282,72 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:1037-1102"
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:1055-1120"
+     ],
+     "why": "handler を読んだ",
+     "cells": [
+      "断",
+      "該当しない",
+      "断",
+      "該当しない",
+      "可",
+      "該当しない",
+      "該当しない",
+      "該当しない"
+     ],
+     "show": [],
+     "deny": "断る",
+     "showDeny": false,
+     "doubt": ""
+    },
+    {
+     "kind": "管理画面の道",
+     "name": "POST /admin/clients/{client_id}/clear-secret",
+     "route": {
+      "place": "base",
+      "method": "POST",
+      "path": "/admin/clients/{client_id}/clear-secret"
+     },
+     "auth": "管理者",
+     "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。client_secret を消す。client_secret_basic か空の既定で入る client では断る",
+     "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
+     "at": [
+      "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:1133-1187"
+     ],
+     "why": "handler を読んだ",
+     "cells": [
+      "断",
+      "該当しない",
+      "断",
+      "該当しない",
+      "可",
+      "該当しない",
+      "該当しない",
+      "該当しない"
+     ],
+     "show": [],
+     "deny": "断る",
+     "showDeny": false,
+     "doubt": ""
+    },
+    {
+     "kind": "管理画面の道",
+     "name": "POST /admin/clients/{client_id}/require-par",
+     "route": {
+      "place": "base",
+      "method": "POST",
+      "path": "/admin/clients/{client_id}/require-par"
+     },
+     "auth": "管理者",
+     "cond": "管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。require_par を true か false に置き換える",
+     "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
+     "at": [
+      "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:1196-1255"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3337,8 +3401,8 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:1128-1177"
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:1281-1330"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3392,8 +3456,8 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:1232-1264"
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:1385-1417"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3424,9 +3488,9 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:1275-1407",
-      "src/web/admin.rs:1381-1391"
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:1428-1560",
+      "src/web/admin.rs:1534-1544"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3489,8 +3553,8 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）",
-      "src/web/admin.rs:1208-1230"
+      "src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）",
+      "src/web/admin.rs:1361-1383"
      ],
      "why": "handler を読んだ",
      "cells": [
@@ -3543,10 +3607,10 @@
      "cond": "管理者のうち、その IAT を発行した人（文書の minted_by）だけが見られる。1 度見せたら消す。ほかの管理者には「表示済み」と同じ画面を返し、文書は消さない。GET なので門は掛からない",
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）。自: 文書の minted_by が自分の accountId",
      "at": [
-      "src/web/admin.rs:1410-1490",
-      "src/web/admin.rs:1435-1449"
+      "src/web/admin.rs:1563-1643",
+      "src/web/admin.rs:1588-1602"
      ],
-     "why": "handler と試験（src/web/admin.rs:1901、src/web/flow_tests.rs:866）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:2054、src/web/flow_tests.rs:866）を読んだ",
      "doubt": "",
      "cells": [
       "断",
@@ -3678,7 +3742,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:513-519"
+      "src/web/mod.rs:521-527"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -3707,7 +3771,7 @@
      "auth": "無し",
      "cond": "BASE_PATH が空でないときだけ在る",
      "at": [
-      "src/web/mod.rs:520-526"
+      "src/web/mod.rs:528-534"
      ],
      "why": "router を読んだ",
      "cells": [
@@ -4276,7 +4340,7 @@
      "at": [
       "src/web/account.rs:629-677",
       "src/account_admin.rs:297-349",
-      "src/web/mod.rs:480-489"
+      "src/web/mod.rs:488-497"
      ],
      "why": "handler と試験（src/web/account.rs:982-1132）を読んだ",
      "cells": [
@@ -4307,10 +4371,10 @@
      "rel": "admins/{account_id} に在るか（src/admin_store.rs の is_admin）",
      "at": [
       "src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）",
-      "src/web/mod.rs:423-477（管理画面の道は admin_same_origin の門の内）",
+      "src/web/mod.rs:423-485（管理画面の道は admin_same_origin の門の内）",
       "src/web/admin.rs:507-530"
      ],
-     "why": "handler と試験（src/web/admin.rs:2023）を読んだ",
+     "why": "handler と試験（src/web/admin.rs:2176）を読んだ",
      "cells": [
       "断",
       "口無し",
@@ -4647,7 +4711,7 @@
    "surface": "管理画面",
    "name": "client の詳しい画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:821-928",
+   "file": "src/web/admin.rs:821-946",
    "ops": [
     "A-053",
     "A-054",
@@ -4660,7 +4724,7 @@
    "surface": "管理画面",
    "name": "IAT の一覧",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1128-1177",
+   "file": "src/web/admin.rs:1281-1330",
    "ops": [
     "A-056",
     "A-058"
@@ -4672,7 +4736,7 @@
    "surface": "管理画面",
    "name": "IAT を発行する画面",
    "parent": "SC-016",
-   "file": "src/web/admin.rs:1232-1264",
+   "file": "src/web/admin.rs:1385-1417",
    "ops": [
     "A-057"
    ]
@@ -4684,7 +4748,7 @@
    "name": "発行した IAT を一度だけ見せる画面",
    "parent": "SC-016",
    "reach": "リンクで直接開く",
-   "file": "src/web/admin.rs:1410-1490",
+   "file": "src/web/admin.rs:1563-1643",
    "direct": "発行（A-057）の後に送られる。1 度見せたら消える",
    "ops": [
     "A-059"
@@ -4850,9 +4914,9 @@
    "dest": {
     "t": "移る",
     "what": "IAT を発行する画面",
-    "at": "src/web/admin.rs:1174"
+    "at": "src/web/admin.rs:1327"
    },
-   "file": "src/web/admin.rs:1174"
+   "file": "src/web/admin.rs:1327"
   },
   {
    "id": "SC-034",
@@ -5578,7 +5642,7 @@
    "kind": "core",
    "default": "空（unwrap_or_default）",
    "effect": "ログに出す sub の擬似化トークンに混ぜる salt を変える。",
-   "reader": "src/web/mod.rs:835",
+   "reader": "src/web/mod.rs:843",
    "parent": null
   },
   {
@@ -5667,8 +5731,8 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "core",
-   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:308-311, 655-666）",
-   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:313, 655-666, 946-960）。",
+   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:308-311, 663-674）",
+   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:313, 663-674, 954-968）。",
    "reader": "src/web/mod.rs:308",
    "parent": null
   },
@@ -5944,7 +6008,7 @@
    "w": "\"1\" か \"true\" のとき /fido/* の 6 本の道が載り、未設定なら道が無く 404 になる",
    "b": "道が無い（404）→ 道が在る",
    "s": "確か",
-   "e": "src/web/mod.rs:302; src/web/mod.rs:324; src/web/mod.rs:506; src/web/mod.rs:528; src/fido/mod.rs:149-161"
+   "e": "src/web/mod.rs:302; src/web/mod.rs:324; src/web/mod.rs:514; src/web/mod.rs:536; src/fido/mod.rs:149-161"
   },
   "ST-023": {
    "n": "env:INTROSPECTION_CLIENT_IDS",
@@ -6948,7 +7012,7 @@
    "system_name": "Firestore",
    "object": "access token の文書（accessTokens）",
    "verb": "取得",
-   "tool": "src/firestore_store.rs:337（get_access_token）← src/web/oidc.rs:647, 674, 739, src/web/mod.rs:1024（authenticate_token）",
+   "tool": "src/firestore_store.rs:337（get_access_token）← src/web/oidc.rs:647, 674, 739, src/web/mod.rs:1032（authenticate_token）",
    "gate": "introspect・consume・revoke は client 認証を通った時（introspect と consume は、token が呼び手に出たものか、呼び手が INTROSPECTION_CLIENT_IDS に載っている時だけ中身を返す・使い切る）、userinfo・profile・CIBA の画面は access token（DPoP 束縛なら DPoP の証明）を出した時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7158,7 +7222,7 @@
    "system_name": "Firestore",
    "object": "client の文書（clients）",
    "verb": "更新",
-   "tool": "src/dcr_store.rs:82（put_client_if_unchanged）← src/web/admin.rs:1013, 1088",
+   "tool": "src/dcr_store.rs:82（put_client_if_unchanged）← src/web/admin.rs:1031, 1106",
    "gate": "管理者だけ。読んだ版から変わっていない時だけ書く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7173,7 +7237,7 @@
    "system_name": "Firestore",
    "object": "client の文書（clients）",
    "verb": "削除",
-   "tool": "src/dcr_store.rs:269（revoke_client）← src/web/admin.rs:1118",
+   "tool": "src/dcr_store.rs:269（revoke_client）← src/web/admin.rs:1271",
    "gate": "管理者だけ（本体の副命令 revoke-client からも）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7188,7 +7252,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の文書（dcrTokens）",
    "verb": "追加",
-   "tool": "src/dcr_store.rs:165（put_iat）← src/web/admin.rs:1372",
+   "tool": "src/dcr_store.rs:165（put_iat）← src/web/admin.rs:1525",
    "gate": "管理者だけ（本体の副命令 mint からも）。文書には hash だけを置く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7218,7 +7282,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の文書（dcrTokens）",
    "verb": "削除",
-   "tool": "src/dcr_store.rs:219（consume_iat）← src/web/oidc.rs:1319, src/web/admin.rs:1224",
+   "tool": "src/dcr_store.rs:219（consume_iat）← src/web/oidc.rs:1319, src/web/admin.rs:1377",
    "gate": "A-012 で client を登録する時に使い切る（--reusable は残す）。管理者が失効させる時",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7234,7 +7298,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の文書（dcrTokens）",
    "verb": "一覧",
-   "tool": "src/dcr_store.rs:241（list_pending_iats）← src/web/admin.rs:1137",
+   "tool": "src/dcr_store.rs:241（list_pending_iats）← src/web/admin.rs:1290",
    "gate": "管理者だけ",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7249,7 +7313,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の一度きりの表示の文書（adminIatFlash）",
    "verb": "追加",
-   "tool": "src/web/admin.rs:1383-1405（iat_mint_submit）",
+   "tool": "src/web/admin.rs:1536-1558（iat_mint_submit）",
    "gate": "管理者だけ。IAT を作った直後。発行した管理者の accountId を minted_by に書く",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。発行した管理者が一度だけ見る",
@@ -7264,7 +7328,7 @@
    "system_name": "Firestore",
    "object": "登録の鍵の一度きりの表示の文書（adminIatFlash）",
    "verb": "削除",
-   "tool": "src/web/admin.rs:1437-1447（get_doc_with_update_time で読み、minted_by が見る管理者と同じときだけ delete_doc_if_unchanged で消して取り出す）",
+   "tool": "src/web/admin.rs:1590-1600（get_doc_with_update_time で読み、minted_by が見る管理者と同じときだけ delete_doc_if_unchanged で消して取り出す）",
    "gate": "その IAT を発行した管理者だけ（minted_by）",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）",
@@ -7866,7 +7930,7 @@
    "system_name": "Firestore",
    "object": "監査の記録の文書（auditLog）",
    "verb": "追加",
-   "tool": "src/audit_log.rs:59（begin）← src/web/admin.rs:661, 699, 999, 1076, 1114, 1219, 1354, src/web/account.rs:491, 563, src/web/recover.rs:407, src/web/register.rs:958, src/account_admin.rs:94, 147, 190, 243, src/gcp.rs:405, 453, 523, 561, 620, 834, 858。src/audit_log.rs:88（finish）が同じ文書に結果を足す",
+   "tool": "src/audit_log.rs:59（begin）← src/web/admin.rs:661, 699, 1017, 1094, 1267, 1372, 1507, src/web/account.rs:491, 563, src/web/recover.rs:407, src/web/register.rs:958, src/account_admin.rs:94, 147, 190, 243, src/gcp.rs:405, 453, 523, 561, 620, 834, 858。src/audit_log.rs:88（finish）が同じ文書に結果を足す",
    "gate": "記録する操作が状態を変える前",
    "external_gate": "Cloud Run の既定のサービスアカウントの access token（X-04 メタデータサーバから取る）で呼ぶ。外部側に Firestore の読み書きの役（datastore.user 相当）が要る見込み",
    "destination": "Firestore のこの文書そのものが本体の保存先。読むのは本体だけで、範囲は配備の全体（FIRESTORE_DATABASE_ID で本番と検証を分ける）。読むのは管理者だけ",
@@ -8013,7 +8077,7 @@
    "system_name": "client の jwks_uri（RP の公開鍵の置き場）",
    "object": "client の公開鍵の集まり（JWK Set）",
    "verb": "取得",
-   "tool": "src/jwks_resolver.rs:44（JwksResolver::resolve）← src/client_auth.rs:183 ← authenticate_client（src/web/mod.rs:975）",
+   "tool": "src/jwks_resolver.rs:44（JwksResolver::resolve）← src/client_auth.rs:183 ← authenticate_client（src/web/mod.rs:983）",
    "gate": "client が private_key_jwt で、client_assertion の kid が登録の jwks に無く、jwks_uri が登録されている時。https に限り、名を解いた先が内向きなら出ない",
    "external_gate": "認証なし（client が公開する URL をそのまま取る）",
    "destination": "プロセスのメモリに jwks_uri ごとに 300 秒持つ。保存先には書かない",
@@ -8578,7 +8642,7 @@
      "via": "(minted_by) to (accountId)",
      "cf": "code",
      "why": "発行した管理者の accountId を書き、見る管理者と突き合わせて、発行した人にだけ見せる",
-     "at": "src/web/admin.rs:1390, 1442"
+     "at": "src/web/admin.rs:1543, 1595"
     }
    ],
    "skip": [
@@ -8590,7 +8654,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "src/web/admin.rs:1438"
+    "src/web/admin.rs:1591"
    ]
   },
   {

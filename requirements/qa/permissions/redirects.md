@@ -10,11 +10,11 @@
   - 認証の種類: `無し`
   - 条件: BASE_PATH が空でないときだけ在る
   - 確かめ方: router を読んだ
-  - 根拠: `src/web/mod.rs:513-519`
+  - 根拠: `src/web/mod.rs:521-527`
   - Settings that apply: ST-006 ()
 - Entry 2: 送り返しの道 `GET {BASE_PATH}/（host の直下）`
   - 認証の種類: `無し`
   - 条件: BASE_PATH が空でないときだけ在る
   - 確かめ方: router を読んだ
-  - 根拠: `src/web/mod.rs:520-526`
+  - 根拠: `src/web/mod.rs:528-534`
   - Settings that apply: ST-006 ()

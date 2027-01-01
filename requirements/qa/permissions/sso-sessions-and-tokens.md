@@ -17,12 +17,12 @@
   - 条件: ログインしている本人の session（押した端末のものも）・access token・refresh token を全部消す。凍結はしない。自分の origin から来た POST だけ（admin_same_origin）。消しきれなければ成功と返さず、押した端末の session と cookie は残す。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインから出たコード・refresh token と、その時刻以前に作られた CIBA の要求からは発行しない（src/grants.rs の ensure_account_active）。その時刻以前にサインインした session は、/authorize・/account・管理画面・CIBA の承認の画面ではログインしていない扱い（押し直しのこの道だけは通す）
   - 関係の決まり方: 自: session の本人。ほかの人の session・token には触れない
   - 確かめ方: handler と試験（src/web/account.rs:982-1132）を読んだ
-  - 根拠: `src/web/account.rs:629-677, src/account_admin.rs:297-349, src/web/mod.rs:480-489`
+  - 根拠: `src/web/account.rs:629-677, src/account_admin.rs:297-349, src/web/mod.rs:488-497`
 - Entry 2: 管理画面の道 `POST /admin/users/{account_id}/sign-out-everywhere`
   - Permissions: 匿名 断 / 利用者 (自分の物) 口無し / 利用者 (自分のでない物) 口無し / 管理者 (自分の物) 可 / 管理者 (自分のでない物) 可 / RP (自分の物) 該当しない / RP (自分のでない物) 該当しない / 仕組み 該当しない
   - When refused: 断る
   - 認証の種類: `管理者`
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。その人の session・access token・refresh token を全部消す。凍結はしない。自分にも使える。消す前にログアウトの時刻（signedOutBefore）を残し、その時刻以前のサインインからは発行しない
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
-  - 確かめ方: handler と試験（src/web/admin.rs:2023）を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:423-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:507-530`
+  - 確かめ方: handler と試験（src/web/admin.rs:2176）を読んだ
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:423-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:507-530`

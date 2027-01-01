@@ -22,7 +22,7 @@
   - 条件: token の scope で許した claim だけ返す。DPoP に束縛した token は proof が要る
   - 関係の決まり方: RP の他: token を持てば通る（Bearer は持ち手を確かめない）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/oidc.rs:1106-1123, src/web/oidc.rs:1181-1183, src/web/mod.rs:1024-1089`
+  - 根拠: `src/web/oidc.rs:1106-1123, src/web/oidc.rs:1181-1183, src/web/mod.rs:1032-1097`
 - Entry 2: API の道 `POST /userinfo`
   - 認証の種類: `access token（body の access_token も可）`
   - 条件: GET と同じ

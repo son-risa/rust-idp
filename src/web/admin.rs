@@ -870,7 +870,7 @@ pub(super) async fn client_detail(
         r#"<h1>{id}</h1>
 <p>token_endpoint_auth_method: <code>{auth}</code></p>
 <p>client_secret: {secret}</p>
-<p>grant_types: {grants}</p>
+{clear_secret}<p>grant_types: {grants}</p>
 <p>redirect_uris:</p><ul>{redirect_uris}</ul>
 <p>post_logout_redirect_uris:</p><ul>{post_logout_redirect_uris}</ul>
 <form method="post" action="{post_logout_action}">
@@ -887,6 +887,7 @@ pub(super) async fn client_detail(
 <p>jwks_uri: {jwks_uri}</p>
 <p>jwks kids:</p><ul>{jwks}</ul>
 <p>require_par: {par} / require_pkce: {pkce} / dpop_bound: {dpop}</p>
+<form method="post" action="{par_action}"><input type="hidden" name="require_par" value="{par_next}"><button class="btn" type="submit">{par_label}</button></form>
 <form method="post" action="{revoke_action}" onsubmit="return confirm('[[Revoke this client? This cannot be undone.]]')"><button class="btn btn-danger" type="submit">[[Revoke]]</button></form>
 <p><a href="{back}">&larr; [[Back to the list]]</a></p>"#,
         id = esc(&c.client_id),
@@ -895,6 +896,16 @@ pub(super) async fn client_detail(
             "[[Set]]"
         } else {
             "[[None]]"
+        },
+        // 秘密で入らない client の秘密は使われないので、消せるようにする（basic の client では出さない）。
+        clear_secret = if !signs_in_with_secret(&c) && c.client_secret.is_some() {
+            format!(
+                r#"<form method="post" action="{}" onsubmit="return confirm('[[Remove the secret of this client? It cannot be restored.]]')"><button class="btn btn-danger" type="submit">[[Remove secret]]</button></form>
+"#,
+                esc(&p.path(&format!("/admin/clients/{}/clear-secret", c.client_id)))
+            )
+        } else {
+            String::new()
         },
         grants = esc(&c.grant_types.join(", ")),
         post_logout_value = esc(&c.post_logout_redirect_uris.join("\n")),
@@ -915,6 +926,13 @@ pub(super) async fn client_detail(
         par = c.require_par,
         pkce = c.require_pkce,
         dpop = c.dpop_bound,
+        par_action = esc(&p.path(&format!("/admin/clients/{}/require-par", c.client_id))),
+        par_next = !c.require_par,
+        par_label = if c.require_par {
+            "[[Stop requiring PAR]]"
+        } else {
+            "[[Require PAR]]"
+        },
         revoke_action = esc(&p.path(&format!("/admin/clients/{}/revoke", c.client_id))),
         back = esc(&p.path("/admin/clients")),
     );
@@ -1097,6 +1115,141 @@ pub(super) async fn client_set_initiate_login(
             );
         }
         Err(e) => return server_error(lang, "client_set_initiate_login", &e),
+    }
+    redirect(&p, &format!("/admin/clients/{client_id}"))
+}
+
+/// client_secret_basic で入る client か。空は RFC 7591 §2 の既定（client_secret_basic）とみなす（client_auth.rs と同じ読み）。
+fn signs_in_with_secret(c: &crate::model::Client) -> bool {
+    matches!(
+        c.token_endpoint_auth_method.as_str(),
+        "client_secret_basic" | ""
+    )
+}
+
+/// 秘密で入らない client（private_key_jwt・none）に残った client_secret を消す。秘密を読むのは
+/// client_secret_basic の照合だけなので、ほかの方式の client の秘密は使われない。basic の client では断る
+/// （消すと入れなくなる）。秘密が無ければ何も変えない。書き戻しは CAS。
+pub(super) async fn client_clear_secret(
+    State(p): State<Arc<Provider>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    Path(client_id): Path<String>,
+) -> Response {
+    let lang = Lang::from_headers(&headers);
+    let (viewer, fs) = match require_admin_fs(&p, &jar, lang).await {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
+    let (mut client, update_time) =
+        match crate::dcr_store::load_client_with_version(fs, &client_id).await {
+            Ok(Some(x)) => x,
+            Ok(None) => return text(StatusCode::NOT_FOUND, lang, "[[Client not found]]"),
+            Err(e) => return server_error(lang, "client_clear_secret load", &e),
+        };
+    if signs_in_with_secret(&client) {
+        return text(
+            StatusCode::BAD_REQUEST,
+            lang,
+            "[[This client signs in with its secret (client_secret_basic), so its secret cannot be removed.]]",
+        );
+    }
+    if client.client_secret.is_none() {
+        return redirect(&p, &format!("/admin/clients/{client_id}"));
+    }
+    client.client_secret = None;
+    let rec = match crate::audit_log::begin(
+        fs,
+        &viewer,
+        "clear_client_secret",
+        &client_id,
+        &client.token_endpoint_auth_method,
+    )
+    .await
+    {
+        Ok(r) => r,
+        Err(e) => return audit_unavailable(lang, "client_clear_secret", &e),
+    };
+    let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;
+    crate::audit_log::finish_cas(fs, rec, &r).await;
+    match r {
+        Ok(true) => {}
+        Ok(false) => {
+            return text(
+                StatusCode::CONFLICT,
+                lang,
+                "[[This client was changed by another update. Reopen it and try again.]]",
+            );
+        }
+        Err(e) => return server_error(lang, "client_clear_secret", &e),
+    }
+    redirect(&p, &format!("/admin/clients/{client_id}"))
+}
+
+#[derive(serde::Deserialize)]
+pub(super) struct RequireParForm {
+    require_par: String,
+}
+
+/// 既存クライアントの require_par（PAR を経ない /authorize を断る）を切り替える。値は true か false。
+/// 今と同じ値なら何も変えない。書き戻しは CAS。
+pub(super) async fn client_set_require_par(
+    State(p): State<Arc<Provider>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    Path(client_id): Path<String>,
+    Form(form): Form<RequireParForm>,
+) -> Response {
+    let lang = Lang::from_headers(&headers);
+    let (viewer, fs) = match require_admin_fs(&p, &jar, lang).await {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
+    let require_par = match form.require_par.as_str() {
+        "true" => true,
+        "false" => false,
+        _ => {
+            return text(
+                StatusCode::BAD_REQUEST,
+                lang,
+                "[[require_par must be true or false.]]",
+            );
+        }
+    };
+    let (mut client, update_time) =
+        match crate::dcr_store::load_client_with_version(fs, &client_id).await {
+            Ok(Some(x)) => x,
+            Ok(None) => return text(StatusCode::NOT_FOUND, lang, "[[Client not found]]"),
+            Err(e) => return server_error(lang, "client_set_require_par load", &e),
+        };
+    if client.require_par == require_par {
+        return redirect(&p, &format!("/admin/clients/{client_id}"));
+    }
+    client.require_par = require_par;
+    let rec = match crate::audit_log::begin(
+        fs,
+        &viewer,
+        "set_require_par",
+        &client_id,
+        if require_par { "true" } else { "false" },
+    )
+    .await
+    {
+        Ok(r) => r,
+        Err(e) => return audit_unavailable(lang, "client_set_require_par", &e),
+    };
+    let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;
+    crate::audit_log::finish_cas(fs, rec, &r).await;
+    match r {
+        Ok(true) => {}
+        Ok(false) => {
+            return text(
+                StatusCode::CONFLICT,
+                lang,
+                "[[This client was changed by another update. Reopen it and try again.]]",
+            );
+        }
+        Err(e) => return server_error(lang, "client_set_require_par", &e),
     }
     redirect(&p, &format!("/admin/clients/{client_id}"))
 }

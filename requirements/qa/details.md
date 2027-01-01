@@ -1031,3 +1031,15 @@
 - Text: At startup in production, each key version listed in KMS_ES256_VERIFY_ONLY or KMS_RS256_VERIFY_ONLY (comma-separated cryptoKeyVersion paths; surrounding spaces and empty items are ignored) is published in /jwks and used to verify ID Tokens, but never to sign. Versions in the RS256 variable are read as RS256 keys and versions in the ES256 variable as ES256 keys. A version that cannot be read is logged as kms_verify_only_key_skipped and skipped; the other versions are still published and startup continues.
 - From rows: ST-039, ST-040, X-01
 - Promises: PRM-175
+
+## RD-176
+- Page: https://docs.amate.ai/idp/requirements/#rd-RD-176
+- Text: The client detail page of the admin console shows a button that removes the client's secret only when the client has a secret and its token_endpoint_auth_method is neither client_secret_basic nor empty (the RFC 7591 default). Pressing it stores the client without a client_secret and leaves one audit record (clear_client_secret). A removal request for a client that signs in with client_secret_basic or the empty default is refused with 400, and the secret is kept.
+- From rows: A-055
+- Promises: PRM-176
+
+## RD-177
+- Page: https://docs.amate.ai/idp/requirements/#rd-RD-177
+- Text: The client detail page of the admin console has a button that switches the client's require_par. Only true or false is accepted (any other value is refused with 400); a change is stored and leaves one audit record (set_require_par).
+- From rows: A-055
+- Promises: PRM-177

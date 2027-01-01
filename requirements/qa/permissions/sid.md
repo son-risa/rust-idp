@@ -53,7 +53,7 @@
   - 認証の種類: `id_token_hint、または確かめの画面の form（自分の origin に限る）`
   - 条件: GET と同じ。confirm を付けた form の POST は、自分の origin から来たものだけ（違えば 403）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/oidc.rs:826-838, src/web/mod.rs:565-576`
+  - 根拠: `src/web/oidc.rs:826-838, src/web/mod.rs:573-584`
 
 ## A-032 SSO のセッション（sid） × 追加
 - Page: https://docs.amate.ai/idp/requirements/#op-A-032
