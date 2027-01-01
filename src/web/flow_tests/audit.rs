@@ -177,16 +177,14 @@ async fn snapshot(w: &World) -> String {
             .len(),
         None => 0,
     };
-    let client = crate::dcr_store::load_client(fs, CLIENT)
-        .await
-        .map(|c| {
-            (
-                c.post_logout_redirect_uris,
-                c.initiate_login_uri,
-                c.client_secret.is_some(),
-                c.require_par,
-            )
-        });
+    let client = crate::dcr_store::load_client(fs, CLIENT).await.map(|c| {
+        (
+            c.post_logout_redirect_uris,
+            c.initiate_login_uri,
+            c.client_secret.is_some(),
+            c.require_par,
+        )
+    });
     let mut iats: Vec<String> = crate::dcr_store::list_pending_iats(fs)
         .await
         .unwrap()

@@ -697,18 +697,14 @@ async fn admin_removes_a_secret_only_from_clients_that_do_not_sign_in_with_it() 
         let p = p.clone();
         let jar = jar.clone();
         async move {
-            body_of(
-                admin::client_detail(State(p), accept(Some("en")), jar, Path(id.into())).await,
-            )
-            .await
+            body_of(admin::client_detail(State(p), accept(Some("en")), jar, Path(id.into())).await)
+                .await
         }
     };
     let clear = |id: &'static str| {
         let p = p.clone();
         let jar = jar.clone();
-        move |h| async move {
-            admin::client_clear_secret(State(p), h, jar, Path(id.into())).await
-        }
+        move |h| async move { admin::client_clear_secret(State(p), h, jar, Path(id.into())).await }
     };
     for (id, method) in [("rp-basic", "client_secret_basic"), ("rp-default", "")] {
         let mut c = client(id);
@@ -742,7 +738,11 @@ async fn admin_removes_a_secret_only_from_clients_that_do_not_sign_in_with_it() 
     jwt.token_endpoint_auth_method = "private_key_jwt".into();
     jwt.client_secret = Some("hash".into());
     crate::dcr_store::save_client(&*fs, &jwt).await.unwrap();
-    assert!(detail("rp-jwt").await.contains("/admin/clients/rp-jwt/clear-secret"));
+    assert!(
+        detail("rp-jwt")
+            .await
+            .contains("/admin/clients/rp-jwt/clear-secret")
+    );
     let resp = clear("rp-jwt")(accept(Some("ja"))).await;
     assert_eq!(resp.status(), StatusCode::SEE_OTHER);
     assert!(
@@ -766,10 +766,8 @@ async fn admin_switches_require_par_for_a_client() {
         let p = p.clone();
         let jar = jar.clone();
         async move {
-            body_of(
-                admin::client_detail(State(p), accept(Some("en")), jar, Path(id.into())).await,
-            )
-            .await
+            body_of(admin::client_detail(State(p), accept(Some("en")), jar, Path(id.into())).await)
+                .await
         }
     };
     let mut jwt = client("rp-jwt");
