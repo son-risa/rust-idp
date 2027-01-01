@@ -888,6 +888,7 @@ pub(super) async fn client_detail(
 <p>jwks kids:</p><ul>{jwks}</ul>
 <p>require_par: {par} / require_pkce: {pkce} / dpop_bound: {dpop}</p>
 <form method="post" action="{par_action}"><input type="hidden" name="require_par" value="{par_next}"><button class="btn" type="submit">{par_label}</button></form>
+<form method="post" action="{dpop_action}"{dpop_confirm}><input type="hidden" name="dpop_bound" value="{dpop_next}"><button class="btn" type="submit">{dpop_label}</button></form>
 <form method="post" action="{revoke_action}" onsubmit="return confirm('[[Revoke this client? This cannot be undone.]]')"><button class="btn btn-danger" type="submit">[[Revoke]]</button></form>
 <p><a href="{back}">&larr; [[Back to the list]]</a></p>"#,
         id = esc(&c.client_id),
@@ -932,6 +933,19 @@ pub(super) async fn client_detail(
             "[[Stop requiring PAR]]"
         } else {
             "[[Require PAR]]"
+        },
+        dpop_action = esc(&p.path(&format!("/admin/clients/{}/dpop-bound", c.client_id))),
+        dpop_next = !c.dpop_bound,
+        // DPoP の proof を送らない client は、必須にすると token を受け取れなくなる（oidc.rs の token 口）。
+        dpop_confirm = if c.dpop_bound {
+            ""
+        } else {
+            r#" onsubmit="return confirm('[[Require DPoP for this client? A client that does not send DPoP proofs can no longer sign in.]]')""#
+        },
+        dpop_label = if c.dpop_bound {
+            "[[Stop requiring DPoP]]"
+        } else {
+            "[[Require DPoP]]"
         },
         revoke_action = esc(&p.path(&format!("/admin/clients/{}/revoke", c.client_id))),
         back = esc(&p.path("/admin/clients")),
@@ -1250,6 +1264,74 @@ pub(super) async fn client_set_require_par(
             );
         }
         Err(e) => return server_error(lang, "client_set_require_par", &e),
+    }
+    redirect(&p, &format!("/admin/clients/{client_id}"))
+}
+
+#[derive(serde::Deserialize)]
+pub(super) struct DpopBoundForm {
+    dpop_bound: String,
+}
+
+/// 既存クライアントの dpop_bound（token 口で DPoP の proof を必須にする）を切り替える。値は true か false。
+/// 今と同じ値なら何も変えない。書き戻しは CAS。
+pub(super) async fn client_set_dpop_bound(
+    State(p): State<Arc<Provider>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    Path(client_id): Path<String>,
+    Form(form): Form<DpopBoundForm>,
+) -> Response {
+    let lang = Lang::from_headers(&headers);
+    let (viewer, fs) = match require_admin_fs(&p, &jar, lang).await {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
+    let dpop_bound = match form.dpop_bound.as_str() {
+        "true" => true,
+        "false" => false,
+        _ => {
+            return text(
+                StatusCode::BAD_REQUEST,
+                lang,
+                "[[dpop_bound must be true or false.]]",
+            );
+        }
+    };
+    let (mut client, update_time) =
+        match crate::dcr_store::load_client_with_version(fs, &client_id).await {
+            Ok(Some(x)) => x,
+            Ok(None) => return text(StatusCode::NOT_FOUND, lang, "[[Client not found]]"),
+            Err(e) => return server_error(lang, "client_set_dpop_bound load", &e),
+        };
+    if client.dpop_bound == dpop_bound {
+        return redirect(&p, &format!("/admin/clients/{client_id}"));
+    }
+    client.dpop_bound = dpop_bound;
+    let rec = match crate::audit_log::begin(
+        fs,
+        &viewer,
+        "set_dpop_bound",
+        &client_id,
+        if dpop_bound { "true" } else { "false" },
+    )
+    .await
+    {
+        Ok(r) => r,
+        Err(e) => return audit_unavailable(lang, "client_set_dpop_bound", &e),
+    };
+    let r = crate::dcr_store::put_client_if_unchanged(fs, &client, &update_time).await;
+    crate::audit_log::finish_cas(fs, rec, &r).await;
+    match r {
+        Ok(true) => {}
+        Ok(false) => {
+            return text(
+                StatusCode::CONFLICT,
+                lang,
+                "[[This client was changed by another update. Reopen it and try again.]]",
+            );
+        }
+        Err(e) => return server_error(lang, "client_set_dpop_bound", &e),
     }
     redirect(&p, &format!("/admin/clients/{client_id}"))
 }

@@ -472,6 +472,10 @@ fn router_with_legacy_hosts(provider: Provider, legacy_hosts: &str) -> Router {
             "/admin/clients/{client_id}/require-par",
             post(admin::client_set_require_par),
         )
+        .route(
+            "/admin/clients/{client_id}/dpop-bound",
+            post(admin::client_set_dpop_bound),
+        )
         .route("/admin/iats", get(admin::iats_pending_list))
         .route(
             "/admin/iats/new",

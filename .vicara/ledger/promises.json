@@ -3606,5 +3606,24 @@
    "subject": "約束を足した時の main。オーナーの決め（2027-01-01）で、client の require_par を管理画面から切り替えられるようにした。コードと試験は同じ PR（枝 admin-clear-secret-and-par）で足した"
   },
   "text_sha256": "0f588dee1b056cc161cc6b5c7e71a4cab09efc9fde37b403d26dcfce8e5d1246"
+ },
+ "PRM-178": {
+  "detail": "RD-178",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-055"
+  ],
+  "check": "web::i18n_tests::admin_switches_dpop_bound_for_a_client",
+  "break": "管理画面で切り替えた dpop_bound を保存しない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "1b25d63",
+   "date": "2027-01-01",
+   "subject": "約束を足した時の main。オーナーの決め（2027-01-01、PAR の後に dpop の切り替えを足す）で、client の dpop_bound を管理画面から切り替えられるようにした。コードと試験は同じ PR（枝 admin-dpop-bound）で足した"
+  },
+  "text_sha256": "772b2b28a39ce5f2d0207290717cb61f9d3fd2c152355626975564cf90109cf8"
  }
 }

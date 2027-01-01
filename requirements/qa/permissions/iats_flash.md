@@ -14,5 +14,5 @@
   - 認証の種類: `管理者`
   - 条件: 管理者のうち、その IAT を発行した人（文書の minted_by）だけが見られる。1 度見せたら消す。ほかの管理者には「表示済み」と同じ画面を返し、文書は消さない。GET なので門は掛からない
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）。自: 文書の minted_by が自分の accountId
-  - 確かめ方: handler と試験（src/web/admin.rs:2054、src/web/flow_tests.rs:866）を読んだ
-  - 根拠: `src/web/admin.rs:1563-1643, src/web/admin.rs:1588-1602`
+  - 確かめ方: handler と試験（src/web/admin.rs:2136、src/web/flow_tests.rs:866）を読んだ
+  - 根拠: `src/web/admin.rs:1645-1725, src/web/admin.rs:1670-1684`

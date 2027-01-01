@@ -697,6 +697,16 @@ pub(crate) const CATALOG: &[(&str, &str)] = &[
         "require_par must be true or false.",
         "require_par は true か false にしてください。",
     ),
+    ("Require DPoP", "DPoP を必須にする"),
+    ("Stop requiring DPoP", "DPoP の必須をやめる"),
+    (
+        "Require DPoP for this client? A client that does not send DPoP proofs can no longer sign in.",
+        "このクライアントに DPoP を必須にしますか？DPoP の証明を送らないクライアントはログインできなくなります。",
+    ),
+    (
+        "dpop_bound must be true or false.",
+        "dpop_bound は true か false にしてください。",
+    ),
     ("Set", "設定済み"),
     ("None", "なし"),
     (

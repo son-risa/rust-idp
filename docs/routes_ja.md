@@ -102,6 +102,7 @@ rust-idp が受ける HTTP の経路（method と path の組）の届け出。`
 | base | POST | `/admin/clients/{client_id}/initiate-login` | 管理者 | 管理者 | はい | はい |
 | base | POST | `/admin/clients/{client_id}/clear-secret` | 管理者 | 管理者 | はい | はい |
 | base | POST | `/admin/clients/{client_id}/require-par` | 管理者 | 管理者 | はい | はい |
+| base | POST | `/admin/clients/{client_id}/dpop-bound` | 管理者 | 管理者 | はい | はい |
 | base | GET | `/admin/iats` | 管理者 | 管理者 | いいえ | はい |
 | base | GET | `/admin/iats/new` | 管理者 | 管理者 | いいえ | はい |
 | base | POST | `/admin/iats/new` | 管理者 | 管理者 | はい | はい |

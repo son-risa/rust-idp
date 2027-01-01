@@ -2688,8 +2688,8 @@
  },
  {
   "file": "src/web/admin.rs",
-  "find": "        \"false\" => false,",
-  "replace": "        _ => false,",
+  "find": "    let require_par = match form.require_par.as_str() {\n        \"true\" => true,\n        \"false\" => false,",
+  "replace": "    let require_par = match form.require_par.as_str() {\n        \"true\" => true,\n        _ => false,",
   "expect_red": [
    "TST-541"
   ],
@@ -2716,6 +2716,39 @@
    "TST-339"
   ],
   "why": "require_par を切り替えた記録に、ほかの名の操作を書く",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-142"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "    client.dpop_bound = dpop_bound;",
+  "replace": "    client.dpop_bound = false;",
+  "expect_red": [
+   "TST-542"
+  ],
+  "why": "dpop_bound を true にしても保存しない",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-178"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "    let dpop_bound = match form.dpop_bound.as_str() {\n        \"true\" => true,\n        \"false\" => false,",
+  "replace": "    let dpop_bound = match form.dpop_bound.as_str() {\n        \"true\" => true,\n        _ => false,",
+  "expect_red": [
+   "TST-542"
+  ],
+  "why": "true・false でない dpop_bound の値を false として受ける",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-178"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "        \"set_dpop_bound\",",
+  "replace": "        \"set_dpop\",",
+  "expect_red": [
+   "TST-339"
+  ],
+  "why": "dpop_bound を切り替えた記録に、ほかの名の操作を書く",
   "by": "ledger-2027-01-01",
   "promise": "PRM-142"
  }

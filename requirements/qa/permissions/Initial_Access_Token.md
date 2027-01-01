@@ -15,7 +15,7 @@
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1281-1330`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-489（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1363-1412`
 
 ## A-057 登録の鍵（Initial Access Token） × 追加
 - Page: https://docs.amate.ai/idp/requirements/#op-A-057
@@ -35,13 +35,13 @@
   - 条件: 発行の画面を出す
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1385-1417`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-489（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1467-1499`
 - Entry 2: 管理画面の道 `POST /admin/iats/new`
   - 認証の種類: `管理者`
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。dcrTokens には hash だけを保存する。生の IAT は一度だけ見せる文書（adminIatFlash、5 分で切れる）に置き、その頁（flash）へ送る
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1428-1560, src/web/admin.rs:1534-1544`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-489（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1510-1642, src/web/admin.rs:1616-1626`
 - Entry 3: 運用の道具（CLI） `mint`
   - 確かめ方: 運用者が打つ。profile・TTL・使い回しを引数で決める
   - 根拠: `src/gcp.rs:259`
@@ -62,4 +62,4 @@
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1361-1383`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-489（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:1443-1465`

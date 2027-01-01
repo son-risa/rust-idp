@@ -101,6 +101,7 @@ When you add or remove a route, change a method, or move a route into or out of 
 | base | POST | `/admin/clients/{client_id}/initiate-login` | Admin | admin | Yes | Yes |
 | base | POST | `/admin/clients/{client_id}/clear-secret` | Admin | admin | Yes | Yes |
 | base | POST | `/admin/clients/{client_id}/require-par` | Admin | admin | Yes | Yes |
+| base | POST | `/admin/clients/{client_id}/dpop-bound` | Admin | admin | Yes | Yes |
 | base | GET | `/admin/iats` | Admin | admin | No | Yes |
 | base | GET | `/admin/iats/new` | Admin | admin | No | Yes |
 | base | POST | `/admin/iats/new` | Admin | admin | Yes | Yes |

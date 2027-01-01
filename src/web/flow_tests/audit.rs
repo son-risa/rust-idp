@@ -19,6 +19,7 @@ enum Op {
     SetInitiateLogin,
     ClearSecret,
     SetRequirePar,
+    SetDpopBound,
     MintIat,
     RevokeIat,
     AddPasskey,
@@ -29,7 +30,7 @@ enum Op {
     SignOutEverywhereByAdmin,
 }
 
-const OPS: [Op; 19] = [
+const OPS: [Op; 20] = [
     Op::Disable,
     Op::Enable,
     Op::Delete,
@@ -41,6 +42,7 @@ const OPS: [Op; 19] = [
     Op::SetInitiateLogin,
     Op::ClearSecret,
     Op::SetRequirePar,
+    Op::SetDpopBound,
     Op::MintIat,
     Op::RevokeIat,
     Op::AddPasskey,
@@ -183,6 +185,7 @@ async fn snapshot(w: &World) -> String {
             c.initiate_login_uri,
             c.client_secret.is_some(),
             c.require_par,
+            c.dpop_bound,
         )
     });
     let mut iats: Vec<String> = crate::dcr_store::list_pending_iats(fs)
@@ -298,6 +301,17 @@ async fn run(w: &World, op: Op) -> (Response, (String, &'static str, Option<Stri
             )
             .await,
             on_client("set_require_par"),
+        ),
+        Op::SetDpopBound => (
+            admin::client_set_dpop_bound(
+                State(p),
+                h(),
+                admin_jar(w).await,
+                Path(CLIENT.into()),
+                form(json!({ "dpop_bound": "true" })),
+            )
+            .await,
+            on_client("set_dpop_bound"),
         ),
         Op::MintIat => (
             admin::iat_mint_submit(
