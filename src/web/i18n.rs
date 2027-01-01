@@ -682,6 +682,21 @@ pub(crate) const CATALOG: &[(&str, &str)] = &[
         "このクライアントを失効させますか？取り消せません。",
     ),
     ("Revoke", "失効"),
+    (
+        "Remove the secret of this client? It cannot be restored.",
+        "このクライアントの秘密を消しますか？元に戻せません。",
+    ),
+    ("Remove secret", "秘密を消す"),
+    (
+        "This client signs in with its secret (client_secret_basic), so its secret cannot be removed.",
+        "このクライアントは秘密で入る（client_secret_basic）ので、秘密は消せません。",
+    ),
+    ("Require PAR", "PAR を必須にする"),
+    ("Stop requiring PAR", "PAR の必須をやめる"),
+    (
+        "require_par must be true or false.",
+        "require_par は true か false にしてください。",
+    ),
     ("Set", "設定済み"),
     ("None", "なし"),
     (

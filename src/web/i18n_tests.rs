@@ -76,7 +76,7 @@ where
 const JA_ALLOWED_WORDS: &[&str] = &[
     "passkey", "Passkey", "IAT", "ID", "client", "CIBA", "Web", "iCloud", "Keychain", "scope",
     "openid", "none", "true", "false", "jwks", "kids", "redirect", "host", "delete", "enable",
-    "disable", "iPhone", "Google", "PIN", "QR",
+    "disable", "iPhone", "Google", "PIN", "QR", "PAR",
 ];
 
 /// 句としてだけ許すもの（client のプロファイル名）。語に分ける前に取り除く。
@@ -682,6 +682,137 @@ async fn admin_messages_follow_the_browser_language() {
             .unwrap()
             .initiate_login_uri
             .is_none()
+    );
+}
+
+/// 秘密を消す: client_secret_basic（と空の既定）の client ではボタンを出さず、POST も断って秘密を残す。
+/// 秘密で入らない client ではボタンを出し、消すと None で保存される。
+#[cfg(feature = "gcp")]
+#[tokio::test]
+async fn admin_removes_a_secret_only_from_clients_that_do_not_sign_in_with_it() {
+    let (p, fs) = admin_world().await;
+    let jar = login_as(&p, "acc-me").await;
+    let (p, jar) = (&p, &jar);
+    let detail = |id: &'static str| {
+        let p = p.clone();
+        let jar = jar.clone();
+        async move {
+            body_of(
+                admin::client_detail(State(p), accept(Some("en")), jar, Path(id.into())).await,
+            )
+            .await
+        }
+    };
+    let clear = |id: &'static str| {
+        let p = p.clone();
+        let jar = jar.clone();
+        move |h| async move {
+            admin::client_clear_secret(State(p), h, jar, Path(id.into())).await
+        }
+    };
+    for (id, method) in [("rp-basic", "client_secret_basic"), ("rp-default", "")] {
+        let mut c = client(id);
+        c.token_endpoint_auth_method = method.into();
+        c.client_secret = Some("hash".into());
+        crate::dcr_store::save_client(&*fs, &c).await.unwrap();
+        assert!(!detail(id).await.contains("clear-secret"), "{id}");
+        check_text(
+            &format!("clear the secret of {id}"),
+            "秘密は消せません",
+            |h| {
+                let f = clear(id);
+                async move {
+                    let resp = f(h).await;
+                    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+                    body_of(resp).await
+                }
+            },
+        )
+        .await;
+        assert!(
+            crate::dcr_store::load_client(&*fs, id)
+                .await
+                .unwrap()
+                .client_secret
+                .is_some(),
+            "{id}"
+        );
+    }
+    let mut jwt = client("rp-jwt");
+    jwt.token_endpoint_auth_method = "private_key_jwt".into();
+    jwt.client_secret = Some("hash".into());
+    crate::dcr_store::save_client(&*fs, &jwt).await.unwrap();
+    assert!(detail("rp-jwt").await.contains("/admin/clients/rp-jwt/clear-secret"));
+    let resp = clear("rp-jwt")(accept(Some("ja"))).await;
+    assert_eq!(resp.status(), StatusCode::SEE_OTHER);
+    assert!(
+        crate::dcr_store::load_client(&*fs, "rp-jwt")
+            .await
+            .unwrap()
+            .client_secret
+            .is_none()
+    );
+    assert!(!detail("rp-jwt").await.contains("clear-secret"));
+}
+
+/// require_par の切り替え: true か false だけを受け、保存し、ボタンの文言が今の値に合う。
+#[cfg(feature = "gcp")]
+#[tokio::test]
+async fn admin_switches_require_par_for_a_client() {
+    let (p, fs) = admin_world().await;
+    let jar = login_as(&p, "acc-me").await;
+    let (p, jar) = (&p, &jar);
+    let detail = |id: &'static str| {
+        let p = p.clone();
+        let jar = jar.clone();
+        async move {
+            body_of(
+                admin::client_detail(State(p), accept(Some("en")), jar, Path(id.into())).await,
+            )
+            .await
+        }
+    };
+    let mut jwt = client("rp-jwt");
+    jwt.token_endpoint_auth_method = "private_key_jwt".into();
+    crate::dcr_store::save_client(&*fs, &jwt).await.unwrap();
+    let set_par = |value: &'static str| {
+        let p = p.clone();
+        let jar = jar.clone();
+        move |h| async move {
+            let form = Form(serde_urlencoded::from_str(&format!("require_par={value}")).unwrap());
+            admin::client_set_require_par(State(p), h, jar, Path("rp-jwt".into()), form).await
+        }
+    };
+    check_text(
+        "require_par that is not a boolean",
+        "require_par は true か false",
+        |h| {
+            let f = set_par("yes");
+            async move {
+                let resp = f(h).await;
+                assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+                body_of(resp).await
+            }
+        },
+    )
+    .await;
+    assert!(detail("rp-jwt").await.contains("Require PAR"));
+    let resp = set_par("true")(accept(Some("ja"))).await;
+    assert_eq!(resp.status(), StatusCode::SEE_OTHER);
+    assert!(
+        crate::dcr_store::load_client(&*fs, "rp-jwt")
+            .await
+            .unwrap()
+            .require_par
+    );
+    assert!(detail("rp-jwt").await.contains("Stop requiring PAR"));
+    let resp = set_par("false")(accept(Some("ja"))).await;
+    assert_eq!(resp.status(), StatusCode::SEE_OTHER);
+    assert!(
+        !crate::dcr_store::load_client(&*fs, "rp-jwt")
+            .await
+            .unwrap()
+            .require_par
     );
 }
 

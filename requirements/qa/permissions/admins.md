@@ -14,7 +14,7 @@
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。既に管理者なら何もしない
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
   - 確かめ方: handler を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:651-687`
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:651-687`
 - Entry 2: 運用の道具（CLI） `grant-admin`
   - 確かめ方: 運用者が打つ。最初の管理者はこの道で作る
   - 根拠: `src/gcp.rs:552`
@@ -33,8 +33,8 @@
   - 認証の種類: `管理者`
   - 条件: 管理者だけ。状態を変える POST は自分の origin から来たものだけ（admin_same_origin。表の外の門なので、権限の印には数えない）。最後の管理者は外せない（409）。自分を外すと管理画面の外の完了の画面で終わる
   - 関係の決まり方: admins/{account_id} に在るか（src/admin_store.rs の is_admin）
-  - 確かめ方: handler と試験（src/web/admin.rs:1742-1795）を読んだ
-  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-477（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:689-748, src/web/admin.rs:736-740`
+  - 確かめ方: handler と試験（src/web/admin.rs:1895-1948）を読んだ
+  - 根拠: `src/web/admin.rs:7-60（require_admin・check_admin: 未ログインはサインインへ、管理者でなければ 403）, src/web/mod.rs:425-485（管理画面の道は admin_same_origin の門の内）, src/web/admin.rs:689-748, src/web/admin.rs:736-740`
 - Entry 2: 運用の道具（CLI） `revoke-admin`
   - 確かめ方: 運用者が打つ
   - 根拠: `src/gcp.rs:611`

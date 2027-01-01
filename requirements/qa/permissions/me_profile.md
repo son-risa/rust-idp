@@ -42,4 +42,4 @@
   - 認証の種類: `cookie（sid、確かめ済み）`
   - 条件: 最近 passkey で本人と確かめたセッションで、自分の origin から来たとき。名前（name）だけを変える
   - 確かめ方: handler と試験（src/web/account.rs:898-930）を読んだ
-  - 根拠: `src/web/account.rs:688-707, src/web/account.rs:97-111, src/web/mod.rs:479-489`
+  - 根拠: `src/web/account.rs:688-707, src/web/account.rs:97-111, src/web/mod.rs:487-497`

@@ -3568,5 +3568,43 @@
    "subject": "約束を足した時の main。読み込みの loop を add_verify_only_keys に出し、試験は同じ PR の gcp::verify_only_tests で足した（ST-039・ST-040 の穴を埋める）"
   },
   "text_sha256": "27b79a2e1be1e234c4c9bab517005609fb0b4dd73bb4115494cd7c7fb0603df7"
+ },
+ "PRM-176": {
+  "detail": "RD-176",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "照合",
+  "from": [
+   "A-055"
+  ],
+  "check": "web::i18n_tests::admin_removes_a_secret_only_from_clients_that_do_not_sign_in_with_it",
+  "break": "client_secret_basic で入る client の秘密を消す",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "3d9fdf3",
+   "date": "2027-01-01",
+   "subject": "約束を足した時の main。オーナーの決め（2027-01-01）で、秘密で入らない client の使われない秘密を管理画面から消せるようにした。コードと試験は同じ PR（枝 admin-clear-secret-and-par）で足した"
+  },
+  "text_sha256": "274b9d020fed266be10db74422393b26cd2dde284cf486dda3b1c8ebf6db7fb2"
+ },
+ "PRM-177": {
+  "detail": "RD-177",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "category": "認可",
+  "from": [
+   "A-055"
+  ],
+  "check": "web::i18n_tests::admin_switches_require_par_for_a_client",
+  "break": "管理画面で切り替えた require_par を保存しない",
+  "origin": {
+   "repo": "son-risa/rust-idp",
+   "commit": "3d9fdf3",
+   "date": "2027-01-01",
+   "subject": "約束を足した時の main。オーナーの決め（2027-01-01）で、client の require_par を管理画面から切り替えられるようにした。コードと試験は同じ PR（枝 admin-clear-secret-and-par）で足した"
+  },
+  "text_sha256": "0f588dee1b056cc161cc6b5c7e71a4cab09efc9fde37b403d26dcfce8e5d1246"
  }
 }

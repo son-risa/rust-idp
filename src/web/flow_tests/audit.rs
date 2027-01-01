@@ -17,6 +17,8 @@ enum Op {
     RevokeClient,
     SetPostLogout,
     SetInitiateLogin,
+    ClearSecret,
+    SetRequirePar,
     MintIat,
     RevokeIat,
     AddPasskey,
@@ -27,7 +29,7 @@ enum Op {
     SignOutEverywhereByAdmin,
 }
 
-const OPS: [Op; 17] = [
+const OPS: [Op; 19] = [
     Op::Disable,
     Op::Enable,
     Op::Delete,
@@ -37,6 +39,8 @@ const OPS: [Op; 17] = [
     Op::RevokeClient,
     Op::SetPostLogout,
     Op::SetInitiateLogin,
+    Op::ClearSecret,
+    Op::SetRequirePar,
     Op::MintIat,
     Op::RevokeIat,
     Op::AddPasskey,
@@ -104,6 +108,8 @@ async fn world(docs: FailingDocs, op: Op) -> World {
         .unwrap()
         .value()
         .to_string();
+    // 秘密を消す操作が通るのは、秘密で入らない client に秘密が残っているときだけ。
+    let clear_secret = matches!(op, Op::ClearSecret);
     crate::dcr_store::save_client(
         fs,
         &Client {
@@ -111,8 +117,12 @@ async fn world(docs: FailingDocs, op: Op) -> World {
             redirect_uris: vec!["https://rp.example.com/cb".into()],
             post_logout_redirect_uris: vec![],
             initiate_login_uri: None,
-            token_endpoint_auth_method: "none".into(),
-            client_secret: None,
+            token_endpoint_auth_method: if clear_secret {
+                "private_key_jwt".into()
+            } else {
+                "none".into()
+            },
+            client_secret: clear_secret.then(|| "hash".into()),
             grant_types: vec!["authorization_code".into()],
             dpop_bound: false,
             jwks: vec![],
@@ -169,7 +179,14 @@ async fn snapshot(w: &World) -> String {
     };
     let client = crate::dcr_store::load_client(fs, CLIENT)
         .await
-        .map(|c| (c.post_logout_redirect_uris, c.initiate_login_uri));
+        .map(|c| {
+            (
+                c.post_logout_redirect_uris,
+                c.initiate_login_uri,
+                c.client_secret.is_some(),
+                c.require_par,
+            )
+        });
     let mut iats: Vec<String> = crate::dcr_store::list_pending_iats(fs)
         .await
         .unwrap()
@@ -267,6 +284,22 @@ async fn run(w: &World, op: Op) -> (Response, (String, &'static str, Option<Stri
             )
             .await,
             on_client("set_initiate_login_uri"),
+        ),
+        Op::ClearSecret => (
+            admin::client_clear_secret(State(p), h(), admin_jar(w).await, Path(CLIENT.into()))
+                .await,
+            on_client("clear_client_secret"),
+        ),
+        Op::SetRequirePar => (
+            admin::client_set_require_par(
+                State(p),
+                h(),
+                admin_jar(w).await,
+                Path(CLIENT.into()),
+                form(json!({ "require_par": "true" })),
+            )
+            .await,
+            on_client("set_require_par"),
         ),
         Op::MintIat => (
             admin::iat_mint_submit(

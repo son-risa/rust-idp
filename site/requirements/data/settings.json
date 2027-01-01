@@ -374,7 +374,7 @@
    "kind": "core",
    "default": "空（unwrap_or_default）",
    "effect": "ログに出す sub の擬似化トークンに混ぜる salt を変える。",
-   "reader": "src/web/mod.rs:835",
+   "reader": "src/web/mod.rs:843",
    "parent": null
   },
   {
@@ -463,8 +463,8 @@
    "who": "運用者",
    "entry": "無し（env を直して立て直す）",
    "kind": "core",
-   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:308-311, 655-666）",
-   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:313, 655-666, 946-960）。",
+   "default": "読み口の行に無し（未設定か空なら秘密が無いとみなし、x-edge-* を落とすだけで X-Forwarded-For を替えない。src/web/mod.rs:308-311, 663-674）",
+   "effect": "前に置いた Worker と分け持つ秘密。要求の x-edge-secret がこの値と定数時間で一致したときだけ、X-Forwarded-For を Worker が渡した x-edge-client-ip に置き換え、速さの制限（登録・回復のメール、DCR の登録）の鍵にする送り手の IP を変える。一致してもしなくても x-edge-* の見出しは落とす（src/web/mod.rs:313, 663-674, 954-968）。",
    "reader": "src/web/mod.rs:308",
    "parent": null
   },
@@ -740,7 +740,7 @@
    "w": "\"1\" か \"true\" のとき /fido/* の 6 本の道が載り、未設定なら道が無く 404 になる",
    "b": "道が無い（404）→ 道が在る",
    "s": "確か",
-   "e": "src/web/mod.rs:302; src/web/mod.rs:324; src/web/mod.rs:506; src/web/mod.rs:528; src/fido/mod.rs:149-161"
+   "e": "src/web/mod.rs:302; src/web/mod.rs:324; src/web/mod.rs:514; src/web/mod.rs:536; src/fido/mod.rs:149-161"
   },
   "ST-023": {
    "n": "env:INTROSPECTION_CLIENT_IDS",
@@ -866,7 +866,7 @@
   "std::env::var を包む helper が 2 つ在る: require_env(name)（src/gcp.rs:716、呼び口は ORIGIN の src/gcp.rs:809 だけ）と secret_hash_from_manager_verified(name)（src/gcp.rs:736、呼び口は CIBA_RP_SECRET の src/gcp.rs:812 だけ）。名は呼び口で決まるので行に起こし、UR には入れていない。",
   "FAPI1_X・FAPI1_Y・FAPI1_KID・FAPI2_X・FAPI2_Y・FAPI2_KID は format!(\"{prefix}_X\") などで名を組む（src/main.rs:252-254）が、prefix は src/main.rs:68 の定数の配列で 2 つに決まるので、6 行に起こした。決まり 13 を字どおりに読んで UR に回すなら、この 6 行と入れ替えになる。",
   "RUST_LOG は repo のコードに名が出ない。tracing_subscriber の EnvFilter::try_from_default_env（src/main.rs:15）が読む名を、外の crate の既定から推したので見込みにした。",
-  "LEGACY_HOSTS は①入口にしたが、全部の道の手前の門（src/web/mod.rs:535-538 で app 全体に層を置き、src/web/mod.rs:614 で Host だけを見て 308）なので、GPID・GATE には結ばず n=0 にした。AASA（A-063#1）だけは転送しない。",
+  "LEGACY_HOSTS は①入口にしたが、全部の道の手前の門（src/web/mod.rs:543-546 で app 全体に層を置き、src/web/mod.rs:622 で Host だけを見て 308）なので、GPID・GATE には結ばず n=0 にした。AASA（A-063#1）だけは転送しない。",
   "gcp の feature で build した binary で K_SERVICE と FIRESTORE_EMULATOR_HOST がどちらも無いと、文書の保存先（Provider の docs）が None になり、保存先を要る多くの道が 503（no firestore）を返す（例: src/web/register.rs:534）。gcp 無しの binary は、SQLITE_PATH があればその SQLite の file に、無ければメモリに保存先を置く（src/main.rs:100-112, 150-171）。本番の Cloud Run では K_SERVICE が常に在るので、道の門ではなく④土台・③つなぎ先とし、子の行には結ばなかった。",
   "FAPI*_X/Y/KID は、揃えば静的な client を足す（その client の要求が通る）という意味で入口にも読めるが、道の判定ではなく client の登録（データ）を変えるものなので③つなぎ先（外部の認定スイートの鍵）にした。",
   "FIDO_ORIGIN・FIDO_RP_ID・FIDO_RP_NAME は FidoState::from_env（src/web/mod.rs:325）でだけ読み、それは FIDO_CONFORMANCE_ENABLED が有効なときだけ呼ばれる。FIDO の Firestore の project は本体と同じ resolve_project（src/gcp.rs:421）で決める（src/fido/mod.rs:77-79）。",

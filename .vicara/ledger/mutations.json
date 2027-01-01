@@ -2630,5 +2630,93 @@
   "why": "KMS_RS256_VERIFY_ONLY の版を ES256 の鍵として読む",
   "by": "ledger-2026-12-28",
   "promise": "PRM-175"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "\"client_secret_basic\" | \"\"",
+  "replace": "\"client_secret_basic\"",
+  "expect_red": [
+   "TST-540"
+  ],
+  "why": "空の token_endpoint_auth_method（RFC 7591 の既定の client_secret_basic）で入る client の秘密を消せる",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-176"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "    if signs_in_with_secret(&client) {",
+  "replace": "    if false {",
+  "expect_red": [
+   "TST-540"
+  ],
+  "why": "client_secret_basic で入る client への消す要求を断らない",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-176"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "clear_secret = if !signs_in_with_secret(&c) && c.client_secret.is_some() {",
+  "replace": "clear_secret = if c.client_secret.is_some() {",
+  "expect_red": [
+   "TST-540"
+  ],
+  "why": "client_secret_basic で入る client の詳細にも秘密を消すボタンを出す",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-176"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "    client.client_secret = None;",
+  "replace": "",
+  "expect_red": [
+   "TST-540"
+  ],
+  "why": "秘密を消す操作が秘密を残したまま保存する",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-176"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "    client.require_par = require_par;",
+  "replace": "    client.require_par = false;",
+  "expect_red": [
+   "TST-541"
+  ],
+  "why": "require_par を true にしても保存しない",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-177"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "        \"false\" => false,",
+  "replace": "        _ => false,",
+  "expect_red": [
+   "TST-541"
+  ],
+  "why": "true・false でない require_par の値を false として受ける",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-177"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "        \"clear_client_secret\",",
+  "replace": "        \"clear_secret\",",
+  "expect_red": [
+   "TST-339"
+  ],
+  "why": "秘密を消した記録に、ほかの名の操作を書く",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-142"
+ },
+ {
+  "file": "src/web/admin.rs",
+  "find": "        \"set_require_par\",",
+  "replace": "        \"set_par\",",
+  "expect_red": [
+   "TST-339"
+  ],
+  "why": "require_par を切り替えた記録に、ほかの名の操作を書く",
+  "by": "ledger-2027-01-01",
+  "promise": "PRM-142"
  }
 ]
