@@ -1288,7 +1288,7 @@
    "state": "active",
    "detail": "RD-178",
    "en": "The client detail page of the admin console has a button that switches the client's dpop_bound. Only true or false is accepted (any other value is refused with 400); a change is stored and leaves one audit record (set_dpop_bound). Only the button that turns it on first asks for confirmation, saying that a client that does not send DPoP proofs can no longer sign in.",
-   "ja": "管理画面の client の詳細に、dpop_bound を切り替えるボタンを置く。値は true か false だけを受け（ほかは 400 で断る）、変えたら保存し、監査の記録（set_dpop_bound）を 1 件残す。必須にするボタンだけは、押す前に、DPoP の証明を送らない client はサインインできなくなると確かめる"
+   "ja": "管理画面の client の詳細に、dpop_bound を切り替えるボタンを置く。値は true か false だけを受け（ほかは 400 で断る）、変えたら保存し、監査の記録（set_dpop_bound）を 1 件残す。必須にするボタンだけは、押す前に、DPoP の証明を送らない client はログインできなくなると確かめる"
   }
  ]
 }

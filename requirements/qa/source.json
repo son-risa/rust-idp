@@ -5,7 +5,7 @@
  "ledger": ".vicara/ledger",
  "inputs": {
   "site/requirements/data/config.json": "3a1d671cd90cac300e42d561d4b6a99363e61be8fa3bf6e7f549e9a400a204b0",
-  "site/requirements/data/details.json": "2d16255c3574ef57cd924fc256d3bfecad5305b0baa9d98cacf3860ab22ad14d",
+  "site/requirements/data/details.json": "8f3fe270641f555b2e85f61ca5b9912cfa165b668de41cef3b058429dfd9fc75",
   "site/requirements/data/steps.json": "b657916d982e54ac900d535880c764e4e9e123c0cce58f8e762fb761ab6007df",
   "site/requirements/data/nonfunctional.json": "526292122b1edcb61b2b365e90f08e8fbf5f14d1dbf67f689668c885d43d3995",
   "site/requirements/data/no_detail.json": "9ee6d1047162a39754fb8be2eddbc3ba158363edd16317cc06b733c46361915a",
