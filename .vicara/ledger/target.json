@@ -7,13 +7,14 @@
   "2026-12-15: ad1da9c から 724f8fb まで、src/ を変えた 16 commit を読んで進めた。全部の端末からのログアウト（#226・#227・#229）は RD-147 の文が、CIBA の承認の challenge と時刻（#239・#240）は RD-173・RD-174 の文が言い表し、足された試験は全部 PRM-147・173・174 に結ばれている。a31861f は PRM-45 の試験の直し、5ea6ae7・4e9ae59 は注だけ（注を除く変更行は 0）、a111950 は読むだけで使わない field を消し、a17c99d は試験だけ。査読（2 体）で、文の外の細部が見つかった。約束にはせず候補として残す: 押した後の戻り先と cookie（本人は /account へ 303、管理者は /admin/users/{id}、利用者が無ければ 404、自分にも使える）、本人の画面で監査を書けないときの 503（RD-142 は管理画面だけを言う）、読めない signedOutBefore と auth_time の無い RT を断る側に倒すこと（server_error・500）、押す前の confirm()、issuedAt を reg・auth の challenge にも書くこと、CIBA の承認で record_use が時刻の断りより前に走ること、?next=ciba の印がサインインの error で消えること。ログアウト前の Pending の CIBA 要求が dedup で返り token が出ない件はコードの直しとして別の PR で扱う",
   "2026-12-15: 847c6fa（ログアウト前の Pending の CIBA 要求を、一覧と dedup で拒否として閉じる）まで進めた。RD-147 の文に「その時刻以前に作られた Pending の CIBA の要求は、一覧を出すときと要求し直したときに拒否として閉じる」を足し、PRM-147 の text_sha256 を直し、試験 TST-530〜533 を PRM-147 に結んだ",
   "2026-12-15: b781279（#245 の査読の所見の直し）まで進めた。閉じる直前に期限を確かめ、期限の過ぎた要求は掃除に任せる。dedup は同じ組の Pending を全部閉じる。試験 TST-534・535 を PRM-147 に結んだ。RD-147 の文は変えない（期限の過ぎた要求は Pending として扱わない）",
-  "2027-01-01: b781279 から 914eff8 まで、src/ を変えた 6 commit を読んで進めた。954432c は検証だけの KMS の鍵の版を PRM-175 として約束し試験を足した（台帳に在る）。914eff8・0d82c3f は .into() と cargo fmt の形だけ。856fb22・e6560ad・5767fcd は試験だけ（fcm.rs の変更も mod tests の中）。約束と要件の文は変えない"
+  "2027-01-01: b781279 から 914eff8 まで、src/ を変えた 6 commit を読んで進めた。954432c は検証だけの KMS の鍵の版を PRM-175 として約束し試験を足した（台帳に在る）。914eff8・0d82c3f は .into() と cargo fmt の形だけ。856fb22・e6560ad・5767fcd は試験だけ（fcm.rs の変更も mod tests の中）。約束と要件の文は変えない",
+  "2027-01-02: 914eff8 から 2ce31dc まで、src/ を変えた 4 commit を読んで進めた。a551ba0 は管理画面で client の秘密を消すことと require_par の切り替えを足し、同じ PR（#301）で PRM-176・PRM-177 と試験を台帳に足した。562dcf0 は dpop_bound の切り替えを足し、同じ PR（#303）で PRM-178 と試験を足した。1a96f3b は試験の cargo fmt の形だけ。2ce31dc は確かめの文の語（サインイン→ログイン）だけ。約束と要件の文は変えない"
  ],
  "name": "rust-idp",
  "synced": {
   "repo": "son-risa/rust-idp",
-  "commit": "914eff89b0e01f03bcee40cb4fb0a16c79c4de64",
-  "date": "2026-12-28",
-  "subject": "PRM-175 の後の形の直し。6 commit を読んで進めた"
+  "commit": "2ce31dcb745c602d187c044efa3ed7233b73a58b",
+  "date": "2027-01-01",
+  "subject": "PRM-176〜178 の後の語の直し。4 commit を読んで進めた"
  }
 }
