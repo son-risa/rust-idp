@@ -21,8 +21,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          prs=$(gh pr list --state all --limit 200 --author "app/github-actions" --json number,headRefName,state,createdAt,mergedAt \
-            --jq '[.[] | select(.headRefName | startswith("mutation-results/run-"))]')
+          # mutation.yml opens them as a bot: the workflow's, or the GitHub App's when the repository holds its secrets.
+          prs=$(gh pr list --state all --limit 200 --search "head:mutation-results" --json number,headRefName,state,createdAt,mergedAt,author \
+            --jq '[.[] | select(.author.is_bot and (.headRefName | startswith("mutation-results/run-")))]')
           open=$(jq -r '[.[] | select(.state == "OPEN") | .number] | join(" ")' <<<"$prs")
           if [ -z "$open" ]; then echo "no results pull request is open" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           merged=$(jq -r '[.[] | select(.state == "MERGED") | .mergedAt] | max // "1970-01-01T00:00:00Z"' <<<"$prs")
