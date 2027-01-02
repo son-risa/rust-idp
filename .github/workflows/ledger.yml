@@ -10,7 +10,7 @@ on:
     paths:
       - ".vicara/**"
       - ".github/workflows/ledger.yml"
-  # mutation.yml starts this on the branch of the results pull request it opens (see ci.yml).
+  # Without the GitHub App's secrets, mutation.yml starts this on the branch of its results pull request (see ci.yml).
   workflow_dispatch:
 
 permissions:
