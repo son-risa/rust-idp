@@ -166,7 +166,9 @@ jobs:
           path: mutation_results.json
           if-no-files-found: ignore
   # Opens the results pull request. The only job here that can write: it copies one file to a new branch and never touches main.
-  # A pull request opened with the workflow's token starts no checks, so this job starts the checks main requires on the branch.
+  # It pushes and opens the pull request with a GitHub App's token when the repository holds the App's secrets, so the pull
+  # request's own checks start like any other. Without them it falls back to the workflow's token: a pull request opened with that
+  # token gets checks that wait for approval, which hold the merge, so the job also starts the required checks on the branch.
   # It keeps one results pull request open: older ones it opened are closed, and their branches deleted.
   propose:
     needs: merge
@@ -178,15 +180,30 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
+    env:
+      HAS_APP: ${{ secrets.MUTATION_APP_CLIENT_ID != '' && secrets.MUTATION_APP_PRIVATE_KEY != '' }}
     steps:
+      # The App is installed on this repository only; the token asks for no more than pushing a branch and opening a pull request.
+      - id: app
+        if: ${{ env.HAS_APP == 'true' }}
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.MUTATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MUTATION_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          token: ${{ steps.app.outputs.token || github.token }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: mutation-results
           path: results
       - name: Open the results pull request
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          WORKFLOW_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           MERGED: ${{ needs.merge.result }}
         run: |
@@ -200,9 +217,13 @@ jobs:
           git commit -q -m "Record the mutation run $GITHUB_RUN_ID"
           git push -q origin "$branch"
           if [ "$MERGED" = success ]; then verdict="Every target turned red."; else verdict="A target survived or could not be judged: read the run before merging."; fi
-          for n in $(gh pr list --state open --author "app/github-actions" --json number,headRefName --jq '.[] | select(.headRefName | startswith("mutation-results/run-")) | .number'); do
+          # Opened by a bot, either the workflow's or the App's, so pull requests opened before the App are closed too.
+          for n in $(gh pr list --state open --limit 200 --search "head:mutation-results" --json number,headRefName,author --jq '.[] | select(.author.is_bot and (.headRefName | startswith("mutation-results/run-"))) | .number'); do
             gh pr close "$n" --delete-branch --comment "Replaced by the results of run $GITHUB_RUN_ID."
           done
           gh pr create --base main --head "$branch" --title "Record the mutation run $GITHUB_RUN_ID" \
             --body "Copies mutation_results.json from $RUN_URL into .vicara/ledger/. $verdict"
-          for wf in ci.yml formal.yml ledger.yml; do gh workflow run "$wf" --ref "$branch"; done
+          if [ "$HAS_APP" != true ]; then
+            echo "no App secrets: opened with the workflow's token, so the required checks are started on the branch" >> "$GITHUB_STEP_SUMMARY"
+            for wf in ci.yml formal.yml ledger.yml; do GH_TOKEN="$WORKFLOW_TOKEN" gh workflow run "$wf" --ref "$branch"; done
+          fi
