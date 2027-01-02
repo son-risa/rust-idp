@@ -12,7 +12,7 @@ on:
   # PR は paths で絞らない。tamarin と kani は main への merge に必須の検査なので、
   # docs だけの PR でも結果（skipped）を出す必要がある。走らせるかは changes の job で決める。
   pull_request:
-  # mutation.yml starts this on the branch of the results pull request it opens (see ci.yml).
+  # Without the GitHub App's secrets, mutation.yml starts this on the branch of its results pull request (see ci.yml).
   workflow_dispatch:
 
 permissions:
